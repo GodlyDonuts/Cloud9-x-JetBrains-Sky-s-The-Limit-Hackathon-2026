@@ -14,6 +14,29 @@ async function openFilm(){
 }
 import {videoLink} from './proof.js'
 let tactics=null
+import {resourceView} from './resource-view.js'
+let resources=null, resourceCard='',resourceMode='reference',resourceDate='',resourceOrigin=''
+async function resourceReport(origin) {
+  if (origin) {
+    resourceOrigin=origin
+    resourceDate=origin==='film'?'2026-09-01':D.before
+    resourceCard=['film','roster'].includes(origin)?'':origin
+    resourceMode=resourceCard==='wukong-pantheon'?'playerTeam':'reference'
+  }
+  if(!resources){
+    show('Resource evidence','<p>Opening the frozen profiles…</p>',true)
+    resources=await (await fetch('resources.json')).json()
+    if(!dialog.open||$('#dialogTitle').textContent!=='Resource evidence')return
+  }
+  const back=resourceOrigin==='roster'?button('roster',icon('back',16)+' Role evidence','textlink'):''
+  show('Resource evidence',resourceView({esc,button},resources,resourceDate,resourceCard,resourceMode)+back,true)
+}
+function resourceLink(){
+  if (D.before<'2026-06-13'||D.before>='2026-09-01'||C.patchOnly||D.scouts.F.lineup.Jungle!=='Blaber')return ''
+  const names=R.plans.map(p=>p.mapping.Jungle)
+  if(!['Wukong','Pantheon'].every(c=>names.includes(c)))return ''
+  return `<div class="hinge resources"><div>${icon('Jungle',19)}<span>Jungle budget</span></div><p>Can Blaber play Wukong and Pantheon on the same early farm?</p>${button('resources','Compare six measures '+icon('arrow',15),'textlink','wukong-pantheon')}</div>`
+}
 import {forecastRoom,reserveSources,reserveMethods,reserveComparison,scoutGames,approvalBanner} from './forecast.js'
 const study={slate:null,team:null,index:0,results:null,control:null}
 let watch=null,studyLoading=false
@@ -281,7 +304,7 @@ function lab(ctx) {
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
   </div></section>
-  ${verdict()}${ribbon()}${timingStudy()}
+  ${verdict()}${ribbon()}${timingStudy()}${resourceLink()}
   ${escapeRoute(R)?`<div class="hinge rescueBanner"><div>${icon('target',19)}<span>Hidden role</span></div><p>${escapeRoute(R).r.name} leaves a substitute if ${escapeRoute(R).champion} can move to ${escapeRoute(R).role.toLowerCase()}.</p>${button('escape','Check the precedent '+icon('arrow',15),'textlink',escapeRoute(R).r.name)}</div>`:''}
   ${D.rejoin?`<div class="hinge"><p>Optimistic timing · the solo laner rejoins before contact.</p>${button('timing','Restore conservative timing','textlink')}</div>`:''}
   ${hinge()?`<div class="hinge"><div>${icon('target',21)}<span>Check the assumption</span></div><p>The pivot depends on <strong>${hinge().champion} ${hinge().role.toLowerCase()}</strong>. Inspect the earlier lineups before spending a scrim.</p>${button('hinge','Test this flex '+icon('arrow',15),'textlink')}</div>`:''}
@@ -420,6 +443,9 @@ async function action(key,value) {
       await action('case',film.replay.id)
       break
     }
+    case 'resources':return resourceReport(value)
+    case 'resourceCard':resourceCard=value;return resourceReport()
+    case 'resourceMode':resourceMode=value;return resourceReport()
     case 'filmSources':show('Review the tape',filmSources(film));break
     case 'filmScene':film.scene=+value;film.choice=null;film.frame=0;render();break
     case 'filmReset':film.choice=null;film.frame=0;render();focusHeading($('.filmAct h2'),true);break

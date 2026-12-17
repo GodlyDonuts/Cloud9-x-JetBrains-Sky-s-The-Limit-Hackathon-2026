@@ -46,7 +46,7 @@ export function rosterReport(ctx){
   <p class="laneKey"><i></i>Median CS gained from 10 to 15 min on this pick <b></b> Same player across all picks in role</p>
   ${R.plans.map((p,i)=>`<h4>${i?'B · Side pressure':'A · River collapse'}</h4>${lineup(ctx,p.mapping)}`).join('')}
   <p>Open a player row for the underlying games. Small samples in amber. The bars describe past farm, with no adjustment for opponent, patch or game state.</p>
-  ${button('pools','Edit roster & roles','primary')}${source}`
+  <div class="row">${button('pools','Edit roster & roles','primary')}${D.before>='2026-06-13'?button('resources','Frozen resource study','', 'roster'):''}</div>${source}`
 }
 export function observations(ctx,value){
   const {D,button}=ctx
