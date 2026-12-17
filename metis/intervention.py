@@ -1,0 +1,154 @@
+"""Turn 16. Can Cloud9 spend one ban to remove a second practice dependency?
+
+For a fixed finish, list all unordered enemy completions that score below
+a target. An overlap can be taken on S4 and denies the fixed finish. A ban
+protects the target exactly when it hits every such pair, does not remove
+our finish, and leaves at least one modeled opposing completion.
+"""
+from collections import defaultdict
+from .catalog import ROLES
+from .draft import completions, picks, validate
+from .lab import context
+from .search import _plans, evaluate, features
+
+
+def encode(pairs):
+    """One bit per enemy pair. A ban clears all its incident bits."""
+    members = defaultdict(int)
+    for i, pair in enumerate(pairs):
+        for c in pair:
+            members[c] |= 1 << i
+    return members, (1 << len(pairs))-1
+
+
+def summary(state, target):
+    games, pools, scouts, tags = (state[k] for k in ("games","pools","scouts","tags"))
+    if len(games[-1])!=16 or state["first"]!="Cloud9":
+        raise ValueError("Use the first-selection, turn-16 decision.")
+    if type(target) is not int or not 1<=target<=5:
+        raise ValueError("Choose a target of one to five checks.")
+    locks=validate(games)
+    prefix, incumbent=games[-1][:15],games[-1][15]
+    denied=locks.union(prefix)
+    mine, theirs=picks(prefix,"F"),picks(prefix,"S")
+    own=completions(mine,pools["F"],denied)
+    enemy=completions(theirs,pools["S"],denied)
+    scope={c for team in pools.values() for role in team.values() for c in role}
+    bans=sorted((scope-denied)|{incumbent})
+    if not own or not enemy:
+        return {"reason":"No role-complete comparison before the last ban."}
+    if len(own)*len(enemy)>1_500_000 or len(own)>1400:
+        return {"reason":"Narrow the pools before comparing last bans."}
+    pairs=sorted(enemy)
+    incident,full=encode(pairs)
+    resources=[features(theirs+list(p),tags) for p in pairs]
+    available={c:full^incident[c] for c in bans}
+    ranking={c:None for c in bans}
+    matches={c:0 for c in bans}
+    critical=None
+    counts=scouts["F"]["counts"]
+    records=scouts["F"]["played"]
+    n=0
+
+    def quality(p,idx):
+        if set(p["pair"]).intersection(pairs[idx]):
+            return None
+        return evaluate(p["mode"],p["features"],resources[idx],clear=p["clear"])
+
+    for plan in _plans(mine,own,counts,tags,state["rejoin"],state["sequential"]):
+        n+=1
+        failed=[0]*5
+        for j in range(len(pairs)):
+            score=sum(quality(plan,j) or ())
+            for level in range(score,5):
+                failed[level]|=1<<j
+        prior=min(records[role][name] for role,name in plan["mapping"].items())
+        necessary=None
+        for ban in bans:
+            remaining=available[ban]
+            if not remaining or ban in plan["pair"]:
+                continue
+            value=next((k for k,mask in enumerate(failed) if mask & remaining),5)
+            if value>=target:
+                matches[ban]+=1
+                if necessary is None:
+                    necessary=set.intersection(*(set(m.items()) for m in own[plan["pair"]]))
+                critical=necessary if critical is None else critical.intersection(necessary)
+            rank=(value,prior,plan["support"],sum(1 for m in failed if not m))
+            if ranking[ban] is None or rank>ranking[ban][0]:
+                ranking[ban]=(rank,plan)
+
+    def explain(plan,idx):
+        checks=quality(plan,idx)
+        pair=pairs[idx]
+        history=[g for g in scouts["S"]["games"] if set(pair).issubset(g["picks"])]
+        return dict(pair=pair,score=sum(checks or ()),checks=checks,enemy=enemy[pair][0],
+                    seen=len(history),lastSeen=[dict(at=g["at"],game=g["game"],vs=g["vs"],
+                                               order=[g["picks"].index(c)+1 for c in pair])
+                                          for g in history[-3:]])
+
+    def describe(c):
+        item=ranking[c]
+        data=dict(ban=c,qualifying=matches[c],opposingPairs=available[c].bit_count())
+        if not item:
+            return dict(data,reason="No supported comparison")
+        rank,p=item
+        data.update(value=rank[0],mode=p["mode"],pair=p["pair"],mapping=p["mapping"],
+                    solo=p["solo"],mover=p["mover"],holder=p["holder"])
+        if not rank[0]:
+            return dict(data,reason="No secure fixed pair")
+        # Retain a witness before and after the change, including the newly
+        # unbanned champion. Cache neither a future pick nor a future lane.
+        bad=[]
+        danger=None
+        liberated=None
+        for j,pair in enumerate(pairs):
+            score=sum(quality(p,j) or ())
+            if score<target:
+                bad.append(j)
+            if c in pair:
+                continue
+            if danger is None or score<danger[0]:
+                danger=(score,j)
+            if c!=incumbent and incumbent in pair and (liberated is None or score<liberated[0]):
+                liberated=(score,j)
+        data["weak"]=len(bad)
+        data["breakers"]=[explain(p,i) for i in bad[:4]]
+        data["worst"]=explain(p,danger[1])
+        data["released"]=explain(p,liberated[1]) if liberated else None
+        return data
+
+    rows=sorted([describe(c) for c in bans], key=lambda r:(-r.get("value",-1),
+                -r["qualifying"],r["ban"]!=incumbent,r["ban"]))
+    return dict(current=incumbent,target=target,rows=rows,eligible=len(bans),pairs=len(pairs),
+                prepared=n,successes=sum(v>0 for v in matches.values()),
+                previous=next(r for r in rows if r["ban"]==incumbent),
+                mandatory=[dict(role=role,champion=c,player=scouts["F"]["lineup"][role],
+                                count=records[role][c],opened=c in mine)
+                           for role,c in sorted(critical or (),key=lambda item:(records[item[0]][item[1]],ROLES.index(item[0])))])
+
+
+def intervention(config):
+    state=context(config)
+    result=summary(state,config["target"])
+    if "rows" not in result:
+        return result
+    # Keep our player approvals fixed. Only lower their team experience gate.
+    expanded = context({**config,"opponentMinimum":1})
+    varied = summary(expanded,config["target"]) if state["opponentMinimum"]!=1 else result
+    runs = {r["ban"]:r for r in varied.get("rows",[])}
+    robust=[]
+    for original in result["rows"]:
+        other=runs.get(original["ban"])
+        # Widening the opponent pool cannot rescue a fixed finish below target.
+        # Use the best finish in the expanded problem, never assume that a pair
+        # that worked in the narrower game necessarily continues to work.
+        original["expanded"]=other.get("value") if other else None
+        if other and other["qualifying"] and original["qualifying"]:
+            robust.append(original["ban"])
+    result["wider"] = dict(teamMinimum=1,enabled=state["opponentMinimum"]>1,
+          eligible=varied.get("eligible"),pairs=varied.get("pairs"),successful=robust,
+          solutions=[{k:v for k,v in r.items() if k!="expanded"} for r in varied.get("rows",[]) if r["qualifying"]],
+          mandatory=varied.get("mandatory",[]),
+          reason=varied.get("reason"))
+    return result

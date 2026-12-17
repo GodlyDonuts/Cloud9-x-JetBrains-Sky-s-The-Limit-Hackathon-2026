@@ -1,3 +1,4 @@
+import {fixedDrills} from './cuts.js'
 import {protocol,verdict,drillSetup} from './timing.js'
 import {escapeRoute} from './scout.js'
 const grid=(head,rows)=>`<div class="tablewrap"><table><thead><tr>${head.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
@@ -187,6 +188,9 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
       test:'Hide the map plans. Have the drafter call the better-scoring pair for each reply within ten seconds. Verify each choice in Draft lab.',
       fail:'Fail on a denied pick, a missed call or a lower score.',reason:'A delayed choice has value only if the team can recognize the switch.'})
   }
+  return allocate(drills, weights, limit)
+}
+function allocate(drills, weights, limit){
   let best={score:-1,minutes:0}
   for(let mask=0;mask<2**drills.length;mask++){
     const selected=drills.filter((_,i)=>mask&(1<<i))
@@ -196,28 +200,51 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
   }
   return {...best,total:Object.values(weights).reduce((a,b)=>a+b,0),drills,weights}
 }
+function fixedSchedule(ctx,budget=ctx.budget){
+  const drills=fixedDrills(ctx.fixedMemo,ctx.D.scouts.F)
+  const weights={approval:6,execution:3}
+  if(drills.length>2)weights.denial=1
+  return allocate(drills,weights,budget)
+}
+function fixedRoom(ctx){
+  const {button,D,fixedMemo,budget,choices}=ctx
+  const {row,current}=fixedMemo
+  const plan=fixedSchedule(ctx)
+  const fallback=fixedSchedule(ctx,budget-15)
+  return `<article class="study">
+    <div class="roomtop"><div>${title('Turn 16 · fixed finish · staff approval','One pair to rehearse.',`Ban ${row.ban}${current===row.ban?'':' instead of '+current}. Lock ${row.pair.join(' + ')} after their fourth pick. The model keeps ${row.value} checks across ${row.opposingPairs} opposing finishes. Other replies can get worse.`)}</div>
+    <label>Minutes<select id="budget">${choices([15,30,45,60,75,90],budget)}</select></label></div>
+    <p>${plan.minutes} of ${budget} minutes · ${D.minimum} prior team picks for Cloud9, ${D.opponentMinimum} for ${D.scouts.S.team}. ${D.playerMinimum?D.playerMinimum+' earlier game(s) per player in role.':'Catalog roles include unobserved assignments.'} Edits override the gates.</p>
+    <div class="drillstrip">${plan.selected.map(d=>`<span style="flex:${d.cost}">${d.cost} min</span>`).join('')}${budget>plan.minutes?`<span style="flex:${budget-plan.minutes}">Free</span>`:''}</div>
+    ${plan.selected.map((d,i)=>`<section class="drill"><div><div class="eyebrow">0${i+1} · ${d.cost} min</div><h3>${d.name}</h3><p>${d.reason}</p></div><div><p><strong>${d.setup}</strong></p><p>${d.test}</p><p class="failure">${d.fail}</p></div></section>`).join('')}
+    <div class="roomtop"><div><h3>If you lose 15 minutes</h3><p>${fallback.selected.map(d=>d.name).join(' · ')||'Review the assignment offline.'}</p></div>${button('save','Download brief','primary')}</div>
+    <p>The allocation checks all subsets and covers player approval first (6 points), then execution (3), then denial (1). Estimates assume a practice reset between runs. Reopening the draft compares alternatives under the changed ban.</p>
+    <div class="row studyBack">${button('restoreCut','Restore original ban')}${button('clearMemo','Prepare the new fork instead')}</div>
+  </article>`
+}
 export function practiceText(ctx){
-  const plan=schedule(ctx)
+  const plan=ctx.fixedMemo?fixedSchedule(ctx):schedule(ctx)
   const {D,match,budget}=ctx
   return [`MĒTIS • Cloud9 vs ${D.scouts.S.team} • Game ${D.games.length} • Patch ${D.patch}`,
-    `Model exercise • ${plan.minutes} / ${budget} minutes • Prior games before ${D.before} UTC • Minimum ${D.minimum} prior picks before edits`,
+    `Model exercise • ${plan.minutes} / ${budget} minutes • Prior games before ${D.before} UTC • Team thresholds ${D.minimum} C9 and ${D.opponentMinimum} opponent before edits`,
     D.playerMinimum?`Earlier player appearances required in role — ${D.playerMinimum}, subject to staff overrides`:'Catalog roles include unplayed assignments',
-    ...(protocol(ctx)?[verdict(protocol(ctx))]:[]),
+    ...(ctx.fixedMemo?[`Ban ${ctx.fixedMemo.row.ban} on turn 16, then lock ${ctx.fixedMemo.row.pair.join(' + ')}. Guaranteed ${ctx.fixedMemo.row.value} checks across ${ctx.fixedMemo.row.opposingPairs} modeled enemy finishes.`]:(protocol(ctx)?[verdict(protocol(ctx))]:[])),
     `Wave and rotation — ${D.sequential?'may be staggered':'must be simultaneous'}`,
     `Timing assumption — ${D.rejoin?'solo rejoins before contact':'only four can disengage'}`,
-    ...ctx.R.certificate.flatMap((c,i)=>c.gaps.length?[]:[`Single-tactic alternative — ${i?'side':'river'} with ${c.replacements.map(p=>p.join(' + ')).join(' / ')}`]),
-    ...(ctx.R.hinge?[`Review before committing — ${ctx.R.hinge.champion} ${ctx.R.hinge.role} is required for the pivot, with ${ctx.R.hinge.counts.forced||0} forced assignments in ${ctx.R.hinge.records.length} earlier lineups under the lane model.`]:[]),
-    ...ctx.R.plans.map(p=>p.mode+' — '+Object.keys(D.pools.F).map((role,i)=>{
+    ...(ctx.fixedMemo?[]:ctx.R.certificate).flatMap((c,i)=>c.gaps.length?[]:[`Single-tactic alternative — ${i?'side':'river'} with ${c.replacements.map(p=>p.join(' + ')).join(' / ')}`]),
+    ...(!ctx.fixedMemo&&ctx.R.hinge?[`Review before committing — ${ctx.R.hinge.champion} ${ctx.R.hinge.role} is required for the pivot, with ${ctx.R.hinge.counts.forced||0} forced assignments in ${ctx.R.hinge.records.length} earlier lineups under the lane model.`]:[]),
+    ...(ctx.fixedMemo?[ctx.fixedMemo.row]:ctx.R.plans).map(p=>p.mode+' — '+Object.keys(D.pools.F).map((role,i)=>{
        const custom=ctx.customRoster?.[i]
        const name=custom&&custom!==role?custom:D.scouts.F.lineup[role]||role
        return name+' · '+p.mapping[role]
     }).join(' / ')),
     'First 16 turns — '+match.join(' / '),'Earlier locks — '+(D.locked.join(', ')||'none'),
     ...plan.selected.map((d,i)=>[i+1+'. '+d.name+' · '+d.cost+' min',d.setup,d.test,d.fail,d.reason,'Coach verdict ___________________'].join('\n')),
-    'Shorter block — '+(schedule(ctx,budget-15).selected.map(d=>d.name).join(', ')||'No drill fits.'),
+    'Shorter block — '+( (ctx.fixedMemo?fixedSchedule(ctx,budget-15):schedule(ctx,budget-15)).selected.map(d=>d.name).join(', ')||'No drill fits.'),
     'Coach approval required. Tactical checks are assumptions, not win estimates.'].join('\n\n')
 }
 export function practiceRoom(ctx){
+  if(ctx.fixedMemo)return fixedRoom(ctx)
   const {button,budget,choices,drillPriority,icon}=ctx
   const plan=schedule(ctx)
   if(!plan)return `<section class="empty">${title('Practice','Select an opening first.','Practice blocks require two supported routes at turn 17.')}

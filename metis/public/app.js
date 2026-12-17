@@ -1,3 +1,5 @@
+import {cutSheet} from './cuts.js'
+let cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas} from './map.js'
@@ -41,7 +43,7 @@ async function update(config,go=null,keep=false){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
+    D=data; C=config; R=D.result; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
     if(!keep) dialog.close()
     if(go && go!==page()) location.hash=go
@@ -191,9 +193,9 @@ function verdict() {
 
   return `<section class="verdict"><div><div class="eyebrow">Model · worst case</div>
     <h3>${proofTitle()}</h3>
-    <p>${R.search.pairs.toLocaleString('en-US')} route pairs tested · ${R.search.replies} replies · scores count tactical checks.</p></div>
+    <p>${R.search.pairs.toLocaleString('en-US')} route pairs tested · ${R.search.replies} replies · scores count tactical checks.${D.opponentMinimum!==D.minimum?' Pick minimum '+D.minimum+' / '+D.opponentMinimum+'.':''}</p></div>
     <div class="scores">${[['Fixed',R.bestFixed.value],['Same plan',R.same.value],['Two plans',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
-    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan','primary')}</div></section>`
+    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${R.floor?button('cut','Test last ban','primary'):''}</div></section>`
 }
 function lab() {
   if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Cloud9 must draft first.'}</p><div class="row">${button('series','Series room','primary')}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${button('reset','Restore example')}</div></section>`
@@ -227,7 +229,7 @@ function render(){
   const key=page()
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+$('nav [aria-current]').textContent
-  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,unseal,audit,rolePage,flexReveal,flexStudy}
+  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,rolePage,flexReveal,flexStudy}
   main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:practiceRoom}[key])(ctx)+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
@@ -267,7 +269,7 @@ function pools(){
   show('Edit assumptions',`<div class="row tabs">${['F','S'].map(s=>button('poolSeat',D.scouts[s].team,poolSeat===s?'active':'',s)).join('')}</div>
     <p>${scout.games.length} earlier games in ${new Set(scout.games.map(g=>g.series)).size} series. ${D.playerMinimum?'Use earlier player assignments in each role. Opening picks must qualify for a role but skip the team minimum.':'The catalog includes plausible lanes without an earlier player record. Opening picks skip the team minimum.'} Explicit edits override the filters.</p>
     <div class="fields"><label>Before UTC<input id="before" type="date" max="${selected().at.slice(0,10)}" value="${D.before}"></label><label>Team minimum<select id="minimum">${choices([1,2,3,4,5],D.minimum)}</select></label><label>Patch filter<select id="patch"><option>All earlier</option><option ${C.patchOnly?'selected':''}>${D.patch} only</option></select></label></div>
-    <div class="fields"><label>Allowed assignments · both teams<select id="playerMinimum">${[0,1,2,3].map(n=>`<option value="${n}" ${D.playerMinimum===n?'selected':''}>${n?'At least '+n+' player game'+(n===1?'':'s')+' in role':'Catalog · include unobserved roles'}</option>`).join('')}</select></label>
+    <div class="fields"><label>Opponent team minimum<select id="opponentMinimum">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===(C.opponentMinimum||0)?'selected':''}>${n||'Same as Cloud9'}</option>`).join('')}</select></label><label>Allowed assignments · both teams<select id="playerMinimum">${[0,1,2,3].map(n=>`<option value="${n}" ${D.playerMinimum===n?'selected':''}>${n?'At least '+n+' player game'+(n===1?'':'s')+' in role':'Catalog · include unobserved roles'}</option>`).join('')}</select></label>
     ${scout.choices[role].length?`<label>${role} · prior roster<select id="starter">${choices(scout.choices[role],scout.lineup[role])}</select></label>`:''}</div>
     ${D.playerMinimum?'':`<label><input type="checkbox" id="roleRule" ${C.roleRule?'checked':''}> Require an earlier lineup that forces each role under the catalog. Manual approvals override.</label>`}
     <h4>Role pool · ${active.length} allowed</h4>
@@ -404,6 +406,56 @@ async function action(key,value) {
       a.download='metis-wave.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
     }
     case 'importReps':$('#repFile').click();break
+    case 'cut':{
+      const token=revision
+      show('One ban or two plans?','<p>Replaying the first 15 turns and testing every pool ban…</p>',true)
+      const report=await api('intervention',{...C,target:R.floor})
+      if(!dialog.open||token!==revision||$('#dialogTitle').textContent!=='One ban or two plans?')return
+      cutReport=report;cutWide=false;cutBan=''
+      show('One ban or two plans?',cutSheet(scoutContext(),cutReport,cutWide,cutBan),true)
+      break
+    }
+    case 'cutDepth':cutWide=value==='wide';cutBan='';show('One ban or two plans?',cutSheet(scoutContext(),cutReport,cutWide,cutBan),true);break
+    case 'cutPick':cutBan=value;show('One ban or two plans?',cutSheet(scoutContext(),cutReport,cutWide,cutBan),true);break
+    case 'cutVeto':{
+      const [role,champion]=value.split('|')
+      const edit=structuredClone(C)
+      if(cutWide)edit.opponentMinimum=1
+      edit.edits??={};edit.edits.F??={};edit.edits.F[role]??={};edit.edits.F[role][champion]=false
+      const before=(cutWide?cutReport.wider.solutions.length:cutReport.successes)
+      const after=await api('intervention',{...edit,target:cutReport.target})
+      if(!dialog.open)return
+      show('Veto the role',`<div class="eyebrow">Cloud9 · ${champion} ${role.toLowerCase()} removed</div>
+       <h3>${after.reason||(!after.successes?'No ban holds the line.':after.successes+' candidate bans remain.')}</h3>
+       <p>${before} → ${after.reason?'unsupported':after.successes} bans protect a fixed finish at ${cutReport.target} checks. ${after.reason?'There is no modeled comparison with these pools.':'We changed this assignment only and reran the same ban search.'}</p>
+       <div class="row">${button('cutDepth','Back to comparison','primary',cutWide?'wide':'base')}${button('keepVeto','Apply veto','',value)}</div>`)
+      break
+    }
+    case 'keepVeto':{
+      const [role,champion]=value.split('|')
+      const edit=structuredClone(C)
+      if(cutWide)edit.opponentMinimum=1
+      edit.edits??={};edit.edits.F??={};edit.edits.F[role]??={};edit.edits.F[role][champion]=false
+      await update(edit,'lab');break
+    }
+    case 'rehearseCut':case 'applyCut':{
+      const row=(cutWide?cutReport.wider.solutions:cutReport.rows).find(r=>r.ban===value)
+      const original=structuredClone(C)
+      const memo={row,current:cutReport.current,target:cutReport.target,original}
+      const games=structuredClone(D.games)
+      games.at(-1)[15]=row.ban
+      const config={...C,games};if(cutWide)config.opponentMinimum=1
+      await update(config,'lab')
+      if(key==='rehearseCut'){
+        fixedMemo=memo;location.hash='practice';render()
+      }else{
+        pending=original
+        show('After turn 16',`<h3>${row.ban} banned.</h3><p>Replaced ${memo.current} and reran the two-route search. The fixed ${row.pair.join(' + ')} finish protects ${row.value} / 5 with a team threshold of ${D.minimum} for Cloud9 and ${D.opponentMinimum} for ${D.scouts.S.team}. Individual replies may get worse.</p><div class="row">${button('close','View new search','primary')}${button('undoEdit','Restore prior ban')}</div>`)
+      }
+      break
+    }
+    case 'restoreCut':await update(fixedMemo.original,'lab');break
+    case 'clearMemo':fixedMemo=null;render();break
     case 'roster':roster();break
     case 'catalog':await update({...C,playerMinimum:0,roleRule:false});break
     case 'observations':show('Player record',observations(scoutContext(),value));break
@@ -446,7 +498,7 @@ async function action(key,value) {
       if(dialog.open&&$('#dialogTitle').textContent==='Pool sensitivity')show('Pool sensitivity',`<p>Both teams must have used a champion at least this often. Opening picks and explicit edits override the threshold. A larger opponent pool also creates more ways to deny a plan.</p>${rows.map(r=>`<div class="block"><h3>${r.minimum} prior pick${r.minimum===1?'':'s'}</h3><p>${r.reason||`Fixed ${r.fixed.value}/5 · Same ${r.same}/5 · Wait ${r.delayed}/5 · ${r.replies} replies<br>Best fixed pair · ${r.fixed.pair.join(' + ')}<br>${r.gaps.every(n=>n>0)?'Neither tactic matches every reply.':'One tactic can match every reply.'}`}</p>${button('threshold','Use this threshold','',r.minimum)}</div>`).join('')}`)
       break
     }
-    case 'threshold':await update({...C,minimum:+value});break
+    case 'threshold':{const cfg={...C,minimum:+value};delete cfg.opponentMinimum;await update(cfg);break}
     case 'cases':chooseCases();break
     case 'case':seatHistory=[];await update({id:+value},'lab');break
     case 'restore':seatHistory=[];await update({id:D.id},'lab');break
@@ -506,6 +558,7 @@ document.addEventListener('input',e=>{
 })
 async function change(t) {
   let config=structuredClone(C)
+  if(t.id==='cutPick')return action('cutPick',t.value)
   if(t.id==='first')return update({...C,first:t.value})
   if(t.id==='opponent')return update({...C,rosters:{F:C.rosters?.F||{}},first:D.first==='Cloud9'?'Cloud9':t.value,opponent:t.value,edits:{F:C.edits?.F||{}}},'lab')
   if(t.id==='traitName'){traitName=t.value;pools();return}
@@ -513,6 +566,7 @@ async function change(t) {
   else if(t.id==='playerMinimum')config.playerMinimum=+t.value
   else if(t.id==='starter'){config.rosters??={};config.rosters[poolSeat]??={};config.rosters[poolSeat][poolRole]=t.value}
   else if(t.id==='minimum')config.minimum=+t.value
+  else if(t.id==='opponentMinimum'){if(+t.value)config.opponentMinimum=+t.value;else delete config.opponentMinimum}
   else if(t.id==='roleRule')config.roleRule=t.checked
   else if(t.id==='patch'){config.patchOnly=t.selectedIndex===1;delete config.rosters}
   else if(t.dataset.champ){
@@ -612,7 +666,7 @@ async function roomAction(key,value){
       break
     }
     case 'save':{
-      const content=practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,match:match()})
+      const content=practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))
       a.download='metis-practice.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
     }
@@ -637,7 +691,7 @@ async function roomChange(t){
         !file.seatHistory.every(s=>['blue','red'].includes(s.side)&&M.teams.concat('Cloud9').includes(s.first))||
         ![15,30,45,60,75,90].includes(file.budget)||!['side','river','balance'].includes(file.drillPriority))
       throw Error('Expected a MĒTIS series file.')
-    const cfg=Object.fromEntries(Object.entries(file.settings).filter(([k])=>['id','games','first','side','minimum','opponent','before','traits','playerMinimum','rosters','roleRule','edits','patchOnly','rejoin','sequential'].includes(k)))
+    const cfg=Object.fromEntries(Object.entries(file.settings).filter(([k])=>['id','games','first','side','minimum','opponent','before','traits','opponentMinimum','playerMinimum','rosters','roleRule','edits','patchOnly','rejoin','sequential'].includes(k)))
     await update(cfg,'series')
     customRoster=file.roster;budget=file.budget;drillPriority=file.drillPriority;seatHistory=file.seatHistory
     render();notify('Draft and role pools restored.');return

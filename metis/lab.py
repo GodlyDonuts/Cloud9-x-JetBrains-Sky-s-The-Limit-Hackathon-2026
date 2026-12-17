@@ -39,6 +39,9 @@ def context(config):
     first = config.get("first", "Cloud9")
     if first not in {"Cloud9",opponent}:
         raise ValueError("Select a valid first team.")
+    opposition = config.get("opponentMinimum",minimum)
+    if type(opposition) is not int or not 1 <= opposition <= 5:
+        raise ValueError("Use a threshold of one to five opposing picks.")
     coverage = config.get("playerMinimum",1)
     if type(coverage) is not int or coverage not in (0,1,2,3):
         raise ValueError("Select the lane catalog or a supported player threshold.")
@@ -53,9 +56,10 @@ def context(config):
         scouts[seat] = enrich(scout(team, past), config.get("rosters",{}).get(seat))
         opened = picks(games[-1][:16], "F" if team==first else "S")
         edits = config.get("edits", {}).get(seat)
-        pools[seat] = pool(scouts[seat],opened,minimum,edits)
+        depth=opposition if seat=="S" else minimum
+        pools[seat] = pool(scouts[seat],opened,depth,edits)
         if coverage:
-            pools[seat] = played_pool(scouts[seat],opened,minimum,coverage,edits)
+            pools[seat] = played_pool(scouts[seat],opened,depth,coverage,edits)
         elif config.get("roleRule"):
             for role in ROLES:
                 changes = config.get("edits", {}).get(seat, {}).get(role, {})
@@ -69,7 +73,7 @@ def context(config):
         tags[name] = values
     if config.get("side",case["side"]) not in ("blue","red"):
         raise ValueError("Choose blue or red side.")
-    return dict(games=games, first=first, playerMinimum=coverage, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
+    return dict(games=games, first=first, playerMinimum=coverage, opponentMinimum=opposition, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
                 historical=first=="Cloud9" and games == snapshot(index) and opponent == case["second"] and config.get("side", case["side"])==case["side"], before=before,
                 patch=case["patch"], side=config.get("side",case["side"]), minimum=minimum, id=index)
 

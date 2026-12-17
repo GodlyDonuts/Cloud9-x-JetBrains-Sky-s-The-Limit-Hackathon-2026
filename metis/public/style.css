@@ -384,3 +384,28 @@ button.statline svg{color:var(--muted)}
  .trialFields label{margin:0 0 8px}
  .trial{font-size:11px}.trial button.plain{font-size:10px}
 }
+.banOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+.banOptions button{justify-content:space-between;gap:5px;text-align:left}
+.banOptions .picked{background:#213329;border-color:var(--accent);color:var(--accent)}
+.banOptions .failed{color:var(--side);opacity:.9;background:#241e1a;border-color:#5d4b3c}
+.banOptions button strong{font:14px var(--mono);flex-shrink:0}
+.cutChoice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-block:1px solid var(--line);padding:18px 0}
+.cutChoice span{font-size:12px;color:var(--muted)}
+.cutChoice strong{font:27px var(--display)}
+.cutAll{display:grid;grid-template-columns:1fr 2fr .25fr .25fr;font-size:13px;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.cutAll b:last-child{color:var(--accent)}
+.blockers details{margin:0}
+.blockers summary{color:var(--ink)}
+.blockers summary span{float:right;color:var(--side);font:13px var(--mono)}
+.blockers summary s{text-decoration-thickness:1.5px;color:var(--side)}
+.cutDependency{border-left:2px solid var(--side);padding:14px 18px;background:#24231f;margin:20px 0}
+.cutDependency p{margin:6px 0}
+.cutTabs button{font-size:13px}
+.dialogbody .cutContext{font-size:13px}
+@media(max-width:720px){
+ .banOptions{grid-template-columns:1fr}
+ .cutChoice span{width:100%}
+ .cutChoice{gap:4px}
+ .cutTabs button{padding:6px 7px;font-size:12px}
+ .cutAll{font-size:12px}
+}
