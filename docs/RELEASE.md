@@ -55,3 +55,15 @@ cmp "$WORK/replay.json" metis/open/releases.json
 ```
 
 The replay digest is `2553b5b0440e31aec49f16cb0b5ea44f2a15615c69cdc31e720c618d38e55305`. An optional refit uses NumPy and SciPy with `python3 -m tools.release_study "$METIS_RELEASE_SNAPSHOTS" "$WORK/model.json" --fit`. Our local refit reproduced the frozen weights. Other numerical environments may vary. The scorer requires the original bytes.
+
+## Recompute a call offline
+
+The optional `tools/release_inputs.py` check replays the complete forecast commitment first. It then exports, by reference and seat, the 52 integer historical counts and 11 indicators or counts for each candidate. Each single projection omits that game's later bans, picks, role assignments, scores and results. Each later board has its own past. Reading the entire archive or opening a later game of the series can give away an earlier result.
+
+```sh
+python3 -m tools.release_inputs "$METIS_RELEASE_SNAPSHOTS" "$WORK/inputs.json"
+cmp "$WORK/inputs.json" metis/open/release-inputs.json
+python3 -m unittest discover -s tests -p 'test_returns.py'
+```
+
+The local server recomputes the two highlighted rankings using the saved features. The optional memory test keeps the full model's fitted coefficients and candidate set fixed. It subtracts that champion's contributions from **all** prior ban features within the current series, leaving historical pick and ban counts unchanged. It does not undo an actual ban or move another pick. Masking them all differs from training a model without them. In the KC example, mask Vi alone and Skarner rises to first. Mask both and Ashe returns to first. This sensitivity exercise was added **after** scoring. No new forecast is counted.

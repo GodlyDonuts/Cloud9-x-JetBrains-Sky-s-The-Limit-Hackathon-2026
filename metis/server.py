@@ -37,6 +37,10 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/returns":
+        from .returns import api as replay
+
+        return replay(config)
     if route == "/api/wave":
         from .wave import api as wave
 

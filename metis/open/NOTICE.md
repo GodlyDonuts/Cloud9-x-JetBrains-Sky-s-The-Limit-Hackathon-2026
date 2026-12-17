@@ -102,3 +102,7 @@ reconstructed draft prefixes for DCGI and Worlds, filtered invalid series,
 ranked champions, joined the opening picks and summarized comparisons by
 event, seat and historical champion. See the [study and reproduction
 instructions](../../docs/RELEASE.md). These data contain no GRID material.
+
+`release-inputs.json` contains historical count vectors and earlier-ban
+indicators from the same adaptation of ChainCC 2026 data under CC BY 4.0.
+See `tools/release_inputs.py` and [the projection](../../docs/RELEASE.md#recompute-a-call-offline).
