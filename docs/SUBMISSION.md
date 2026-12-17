@@ -6,7 +6,7 @@ This is a private development build. Nothing has been submitted or published. Th
 
 - [Official schedule](https://cloud9.devpost.com/details/dates) checked December 17, 2026. The entry closes **January 12, 2027 at 2 p.m. Eastern**. Free, unrestricted testing must continue through the end of judging, listed as **February 3 at 6 p.m. Eastern**. Recheck at release.
 - [Category 2 brief](https://cloud9.devpost.com/details/submission-specifics). The product must support useful Cloud9 League of Legends draft preparation. GRID is optional. This build uses historical public records and a separately testable local adapter.
-- [Rules ``4 and 6](https://cloud9.devpost.com/rules). Reasonable use of qualifying JetBrains technology is a first-stage requirement and affects technological implementation. The second stage gives equal weight to implementation, design, potential impact, idea and presentation. Judges may rely solely on the submitted materials. [Competition review](LANDSCAPE.md)
+- [Rules, sections 4 and 6](https://cloud9.devpost.com/rules). Reasonable use of qualifying JetBrains technology is a first-stage requirement and affects technological implementation. The second stage gives equal weight to implementation, design, potential impact, idea and presentation. Judges may rely solely on the submitted materials. [Competition review](LANDSCAPE.md)
 
 ## Internal candidate
 

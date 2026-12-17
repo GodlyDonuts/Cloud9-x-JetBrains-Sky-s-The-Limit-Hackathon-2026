@@ -1,6 +1,6 @@
 # Two Yeons. One mid wave.
 
-The [script](../tools/demo.json) drives a private, English-language, 1080p recording of the running application. The December 17 cut lasts **2:54.20**, including pauses and the final decision. Captions are burned in. A matching SRT is provided. The voice is synthetic. No gameplay footage, music, player audio or third-party video appears. The map shots are our illustrations of separate observations.
+The [script](../tools/demo.json) drives a private, English-language, 1080p recording of the running application. The December 17 cut lasts **2:54.48**, including pauses and the final decision. The caption band labels observer reconstructions, modeled branches and proposed training. Captions are burned in. A matching SRT is provided. The voice is synthetic. No gameplay footage, music, player audio or third-party video appears. The map shots are our illustrations of separate observations.
 
 ## Watch or operate it
 
@@ -15,8 +15,9 @@ Launch with `python3 run.py` and keep that process open. All clicks below are lo
 | 1:29 | **Can their top force a fight?** Toggle Ambessa and then Jax. | Granting Ambessa the engage leaves exactly one finish. Granting Jax the engage destroys it. |
 | 1:44 | Turn Jax off. Take Ambessa with Xin. **See the actual river setup**. | The new line is hypothetical. Liquid actually played Naafiri. No earlier Cloud9 game in the sample had both proposed closers. |
 | 2:00 | **Test the peel call**. Choose **Jungle**, then **Xin challenges Wukong**. | Both jobs change with the entrance. One lost knockback can make even a perfectly informed call fail. |
-| 2:22 | **Split the angles** → **Rehearse this call**. | Hide the entrance from players. Alternate the wave assignment, log the correct call and both exits. There are no pre-filled reps. |
-| 2:38 | **Check all 43 openings**, then close. | Fifteen have both lineups in the baseline. We picked the only timing reversal after seeing it. Tomorrow's decision is whether to spend 30 minutes testing that dependency. |
+| 2:22 | **Split the angles** → **Rehearse this call**. | Announce one entrance. Change who clears. Get the last player to a safe post before contact. |
+| 2:30 | **Run a blind test**. | Keep TF on clear. Conceal each fresh draw from players. Test whether Destiny helps them distinguish a real attack from a clone. There are no pre-filled reps. |
+| 2:38 | **Check all 43 openings**, close, then **Wave pair**. | Fifteen have both lineups in the baseline. We picked the only timing reversal after seeing it. Tomorrow's decision is whether to spend 30 minutes testing that dependency. |
 
 The [draft search](WAVE.md) and [film log](CONTACT.md) document the claims and their limits. At a live demo let the judge play Liquid. If they choose Annie first, ask them to break the repair instead. If they think Jax can force the fight, accept the failure and show the exact counterpick. A loss in the model is a useful coaching decision.
 

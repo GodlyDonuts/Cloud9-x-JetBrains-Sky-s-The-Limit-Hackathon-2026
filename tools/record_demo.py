@@ -32,7 +32,7 @@ PLATE = """<!doctype html><meta charset="utf-8" lang="en"><style>
 body{margin:0;background:#091823;color:#fbf5e7;width:1920px;display:flex;align-items:center;
   height:120px;padding:0 120px;gap:62px;border-top:solid 1px #384148}
 div{width:270px;flex:none;border-right:1px solid #655943}
-small{display:block;font:17px Plex;letter-spacing:3px;color:#ebca90;margin-bottom:7px}
+small{display:block;font:18px Plex;letter-spacing:1.7px;white-space:nowrap;color:#ebca90;margin-bottom:7px}
 strong{display:block;font:italic 39px/1.06 Bodoni;letter-spacing:-1.2px}
 p{font:510 33px/1.2 Hanken;margin:0;letter-spacing:.1px;text-wrap:balance}
 </style><div><small></small><strong></strong></div><p></p>"""
@@ -65,17 +65,17 @@ def clock(frame):
 
 def timed_cues(folder, tracks):
     cues = json.loads((ROOT / "tools" / "demo.json").read_text())
-    chapters = sum("chapter" in c for c in cues)
-    chapter = frame = 0
+    frame = 0
     srt = []
     with wave.open(str(folder / "voice.wav"), "wb") as stream:
         stream.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         for i, cue in enumerate(cues, 1):
             if "chapter" in cue:
                 title = cue["chapter"]
-                chapter += 1
+            if "label" in cue:
+                provenance = cue["label"]
             cue["title"] = title
-            cue["number"] = f"{chapter:02}   /   {chapters:02}"
+            cue["provenance"] = provenance
             src = tracks / f"{i:02}.wav"
             pcm = run(
                 "ffmpeg",
@@ -102,7 +102,9 @@ def timed_cues(folder, tracks):
                 "",
             ]
             stream.writeframes(
-                bytes(lead * 2 * RATE // FPS) + pcm + bytes((count + tail) * 2 * RATE // FPS - len(pcm))
+                bytes(lead * 2 * RATE // FPS)
+                + pcm
+                + bytes((count + tail) * 2 * RATE // FPS - len(pcm))
             )
             frame += cue["length"]
     (folder / "titles.srt").write_text("\n".join(srt))
@@ -119,15 +121,16 @@ def render_titles(browser, folder, url, cues):
     for index, cue in enumerate(cues):
         size = page.evaluate(
             """async c=>{
-           for(const [tag,k] of [['small','number'],['strong','title'],['p','caption']])
+           for(const [tag,k] of [['small','provenance'],['strong','title'],['p','caption']])
              document.querySelector(tag).textContent=c[k]
            document.body.offsetHeight
            await document.fonts.ready
            return ['p','strong'].map(k=>document.querySelector(k).offsetHeight)
+             .concat(document.querySelector('small').scrollWidth)
         }""",
             cue,
         )
-        if size[0] > 90 or size[1] > 58:
+        if size[0] > 90 or size[1] > 58 or size[2] > 270:
             raise ValueError(f"Title overflow {size} at {cue['caption']}")
         page.screenshot(path=folder / f"title{index}.png")
     page.close()
@@ -245,6 +248,8 @@ def film(browser, folder, url, cues, check):
                     if command == "ToggleTop:1" and len(actions) == 1
                     else "One finish holds"
                 )
+            if command == "LogProbe":
+                expect(page.locator(".rdSpread")).to_contain_text("The false flank.")
             if command == "Bind":
                 expect(page.locator(".wvProtocol")).to_contain_text("Staff only")
             page.wait_for_timeout(200)
