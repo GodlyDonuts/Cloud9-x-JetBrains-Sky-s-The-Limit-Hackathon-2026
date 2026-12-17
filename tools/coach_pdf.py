@@ -1,6 +1,7 @@
 """Render the app's print mode from a disposable local server. Playwright is optional."""
 
 import argparse
+import re
 from contextlib import contextmanager
 from pathlib import Path
 import sys
@@ -39,7 +40,21 @@ def render(path, scenario, budget):
             field = "" if not v else f'[data-val="{v}"]'
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
-        if scenario == "defense":
+        if scenario == "repair":
+            if budget and budget > 60:
+                raise ValueError("The repaired playbook contains four 15-minute drills.")
+            click("book")
+            click("bkAttack")
+            click("bkSwap")
+            click("bkDrill")
+            click("bkSend")
+            expect(page.locator("#runTest h3")).to_have_text("Pantheon + Renekton")
+        elif scenario == "evidence":
+            click("rpGo", "0")
+            click("rpRoute", "1")
+            click("rpPractice")
+            expect(page.locator("main")).to_contain_text("Who covers bottom?")
+        elif scenario == "defense":
             click("cases")
             click("caseSeat", "S")
             click("case", "150")
@@ -55,11 +70,22 @@ def render(path, scenario, budget):
                 click("abilityRehearse")
             else:
                 click("rehearseCut")
-        page.select_option("#budget", str(budget))
-        page.emulate_media(media="print")
-        expect(page.locator("#coachSheet")).to_be_visible()
-        page.evaluate("document.fonts.ready")
-        page.pdf(path=str(path), format="A4", print_background=True, prefer_css_page_size=True)
+        numbers = [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
+        for number in numbers:
+            destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
+            page.emulate_media(media="screen")
+            page.select_option("#budget", str(number))
+            page.emulate_media(media="print")
+            expect(page.locator("#coachSheet")).to_be_visible()
+            page.evaluate("document.fonts.ready")
+            pdf = page.pdf(
+                path=str(destination), format="A4", print_background=True, prefer_css_page_size=True
+            )
+            # Chromium PDF page entries are distinct from /Pages and /PageLabels.
+            pages = len(re.findall(rb"/Type\s*/Page\b", pdf))
+            print(f"{destination} · {pages} page(s)", flush=True)
+            if pages != 1:
+                errors.append(f"{scenario} at {number} minutes spans {pages} pages")
         browser.close()
         if errors:
             raise AssertionError(errors)
@@ -68,7 +94,15 @@ def render(path, scenario, budget):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("path", type=Path)
-    cli.add_argument("--scenario", choices=["fork", "ability", "ban", "defense"], default="ability")
-    cli.add_argument("--minutes", type=int, choices=range(15, 91, 15), default=60)
+    cli.add_argument(
+        "--scenario",
+        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "all"],
+        default="repair",
+    )
+    cli.add_argument("--minutes", type=int, choices=range(15, 91, 15), default=45)
     opts = cli.parse_args()
-    render(opts.path, opts.scenario, opts.minutes)
+    if opts.scenario == "all":
+        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence"):
+            render(opts.path / "sheet.pdf", scenario, None)
+    else:
+        render(opts.path, opts.scenario, opts.minutes)

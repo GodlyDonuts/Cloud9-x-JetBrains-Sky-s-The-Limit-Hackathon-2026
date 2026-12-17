@@ -38,7 +38,7 @@ export function exercise(ctx,d,e){
     fail:side?`Concede if ${threats} can reach the four before ${p.mover||'the rotator'} arrives or ${p.solo} has no exit.`:
     'Stop if the choke is lost or both engage tools are spent before the opponent’s first reset.',
     reason:`${first?`${e.score}/5 against ${last}. ${missed} `:''}${p.seen.length} earlier Cloud9 games with this pair.${starts}`,
-    witness:e,
+    witness:e,missing:short,
   }
 }
 
@@ -49,7 +49,7 @@ export function planFor(ctx,d,limit){
   const selected=row.exercises.map(e=>exercise(ctx,d,e)).sort((a,b)=>Number(b.witness.staff)-Number(a.witness.staff))
   const x=row.example
   const restored=x?.restore.map(id=>pair(d.menu.find(p=>p.id===id)))
-  const gap=x?`Ban ${x.bans.join(' / ')}. After ${x.fourth} fourth, no scheduled pair holds. Restore ${restored.join(' or ')}.`:
+  const gap=x?`Bans in order · ${x.bans.join(' / ')}. After ${x.fourth} fourth, no scheduled pair holds. Restore ${restored.join(' or ')}.`:
     row.states===table.states?'Every modeled ban state has an answer.':'The full set can also fail. Revisit the bans.'
   return {selected,minutes:row.slots*15,states:row.states,total:table.states,
     title:floorName(d),scope:scope(d).details,row,gap}
@@ -101,7 +101,7 @@ export function bookPractice(ctx,d,minutes){
   const decision=`<div class="pageDecision"><div><small>Second bans / ${plan.title}</small>
      <h3>${number(plan.states)} / ${number(plan.total)} states</h3>
      <p>${d.practice.ban?'Protect the '+d.practice.ban+' ban.':'Keep the rehearsed picks open.'} Target ${d.target} of five checks. ${team.theirPairs} opposing pairs.</p>
-     </div><div><small>${plan.row.example?'Open reply':'If time is cut'}</small><p>${plan.row.example?plan.gap:short.gap||'No drill fits. Review the assignment.'}</p></div></div>`
+     </div><div><small>${plan.row.example?'Uncovered reply':'If time is cut'}</small><p>${plan.row.example?plan.gap:short.gap||'No drill fits. Review the assignment.'}</p></div></div>`
   return runSheet(active,plan,short)+sheet(active,plan,short,decision)
 }
 

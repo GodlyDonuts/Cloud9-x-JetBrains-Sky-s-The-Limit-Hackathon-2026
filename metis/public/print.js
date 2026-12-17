@@ -33,21 +33,37 @@ function finding(ctx){
     <p>${simple?'A single tactic can cover the displayed replies. Check its substitutes before booking two scrims.':'Neither single tactic covers every reply point by point.'}</p></div></div>
     ${R.plans.map((p,i)=>`<div class="sheetFive"><em>${i?'B':'A'}</em>${marks(ctx,p.mapping)}</div>`).join('')}`
 }
+function drillRow(ctx,drill,start){
+  const stop=start+drill.cost
+  const note=staffRecord(ctx,drill),e=drill.witness
+  const time=n=>String(n).padStart(2,'0')
+  const layout=e?.fourth?`<p class="sheetBans">S13 / C14 / S15 / C16　 ${e.bans.join(' / ')}</p>
+    <p><b>${e.fourth} → ${drill.name} → ${e.last}</b>　${e.score}/5</p>
+    <p class="sheetRoles">C9　${ctx.M.roles.map(role=>drill.lineup[role]).join('　/　')}</p>
+    <p>${drill.test}</p>`:`<p><b>${drill.setup}</b> ${drill.test}</p>`
+  return `<section class="sheetDrill">
+    <div><small>${time(start)}-${time(stop)} min${drill.mode?' / '+drill.mode:''}</small><h3>${drill.name}</h3>
+    ${note?`<small>Staff · ${note.status}</small>`:''}
+    ${drill.missing?`<p class="sheetMiss">Test ${drill.missing}.</p>`:''}</div>
+    <div>${layout}<p class="sheetFailure">${drill.fail}</p></div></section>`
+}
 export function sheet(ctx,plan,shorter,customDecision){
   const ours=ctx.D.first==='Cloud9'?[6,9,10]:[7,8,11],enemy=ctx.D.first==='Cloud9'?[7,8,11]:[6,9,10]
   const {D,budget,match}=ctx
   const trial=ctx.play?null:protocol(ctx)
   const notes=trial&&readReps(trial).length?verdict(trial):''
-  return `<article id="coachSheet" class="${plan.selected.length>=4?'compact':''}">
+  let counter=0
+  return `<article id="coachSheet" class="${(plan.selected.length>=4||!ctx.play&&plan.selected.length>=3)?'compact':''} ${ctx.play?'sheetBook':''}">
     <div class="sheetbrand"><span><img src="mark.svg" alt=""> MĒTIS</span><small>LoL / Practice brief</small><small>Staff review required</small></div>
     <div class="sheethead"><div><small>Game ${D.games.length}　 /　 ${D.side} side　 /　 Patch ${D.patch}　 /　 ${D.locked.length} Fearless locks</small>
-    <h2>Cloud9 <em>vs</em> ${D.scouts.S.team}</h2></div><div><b>${plan.minutes}</b><small> of ${budget} min</small></div></div>
+    <h2>Cloud9 <em>vs</em> ${D.scouts.S.team}</h2></div><div><b>${plan.minutes}</b><small> ${plan.minutes!==budget?'of '+budget+' ':''}min</small></div></div>
     <div class="sheetOpens"><span><small>C9</small> ${ours.map(i=>match[i]).join(' / ')}</span>
       <span><small>Opponent</small> ${enemy.map(i=>match[i]).join(' / ')}</span></div>
     ${customDecision||finding(ctx)}
-    <div class="sheetkey"><small>Test on the map</small><small>Reject on the stated failure</small></div>
-    ${plan.selected.map((d,i)=>`<section class="sheetDrill"><div><small>0${i+1} / ${d.cost} min</small><h3>${d.name}</h3>${staffRecord(ctx,d)?`<small>Staff · ${staffRecord(ctx,d).status}</small>`:''}</div>
-    <div><p><b>${d.setup}</b> ${d.test}</p><p class="sheetFailure">${d.fail}</p></div></section>`).join('')}
+    ${ctx.play?`<p class="sheetRepeat"><b>Dragon -45s</b>　Repeat each drill twice. Match side, wave, cooldowns and vision. Log first contact.</p>`:''}
+    <div class="sheetkey"><small>Elapsed time</small><small>${ctx.play?'C9 in lane order　 /　 Top · Jungle · Mid · Bot · Support':'Test on the map　 /　 Reject on the stated failure'}</small></div>
+    ${plan.selected.map(d=>{const html=drillRow(ctx,d,counter);counter+=d.cost;return html}).join('')}
+    ${(plan.selected.length===1||ctx.play&&plan.selected.length===2)?`<div class="sheetNotes"><small>Staff observations　 /　 First contact, missed job and next call</small><div></div><div></div></div>`:''}
     <div class="sheetend">
     <div class="sheetNote"><small>Lose 15 min</small><p>${shorter.selected.map(d=>d.name).join(' / ')||'No complete drill fits. Review offline.'}</p></div>
     ${notes?`<p>Coach timings / ${notes}</p>`:''}

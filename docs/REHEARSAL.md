@@ -40,3 +40,12 @@ python3 tools/browser_test.py
 The browser check requires Playwright and Chromium. It compares the interactive priority allocator with an independent Python enumerator across 264 cases, switches between 30, 45 and 60 minutes in the repaired book, checks the text export and print view, and returns from a budget-gap replay. The book tests independently remove each scheduled pair, recompute the state and fourth-pick losses, and replay the legal example.
 
 [Solver](../metis/pressure.py) · [Practice UI](../metis/public/rehearsal.js) · [Second-ban handoff](../metis/public/book-rehearsal.js) · [Draft sources and adaptation licenses](../metis/open/NOTICE.md)
+
+### Print test
+
+```sh
+python3 tools/coach_pdf.py output/pdf/metis-coach-sheet.pdf
+python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
+```
+
+The default is a 45-minute repaired-book sheet. The second command renders Chromium print mode for all 34 supported scenario and duration combinations. It fails if a reference schedule overflows a single A4 page. Very long custom names and staff settings may wrap differently, so check print preview before sharing. The code uses no outside service. Only the bundled public and synthetic cases enter the test.

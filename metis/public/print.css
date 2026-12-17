@@ -1,45 +1,45 @@
 #coachSheet{display:none}
-@page{size:A4;margin:14mm 15mm}
+@page{size:A4;margin:12mm 14mm}
 @media print{
-  html:has(#coachSheet),body:has(#coachSheet){background:white;color:#172323;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html:has(#coachSheet),body:has(#coachSheet){background:white;color:#142332;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body:has(#coachSheet)>*:not(main),main:has(#coachSheet)>*:not(#coachSheet){display:none!important}
   main:has(#coachSheet){width:100%;max-width:none;margin:0}
-  #coachSheet{display:flex;flex-direction:column;min-height:267mm;color:#172323;background:white;font:10pt/1.45 Geist,sans-serif}
-  #coachSheet small{font:7pt/1.4 Plex,monospace;letter-spacing:.08em;text-transform:uppercase;color:#3d5851}
-  #coachSheet p,#coachSheet a{color:#324543;font-size:9.2pt;line-height:1.45;margin:0}
-  #coachSheet b{color:#132925;font-weight:600}
-  #coachSheet h2,#coachSheet h3{font-family:Instrument,Georgia,serif;color:#142321;letter-spacing:0;font-weight:400}
-  #coachSheet h2{font-size:37pt;margin:1.5mm 0 0}
-  #coachSheet h2 em{color:#5a766f;font-size:.74em}
-  #coachSheet h3{line-height:1.06;font-size:18.5pt;margin:1.2mm 0}
+  #coachSheet{display:flex;flex-direction:column;min-height:270mm;color:#142332;background:white;font:10pt/1.45 Hanken,sans-serif}
+  #coachSheet small{font:7pt/1.4 Plex,monospace;letter-spacing:.08em;text-transform:uppercase;color:#61492f}
+  #coachSheet p,#coachSheet a{color:#24303e;font-size:9.6pt;line-height:1.4;margin:0}
+  #coachSheet b{color:#112030;font-weight:600}
+  #coachSheet h2,#coachSheet h3{font-family:Atlas,Georgia,serif;color:#102030;letter-spacing:-.04em;font-weight:400}
+  #coachSheet h2{font-size:31pt;margin:1.5mm 0 0}
+  #coachSheet h2 em{color:#8c4e20;font-size:.74em}
+  #coachSheet h3{line-height:1.06;font-size:16pt;margin:1.2mm 0}
   .sheetbrand,.sheethead,.sheetOpens,.sheetkey,.sheetSign,.sheetNote{display:flex;align-items:center;justify-content:space-between;gap:3mm}
-  .sheetbrand{border-bottom:1.5pt solid #18332c;padding-bottom:3.5mm}
-  .sheetbrand span{display:flex;align-items:center;gap:2mm;font-weight:700;letter-spacing:.16em;font-size:12pt}
+  .sheetbrand{border-bottom:1.5pt solid #162435;padding-bottom:3.5mm}
+  .sheetbrand span{display:flex;align-items:center;gap:2mm;font:500 14pt/1 Atlas,serif;letter-spacing:.14em}
   .sheetbrand img{width:8.5mm;filter:brightness(.27)}
   .sheethead{padding:7mm 0 5mm;align-items:end}
-  .sheethead b{font:30pt/1 Instrument,serif!important}
-  .sheetOpens{border-block:.5pt solid #abbcb6;padding:3mm 0;font-size:9pt}
+  .sheethead b{font:30pt/1 Atlas,serif!important}
+  .sheetOpens{border-block:.5pt solid #bab2a3;padding:3mm 0;font-size:9pt}
   .sheetOpens small{margin-right:1.5mm}
   .pageDecision{display:grid;grid-template-columns:1.2fr 1fr;gap:7mm;margin:5mm 0;break-inside:avoid}
-  .pageDecision>div+div{border-left:.65pt solid #b2c5be;padding-left:5mm}
+  .pageDecision>div+div{border-left:.65pt solid #cabfa9;padding-left:5mm}
   .pageDecision p{margin-top:1.4mm!important}
-  .sheetFive{display:flex;align-items:center;padding:3mm 2mm;background:#eef3f0;border-top:.6pt solid #95afa7;gap:2.2mm;break-inside:avoid}
+  .sheetFive{display:flex;align-items:center;padding:3mm 2mm;background:#f2eee3;border-top:.6pt solid #a99a84;gap:2.2mm;break-inside:avoid}
   .sheetFive div{flex:1;overflow-wrap:anywhere}
-  .sheetFive em{font:17pt Instrument,serif;color:#466b60}
+  .sheetFive em{font:17pt Atlas,serif;color:#79481c}
   .sheetFive small{font-size:6.2pt!important;display:block;letter-spacing:0!important}
   .sheetFive b{font-size:9pt}
-  .sheetkey{margin-top:7mm;border-bottom:1pt solid #253e38;padding-bottom:2mm}
-  .sheetDrill{display:grid;grid-template-columns:29% 1fr;gap:4mm;padding:4.4mm 0;border-bottom:.5pt solid #9cafa8;break-inside:avoid}
+  .sheetkey{margin-top:7mm;border-bottom:1pt solid #162332;padding-bottom:2mm}
+  .sheetDrill{display:grid;grid-template-columns:29% 1fr;gap:4mm;padding:4.4mm 0;border-bottom:.5pt solid #b1a693;break-inside:avoid}
   #coachSheet .sheetFailure{color:#853a21;margin-top:1mm}
   .sheetend{margin-top:auto;break-inside:avoid}
   .sheetNote{padding-block:4mm;justify-content:flex-start;gap:6mm}
   .sheetNote small{white-space:nowrap}
-  .sheetSign{padding:4mm 0;margin:3mm 0;border-block:.6pt solid #7c928a;font-size:9pt}
+  .sheetSign{padding:4mm 0;margin:3mm 0;border-block:.6pt solid #a5957a;font-size:9pt}
   .sheetSign span:first-child{font-weight:700;margin-right:6mm}
-  .sheetSign span:not(:first-child):not(:last-child):before{content:'';display:inline-block;border:.65pt solid #72827f;margin-right:2mm;width:2.6mm;height:2.6mm;vertical-align:middle}
+  .sheetSign span:not(:first-child):not(:last-child):before{content:'';display:inline-block;border:.65pt solid #80735e;margin-right:2mm;width:2.6mm;height:2.6mm;vertical-align:middle}
   #coachSheet .sheetend>p,#coachSheet .sheetend a{font-size:7.6pt;line-height:1.5}
   #coachSheet.compact .sheetDrill{padding:2.2mm 0}
-  #coachSheet.compact .sheetDrill h3{font-size:16pt}
+  #coachSheet.compact .sheetDrill h3{font-size:14.5pt}
   #coachSheet.compact .sheetDrill p{font-size:8.5pt}
   #coachSheet.compact .sheethead{padding-block:4mm}
   #coachSheet.compact .sheetkey{margin-top:4mm}
@@ -54,4 +54,30 @@
   #coachSheet.compact .sheetDrill p{line-height:1.35}
   #coachSheet.compact .sheetkey{margin-top:3mm}
   #coachSheet.compact .sheetFailure{margin-top:.6mm}
+}
+
+@media print{
+  #coachSheet h3{text-wrap:balance}
+  .sheetBook .sheetkey{margin-top:4mm}
+  #coachSheet .sheetRepeat{background:#f2eee3;padding:2.5mm 3mm;border-inline-start:2pt solid #90642e}
+  #coachSheet p.sheetBans{font:7.4pt/1.4 var(--mono);color:#675338;margin-bottom:.7mm}
+  #coachSheet p.sheetRoles{font-size:8.2pt;color:#49443e;margin:.6mm 0 1.1mm}
+  #coachSheet p.sheetMiss{font-size:8.7pt;line-height:1.35;color:#634e35;padding-right:1.5mm;margin-top:2.5mm}
+  #coachSheet.sheetBook .sheetDrill{padding-block:3.3mm}
+  #coachSheet.sheetBook .sheetDrill p{line-height:1.3}
+  #coachSheet.sheetBook.compact .sheetDrill{padding-block:2.25mm}
+  #coachSheet.sheetBook.compact .sheetDrill p{line-height:1.25}
+  #coachSheet.sheetBook.compact .sheetRepeat{font-size:8.75pt;padding:2mm}
+  #coachSheet.sheetBook.compact .sheetMiss{font-size:8pt;margin-top:1mm}
+}
+
+@media print{
+  #coachSheet .sheetNotes{margin-top:6mm;break-inside:avoid}
+  .sheetNotes div{height:9mm;border-bottom:.5pt solid #b9b4a9}
+  #coachSheet.sheetBook.compact .sheetDrill{padding-block:2.35mm}
+  #coachSheet.sheetBook.compact .sheetDrill p{font-size:8.8pt;line-height:1.28}
+  #coachSheet.sheetBook.compact p.sheetBans{font-size:7.25pt}
+  #coachSheet.sheetBook.compact p.sheetRoles{font-size:8.2pt}
+  #coachSheet.sheetBook.compact p.sheetMiss{font-size:8.5pt}
+  #coachSheet.sheetBook .sheetkey{margin-top:3mm}
 }
