@@ -1,3 +1,4 @@
+import {allocate,requiredDrill,recordText,runSheet} from './rehearsal.js'
 import {portrait} from './map.js'
 import {evidence} from './repertoire.js'
 import {defenseScout} from './defense.js'
@@ -198,43 +199,14 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D,assignment}
       test:'Hide the map plans. Have the drafter call the better-scoring pair for each reply within ten seconds. Verify each choice in Draft lab.',
       fail:'Fail on a denied pick, a missed call or a lower score.',reason:'A delayed choice has value only if the team can recognize the switch.'})
   }
-  return allocate(drills, weights, limit)
-}
-function allocate(drills, weights, limit){
-  let best={score:-1,minutes:0}
-  for(let mask=0;mask<2**drills.length;mask++){
-    const selected=drills.filter((_,i)=>mask&(1<<i))
-    if(limit>=15&&drills.some(d=>d.pinned&&!selected.includes(d)))continue
-    const minutes=selected.reduce((x,y)=>x+y.cost,0)
-    const score=[...new Set(selected.flatMap(d=>d.risks))].reduce((n,r)=>n+weights[r],0)
-    if(minutes<=limit&&(score>best.score||score===best.score&&minutes<best.minutes))best={score,minutes,selected}
-  }
-  return {...best,total:Object.values(weights).reduce((a,b)=>a+b,0),drills,weights}
+  return allocate(drills,weights,limit,requiredDrill())
 }
 function fixedSchedule(ctx,budget=ctx.budget){
   const drills=fixedDrills(ctx.fixedMemo,ctx.D.scouts.F)
   const weights={approval:6,execution:3}
   if(drills.some(d=>d.risks.includes('denial')))weights.denial=1
   if(drills.some(d=>d.risks.includes('sequence')))weights.sequence=4
-  return allocate(drills,weights,budget)
-}
-function fixedRoom(ctx){
-  const {button,D,fixedMemo,budget,choices}=ctx
-  const {row,current}=fixedMemo
-  const plan=fixedSchedule(ctx)
-  const fallback=fixedSchedule(ctx,budget-15)
-  return `<article class="study">
-    <div class="roomtop"><div>${title('Turn 16 · fixed finish · staff approval','One pair to rehearse.',`Ban ${row.ban}${current===row.ban?'':' instead of '+current}. Lock ${row.pair.join(' + ')} after their fourth pick. The model keeps ${row.value} checks across ${row.opposingPairs} opposing finishes. Other replies can get worse.`)}</div>
-    <label>Minutes<select id="budget">${choices([15,30,45,60,75,90],budget)}</select></label></div>
-    ${fixedMemo.spell?`<p><strong>Test ${fixedMemo.spell} · ${fixedMemo.credit} ${fixedMemo.available?'available':'unavailable'}</strong></p>`:''}
-    <p>${plan.minutes} of ${budget} minutes · ${D.minimum} prior team picks for Cloud9, ${D.opponentMinimum} for ${D.scouts.S.team}. ${D.playerMinimum?D.playerMinimum+' earlier game(s) per player in role.':'Catalog roles include unobserved assignments.'} Edits override the gates.</p>
-    <div class="drillstrip">${plan.selected.map(d=>`<span style="flex:${d.cost}">${d.cost} min</span>`).join('')}${budget>plan.minutes?`<span style="flex:${budget-plan.minutes}">Free</span>`:''}</div>
-    ${plan.selected.map((d,i)=>`<section class="drill"><div><div class="eyebrow">0${i+1} · ${d.cost} min</div><h3>${d.name}</h3><p>${d.reason}</p></div><div><p><strong>${d.setup}</strong></p><p>${d.test}</p><p class="failure">${d.fail}</p></div></section>`).join('')}
-    ${protocol(ctx)?`<div class="timingLink"><div><div class="eyebrow">Paired scrim · ${protocol(ctx).runner}</div><p>${verdict(protocol(ctx))}</p></div>${button('waves','Rotation notebook')}</div>`:''}
-    <div class="roomtop"><div><h3>If you lose 15 minutes</h3><p>${fallback.selected.map(d=>d.name).join(' · ')||'Review the assignment offline.'}</p></div><div class="row">${button('print','Print / PDF')}${button('save','Download brief','primary')}</div></div>
-    <p>The allocation checks all subsets and covers player approval (6 points), wave timing if applicable (4), execution (3) and denial if applicable (1). Estimates assume a practice reset between runs. Reopening the draft compares alternatives under the changed ban.</p>
-    <div class="row studyBack">${button('restoreCut','Restore original setup')}${button('clearMemo','Prepare the new fork instead')}</div>
-  </article>`
+  return allocate(drills,weights,budget,requiredDrill())
 }
 export function practiceText(ctx){
   const plan=ctx.fixedMemo?fixedSchedule(ctx):schedule(ctx)
@@ -255,7 +227,8 @@ export function practiceText(ctx){
        return name+' · '+p.mapping[role]
     }).join(' / ')),
     'First 16 turns — '+match.join(' / '),'Earlier locks — '+(D.locked.join(', ')||'none'),
-    ...plan.selected.map((d,i)=>[i+1+'. '+d.name+' · '+d.cost+' min',d.setup,d.test,d.fail,d.reason,...(d.source?[d.source]:[]),'Coach verdict ___________________'].join('\n')),
+    ...plan.selected.map((d,i)=>[i+1+'. '+d.name+(d.pinned?' [Evidence]':'')+' · '+d.cost+' min',d.setup,d.test,d.fail,d.reason,...(d.source?[d.source]:[]),recordText(ctx,d)].join('\n')),
+    ...(plan.request?[`Staff reservation — ${plan.selected.find(d=>d.risks[0]===plan.request).name} (${plan.base.score-plan.score} priority points given up).`]:[]),
     'Shorter block — '+( (ctx.fixedMemo?fixedSchedule(ctx,budget-15):schedule(ctx,budget-15)).selected.map(d=>d.name).join(', ')||'No drill fits.'),
     'Coach approval required. Tactical checks are assumptions, not win estimates.'].join('\n\n')
 }
@@ -265,25 +238,10 @@ export function coachSheet(ctx){
   return sheet(ctx,select(ctx),select(ctx,ctx.budget-15))
 }
 export function practiceRoom(ctx){
-  if(ctx.fixedMemo)return fixedRoom(ctx)
-  const {button,budget,choices,drillPriority,icon}=ctx
-  const plan=schedule(ctx)
+  const {button,budget}=ctx
+  const select=ctx.fixedMemo?fixedSchedule:schedule
+  const plan=select(ctx)
   if(!plan)return `<section class="empty">${title('Practice','Select an opening first.','Practice blocks require two supported routes at turn 17.')}
    ${ctx.match.length>=16?button('rewind','Revisit turn 17','primary'):button('series','Open Series room','primary')} ${button('restore','Restore replay')}</section>`
-  const shorter=schedule(ctx,budget-15)
-  return `<article class="study">
-    <div class="roomtop"><div>${title('Model · Coach approval required','One block left.',`Use ${plan.minutes} of ${budget} minutes. Cover ${plan.score} of ${plan.total} priority points. These are practice weights, not predicted improvement.`)}</div>
-    <div class="row"><label>Minutes<select id="budget">${choices([15,30,45,60,75,90],budget)}</select></label>
-    <label>Emphasis<select id="priority">${[['balance','Balanced'],['river','River ×3'],['side','Side ×3']].map(([k,v])=>`<option value="${k}" ${drillPriority===k?'selected':''}>${v}</option>`).join('')}</select></label></div></div>
-    ${ctx.assignment?`<div class="rpPinned"><p>15 minutes reserved for the lineup test from Evidence.</p>${button('rpClear','Release the slot','textlink')}</div>`:''}
-    <p>With two different pairs for one tactic, ${ctx.R.same.mode==='river'?'river collapse':'side pressure'} protects ${ctx.R.same.value}/5. The two routes protect ${ctx.R.floor}/5.</p>
-    <p>${ctx.R.certificate.some(c=>c.replacements.length)?'One tactic can match these replies. Check the substitute pairs before rehearsing both routes.':'Each tactic falls short on at least one individual reply. The worst case can still tie.'}</p>
-    ${ctx.R.certificate.map((c,i)=>c.replacements.length?`<p><strong>${ctx.routes[i]} only</strong> · ${c.replacements.map(p=>p.join(' + ')).join(' / ')}</p>`:'').join('')}
-    <div class="drillstrip">${plan.selected.map(d=>`<span style="flex:${d.cost}">${d.cost} min</span>`).join('')}${budget>plan.minutes?`<span style="flex:${budget-plan.minutes}">Free</span>`:''}</div>
-    ${plan.selected.map((d,i)=>`<section class="drill"><div><div class="eyebrow">0${i+1} · ${d.cost} min</div><h3>${d.name}</h3><p>${d.reason}</p></div><div><p><strong>${d.setup}</strong></p><p>${d.test}</p><p class="failure">${d.fail}</p></div></section>`).join('')}
-    ${protocol(ctx)?`<div class="timingLink"><div><div class="eyebrow">Paired scrim · ${protocol(ctx).runner}</div><p>${verdict(protocol(ctx))}</p></div>${button('waves','Rotation notebook '+icon('arrow',15))}</div>`:''}
-    <div class="roomtop"><div><h3>If you lose 15 minutes</h3><p>${shorter.selected.map(d=>d.name).join(' · ')||'No full drill fits. Review the legal draft offline.'}</p></div><div class="row">${button('print','Print / PDF')}${button('save','Download brief '+icon('arrow'),'primary')}</div></div>
-    <details><summary>How the block is selected</summary><p>Reserve the selected evidence drill first, if any. Test all ${2**plan.drills.length} subsets, maximize covered priority points and prefer shorter blocks on ties. Route priority is one plus the drop in worst-case checks when restricted to the other displayed finish, multiplied by the chosen emphasis. Add three for the selected live route, three for a flex review, two for timing (five if staggered), two for a ban-denial drill, two for a substitute review (four for the selected reply) and one for a blind call. Counts treat modeled replies equally. Scrim times are planning estimates.</p>
-    ${grid(['Drill','Minutes','Priority','In block'],plan.drills.map(d=>[d.name,d.cost,plan.weights[d.risks[0]],plan.selected.includes(d)?'Yes':'No']))}</details>
-    </article>`
+  return runSheet(ctx,plan,select(ctx,budget-15))
 }

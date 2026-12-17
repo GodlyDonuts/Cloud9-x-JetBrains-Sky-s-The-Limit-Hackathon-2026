@@ -1,0 +1,115 @@
+/* The open rehearsal book. Elapsed time stays on the left-hand leaf. */
+.runBook{border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);align-items:stretch}
+.runBook .eyebrow,.runFoot .eyebrow{color:var(--gold);font:11px/1.45 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.runAgenda,.runPaper{padding-block:clamp(25px,2.6vw,48px);display:flex;flex-direction:column;min-width:0}
+.runAgenda{padding-right:clamp(28px,3.8vw,68px)}
+.runAgenda h2{font:400 clamp(38px,4.2vw,76px)/1.14 var(--display);letter-spacing:-.05em;margin:9px 0 0;text-wrap:balance}
+.runAgenda h2 em{color:var(--gold)}
+.runAgenda p,.runFoot p,.runMethod p{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--muted)}
+.runControls,.runCount,.runScale,.runHead,.runPin,.runSign,.runFoot,.runOption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.runControls{align-items:end;margin-top:23px;flex-wrap:wrap}
+.runControls label{font:500 13px var(--ui);flex:0 1 25%;color:var(--muted);min-width:84px}
+.runControls label:has(#priority){flex:0 1 32%;min-width:113px}
+.runControls select{margin:5px 0 0;height:41px;font:500 16px var(--ui);padding:7px 12px;background-color:transparent;color:var(--ink);border-color:#435266}
+.runControls select option{background:var(--surface)}
+.runControls button{font-size:15px;min-height:40px;margin-left:auto;gap:5px}
+.runScale{gap:4px;margin-top:24px}
+.runScale i{display:block;height:5px;background-color:var(--tone,var(--gold));opacity:.68}
+.runScale i.active{opacity:1}
+.runScale i.spare{background-color:var(--line)}
+.runCount,.runHead,.runOption small{font:11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.062em;color:var(--muted)}
+.runCount{margin:8px 0 21px}
+.runStep.plain{border-bottom:1px solid var(--line);display:flex;text-align:left;justify-content:flex-start;width:100%;gap:5%;color:var(--muted);padding:16px 0}
+.runStep:first-child{border-top:1px solid var(--line)}
+.runStep[aria-pressed=true]{color:var(--ink)}
+.runStep svg{margin-left:auto;opacity:.35}
+.runStep[aria-pressed=true] svg,.runStep:hover svg{color:var(--tone,var(--gold));opacity:1}
+.runTime{display:flex;align-items:baseline;white-space:nowrap;font:500 17px var(--mono);color:var(--tone,var(--gold))}
+.runTime small{font-size:14px}
+.runName strong{display:block;font-size:clamp(17px,1.42vw,24px);font-weight:500;letter-spacing:-.014em}
+.runName small{display:block;font:11px/1.4 var(--mono);margin-top:5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.runCut{padding:24px 0}
+.runCut p{margin:5px 0 0}
+.runButtons{margin-top:auto;gap:22px}
+.runButtons button{min-height:44px;font-size:15px}
+.runButtons .primary{padding-inline:21px}
+.runPin{font-size:14px;margin-top:10px;color:var(--muted)}
+.runPin button{flex-shrink:0}
+.runPaper{--ink:#161f2a;--muted:#4a5260;--line:#c5bcab;--accent:#834610;color:var(--ink);background:#f0eadc;padding-inline:clamp(25px,3.3vw,66px);scroll-margin-top:12px}
+.runHead{color:#764717}
+.runPaper h3{margin:19px 0 26px;font-size:clamp(38px,3.9vw,68px);line-height:1.06;text-wrap:balance}
+.runFive{padding:0 0 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.runFive>div{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.runFive .portrait{width:clamp(38px,3.9vw,65px);height:auto;aspect-ratio:1;box-shadow:0 0 0 1px #f0eadc,0 0 0 2px #b6a68b}
+.runFive b,.runFive small{display:block;overflow-wrap:anywhere}
+.runFive b{font:600 clamp(14px,1.16vw,19px)/1.18 var(--ui)}
+.runFive small{font-size:13px;color:var(--muted);margin-top:2px}
+.runPaper dl{margin:0 0 14px;border-top:1px solid var(--line)}
+.runPaper dl>div{display:grid;grid-template-columns:16% 1fr;align-items:start;padding:15px 0;gap:1%;border-bottom:1px solid var(--line)}
+.runPaper dt{font:500 11px/1.45 var(--mono);padding-top:4px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.runPaper dd{margin:0;font-size:clamp(16px,1.28vw,21px);line-height:1.37;text-wrap:pretty}
+.runPaper dl>div:first-child dd{font-weight:600}
+.runPaper .runStop dt,.runStop dd{color:#8b3a1b}
+.runFloor{margin-top:auto}
+.runPaper p{margin:0;color:var(--muted);line-height:1.45;font-size:15px}
+.runSign{margin-top:22px}
+.runSign>span,.runSign p{font-size:15px;font-style:italic;overflow-wrap:anywhere;min-width:0}
+.runSign p strong{color:var(--ink);font-weight:650;margin-right:6px;font-style:normal}
+.runSign button.plain{padding:9px 12px;border-radius:2px;border:1px solid #a99c85;min-height:40px;flex-shrink:0;font-size:15px;font-weight:600}
+.runSign button.plain:hover{border-color:var(--accent)}
+.runFoot{padding:24px 0;gap:24px;border-bottom:1px solid var(--line)}
+.runFoot p{margin-top:4px}
+.runFoot button{flex-shrink:0;font-size:16px}
+.runMethod{padding:21px 0;border-bottom:1px solid var(--line);margin:0}
+.runMethod p{max-width:85ch}
+.runOption{border-top:1px solid var(--line);margin-top:22px;padding-top:22px;gap:22px}
+.runOption>div{max-width:68ch}
+.runOption button{flex-shrink:0}
+.runOption h3{font-size:29px;margin:7px 0 5px}
+.runOption p{margin:4px 0}
+.runDialog textarea{display:block;border:1px solid #586474;background:var(--ground);padding:10px 12px;color:var(--ink);font:16px/1.45 var(--ui);margin-top:6px;width:100%;resize:vertical}
+@media(max-width:1150px){
+ .runAgenda{padding-right:24px}
+ .runControls{gap:8px}
+ .runControls button{font-size:14px}
+ .runControls select{padding-inline:8px;font-size:15px}
+ .runPaper{padding-inline:26px}
+ .runPaper dd{font-size:16px}
+}
+@media(max-width:890px){
+ .runBook{grid-template-columns:minmax(0,1fr)}
+ .runAgenda{padding-right:0}
+ .runAgenda h2{font-size:clamp(35px,7vw,52px)}
+ .runControls{max-width:470px}
+ .runPaper h3{font-size:clamp(35px,7vw,48px)}
+ .runFive .portrait{width:43px}
+ .runButtons{margin:0}
+}
+@media(max-width:580px){
+ .runHead,.runCount{font-size:10px;letter-spacing:.02em;gap:5px}
+ .runControls{margin-top:12px}
+ .runControls label,.runControls label:has(#priority){flex:1}
+ .runPaper{padding-inline:17px}
+ .runPaper dl>div{display:block;padding:12px 0}
+ .runPaper dt{padding:0 0 5px}
+ .runFive{gap:7px}
+ .runFive>div{gap:7px}
+ .runFive small{font-size:11px}
+ .runFive b{font-size:12px}
+ .runFive .portrait{width:34px}
+ .runSign,.runFoot,.runOption{flex-direction:column;align-items:flex-start;gap:12px}
+ .runPin{flex-wrap:wrap}
+ .runScale{margin-top:18px}
+ .runName strong{line-height:1.18}
+ .runControls button{min-height:34px}
+ .runButtons button{font-size:14px}
+}
+@media(max-width:395px){
+ .runControls button{margin-left:0}
+ .runFive{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+ .runFive b{font-size:13px}
+ .runStep.plain{column-gap:12px}
+ .runButtons{gap:14px}
+ .runButtons .primary{padding-inline:11px}
+ .runHead span:last-child{text-align:right}
+}

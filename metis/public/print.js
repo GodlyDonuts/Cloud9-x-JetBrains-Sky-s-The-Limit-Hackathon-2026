@@ -1,3 +1,4 @@
+import {staffRecord} from './rehearsal.js'
 import {protocol, readReps, verdict} from './timing.js'
 const marks=(ctx,mapping)=>ctx.M.roles.map((role,i)=>{
   const s=ctx.D.scouts.F,c=mapping[role]
@@ -45,7 +46,7 @@ export function sheet(ctx,plan,shorter,customDecision){
       <span><small>Opponent</small> ${enemy.map(i=>match[i]).join(' / ')}</span></div>
     ${customDecision||finding(ctx)}
     <div class="sheetkey"><small>Test on the map</small><small>Reject on the stated failure</small></div>
-    ${plan.selected.map((d,i)=>`<section class="sheetDrill"><div><small>0${i+1} / ${d.cost} min</small><h3>${d.name}</h3></div>
+    ${plan.selected.map((d,i)=>`<section class="sheetDrill"><div><small>0${i+1} / ${d.cost} min</small><h3>${d.name}</h3>${staffRecord(ctx,d)?`<small>Staff · ${staffRecord(ctx,d).status}</small>`:''}</div>
     <div><p><b>${d.setup}</b> ${d.test}</p><p class="sheetFailure">${d.fail}</p></div></section>`).join('')}
     <div class="sheetend">
     <div class="sheetNote"><small>Lose 15 min</small><p>${shorter.selected.map(d=>d.name).join(' / ')||'No complete drill fits. Review offline.'}</p></div>

@@ -60,6 +60,7 @@ let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas,portrait} from './map.js'
+import {runAction,resetPlan} from './rehearsal.js'
 import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
 import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
@@ -129,7 +130,7 @@ async function update(config,go=null,keep=false,challenge=null){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset()
+    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset();resetPlan()
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -486,6 +487,7 @@ function downloadText(name,content){
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
+  if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
   if(key.startsWith('rp'))return comparison.action(key,value)
   if(key.startsWith('mt'))return movement.action(key,value)
   if(/^ex[A-Z]/.test(key))return bookDesk.exchange(key,value)
@@ -869,7 +871,7 @@ async function action(key,value) {
     case 'defenseCase':seatHistory=[];await update({id:+value,playerMinimum:defenseAudit.playerMinimum},'lab');break
     case 'case':if(!M.playoffs.some(g=>g.id===+value))watch=null;seatHistory=[];await update({id:+value},'lab');break
     case 'restore':seatHistory=[];await update({id:D.id},'lab');break
-    case 'reset':watch=null;seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
+    case 'reset':resetPlan(true);watch=null;seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
     case 'history':show('Draft sequence',`<p>First selection · ${D.first}. Cloud9 on ${D.side} side. F and S refer to draft order. Picks by either team are unavailable for the rest of this series. Bans reset after each game.</p>
       <h4>Series locks · ${D.locked.length}</h4><p>${D.locked.join(' · ')||'None yet'}</p>${historyTable(match())}${button('series','Open Series room','primary')}`);break
     case 'reveal':{
@@ -1076,7 +1078,7 @@ async function roomAction(key,value){
     }
     case 'print':await document.fonts.ready;window.print();break
     case 'save':{
-      const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,assignment:comparison.trial(),match:match()})
+      const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,C,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,assignment:comparison.trial(),match:match()})
       downloadText('metis-practice.txt',content);break
     }
     default:throw Error('Unknown action')

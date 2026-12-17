@@ -63,6 +63,8 @@ PUBLIC = {
     "order-view.css",
     "repertoire.js",
     "repertoire.css",
+    "rehearsal.js",
+    "rehearsal.css",
     "order-view.js",
     "movement.json",
     "clips.json",

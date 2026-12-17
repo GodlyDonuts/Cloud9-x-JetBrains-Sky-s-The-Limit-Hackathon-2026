@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import random
 import re
+from itertools import combinations
 import sys
 from pathlib import Path
 from threading import Thread
@@ -12,6 +14,51 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metis.server import Handler, ThreadingHTTPServer  # noqa: E402
+
+
+def check_allocations(page):
+    """Independent enumerator for shared risks, reserved tests and time cuts."""
+    rng = random.Random(1003)
+    rows = []
+    expected = []
+    for n in range(1, 9):
+        for case in range(6):
+            weights = {str(i): rng.randint(0, 5) for i in range(n + 2)}
+            drills = [
+                dict(
+                    risks=[str(i), str(n + i % 2)],
+                    cost=rng.choice([15, 30]),
+                    pinned=i == 0 and case % 2 == 0,
+                )
+                for i in range(n)
+            ]
+            if drills[0]["pinned"]:
+                drills[0]["cost"] = 15
+            span = 15 * case
+            sets = []
+            for size in range(n + 1):
+                for items in combinations(range(n), size):
+                    minutes = sum(drills[i]["cost"] for i in items)
+                    if minutes > span or span and drills[0]["pinned"] and 0 not in items:
+                        continue
+                    points = sum(weights[t] for t in {t for i in items for t in drills[i]["risks"]})
+                    sets.append((points, -minutes, -sum(2**i for i in items), list(items)))
+            for j in range(-1, n):
+                forced = [entry for entry in sets if j in entry[3]]
+                points, negative, _, indices = max(forced or sets)
+                rows.append([drills, weights, span, str(j) if j >= 0 else None])
+                expected.append([points, -negative, indices, j >= 0 and not forced])
+    actual = page.evaluate(
+        """async rows=>{
+      const {allocate}=await import('/rehearsal.js')
+      return rows.map(row=>{
+        const result=allocate(...row)
+        return [result.score,result.minutes,result.selected.map(x=>row[0].indexOf(x)),!!result.missed]
+      })
+    }""",
+        rows,
+    )
+    assert actual == expected, next((row, a, b) for row, a, b in zip(rows, actual, expected) if a != b)
 
 
 def exercise(page, origin, screenshots):
@@ -47,6 +94,7 @@ def exercise(page, origin, screenshots):
     dialog = page.locator("dialog")
     expect(main).to_contain_text("Team Liquid")
     expect(main).to_contain_text("Malphite + Wukong")
+    check_allocations(page)
     capture("opening")
     action("rpGo", 0).click()
     expect(main).to_contain_text("Under other names.")
@@ -89,8 +137,14 @@ def exercise(page, origin, screenshots):
     action("rpReset").click()
     action("rpPractice").click()
     expect(main).to_contain_text("Who covers bottom?")
+    action("runSwap").click()
+    action("runForce", "side").click()
+    expect(page.locator(".runRows")).to_contain_text("Hold four, push one")
     page.select_option("#budget", "15")
     expect(main).to_contain_text("Who covers bottom?")
+    expect(main).to_contain_text("Hold four, push one no longer fits.")
+    expect(page.locator(".runStep")).to_have_count(1)
+    action("runRelease").click()
     with page.expect_download() as report:
         action("save").click()
     draft = report.value.path().read_text()
@@ -98,6 +152,38 @@ def exercise(page, origin, screenshots):
     action("rpClear").click()
     expect(main).not_to_contain_text("Who covers bottom?")
     page.select_option("#budget", "60")
+    expect(page.locator(".runCount")).to_contain_text("8 / 15 priority points")
+    expect(page.locator(".runTime")).to_have_text(["00—30", "30—60"])
+    action("runPick", "side").click()
+    expect(page.locator("#runTest")).to_contain_text("K'Sante")
+    action("runJudge").click()
+    page.fill("#runNote", "Review the wave <bottom> & trade.")
+    action("runStamp", "Revise").click()
+    expect(page.locator(".runSign")).to_contain_text("Review the wave <bottom> & trade.")
+    expect(page.locator("bottom")).to_have_count(0)
+    page.emulate_media(media="print")
+    expect(page.locator("#coachSheet")).to_contain_text("Staff · Revise")
+    page.emulate_media(media="screen")
+    with page.expect_download() as brief:
+        action("save").click()
+    assert "Revise\nReview the wave <bottom> & trade." in brief.value.path().read_text()
+    action("runSwap").click()
+    expect(dialog).to_contain_text("Drop Hold four, push one. Also add Verify the substitute.")
+    capture("run-options")
+    action("runForce", "sequence").click()
+    expect(page.locator(".runRows")).to_contain_text("Verify the substitute")
+    expect(page.locator(".runRows")).not_to_contain_text("Hold four")
+    expect(page.locator("#runTest")).to_contain_text("Race the wave")
+    page.select_option("#budget", "30")
+    expect(page.locator(".runCount")).to_contain_text("30 / 30 min")
+    action("runRelease").click()
+    page.select_option("#budget", "60")
+    action("runPick", "side").click()
+    expect(page.locator(".runSign")).to_contain_text("Review the wave")
+    action("runJudge").click()
+    action("runForget").click()
+    expect(page.locator(".runSign")).to_contain_text("Staff decision pending")
+    capture("run-sheet")
     navigate("evidence")
     action("rpRules").click()
     action("rpAudit").click()
