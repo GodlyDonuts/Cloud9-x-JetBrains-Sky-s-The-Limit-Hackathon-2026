@@ -102,7 +102,12 @@ class ScoutingReplay(unittest.TestCase):
             "Twisted Fate",
             "Yorick",
         }
-        self.assertEqual(warnings | final_study, set(files))
+        from metis.lab import DEFAULT
+        from metis.wave import load
+
+        closing = set(load(DEFAULT, "sequential").names)
+        self.assertEqual(len(closing), 27)
+        self.assertEqual(warnings | final_study | closing, set(files))
         for path in files.values():
             self.assertTrue((gallery.parent / path).is_file())
 
