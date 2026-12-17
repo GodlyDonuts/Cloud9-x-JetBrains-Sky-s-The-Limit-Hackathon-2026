@@ -39,6 +39,14 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/switch":
+        from .switch import api as switches
+
+        return switches(config)
+    if route == "/api/whole":
+        from .whole_book import api as whole
+
+        return whole(config)
     if route == "/api/hinge":
         from .hinge import api as hinge
 
