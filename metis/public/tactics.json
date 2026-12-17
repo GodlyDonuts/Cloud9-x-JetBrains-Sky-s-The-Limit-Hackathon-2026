@@ -1,0 +1,211 @@
+{
+  "attribution": {
+    "accessed": "2026-12-17",
+    "changes": "MĒTIS paired team rows, filtered the cohort and computed aggregate first-dragon proxy metrics.",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "methodology": "https://chaincc.lol/about/methodology",
+    "name": "ChainCC. League of Legends esports match dataset.",
+    "url": "https://chaincc.lol/free/data"
+  },
+  "coverage": {
+    "fit": {
+      "LCK": {
+        "blue": 89,
+        "games": 227,
+        "red": 138,
+        "series": 96,
+        "ties": 40
+      },
+      "LEC": {
+        "blue": 61,
+        "games": 146,
+        "red": 85,
+        "series": 54,
+        "ties": 38
+      },
+      "LPL": {
+        "blue": 106,
+        "games": 268,
+        "red": 162,
+        "series": 96,
+        "ties": 56
+      }
+    },
+    "holdout": {
+      "LCK": {
+        "blue": 58,
+        "games": 152,
+        "red": 94,
+        "series": 52,
+        "ties": 28
+      },
+      "LEC": {
+        "blue": 46,
+        "games": 137,
+        "red": 91,
+        "series": 53,
+        "ties": 24
+      },
+      "LPL": {
+        "blue": 77,
+        "games": 223,
+        "red": 146,
+        "series": 85,
+        "ties": 37
+      }
+    },
+    "warmup": {
+      "LCK": {
+        "blue": 47,
+        "games": 122,
+        "red": 75,
+        "series": 39,
+        "ties": 24
+      },
+      "LEC": {
+        "blue": 37,
+        "games": 100,
+        "red": 63,
+        "series": 79,
+        "ties": 20
+      },
+      "LPL": {
+        "blue": 57,
+        "games": 180,
+        "red": 123,
+        "series": 66,
+        "ties": 39
+      }
+    }
+  },
+  "decision": "below_useful_margin",
+  "excluded": {
+    "invalidSeriesGameNumbers": 6
+  },
+  "grouping": "league, unordered opponent pair and adjacent calendar dates",
+  "hashes": {
+    "docs/TACTIC_PROTOCOL.md": "820ae1bd4e98b0a5525c193ebd344dcf644214e35bc0bf665e4815d7a9d70cb2",
+    "metis/catalog.py": "354fcb9ef27e96e67b6631155b1a957957e6f5ebafea5882daa7128f0faee549",
+    "metis/search.py": "6394a1c9f325c1be9e94a3781d3d458ff61f68ee155f73ba7dad2f06eaece5df",
+    "source": "8890fff677c1e7d657d137906bc156da407bb192059b770af4ddf168ff2f3823"
+  },
+  "label": "First dragon proxy",
+  "losses": {
+    "checksHistorySide": {
+      "brier": 0.2305388994669847,
+      "log": 0.653813677197944
+    },
+    "coin": {
+      "brier": 0.25,
+      "log": 0.6931471805599468
+    },
+    "historySide": {
+      "brier": 0.23057683752052863,
+      "log": 0.653893072574277
+    },
+    "side": {
+      "brier": 0.23067430456205018,
+      "log": 0.6541038245132191
+    }
+  },
+  "method": "chaincc-first-dragon-v1",
+  "observed": {
+    "agree": 203,
+    "disagree": 220,
+    "ties": 89
+  },
+  "primary": {
+    "coefficient": -0.0016436402978823317,
+    "gain": 7.939537633406776e-05,
+    "interval": [
+      -6.255400146706526e-05,
+      0.0002215827584027587
+    ],
+    "margin": 0.005
+  },
+  "sample": {
+    "fit": {
+      "blue": 256,
+      "games": 641,
+      "red": 385,
+      "series": 246,
+      "ties": 134
+    },
+    "holdout": {
+      "blue": 181,
+      "games": 512,
+      "red": 331,
+      "series": 190,
+      "ties": 89
+    },
+    "warmup": {
+      "blue": 141,
+      "games": 402,
+      "red": 261,
+      "series": 184,
+      "ties": 83
+    }
+  },
+  "sensitivities": {
+    "byLeague": {
+      "LCK": {
+        "blue": 58,
+        "gain": 0.0001739307165011429,
+        "games": 152,
+        "red": 94,
+        "series": 52,
+        "ties": 28
+      },
+      "LEC": {
+        "blue": 46,
+        "gain": 0.00020559150932868597,
+        "games": 137,
+        "red": 91,
+        "series": 53,
+        "ties": 24
+      },
+      "LPL": {
+        "blue": 77,
+        "gain": -6.256983409489241e-05,
+        "games": 223,
+        "red": 146,
+        "series": 85,
+        "ties": 37
+      }
+    },
+    "equalSeries": {
+      "gain": 7.808352639402543e-05,
+      "games": 512,
+      "series": 190
+    },
+    "nonTies": {
+      "gain": 9.645239045160206e-05,
+      "games": 423,
+      "series": 185
+    },
+    "oppositeSign": [
+      "LPL"
+    ],
+    "weekBlocks": {
+      "blocks": 25,
+      "interval": [
+        -6.609364580694086e-05,
+        0.00023848921839027666
+      ]
+    }
+  },
+  "status": "evaluated",
+  "unusableByPeriod": {
+    "holdout": {
+      "invalidFirstDragon": 10
+    }
+  },
+  "validationFields": {
+    "complete": null,
+    "dragons": "dragons",
+    "first": "firstdragon",
+    "number": "game_number",
+    "series": null
+  }
+}
