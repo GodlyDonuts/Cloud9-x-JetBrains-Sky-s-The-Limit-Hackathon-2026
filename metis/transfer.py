@@ -138,7 +138,8 @@ def _metadata(row):
 def _window(games):
     ordered = sorted(games, key=lambda game: game.number)
     first = ordered[0]
-    signature = lambda game: (game.tournament, game.patch, game.patch_number, frozenset((game.blue, game.red)))
+    def signature(game):
+        return game.tournament, game.patch, game.patch_number, frozenset((game.blue, game.red))
     if len(ordered) > 5 or any(
         game.number != index or signature(game) != signature(first)
         for index, game in enumerate(ordered, start=1)

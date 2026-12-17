@@ -7,13 +7,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .draft import picks
-from .lab import context, decision, metadata, opening, reveal, short_result
+from .lab import context, decision, metadata, opening, reveal, short_result, stress
 from .series import reserve
 
 ROOT = Path(__file__).with_name("public").resolve()
 
 
 def api(route, config):
+    if route == "/api/audit":
+        from .audit import audit
+        return audit()
     if route == "/api/meta":
         return metadata()
     if route == "/api/solve":
@@ -21,7 +24,9 @@ def api(route, config):
     if route == "/api/reveal":
         return reveal(config)
     if route == "/api/sensitivity":
-        return [short_result({**config, "minimum": n}) for n in (1, 2, 3)]
+        return [short_result({**config, "minimum": n}) for n in (1, 2, 3, 4, 5)]
+    if route == "/api/stress":
+        return stress(config)
     if route == "/api/reserve":
         s = context(config)
         used = set(s["locked"])
@@ -68,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
         if not item.is_relative_to(ROOT) or not item.is_file() or item.suffix not in {
-                ".html", ".js", ".css", ".svg", ".ttf", ".txt", ".json", ".woff2"}:
+                ".html", ".js", ".css", ".svg", ".ttf", ".txt", ".json", ".woff2", ".webp"}:
             return self.respond({}, 404)
         self.respond(item.read_bytes(), kind=mimetypes.guess_type(item.name)[0] or "application/octet-stream")
 

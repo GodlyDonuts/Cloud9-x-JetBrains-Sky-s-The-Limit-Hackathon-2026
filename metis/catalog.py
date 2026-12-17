@@ -11,8 +11,8 @@ _GROUPS = {
     "Support": "Brand|Janna|Soraka|Taric|Yuumi|Zilean|Zyra|Alistar|Bard|Blitzcrank|Braum|Karma|Leona|Lulu|Lux|Maokai|Milio|Morgana|Nami|Nautilus|Neeko|Poppy|Pyke|Rakan|Rell|Renata Glasc|Senna|Seraphine|Sona|Tahm Kench|Thresh",
 }
 _FLEX = {
-    "Top": "Akali|Aurora|Poppy|Yone|Pantheon|Ryze|Sylas|Trundle",
-    "Jungle": "Maokai|Poppy|Shen|Volibear|Gragas|Rumble|Rek'Sai",
+    "Top": "Varus|Akali|Aurora|Poppy|Yone|Pantheon|Ryze|Sylas|Trundle",
+    "Jungle": "Ambessa|Maokai|Poppy|Shen|Volibear|Gragas|Rumble|Rek'Sai",
     "Mid": "Jayce|Karma|Neeko|Tristana|Corki|Ziggs|Lucian|Irelia|Rumble",
     "Bot": "Senna|Seraphine|Swain|Mel",
     "Support": "Ashe|Shen|Pantheon|Galio",
@@ -23,13 +23,13 @@ LANES = {c: tuple(r for r in ROLES if c in (_GROUPS[r] + "|" + _FLEX[r]).split("
 
 # Non-exclusive binary scouting tags. A missing tag means no credit, not impossibility.
 JOBS = {
-    "start": "Alistar|Annie|Ashe|Bard|Blitzcrank|Diana|Galio|Gnar|Gragas|Jarvan IV|Kennen|Kled|Leona|Lissandra|Malphite|Maokai|Nautilus|Neeko|Nocturne|Ornn|Rakan|Rell|Sejuani|Seraphine|Sion|Skarner|Varus|Vi|Wukong|Yone|Zac",
-    "zone": "Anivia|Annie|Aurora|Azir|Cassiopeia|Diana|Gangplank|Gnar|Hwei|Jarvan IV|Kennen|Lissandra|Miss Fortune|Neeko|Orianna|Renata Glasc|Rumble|Seraphine|Swain|Syndra|Taliyah|Veigar|Viktor|Wukong|Yone|Ziggs",
-    "anchor": "Alistar|Braum|Dr. Mundo|Galio|Gnar|Gragas|Jarvan IV|K'Sante|Leona|Malphite|Maokai|Nautilus|Ornn|Poppy|Rek'Sai|Rell|Renekton|Sejuani|Shen|Sion|Skarner|Tahm Kench|Trundle|Volibear|Zac",
-    "side": "Aatrox|Akali|Ambessa|Camille|Dr. Mundo|Fiora|Gwen|Irelia|Jax|K'Sante|Kled|LeBlanc|Mordekaiser|Nasus|Olaf|Quinn|Renekton|Shen|Sylas|Trundle|Tryndamere|Vayne|Volibear|Yasuo|Yone|Yorick|Zaahen",
-    "move": "Bard|Galio|Kled|Nocturne|Pantheon|Quinn|Ryze|Shen|Sion|Taliyah|Twisted Fate",
-    "clear": "Anivia|Aurora|Azir|Caitlyn|Corki|Gangplank|Hwei|Jayce|Jhin|Jinx|Karma|Lux|Mel|Orianna|Rumble|Ryze|Seraphine|Sivir|Smolder|Syndra|Taliyah|Tristana|Varus|Viktor|Xayah|Xerath|Ziggs",
-    "reset": "Alistar|Anivia|Azir|Bard|Braum|Gragas|Janna|K'Sante|Lee Sin|Lulu|Maokai|Milio|Nami|Poppy|Renata Glasc|Tahm Kench|Taliyah|Thresh|Tristana|Veigar|Xin Zhao",
-    "reach": "Ahri|Akali|Ambessa|Camille|Diana|Galio|Irelia|Jarvan IV|Kennen|Kled|LeBlanc|Malphite|Nocturne|Pantheon|Rakan|Sylas|Vi|Wukong|Yone|Zac",
+    "start": "Alistar|Amumu|Annie|Ashe|Bard|Blitzcrank|Briar|Diana|Fiddlesticks|Galio|Gnar|Gragas|Hecarim|Jarvan IV|Kennen|Kled|Leona|Lillia|Lissandra|Malphite|Maokai|Naafiri|Nautilus|Neeko|Nocturne|Nunu & Willump|Ornn|Qiyana|Rakan|Rammus|Rell|Sejuani|Seraphine|Sett|Sion|Skarner|Sona|Varus|Vex|Vi|Warwick|Wukong|Yone|Zac|Zyra",
+    "zone": "Amumu|Anivia|Annie|Aphelios|Aurelion Sol|Aurora|Azir|Brand|Cassiopeia|Cho'Gath|Diana|Fiddlesticks|Gangplank|Gnar|Heimerdinger|Hwei|Jarvan IV|Karthus|Kennen|Kindred|Lissandra|Malzahar|Miss Fortune|Morgana|Neeko|Nunu & Willump|Orianna|Qiyana|Renata Glasc|Rumble|Samira|Seraphine|Shyvana|Swain|Syndra|Taliyah|Teemo|Veigar|Vel'Koz|Viktor|Vladimir|Wukong|Yone|Ziggs|Zyra",
+    "anchor": "Alistar|Amumu|Braum|Cho'Gath|Darius|Dr. Mundo|Galio|Garen|Gnar|Gragas|Hecarim|Illaoi|Jarvan IV|K'Sante|Leona|Malphite|Maokai|Nautilus|Nunu & Willump|Ornn|Poppy|Rammus|Rek'Sai|Rell|Renekton|Sejuani|Sett|Shen|Shyvana|Singed|Sion|Skarner|Tahm Kench|Taric|Trundle|Udyr|Urgot|Volibear|Warwick|Zac",
+    "side": "Aatrox|Akali|Akshan|Ambessa|Bel'Veth|Camille|Darius|Dr. Mundo|Ekko|Fiora|Fizz|Garen|Gwen|Illaoi|Irelia|Jax|K'Sante|Kassadin|Kayle|Kled|LeBlanc|Master Yi|Mordekaiser|Nasus|Olaf|Quinn|Renekton|Riven|Sett|Shen|Sylas|Teemo|Trundle|Tryndamere|Udyr|Urgot|Vayne|Vladimir|Volibear|Warwick|Yasuo|Yone|Yorick|Zaahen|Zed",
+    "move": "Bard|Briar|Galio|Kled|Nocturne|Pantheon|Quinn|Ryze|Shen|Sion|Taliyah|Talon|Twisted Fate",
+    "clear": "Anivia|Aurelion Sol|Aurora|Azir|Brand|Caitlyn|Corki|Ekko|Gangplank|Graves|Heimerdinger|Hwei|Jayce|Jhin|Jinx|Karma|Karthus|Lux|Malzahar|Mel|Morgana|Neeko|Orianna|Rumble|Ryze|Seraphine|Sivir|Smolder|Syndra|Taliyah|Tristana|Twisted Fate|Varus|Veigar|Vel'Koz|Viktor|Xayah|Xerath|Zeri|Ziggs|Zilean|Zyra",
+    "reset": "Alistar|Amumu|Anivia|Azir|Bard|Braum|Gragas|Heimerdinger|Ivern|Janna|K'Sante|Kindred|Lee Sin|Lulu|Maokai|Milio|Morgana|Nami|Poppy|Renata Glasc|Sett|Singed|Sona|Tahm Kench|Taliyah|Taric|Thresh|Tristana|Veigar|Xin Zhao|Zilean|Zyra",
+    "reach": "Ahri|Akali|Akshan|Ambessa|Amumu|Briar|Camille|Diana|Ekko|Elise|Evelynn|Fiddlesticks|Fizz|Galio|Hecarim|Irelia|Jarvan IV|Kai'Sa|Kassadin|Katarina|Kayn|Kennen|Kha'Zix|Kled|LeBlanc|Malphite|Master Yi|Naafiri|Nilah|Nocturne|Pantheon|Pyke|Qiyana|Rakan|Rengar|Riven|Shaco|Sylas|Talon|Vex|Vi|Viego|Warwick|Wukong|Yone|Zac|Zed",
 }
 TAGS = {c: [job for job, names in JOBS.items() if c in names.split("|")] for c in CHAMPIONS}

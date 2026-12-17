@@ -6,10 +6,10 @@ from itertools import combinations
 from .catalog import CHAMPIONS, LANES, ROLES, TAGS
 from .draft import (ARCHIVE, PICKS, SEATS, cases, completions, history, picks, pool,
                     scout, snapshot, validate)
-from .search import CHECKS, solve
+from .search import CHECKS, solve, role_evidence
 
-DEFAULT = next(x["id"] for x in cases() if x["opponent"] == "FlyQuest"
-               and x["at"].startswith("2026-08-16"))
+DEFAULT = next(x["id"] for x in cases() if x["opponent"] == "Team Liquid"
+               and x["at"].startswith("2026-06-13") and x["game"] == 3)
 
 
 def metadata():
@@ -40,14 +40,21 @@ def context(config):
         scouts[seat] = scout(team, past)
         pools[seat] = pool(scouts[seat], picks(games[-1][:16], seat), minimum,
                            config.get("edits", {}).get(seat))
+        if config.get("roleRule"):
+            for role in ROLES:
+                changes = config.get("edits", {}).get(seat, {}).get(role, {})
+                pools[seat][role] = [c for c in pools[seat][role] if changes.get(c)
+                    or role_evidence(scouts[seat]["games"], role, c)["counts"]["forced"]]
     tags = TAGS.copy()
     for name, values in config.get("traits", {}).items():
         if name not in CHAMPIONS or not isinstance(values, list) or len(set(values)) != len(values) or any(
                 v not in {"start", "zone", "anchor", "side", "move", "clear", "reset", "reach"} for v in values):
             raise ValueError("Invalid champion tags.")
         tags[name] = values
-    return dict(games=games, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
-                historical=games == snapshot(index) and opponent == case["second"], before=before,
+    if config.get("side",case["side"]) not in ("blue","red"):
+        raise ValueError("Choose blue or red side.")
+    return dict(games=games, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
+                historical=games == snapshot(index) and opponent == case["second"] and config.get("side", case["side"])==case["side"], before=before,
                 patch=case["patch"], side=config.get("side",case["side"]), minimum=minimum, id=index)
 
 
@@ -88,7 +95,7 @@ def decision(config):
     state = context(config)
     if len(state["games"][-1]) != 16:
         return state
-    result = solve(state["games"], state["pools"], state["scouts"], state["tags"])
+    result = solve(state["games"], state["pools"], state["scouts"], state["tags"], state["rejoin"],state["sequential"])
     if "plans" in result:
         result["attack"] = break_plan(state["games"], result["plans"], state["pools"])
         result["unseen"] = []
@@ -105,7 +112,12 @@ def decision(config):
                         unavailable.update(picks(h["actions"]))
                 if not unavailable.intersection(p["pair"]):
                     eligible.append(g)
-            result["unseen"].append(dict(eligible=len(eligible), faced=sum(
+            result["unseen"].append(dict(eligible=len(eligible),
+                                         series=len({g["series"] for g in eligible}),
+                                         survived=sum(g["actions"][16] not in p["pair"] for g in eligible),
+                                         games=[dict(at=g["at"], team=g["first"], game=g["game"], fourth=g["actions"][16],
+                                                     pair=g["actions"][17:19]) for g in eligible],
+                                         faced=sum(
                 set(g["actions"][17:19]) == set(p["pair"]) for g in eligible)))
     state["result"] = result
     return state
@@ -113,11 +125,28 @@ def decision(config):
 
 def short_result(config):
     s = context(config)
-    r = solve(s["games"], s["pools"], s["scouts"], s["tags"])
+    r = solve(s["games"], s["pools"], s["scouts"], s["tags"], s["rejoin"],s["sequential"])
     if "plans" not in r:
         return dict(minimum=s["minimum"], reason=r["reason"])
-    return dict(minimum=s["minimum"], fixed=r["bestFixed"], delayed=r["floor"],
+    return dict(minimum=s["minimum"], fixed=r["bestFixed"], same=r["same"]["value"], delayed=r["floor"], gaps=[len(c["gaps"]) for c in r["certificate"]],
                 pairs=[p["pair"] for p in r["plans"]], replies=r["search"]["replies"])
+
+
+def stress(config):
+    """Remove one assumed job at a time for the ten visible/selected champions."""
+    s = context(config)
+    base = solve(s["games"], s["pools"], s["scouts"], s["tags"], s["rejoin"],s["sequential"])
+    if not base.get("plans"):
+        return []
+    names = set(picks(s["games"][-1])).union(*(p["pair"] for p in base["plans"]))
+    rows = []
+    for name in sorted(names):
+        for tag in s["tags"][name]:
+            tags = {**s["tags"], name: [x for x in s["tags"][name] if x != tag]}
+            result = solve(s["games"], s["pools"], s["scouts"], tags, s["rejoin"],s["sequential"])
+            rows.append(dict(champion=name, tag=tag, floor=result.get("floor"),
+                             same=result.get("same",{}).get("value")))
+    return rows
 
 
 def reveal(config):
