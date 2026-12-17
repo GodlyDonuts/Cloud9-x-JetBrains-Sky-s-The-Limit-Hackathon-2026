@@ -31,12 +31,46 @@ def supported_openings():
     supported = []
     for game in menu["cases"] + menu["defenseCases"]:
         data = decision({"id": game["id"]})
-        if "plans" in data.get("result", {}) or data.get("defense", {}).get("recommended"):
+        if "plans" in data.get("result", {}) or data.get("defense", {}).get(
+            "recommended"
+        ):
             supported.append(game["id"])
     return supported
 
 
 def api(route, config):
+    if route == "/api/last":
+        from .last_pick import api as last
+
+        return last(config)
+    if route == "/api/last-record":
+        from .last_pick import reveal as reveal_last
+
+        return reveal_last(config["id"])
+    if route == "/api/partners":
+        from .partners import api as partners
+
+        return partners(config)
+    if route == "/api/partners-audit":
+        from .partners import audit as partner_audit, totals
+
+        rows = partner_audit(config.get("variant", "base"))
+        return {
+            "drafts": len(rows),
+            "series": len({r["series"] for r in rows}),
+            "all": totals(rows),
+            "same": totals(rows, "same"),
+            "played": totals(rows, played=True),
+        }
+    if route == "/api/opportunity":
+        from .opportunity import report as opportunities
+
+        return opportunities(
+            context(config["config"]),
+            config["bench"],
+            config["phase"],
+            config.get("seat"),
+        )
     if route == "/api/secure":
         from .secure import api as secure
 
@@ -106,7 +140,10 @@ def api(route, config):
 
         return report(config)
     if route == "/api/solve":
+        from .role_gap import diagnose
+
         state = decision(config, with_rank=True) if config else opening()
+        state = {**state, "gap": diagnose(state)}
         if "plans" in state.get("result", {}):
             from .intervention import summary
             from .repertoire import compare
@@ -146,7 +183,10 @@ def api(route, config):
 
         return {**reveal(config), "roles": revealed_roles(config)}
     if route == "/api/sensitivity":
-        return [short_result({**config, "minimum": n, "opponentMinimum": n}) for n in (1, 2, 3, 4, 5)]
+        return [
+            short_result({**config, "minimum": n, "opponentMinimum": n})
+            for n in (1, 2, 3, 4, 5)
+        ]
     if route == "/api/stress":
         return stress(config)
     if route == "/api/reserve":
@@ -173,7 +213,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store" if kind == "application/json" else "no-cache")
+        self.send_header(
+            "Cache-Control", "no-store" if kind == "application/json" else "no-cache"
+        )
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -206,10 +248,16 @@ class Handler(BaseHTTPRequestHandler):
         ):
             return self.respond({}, 404)
         # Windows registry MIME mappings can label .js as text/plain.
-        kind = {".js": "text/javascript", ".css": "text/css", ".webp": "image/webp"}.get(item.suffix)
+        kind = {
+            ".js": "text/javascript",
+            ".css": "text/css",
+            ".webp": "image/webp",
+        }.get(item.suffix)
         self.respond(
             item.read_bytes(),
-            kind=kind or mimetypes.guess_type(item.name)[0] or "application/octet-stream",
+            kind=kind
+            or mimetypes.guess_type(item.name)[0]
+            or "application/octet-stream",
         )
 
     def do_POST(self):
@@ -238,7 +286,10 @@ def main():
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         opening()
-        print(f"MĒTIS • http://127.0.0.1:{server.server_port} • Ctrl+C to close", flush=True)
+        print(
+            f"MĒTIS • http://127.0.0.1:{server.server_port} • Ctrl+C to close",
+            flush=True,
+        )
         try:
             server.serve_forever()
         except KeyboardInterrupt:
