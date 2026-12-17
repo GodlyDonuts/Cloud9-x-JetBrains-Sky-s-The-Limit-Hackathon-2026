@@ -246,6 +246,7 @@ export async function faultPanel(ctx, id, subset = '') {
   return `<article class="faultStudy" aria-label="Minimum draft fault study">
     ${requested !== study.id ? '<p class="faultNotice">There is no audited book for that opening. The Sentinels case is shown.</p>' : ''}
     ${overview(ctx, study, observed)}
+    ${study.id!==77?faultButton(ctx.esc,report.cases.find(x=>x.id===77),'','textlink faultJump','Compare the Sentinels three-approval case →',{id:'fault-game-jump'}):''}
     ${edits(ctx, study, scenario, chosen, known)}
     ${outcomes(ctx, study, scenario)}
     ${defense(ctx, study, scenario)}

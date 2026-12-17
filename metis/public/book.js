@@ -1,3 +1,5 @@
+import {gaps,planFor} from './book-rehearsal.js'
+export {bookBrief as bookText} from './book-rehearsal.js'
 import {portrait} from './map.js'
 // A row is one exact closing pair with its intended map jobs. Every stop
 // is caused by a named draft action. Checks are evaluated at the last pick.
@@ -134,7 +136,7 @@ function rail(ctx,book){
   }
   if(stage==='attack'){
     const offered=caseData.fixes[0],replacement=caseData.swaps[0]
-    return `<div class="eyebrow alert">Counterexample · ${D.scouts.S.team}</div>
+    return `<div class="eyebrow alert">This ban line · ${d.expanded?d.base.details.theirPairs+' → ':''}${caseData.details.theirPairs} pairs</div>
       <h2>${d.fourth} breaks it.</h2>
       <p>${c?`${d.fourth} leaves ${pair(c)} at ${a.score}/5 into ${a.last}.`:'No prepared finish has a supported answer.'} ${ref?`${ref.player} had ${countText(ref.starts,'earlier start')} on ${ref.champion} ${ref.role.toLowerCase()}.`:''}</p>
       ${c?button('bkCard','Inspect the last pick '+icon('arrow',15),'textlink',d.menu.indexOf(c)):call}
@@ -152,7 +154,8 @@ function rail(ctx,book){
       <p>${stage==='ban'?`Deny ${book.ban} and keep the original finishes.${c?' '+pair(c)+' now clears '+a.score+'/5 against '+a.last+'.':''}`:
       `${sub.new} replaces ${sub.old}. ${countText(sub.starts,'prior start')} in ${sub.role.toLowerCase()}, ${countText(sub.prior,'earlier game')} with this pair on Cloud9.`}</p>
       ${d.bans[2]!==caseData.attack.bans[2]||d.fourth!==caseData.attack.fourth?'<p>The original attack no longer fits these pools. The chart shows a supported alternative.</p>':''}
-      <p>${!d.cost.losses?'The target holds with any two supported Cloud9 bans outside the prepared pairs.':`Spend the ban on turn 14. Waiting until turn 16 can close the window.`}</p>
+      <p>${!d.cost.losses?'The target holds when Cloud9 leaves the prepared picks open.':'Spend the ban on turn 14. Waiting until turn 16 can close the window.'}</p>
+      ${c&&a?.last?`<p class="bkRisks"><b>${a.score}/5 into ${a.last}.</b> ${gaps(c,a.counters[0]?.tests)?'Still unproven — '+gaps(c,a.counters[0].tests)+'.':'Test cooldowns and execution.'}</p>`:''}
       <div class="bkOptions">${button('bkDrill','Plan the rehearsal '+icon('arrow'),'primary')}
       ${c?button('bkCard','Check '+pair(c),'',d.menu.indexOf(c)):''}</div>
       ${button('bkAttack',icon('back',15)+' Retry the attack','textlink',d.expanded?'wide':'base')}`
@@ -217,7 +220,7 @@ function failure(ctx,book){
 export function bookRoom(ctx,book){
   const {button,icon,D}=ctx,d=book.data
   const title=`<div class="mast bkMast"><div><div class="eyebrow"><span class="dot"></span>${fixture(ctx,d)}</div><h1>Second ban phase</h1></div>
-    <div class="actions">${button('lab',icon('back',16)+' Draft lab','quiet')}${button('bkFault','Break the book','quiet','77|')}${button('bkProof','Method '+icon('book',15),'', '')}${d?.menu?button('bkDrill','Rehearse '+icon('arrow',15)):''}</div></div>`
+    <div class="actions">${button('lab',icon('back',16)+' Draft lab','quiet')}${button('bkFault','Test approvals','quiet',D.id+'|')}${button('bkProof','Method '+icon('book',15),'', '')}${d?.menu?button('bkDrill','Rehearse '+icon('arrow',15)):''}</div></div>`
   if(!d&&!book.error)return `<p class="load" role="status">Testing the last four bans…</p>`
   if(!d?.menu)return title.replace(button('bkProof','Method '+icon('book',15),'', ''),'')+failure(ctx,book)
   const seats=d.prefix,th=scope(d).details
@@ -326,16 +329,7 @@ export function lineupSheet(ctx,d,i,last){
     </div>`
 }
 
-function rep(ctx,p){
-  const names=ctx.D.scouts.F.lineup
-  if(p.mode==='river'){
-    const starts=ctx.M.roles.filter(r=>ctx.D.tags[p.mapping[r]].includes('start'))
-    return `${starts.map(r=>(names[r]||r)+' on '+p.mapping[r]).join(' and ')} call first engage and follow-up. Fail if the second engage is spent before the opponent’s first reset or the choke is lost.`
-  }
-  return `${job(p)} Fail if the rotator leaves an uncovered wave or the four take contact before the call.${p.holder===p.mover?' Time the clear and departure separately.':''}`
-}
 const drillFor=(d,budget)=>d.practice?.rows.find(r=>r.slots===Math.floor(budget/15))||d.practice?.rows.at(-1)
-const drillPlans=(d,r)=>r.ids.map(id=>d.menu.find(p=>p.id===id))
 const drillGap=(d,r)=>{
   const x=r.example
   if(!x)return r.states===d.practice.states?'Every modeled ban state in this test retains an answer.':'The full set can also fail here. Revisit your bans before adding drills.'
@@ -350,35 +344,16 @@ export function bookDrill(ctx,d,budget){
   return `<div class="bkStudy">
     <div class="eyebrow">${fixture(ctx,d)}</div>
     <h3>${guarantee?'Cover the opening.':'Choose what to leave open.'}</h3>
-    <p>One 15-minute setup per finish. Alternate sides for a second run. Start each lower-river sequence at the same wave state, 45 seconds before the objective. Log first contact and the first missed job.</p>
+    <p>One 15-minute setup per finish. Reset twice with the same side, wave and vision at dragon −45s. Log first contact and the first missed job.</p>
     <div class="row">${practice.rows.map(o=>button('bkBudget',o.slots*15+' min',o===r?'active':'',o.slots*15)).join('')}</div>
     <h4>${number(r.states)} / ${number(practice.states)} ban states covered</h4>
     <div class="bkMeter"><i style="width:${100*r.states/practice.states}%"></i></div>
     <p>${practice.pin.length?'Keep an answer to '+d.fourth+' on the selected line. ':''}${practice.ban?'Require the '+practice.ban+' ban. ':''}Maximize ban states with an answer to every pick, then total fourth picks covered. These are distinct modeled situations with equal weight. They do not estimate frequency.</p>
+    <div class="row bkToPractice">${button('bkSend','Open in Practice '+icon('arrow',15),'primary')}${button('bkSave','Save drill plan')}</div>
     <div class="bkCounter">${drillGap(d,r)}</div>
     ${r.example?button('bkGap','Replay that gap '+icon('arrow',14),'textlink'):''}
-    ${drillPlans(d,r).map((p,i)=>`<div class="bkTrial"><div class="eyebrow">${i*15}–${(i+1)*15} min · ${kind(p)}</div><strong>${pair(p)}</strong><p>${rep(ctx,p)}</p></div>`).join('')}
-    <div class="row">${button('bkSave','Save drill plan','primary')}${button('bkProof','Check assumptions')}</div></div>`
+    ${planFor(ctx,d,r.slots*15).selected.map((p,i)=>`<div class="bkTrial"><div class="eyebrow">${i*15}–${(i+1)*15} min · ${kind(p)}</div><strong>${p.name}</strong><p>${p.setup} ${p.test} ${p.fail}</p></div>`).join('')}
+    <div class="row">${button('bkProof','Check assumptions')}</div></div>`
 }
 
 export function gapLine(d,budget){return drillFor(d,budget).example}
-export function bookText(ctx,d,budget){
-  const r=drillFor(d,budget),a=chosen(d)
-  return [
-    'MĒTIS    /    SECOND BANS    /    PRACTICE',
-    fixture(ctx,d),'Evidence before '+ctx.D.before+' · '+scope(d).details.enemyMinimum+' prior opponent team pick minimum · '+d.target+'/5 checks',
-    'Counterfactual exercise. Changes to player availability or timing require a fresh solve.',
-    'Opening through 12 · '+d.prefix.join(' / '),
-    'Earlier locks · '+(ctx.D.locked.join(' / ')||'None'),
-    d.bans.length?'Bans from turn 13 · '+d.bans.join(' / '):'Rehearse both teams’ second bans.',
-    d.fourth?'Opponent takes '+d.fourth+' fourth. '+(a?pair(winner(d))+' faces '+a.last+' at '+a.score+'/5.':'No supported answer.'):'',
-    '',r.slots*15+' MINUTES    /    '+r.states+' of '+d.practice.states+' distinct ban states covered',
-    d.practice.ban?'Protect the '+d.practice.ban+' ban.':'Avoid banning the prepared picks.',
-    'One 15-minute setup per finish. Twice from the same wave state at objective −45s. Record first contact and missed jobs.',
-    ...drillPlans(d,r).flatMap((p,i)=>['',i*15+'–'+(i+1)*15+' min    '+kind(p)+'    '+pair(p),
-      ctx.M.roles.map(role=>(ctx.D.scouts.F.lineup[role]||role)+' · '+p.mapping[role]).join(' / '),rep(ctx,p)]),
-    '',drillGap(d,r),
-    r.slots>1?'If 15 minutes are cut · '+drillPlans(d,d.practice.rows[r.slots-2]).map(pair).join(' / '):'',
-    'The model counts tactical checks. Roles are based on earlier games and declared assumptions.'
-  ].join('\n')
-}

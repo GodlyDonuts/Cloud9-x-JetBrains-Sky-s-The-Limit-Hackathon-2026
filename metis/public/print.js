@@ -36,7 +36,7 @@ function finding(ctx){
 export function sheet(ctx,plan,shorter,customDecision){
   const ours=ctx.D.first==='Cloud9'?[6,9,10]:[7,8,11],enemy=ctx.D.first==='Cloud9'?[7,8,11]:[6,9,10]
   const {D,budget,match}=ctx
-  const trial=protocol(ctx)
+  const trial=ctx.play?null:protocol(ctx)
   const notes=trial&&readReps(trial).length?verdict(trial):''
   return `<article id="coachSheet" class="${plan.selected.length>=4?'compact':''}">
     <div class="sheetbrand"><span><img src="mark.svg" alt=""> MĒTIS</span><small>LoL / Practice brief</small><small>Staff review required</small></div>

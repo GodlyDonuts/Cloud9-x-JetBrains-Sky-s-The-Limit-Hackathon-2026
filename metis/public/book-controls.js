@@ -156,5 +156,17 @@ export function playbook({api,active,context,render,show,close,commit,save,focus
       default:throw Error('Unknown playbook action')
     }
   }
-  return {room,action,reset,exchange:desk.action}
+  function rehearsal(minutes){
+    if(book.loading)return null
+    if(book.stage==='gap'&&book.source){
+      Object.assign(book,book.source)
+      book.source=null
+    }
+    const data=book.data
+    if(!data?.practice?.rows?.length)return null
+    if(minutes)book.budget=minutes
+    const budget=Math.min(book.budget,data.practice.rows.at(-1).slots*15)
+    return {data,budget}
+  }
+  return {room,action,reset,rehearsal,exchange:desk.action}
 }

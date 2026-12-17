@@ -506,7 +506,78 @@ def repair_line(x, menu, proof, ban=None):
     return bans, fourth if any(r["name"] == fourth for r in rows) else rows[0]["name"]
 
 
-def practice(x, menu, must=(), required_ban=None):
+def practice_bans(x, menu, mask, required_ban=None):
+    """Order material bans and pick distinct neutral padding for a staff replay."""
+    own = x.pool(menu)
+    aim = [x.names[c] for c in subbits(mask & own)]
+    others = [x.names[c] for c in subbits(mask & ~own)]
+    pads = iter(sorted(x.neutral, key=lambda name: (-x.s["scouts"]["S"]["counts"][name], name)))
+    while len(aim) + len(others) < 4:
+        others.append(next(pads))
+    if required_ban in others:
+        others.remove(required_ban)
+        others.insert(0, required_ban)
+    while len(aim) < 2:
+        aim.append(others.pop())
+    return [aim[0], others[0], aim[1], others[1]]
+
+
+def rehearsal_lines(x, menu, selected, universe, won, staff, required_ban):
+    """Attach a verified 20-turn drill and exact removal cost to each finish.
+
+    Preserve a staff-selected fourth pick when this plan answers it. Otherwise
+    prefer a line only this rehearsal answers, then a covered ban state. Choose
+    a frequently played enemy champion and use the most material bans available.
+    """
+    counts = x.s["scouts"]["S"]["counts"]
+    order = sorted(range(len(x.calls)), key=lambda j: (-counts[x.calls[j]], x.calls[j]))
+    tests = []
+    for card_id in selected:
+        rest = [i for i in selected if i != card_id]
+        other = x.contributions(rest)
+        without = won
+        for bits in other:
+            without &= bits
+        credit = (won & ~without).bit_count()
+        mine = x.coverage[card_id]
+        exclusive = [universe & m & ~o for m, o in zip(mine, other)]
+        total = sum(bits.bit_count() for bits in exclusive)
+        source = None
+        if staff and any(a["id"] == card_id and a["meets"] for a in staff["answers"]):
+            source = (staff["bans"], staff["fourth"])
+        supplied = bool(source)
+        if not source:
+            for coverage in (exclusive, mine):
+                for space in (won, universe):
+                    choice = next((j for j in order if coverage[j] & space), None)
+                    if choice is not None:
+                        index = (coverage[choice] & space).bit_length() - 1
+                        source = (practice_bans(x, menu, x.bans[index], required_ban), x.calls[choice])
+                        break
+                if source:
+                    break
+        entry = dict(id=card_id, statesLost=credit, exclusive=total, staff=supplied)
+        if source:
+            bans, fourth = source
+            answer = legal_line(x, [card_id], bans, fourth)["answers"][0]
+            if not answer["meets"]:
+                raise AssertionError("Practice replay does not meet the stated target")
+            mask = block(x, bans)
+            entry.update(
+                bans=bans,
+                fourth=fourth,
+                last=answer["last"],
+                score=answer["score"],
+                enemy=answer["counters"][0]["enemy"],
+                tests=answer["counters"][0]["tests"],
+                alone=not x.response(rest, mask, fourth),
+                inScope=bool(universe & (1 << x.index[mask])),
+            )
+        tests.append(entry)
+    return tests
+
+
+def practice(x, menu, must=(), required_ban=None, staff=None):
     """Exact allocation of 15-minute reps on the displayed book.
 
     The domain is held fixed as the budget changes. C9 avoids banning its
@@ -564,20 +635,22 @@ def practice(x, menu, must=(), required_ban=None):
                 if recoverable & (1 << idx):
                     j, mask = idx, new
             name = next(c for c in x.calls if x.needs[c] & (1 << j) and not x.response(subset, mask, c))
-            own = x.pool(menu)
-            aim = [x.names[c] for c in subbits(mask & own)]
-            others = [x.names[c] for c in subbits(mask & ~own)]
-            pads = iter(sorted(x.neutral, key=lambda name: (-x.s["scouts"]["S"]["counts"][name], name)))
-            while len(aim) + len(others) < 4:
-                others.append(next(pads))
-            while len(aim) < 2:
-                aim.append(others.pop())
             example = dict(
-                bans=[aim[0], others[0], aim[1], others[1]],
+                bans=practice_bans(x, menu, mask, required_ban),
                 fourth=name,
                 restore=x.response(menu, mask, name),
             )
-        rows.append(dict(slots=slots, ids=subset, states=rank[0], situations=rank[1], example=example))
+        exercises = rehearsal_lines(x, menu, subset, universe, won, staff, required_ban)
+        rows.append(
+            dict(
+                slots=slots,
+                ids=subset,
+                states=rank[0],
+                situations=rank[1],
+                example=example,
+                exercises=exercises,
+            )
+        )
     return dict(states=universe.bit_count(), situations=total, rows=rows, pin=must, ban=required_ban)
 
 
@@ -643,5 +716,5 @@ def explore(payload):
                 data["line"] = legal_line(w, menu, bans, pick)
         must = [r["id"] for r in data.get("line", {}).get("answers", []) if r["meets"]]
         required = next((c for c in data["cost"]["fixes"] if c in bans), None)
-        data["practice"] = practice(w, menu, must, required)
+        data["practice"] = practice(w, menu, must, required, data.get("line"))
         return data

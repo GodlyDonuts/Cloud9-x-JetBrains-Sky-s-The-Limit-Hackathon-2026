@@ -205,6 +205,60 @@ class BookTests(unittest.TestCase):
         self.assertEqual(fix["ban"], "Xin Zhao")
         self.assertEqual(fix["states"], fix["rows"][-1]["states"])
 
+    def test_rehearsals_have_legal_anchors_and_exact_removal_costs(self):
+        for payload in [
+            dict(wide=True, demo="swap", swap=0),
+            dict(wide=True, demo="ban", ban="Xin Zhao"),
+            dict(demo="sample"),
+            dict(wide=True, demo="attack"),
+            {},
+        ]:
+            data = explore(payload)
+            x = problem({"opponentMinimum": 1} if payload.get("wide") else {}, "jobs", 3)
+            practice = data["practice"]
+            all_ids = [c["id"] for c in data["menu"]]
+            domain = x.passive(all_ids)
+            if practice["ban"]:
+                domain &= ~x.free[practice["ban"]]
+            for row in practice["rows"]:
+                self.assertEqual([r["id"] for r in row["exercises"]], list(row["ids"]))
+                for drill in row["exercises"]:
+                    id = drill["id"]
+                    rest = [other for other in row["ids"] if other != id]
+                    self.assertEqual(
+                        row["states"] - (domain & x.success(rest)).bit_count(), drill["statesLost"]
+                    )
+                    no_other = 0
+                    for i, c in enumerate(x.calls):
+                        candidates = domain & x.coverage[id][i] & x.needs[c]
+                        for plan in rest:
+                            candidates &= ~x.coverage[plan][i]
+                        no_other += candidates.bit_count()
+                    self.assertEqual(drill["exclusive"], no_other)
+                    if "bans" not in drill:
+                        self.assertFalse(any(v & domain for v in x.coverage[id]))
+                        continue
+                    bans = drill["bans"]
+                    line = legal_line(x, row["ids"], bans, drill["fourth"])
+                    answers = [a for a in line["answers"] if a["meets"]]
+                    self.assertEqual(drill["alone"], len(answers) == 1)
+                    match = next(a for a in answers if a["id"] == id)
+                    self.assertEqual(drill["last"], match["last"])
+                    self.assertEqual(drill["tests"], match["counters"][0]["tests"])
+                    if drill["staff"]:
+                        self.assertEqual((bans, drill["fourth"]), (data["bans"], data["fourth"]))
+                    else:
+                        self.assertTrue(drill["inScope"])
+                        self.assertFalse(
+                            set(bans[1::2]) & set().union(*(x.plans[i]["pair"] for i in all_ids))
+                        )
+                        if practice["ban"]:
+                            self.assertEqual(bans[1], practice["ban"])
+                    if payload.get("swap") == 0 and drill["staff"]:
+                        self.assertEqual(
+                            (drill["fourth"], drill["last"], drill["score"]), ("K'Sante", "Vi", 3)
+                        )
+
     def test_manual_play_and_validation(self):
         data = explore(dict(demo="sample"))
         self.assertIn(["river"], [p["modes"] for p in data["picks"]])

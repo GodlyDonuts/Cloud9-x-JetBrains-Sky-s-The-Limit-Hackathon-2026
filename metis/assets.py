@@ -45,6 +45,7 @@ PUBLIC = {
     "book-audit.json",
     "review-budget.json",
     "book-controls.js",
+    "book-rehearsal.js",
     "book.css",
     "exchange.js",
     "exchange.css",

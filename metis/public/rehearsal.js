@@ -44,8 +44,9 @@ export function resetPlan(all=false){
 }
 const drillKey=(ctx,d)=>JSON.stringify([ctx.D.id,ctx.D.games,ctx.D.patch,ctx.D.side,ctx.D.before,
   ctx.D.scouts.F.lineup,ctx.customRoster,ctx.D.minimum,ctx.D.playerMinimum,ctx.D.opponentMinimum,
-  ctx.D.sequential,ctx.D.rejoin,ctx.C?.edits,ctx.C?.tags,ctx.fixedMemo?.spell,ctx.fixedMemo?.available,
-  ctx.fixedMemo?[ctx.fixedMemo.row.mapping]:ctx.R?.plans?.map(p=>p.mapping),d])
+  ctx.D.sequential,ctx.D.rejoin,ctx.C?.edits,ctx.C?.traits,ctx.D.scouts.S.team,ctx.D.scouts.S.lineup,ctx.play?.target,ctx.play?.expanded,ctx.play?.review,ctx.play?.contract,ctx.fixedMemo?.spell,ctx.fixedMemo?.available,
+  ctx.fixedMemo?[ctx.fixedMemo.row.mapping]:ctx.play?ctx.play.menu.map(p=>p.mapping):ctx.R?.plans?.map(p=>p.mapping),
+  d.witness?[d.name,d.setup,d.test,d.fail,d.witness.bans,d.witness.enemy]:d])
 export const staffRecord=(ctx,d)=>records.get(drillKey(ctx,d))
 export function recordText(ctx,d){
   const note=staffRecord(ctx,d)
@@ -55,7 +56,7 @@ export function recordText(ctx,d){
 function actions(ctx,plan,d,minutes){
   const {icon}=ctx,record=staffRecord(ctx,d),active=d===current.drill
   const forced=d.pinned||plan.request===id(d)
-  return `<button data-do="runPick" data-val="${id(d)}" class="runStep plain ${id(d)}" aria-pressed="${active}" aria-controls="runTest">
+  return `<button data-do="runPick" data-val="${id(d)}" class="runStep plain ${spreads[d.route]||id(d)}" aria-pressed="${active}" aria-controls="runTest">
     <span class="runTime">${num(minutes)}<small>—${num(minutes+d.cost)}</small></span>
     <span class="runName"><strong>${d.name}</strong><small>${d.cost} min${forced?'　 /　Reserved':''}${record?'　 /　'+record.status:''}</small></span>
     ${icon('arrow',19)}</button>`
@@ -88,6 +89,7 @@ function rehearsal(ctx,plan,drill){
      <div class="runStop"><dt>Failure</dt><dd>${drill.fail}</dd></div>
     </dl>
     <div class="runFloor"><p>${drill.reason}${drill.source?` <a href="${esc(drill.source)}" target="_blank" rel="noopener noreferrer">Open clip ↗</a>`:''}</p>
+      ${drill.witness?ctx.witnessNote(ctx,drill.witness):''}
       <div class="runSign">${record?`<p><strong>${record.status}</strong> ${esc(record.reason)}</p>`:'<span>Staff decision pending</span>'}
       ${button('runJudge',(record?'Edit decision':'Record decision')+' '+icon('arrow',16),'plain')}</div></div>
   </section>`
@@ -143,18 +145,18 @@ function method(ctx,plan){
 export function runSheet(ctx,plan,shorter){
   const {button,icon,fixedMemo:f,assignment}=ctx
   const drill=plan.selected.find(d=>id(d)===focus)||plan.selected[0]
-  const trial=protocol(ctx)
+  const trial=ctx.play?null:protocol(ctx)
   current={ctx,plan,drill}
   let minutes=0
-  return `<article class="runBook">
+  return `<article class="runBook ${ctx.play?'runFromBook':''}">
    <section class="runAgenda">
-    <div class="eyebrow">Practice　 /　 ${f?'Turn 16 · Staff review':'Model · Staff review'}</div>
-    <h2>${f?'One pair to rehearse.':'One block <em>left.</em>'}</h2>
+    <div class="eyebrow">Practice　 /　 ${ctx.play?'Second bans · Model':f?'Turn 16 · Staff review':'Model · Staff review'}</div>
+    <h2>${ctx.play?'Test the <em>finish.</em>':f?'One pair to rehearse.':'One block <em>left.</em>'}</h2>
     ${f?`<p><strong>Ban ${f.row.ban}${f.current===f.row.ban?'':' instead of '+f.current}. Lock ${f.row.pair.join(' + ')}.</strong> At least ${f.row.value} of five checks across ${f.row.opposingPairs} modeled finishes. ${f.spell?`${f.spell} · ${f.credit} ${f.available?'available':'unavailable'}.`:''}</p>`:''}
-    ${settings(ctx,plan)}
+    ${ctx.play?ctx.bookSettings(ctx,plan):settings(ctx,plan)}
     <div class="runRows">${plan.selected.map(d=>{const result=actions(ctx,plan,d,minutes);minutes+=d.cost;return result}).join('')}</div>
     ${assignment&&!f?`<div class="runPin"><span>15 min reserved from Evidence</span>${button('rpClear','Release the slot','textlink')}</div>`:''}
-    ${request?`<div class="runPin">${plan.missed?`<span>${plan.missed.name} no longer fits.</span>`:`<span>Coach’s choice　/　${plan.base.score-plan.score} pts given up</span>`}${button('runRelease','Restore automatic','textlink')}</div>`:''}
+    ${request&&!ctx.play?`<div class="runPin">${plan.missed?`<span>${plan.missed.name} no longer fits.</span>`:`<span>Coach’s choice　/　${plan.base.score-plan.score} pts given up</span>`}${button('runRelease','Restore automatic','textlink')}</div>`:''}
     <div class="runCut">
       <div class="eyebrow">If you lose 15 minutes</div><p>${list(shorter.selected)||'No full drill fits. Review the draft offline.'}</p>
       ${shorter.missed?`<small>${shorter.missed.name} would no longer fit.</small>`:''}
@@ -165,7 +167,7 @@ export function runSheet(ctx,plan,shorter){
    </article>
    ${trial?`<div class="runFoot"><div><div class="eyebrow">Paired scrim　/　${trial.runner}</div><p>${verdict(trial)}</p></div>${button('waves','Rotation notebook '+icon('arrow',15),'textlink')}</div>`:''}
    ${f?`<div class="row studyBack">${button('restoreCut','Restore original setup')}${button('clearMemo','Prepare the new fork instead')}</div>`:''}
-   ${method(ctx,plan)}`
+   ${ctx.play?ctx.bookMethod(ctx,plan):method(ctx,plan)}`
 }
 
 export function runAction(key,value,{show,dialog,render,focusHeading}){

@@ -62,6 +62,8 @@ import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,e
 import {atlas,portrait} from './map.js'
 import {openWindow,validateWindows} from './feed-view.js'
 const sample={index:0,focus:null,riot:false}
+import {bookPractice,bookBrief} from './book-rehearsal.js'
+let bookMemo=null
 import {runAction,resetPlan} from './rehearsal.js'
 import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
@@ -132,7 +134,7 @@ async function update(config,go=null,keep=false,challenge=null){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset();resetPlan()
+    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset();resetPlan();bookMemo=null
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -173,7 +175,7 @@ function mast() {
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
 const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,context:()=>({...scoutContext(),C,date}),
   open:()=>{dialog.close();tab='archive';if(page()==='evidence')render();else location.hash='evidence'},
-  practice:()=>{fixedMemo=null;location.hash='practice'},
+  practice:()=>{bookMemo=null;resetPlan();fixedMemo=null;location.hash='practice'},
   present:title=>dialog.open&&$('#dialogTitle')?.textContent===title,
   inspect:async id=>{
     watch=null;seatHistory=[];tab='archive'
@@ -183,7 +185,7 @@ const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,contex
 })
 const movement=motionDesk({show,close:()=>dialog.close(),render,save:downloadText,active:()=>page()==='motion',
   focus:()=>focusHeading(main.querySelector('h1'),true),context:()=>({button,icon,esc,date})})
-const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices}),render,show,
+const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices,customRoster}),render,show,
   close:()=>dialog.close(),commit:update,save:downloadText,focus:()=>focusHeading($('.bkPanel h2,.bkEmpty h2'),true)})
 function rosterButton(){
   return button(D.defense?'pools':'roster',roleLabel(D)+(Object.keys(C.edits||{}).length?' · edited':''),'plain')
@@ -387,6 +389,11 @@ function buildRoom(){
     main.innerHTML=forecastRoom(ctx,study)+`<footer><span>MĒTIS　/　Scouting</span>${button('about','Sources & assumptions ↗','plain')}</footer>`
     return
   }
+  if(key==='practice'&&bookMemo){
+    main.innerHTML=mast()+bookPractice(ctx,bookMemo.data,bookMemo.budget)+
+       `<footer><span>MĒTIS　 /　 Second bans</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
+    return
+  }
   const projected=carried&&carried.games===JSON.stringify(D.games)
   main.innerHTML=mast()+(['lab','series'].includes(key)?approvalBanner(ctx,watch):'')+(projected?`<div class="projection">Hypothetical next game · ${carried.note} ${button('returnCarry','Return to the prior decision','textlink')}</div>`:'')+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
@@ -493,6 +500,12 @@ async function action(key,value) {
   if(key.startsWith('rp'))return comparison.action(key,value)
   if(key.startsWith('mt'))return movement.action(key,value)
   if(/^ex[A-Z]/.test(key))return bookDesk.exchange(key,value)
+  if(key==='bkSend'){dialog.close();location.hash='practice';return}
+  if(key==='reviewGap'&&bookMemo){
+    location.hash='book'
+    return bookDesk.action('bkGap','')
+  }
+  if(key==='useDraft'){bookMemo=null;resetPlan();render();focusHeading(main.querySelector('h2'),true);return}
   if(key.startsWith('bk'))return bookDesk.action(key,value)
   switch(key){
     case 'book':dialog.close();location.hash='book';break
@@ -932,8 +945,16 @@ document.addEventListener('click',e=>{
   if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()
 })
 $('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
-window.addEventListener('hashchange',()=>{
+window.addEventListener('hashchange',event=>{
   dialog.close()
+  const prior=new URL(event.oldURL).hash
+  if(page()==='practice'&&prior==='#book'){
+    bookMemo=bookDesk.rehearsal()
+    resetPlan()
+  }else if(page()==='practice'&&prior==='#lab'&&bookMemo){
+    bookMemo=null
+    resetPlan()
+  }
   render()
   window.scrollTo(0,0)
   const selectedReply=page()==='lab'&&reply
@@ -1070,6 +1091,10 @@ async function roomAction(key,value){
     }
     case 'print':await document.fonts.ready;window.print();break
     case 'save':{
+      if(bookMemo){
+        downloadText('metis-second-bans.txt',bookBrief({...scoutContext(),C,customRoster},bookMemo.data,bookMemo.budget))
+        break
+      }
       const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,C,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,assignment:comparison.trial(),match:match()})
       downloadText('metis-practice.txt',content);break
     }
@@ -1102,7 +1127,11 @@ async function roomChange(t){
   }
   if(t.id==='mapSide')return update({...C,side:t.value})
   if(t.id==='horizon')horizon=+t.value
-  if(t.id==='budget'){budget=+t.value;render()}
+  if(t.id==='budget'){
+    if(bookMemo)bookMemo=bookDesk.rehearsal(+t.value)
+    else budget=+t.value
+    render()
+  }
   if(t.id==='priority'){drillPriority=t.value;render()}
   if(t.id==='fixtureDate'){report=await api('fixture',{cutoff:t.value});render()}
   if(t.id==='report'&&t.files[0]){
