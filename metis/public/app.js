@@ -1,3 +1,17 @@
+import {filmRoom,filmSources,filmDrill,filmText,recordTrial,undoTrial} from './film.js'
+const film={data:null,scene:0,frame:0,choice:null,trials:{},loading:false}
+async function openFilm(){
+  if(film.loading||film.data)return
+  film.loading=true
+  try{
+    const data=await (await fetch('clips.json')).json()
+    const replay=M.playoffs.find(g=>g.at===data.match.at&&g.game===data.match.game&&g.opponent===data.match.enemy)
+    if(!replay)throw Error('The broadcast does not match a replay.')
+    film.data=data
+    film.replay=replay
+    if(page()==='film')render()
+  }finally{film.loading=false}
+}
 import {videoLink} from './proof.js'
 let tactics=null
 import {forecastRoom,reserveSources,reserveMethods,reserveComparison,scoutGames,approvalBanner} from './forecast.js'
@@ -25,7 +39,7 @@ import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from '
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>['series','practice','evidence','forecast'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>['series','practice','evidence','forecast','film'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -48,6 +62,11 @@ async function api(route,body={}) {
   const result=await response.json()
   if (!response.ok) throw Error(result.error||'Analysis unavailable.')
   return result
+}
+function showFrame(){
+  render()
+  focusHeading($('.filmAct h2'),true)
+  if(innerWidth<=900)$('.stillHead')?.scrollIntoView({block:'start'})
 }
 function focusHeading(target,scroll=false){
   if(!target)return
@@ -279,9 +298,14 @@ function render(){
 }
 function buildRoom(){
   const key=page()
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+$('nav [aria-current]').textContent
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'forecast':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='film'?'Film room':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  if(key==='film'){
+    if(!film.data)openFilm().catch(fail)
+    main.innerHTML=filmRoom(ctx,film)+`<footer><span>MĒTIS　/　Film room</span>${film.data?button('filmSources','Notes & timestamps ↗','plain'):''}</footer>`
+    return
+  }
   if(key==='forecast'){
     if(!study.slate)startStudy().catch(fail)
     main.innerHTML=forecastRoom(ctx,study)+`<footer><span>MĒTIS　/　Scouting</span>${button('about','Sources & assumptions ↗','plain')}</footer>`
@@ -390,6 +414,42 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   switch(key){
+    case 'film':dialog.close();location.hash='film';break
+    case 'filmReplay':{
+      watch=null
+      await action('case',film.replay.id)
+      break
+    }
+    case 'filmSources':show('Review the tape',filmSources(film));break
+    case 'filmScene':film.scene=+value;film.choice=null;film.frame=0;render();break
+    case 'filmReset':film.choice=null;film.frame=0;render();focusHeading($('.filmAct h2'),true);break
+    case 'filmCall':film.choice=+value;film.frame=1;showFrame();break
+    case 'filmFrame':film.frame=+value;showFrame();break
+    case 'filmDrill':show('Rehearse your call',filmDrill({button},film),true);break
+    case 'filmLog':case 'filmUndo':{
+      const pos=dialog.scrollTop
+      let issue=''
+      try{
+        if(key==='filmLog')recordTrial(film,$('#clipLosses').valueAsNumber,$('#clipResult').value,$('#clipOwner').value)
+        else undoTrial(film)
+      }catch(e){issue=esc(e.message)}
+      if(issue){
+        let field=dialog.querySelector('[role="alert"]')
+        if(!field){
+          field=document.createElement('p')
+          field.className='failCue'
+          field.setAttribute('role','alert')
+          dialog.querySelector('.filmInputs').after(field)
+        }
+        field.textContent=issue
+        break
+      }
+      show('Rehearse your call',filmDrill({button},film),true)
+      dialog.scrollTop=pos
+      $('#clipResult').focus({preventScroll:true})
+      break
+    }
+    case 'filmSave':downloadText('metis-film-review.txt',filmText(film));break
     case 'nominee':study.index=+value;render();break
     case 'openReserve':{
       if(study.results)study.results=null
@@ -748,6 +808,7 @@ async function action(key,value) {
         }
         show('What happened next',`<div class="eyebrow">Observed · ${date(selected().at)} · Game ${D.games.length}</div><h3>Cloud9 took ${s}.</h3>
           <p>${D.scouts.S.team} closed with <strong>${a} + ${b}</strong>. Cloud9 took <strong>${last}</strong> last.</p><p>${coverage} The draft cannot identify either team’s intended tactic.</p>
+          ${selected().at==='2026-09-27 21:01'?button('film','Pause at Herald '+icon('arrow',16),'primary'):''}
           ${videoLink(selected())}${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
         break
       }

@@ -1,0 +1,132 @@
+.filmInvite,.filmOpen,.filmOpen>div,.stillHead,.filmFoot,.filmCaveat,.sealedText{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.filmInvite{padding-block:28px;border-bottom:1px solid var(--line)}
+.filmInvite>.eyebrow,.filmInvite .eyebrow{color:var(--accent)}
+.filmInvite button{flex-shrink:0}
+.filmMast h1{font:clamp(41px,4.6vw,74px)/1.1 var(--display)}
+.filmMast h1 em{color:var(--muted)}
+.filmTabs button.active{background:#26342e;border-color:#50695a;color:var(--accent)}
+.filmMast .tabs{margin:0}
+.filmOpen{border-bottom:1px solid var(--line);padding:18px 26px;font-size:14px;gap:5%}
+.filmOpen>div{gap:18px;justify-content:flex-start}
+.filmOpen strong{font:13px var(--mono);color:var(--river)}
+.filmOpen>div+div strong{color:var(--side)}
+.filmStage{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,38%)}
+.still{background:#0e161a;display:grid;grid-template-rows:auto 1fr auto}
+.stillHead{padding:20px 26px;justify-content:flex-start;gap:40px}
+.stillHead span{font:36px/1 var(--display)}
+.stillHead b{display:block;font-size:21px;letter-spacing:-.04em}
+.stillHead small,.filmChoice small,.sealedText,.stopList small{display:block;font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.075em;margin-top:5px}
+.stillPlot{display:grid;place-items:center;min-height:315px;position:relative;isolation:isolate}
+.stillPlot:before{content:'';position:absolute;inset:0;z-index:-1;background-size:32px 32px;background-image:linear-gradient(90deg,#91a7aa0b 1px,transparent 1px),linear-gradient(#91a7aa0b 1px,transparent 1px)}
+.riverStill{position:absolute;inset:0;width:100%;height:100%}
+.mapNote{stroke:currentColor;color:var(--river);fill:none}
+.mapNote.TL{color:var(--side)}
+.mapNote text{font:600 20px Geist;fill:var(--ink);stroke:#0e161a;stroke-width:4px;paint-order:stroke}
+.mapNote .teamName{font:16px var(--mono);fill:currentColor}
+.filmScale{padding:8px 26px 20px}
+.cursorTrack{height:18px;background:repeating-linear-gradient(90deg,#637778 0,#637778 1px,transparent 1px,transparent 2%);border-bottom:1px solid #475757;margin:4px 1px 2px;position:relative}
+.cursorTrack div{height:100%;position:relative;background:#9be9e62e}
+.cursorTrack .eventPin{position:absolute;display:block;height:70%;width:3px;bottom:0;background:var(--side)}
+.cursorTrack div:after{content:'';position:absolute;bottom:-4px;right:-1px;width:2px;height:28px;background:var(--accent)}
+.sealedText{display:flex;justify-content:space-between;padding-block:14px;margin:0;gap:15px}
+.sealedText span:first-child{color:var(--accent)}
+.stopList{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.stopList button{display:block;text-align:center;min-height:54px;font:14px var(--mono);color:var(--muted)}
+.stopList small{font-size:11px;line-height:1.28;letter-spacing:.03em}
+.stopList button.here span,.stopList button.here small{color:var(--accent)}
+.stillEvents{width:85%;padding:20px 0}
+.stillEvents h3{font-size:clamp(30px,3.2vw,56px);margin:7px 0 16px}
+.stillEvents p{margin:17px 0 0;font-size:13px}
+.filmEvents{list-style:none;margin:0;padding:0}
+.filmEvents li{display:grid;grid-template-columns:48px 46px minmax(80px,1fr) 44px minmax(80px,1fr);gap:8px;align-items:center;border-block-start:1px solid var(--line);padding:9px 0}
+.filmEvents time,.filmEvents span{font:13px var(--mono);color:var(--muted)}
+.filmEvents time{color:var(--ink)}
+.filmEvents b,.filmEvents strong{font-size:15px}
+.filmEvents div{display:flex;align-items:baseline;column-gap:8px;flex-wrap:wrap}
+.filmEvents div:first-of-type strong{color:var(--side)}.filmEvents .c9Event div:first-of-type strong{color:var(--river)}
+.filmEvents small{color:var(--muted);font-size:12px}
+.filmAct{border-left:1px solid var(--line);padding:30px clamp(20px,2.5vw,48px);display:flex;flex-direction:column;justify-content:center}
+.filmAct>.eyebrow{color:var(--accent)}
+.filmAct h2{font-size:clamp(36px,3.2vw,52px);margin:10px 0 13px}
+.filmAct p{font-size:15px}
+.filmCalls{display:grid;gap:10px;margin:24px 0}
+.filmCalls button{min-height:74px;justify-content:space-between;text-align:left}
+.filmCalls b{display:block;font-size:16px}
+.filmCalls small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:3px}
+.filmCalls button:hover{border-color:var(--accent);color:var(--accent)}
+.filmChoice{padding:20px 0;margin:22px 0 14px;border-block:1px solid var(--line)}
+.filmChoice small{color:var(--side)}
+.filmAct .fine{font-size:13px}
+.filmAct>.row{margin:20px 0;align-items:center}
+.filmAct>.row button{font-size:13px;padding:9px 10px}
+.filmAct>.row .textlink{padding-inline:0}
+.filmFoot{font-size:14px;margin-top:auto}
+.filmFoot a,.filmFoot .textlink{padding-block:6px}
+.filmCaveat{padding:26px 0 46px}
+.filmCaveat p{font-size:14px;max-width:79ch}
+.filmCaveat .row{flex-shrink:0}
+.clipSource{display:grid;grid-template-columns:.8fr 1.4fr minmax(80px,1fr);align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.filmInputs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 14px}
+.filmInputs input,.filmInputs select{min-width:0;width:100%;height:44px}
+.filmInputs label{min-width:0;font-size:13px}
+.failCue{color:var(--side)}
+@media(min-width:901px) and (max-height:850px){
+ .filmMast{margin:16px 0}.filmMast h1{font-size:49px}
+ .filmOpen{padding-block:12px}
+ .stillHead{padding-block:13px;gap:28px}
+ .stillHead span{font-size:30px}
+ .stillHead b{font-size:18px}
+ .stillPlot{min-height:265px}
+ .stillEvents{padding:6px 0}
+ .stillEvents h3{font-size:34px;margin-bottom:9px}
+ .filmEvents li{padding:6px 0}
+ .filmScale{padding-bottom:10px}
+ .filmAct{padding:19px 26px}
+ .filmAct h2{font-size:36px;margin:7px 0}
+ .filmAct p{font-size:14px}
+ .filmCalls{margin:14px 0;gap:8px}
+ .filmCalls button{padding:9px 14px;min-height:68px}
+ .filmCalls small{line-height:1.4}
+ .filmCaveat{padding-top:17px}
+}
+@media(max-width:1090px){
+ .filmOpen,.filmOpen>div{flex-wrap:wrap;gap:6px 12px}
+ .filmOpen strong{width:30px}
+ .filmEvents div{display:block}
+ .filmEvents small{display:block}
+}
+@media(max-width:900px){
+ .filmStage{grid-template-columns:1fr}
+ .filmAct{border-left:none;border-top:1px solid var(--line)}
+ .filmAct p{max-width:67ch}
+ .filmCalls{grid-template-columns:repeat(3,1fr)}
+ .filmCalls button{align-items:flex-start}
+ .filmCalls button svg{display:none}
+ .filmCaveat,.filmInvite{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:650px){
+ .filmMast h1{font-size:40px}.filmMast .tabs button{font-size:13px;padding:7px 12px}
+ .filmOpen{padding:12px 15px;font-size:12px}.filmOpen>div{gap:4px 8px}
+ .filmOpen strong{width:auto}
+ .stillHead{gap:12px;justify-content:space-between;padding:15px}
+ .stillHead small{font-size:9px;letter-spacing:0}
+ .stillHead span{font-size:29px}.stillHead b{font-size:16px}
+ .stillPlot{min-height:60vw}
+ .filmScale{padding:4px 12px 10px}.cursorTrack{height:10px}
+ .sealedText{font-size:9px;padding:9px 0;gap:6px;letter-spacing:0}
+ .sealedText span:first-child{flex-shrink:0}
+ .mapNote text{font-size:25px}.mapNote .teamName{font-size:20px}
+ .stopList small{display:none}
+ .stopList button{font-size:12px;min-height:40px}
+ .filmAct{padding:18px 15px}.filmAct h2{font-size:34px}
+ .filmCalls{grid-template-columns:1fr;gap:9px;margin:16px 0}.filmCalls button{min-height:64px}
+ .filmAct p{font-size:14px}
+ .filmEvents li{grid-template-columns:38px 38px 1fr 32px 1fr;gap:4px}
+ .filmEvents li>*{min-width:0;overflow-wrap:anywhere}
+ .filmEvents time,.filmEvents span,.filmEvents small{font-size:11px}
+ .filmEvents strong{font-size:12px}
+ .stillEvents{padding:16px 0;width:92%}
+ .stillEvents p{font-size:12px}
+ .filmInputs{grid-template-columns:1fr 1fr}.filmInputs label:last-child{grid-column:1/-1}
+ .filmFoot{font-size:13px}.clipSource{font-size:12px}
+}

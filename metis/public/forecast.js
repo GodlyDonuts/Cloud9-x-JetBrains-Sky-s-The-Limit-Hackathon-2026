@@ -1,3 +1,4 @@
+import {link} from './proof.js'
 // No result or later pick is sent to this view until the user opens the evaluation.
 const list=xs=>xs.join(' · ')
 const shortRole=name=>({sup:'support',jng:'jungle'})[name]||name
@@ -95,6 +96,7 @@ export function forecastRoom(ctx,study){
       <p>${y?y.examples.map(m=>moment(m.date)+' vs '+m.opponent+' · G'+m.game).join('　 /　 ')||(y.opportunity_series?'No pick in '+y.opportunity_series+' eligible series.':'No eligible series.'):
         'The forecast covers the player, champion and role only. The partner and draft turn remain open.'}</p></div>
       <div class="row">${button('scoutGames','Test in draft '+icon('arrow',16))}${button('openReserve',y?'Close the reveal':'Reveal later picks',y?'':'primary')}</div></div>
+    ${results?`<div class="filmInvite"><div><div class="eyebrow">After the test · 27 Sep · C9 vs Team Liquid</div><h3>Camille showed up. What did she do?</h3><p>Pause two plays from Game 2. Make a call, see what followed and turn the alternative into a practice block.</p></div>${button('film','Open film room '+icon('arrow',16),'primary')}</div>`:''}
     ${results?resultSummary(results,control,button,study.replication):`<p class="recordNote">Prior evidence only. The rule ranked ${a.registered.toLocaleString('en-US')} candidates. The forecast list was fixed before scoring later picks in this retrospective study.</p>`}`
 }
 
@@ -104,6 +106,7 @@ export function reserveSources(study){
   return `<div class="eyebrow">Observed before 1 September</div><h3>${x.handle} on ${x.champion}</h3>
     <p>${count(x.team_games,'team start')}. ${x.player_role_games} for this player in role. The draft model normally requires at least two team picks and one player start.</p>
     ${x.prior.map(g=>`<h4>${g.at.slice(0,10)} vs ${g.vs} · G${g.game}</h4><p>${g.order.join(' → ')}<br>${g.seat==='F'?'First':'Second'} selection · Patch ${g.patch} · ${g.reference}</p>`).join('')}
+    ${x.prior.some(g=>g.reference==='LOLTMNT03_351308')?`<p>In the ${link('https://gol.gg/game/stats/74855/page-fullstats/','February lineup')}, Morgan took Camille top and Quid took Galio mid. ${link('https://gol.gg/game/stats/74855/page-game/','Liquid lost')}. The ranking ignores game outcomes.</p>`:''}
     <h4>Foreign evidence · ${x.regional_series} series</h4><p>Recent examples at the same role, one per team.</p>
     ${x.regional_examples.map(e=>`<p>${e.date} · ${e.league} · ${e.team} · ${patch(e.patch)}</p>`).join('')}
     ${y?`<h4>Later opportunity audit</h4><p>Eligible in ${y.opportunity_maps} maps, ${y.opportunity_series} series. ${y.same_patch_opportunity_series} series share a patch with foreign observations. Excluded maps · ${Object.entries(y.excluded_maps).map(([k,v])=>k.replaceAll('_',' ')+' '+v).join(', ')||'none'}.</p>`:''}

@@ -25,3 +25,20 @@ game reference, player handle, champion, CS at 10 and 15, and total gold at 10
 and 15. These are reported roles, not measured movement. The upstream file
 can grow. Reproduce the joins and validate the pinned output with
 `tools/players.py`. No endorsement is implied.
+
+## Additional studies
+
+The following are separate adaptations of **ChainCC. League of Legends esports
+match dataset (accessed 2026-12-17)** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Open downloads](https://chaincc.lol/free/data) · [Collection and transformation notes](https://chaincc.lol/about/methodology).
+
+- `playoffs.json` reconstructs and filters 17 later Cloud9 pick and ban sequences, retaining game references, group keys and dates. `tools/playoffs.py` also compares earlier ordering.
+- `../public/reserves.json` joins 2026 team and player records, reconstructs series and publishes ranked scouting summaries plus scored outcomes. `../public/control.json` adds a conditional reference distribution for one-offs.
+- `../public/replication.json` groups 2025 team and player records, reranks at four cutoffs and aggregates eligible appearances and coverage in Korea and China.
+- `../public/tactics.json` pairs 2026 team rows and aggregates first-dragon comparisons under the frozen protocol.
+
+`../public/clips.json` contains original manual notes, public event facts,
+video time references and authored drills. The footage remains with its publisher.
+See [sources and limitations](../../docs/PLAYOFFS.md). No media from the broadcast,
+champion art or private telemetry is included. The generated map is original.
+Each bundled font has a copy of its SIL Open Font License in `../public/fonts/`.
