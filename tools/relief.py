@@ -54,7 +54,9 @@ def smooth(x):
 
 def rgb(hex_color):
     srgb = [int(hex_color[k : k + 2], 16) / 255 for k in (0, 2, 4)]
-    return tuple(v / 12.92 if v < 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in srgb) + (1.0,)
+    return tuple(
+        v / 12.92 if v < 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in srgb
+    ) + (1.0,)
 
 
 def look(name, color, metal=0.0, rough=0.55, emission=0):
@@ -78,7 +80,9 @@ def palette():
     look("silver", "849fab", 0.48, 0.41)
     look("ink", "091727", 0.32, 0.4)
     look("water", "0a576e", 0.05, 0.73, 0.22)
-    MATS["water"].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.08
+    MATS["water"].node_tree.nodes["Principled BSDF"].inputs[
+        "Specular IOR Level"
+    ].default_value = 0.08
     look("water light", "6fb9c5", 0.22, 0.57, 0.11)
     look("agate", "63d4fc", 0.28, 0.31, 0.54)
     look("amber", "ff8148", 0.31, 0.29, 0.50)
@@ -125,7 +129,11 @@ class Mesh:
         def loop(level, d):
             return self.ring(
                 [
-                    (x + d * cos(tau * i / n + theta), y + d * sin(tau * i / n + theta), level)
+                    (
+                        x + d * cos(tau * i / n + theta),
+                        y + d * sin(tau * i / n + theta),
+                        level,
+                    )
                     for i in range(n)
                 ]
             )
@@ -151,7 +159,9 @@ class Mesh:
         mesh.from_pydata(self.vertices, [], self.faces)
         for key in self.slots:
             mesh.materials.append(MATS[key])
-        mesh.polygons.foreach_set("material_index", np.array(self.labels, dtype="int32"))
+        mesh.polygons.foreach_set(
+            "material_index", np.array(self.labels, dtype="int32")
+        )
         mesh.update()
         obj = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(obj)
@@ -181,7 +191,9 @@ TOP = spline(
     ]
 )
 BOT = TOP[:, ::-1].copy()
-MID = spline([(13, 13), (34, 34), (60, 60.7), (75, 75), (90, 89.2), (112, 112), (135, 135)])
+MID = spline(
+    [(13, 13), (34, 34), (60, 60.7), (75, 75), (90, 89.2), (112, 112), (135, 135)]
+)
 RIVER = spline(
     [
         (19, 129),
@@ -211,7 +223,10 @@ def survey(points, n):
 
     def field(mask, blur):
         return map_coordinates(
-            gaussian_filter(mask.astype(float), blur), (y - 0.5, x - 0.5), order=3, mode="nearest"
+            gaussian_filter(mask.astype(float), blur),
+            (y - 0.5, x - 0.5),
+            order=3,
+            mode="nearest",
         )
 
     def distance(points):
@@ -220,7 +235,10 @@ def survey(points, n):
 
     def random_plane(k):
         return map_coordinates(
-            random.normal(size=(k + 1, k + 1)), (y * k / 150, x * k / 150), order=3, mode="mirror"
+            random.normal(size=(k + 1, k + 1)),
+            (y * k / 150, x * k / 150),
+            order=3,
+            mode="mirror",
         )
 
     random = np.random.default_rng(439)
@@ -233,14 +251,18 @@ def survey(points, n):
     height = 1.0 - field(data > 0, 2.6)
     edge = np.minimum.reduce([x, y, 150 - x, 150 - y])
     base = np.minimum(np.hypot(x - 14, y - 14), np.hypot(x - 135, y - 135))
-    pit = np.minimum(np.hypot(x - UPPER[0], y - UPPER[1]), np.hypot(x - LOWER[0], y - LOWER[1]))
+    pit = np.minimum(
+        np.hypot(x - UPPER[0], y - UPPER[1]), np.hypot(x - LOWER[0], y - LOWER[1])
+    )
     road = distance(np.concatenate(ROADS))
     river = distance(RIVER)
     lane = smooth((5.7 - road + 0.48 * mid) / 2.3)
     banks = np.minimum(river - 4.24 + texture * 1.08, pit - 6.85)
     cut = 1.0 - flatness
     cliff = smooth((cut - 0.23 + texture * 0.13 + 0.05 * grain) / 0.56)
-    cliff *= smooth((road - 3) / 2.7) * smooth((base - 21) / 7.0) * smooth((pit - 6.1) / 1.5)
+    cliff *= (
+        smooth((road - 3) / 2.7) * smooth((base - 21) / 7.0) * smooth((pit - 6.1) / 1.5)
+    )
     cliff *= smooth((banks + 0.76) / 2.0)
     cliff *= smooth(edge / 2.75)
     bank = smooth((1.95 - banks) / 3.1)
@@ -278,7 +300,9 @@ def landscape(land):
     faces = np.column_stack((i, i + 1, i + side + 1, i + side))
     mesh = bpy.data.meshes.new("Survey")
     mesh.from_pydata(verts.tolist(), [], faces.tolist())
-    materials = [key + str(i) for key in ("ground", "lane", "basalt") for i in range(5)] + ["slate"]
+    materials = [
+        key + str(i) for key in ("ground", "lane", "basalt") for i in range(5)
+    ] + ["slate"]
     for m in materials:
         mesh.materials.append(MATS[m])
     mesh.polygons.foreach_set("material_index", shade[:-1, :-1].ravel().astype("int32"))
@@ -291,7 +315,9 @@ def plinth():
     board = Mesh("Plinth")
 
     def border(d, h):
-        return board.ring([(d, d, h), (150 - d, d, h), (150 - d, 150 - d, h), (d, 150 - d, h)])
+        return board.ring(
+            [(d, d, h), (150 - d, d, h), (150 - d, 150 - d, h), (d, 150 - d, h)]
+        )
 
     prev = border(1, -5.5)
     for d, h, m in [
@@ -371,7 +397,9 @@ def details(land, buildings, close=False):
 
     def inlay(line, width, elev, name, offset=0):
         d = np.gradient(line, axis=0)
-        normal = np.column_stack((-d[:, 1], d[:, 0])) / np.linalg.norm(d, axis=1, keepdims=True)
+        normal = np.column_stack((-d[:, 1], d[:, 0])) / np.linalg.norm(
+            d, axis=1, keepdims=True
+        )
         path = line + offset * normal
         terrain.road([(x, y, elev(x, y)) for x, y in path], width, name)
 
@@ -390,7 +418,11 @@ def details(land, buildings, close=False):
             d = np.array([-v[1], v[0]])
             begin = p - 6.0 * d
             end = p + 6.0 * d
-            terrain.road([(*begin, paving(*p) + 0.045), (*end, paving(*p) + 0.045)], 0.105, "dark brass")
+            terrain.road(
+                [(*begin, paving(*p) + 0.045), (*end, paving(*p) + 0.045)],
+                0.105,
+                "dark brass",
+            )
     for _ in range(1380):
         i = RNG.randrange(15, len(RIVER) - 14)
         v = RIVER[i + 1] - RIVER[i]
@@ -399,7 +431,9 @@ def details(land, buildings, close=False):
             continue
         end = p + v * RNG.uniform(0.9, 6)
         terrain.road(
-            [(*p, 0), (*end, 0)], RNG.uniform(0.028, 0.094) * (0.4 if close else 1), "water light"
+            [(*p, 0), (*end, 0)],
+            RNG.uniform(0.028, 0.094) * (0.4 if close else 1),
+            "water light",
         )
     # Groups of shallow inlays follow local banks; their positions carry
     # no movement information. Leave the pit entrance and all lanes clear.
@@ -422,23 +456,38 @@ def details(land, buildings, close=False):
             else:
                 terrain.cylinder(x, y, h - 0.13, 0.85, 0.12, "trim", 7, 0.85, a)
         for i in range(3):
-            theta = [open_angle + 1.08 + s * (tau - 2.16) for s in np.linspace(0, 1, 80)]
+            theta = [
+                open_angle + 1.08 + s * (tau - 2.16) for s in np.linspace(0, 1, 80)
+            ]
             r = 4.85 + 0.61 * i
             terrain.road(
-                [(location[0] + r * cos(a), location[1] + r * sin(a), 0.03) for a in theta], 0.11, "trim"
+                [
+                    (location[0] + r * cos(a), location[1] + r * sin(a), 0.03)
+                    for a in theta
+                ],
+                0.11,
+                "trim",
             )
     if close:
         x, y = LOWER
         for j in range(36):
             a = tau * j / 36
             terrain.road(
-                [(x + r * cos(a), y + r * sin(a), 0.06) for r in (4.08 if j % 3 else 3.86, 4.52)],
+                [
+                    (x + r * cos(a), y + r * sin(a), 0.06)
+                    for r in (4.08 if j % 3 else 3.86, 4.52)
+                ],
                 0.072,
                 "trim",
             )
         for r in (3.51, 3.66):
             terrain.road(
-                [(x + r * cos(a), y + r * sin(a), 0.04) for a in np.linspace(0, tau, 90)], 0.054, "trim"
+                [
+                    (x + r * cos(a), y + r * sin(a), 0.04)
+                    for a in np.linspace(0, tau, 90)
+                ],
+                0.054,
+                "trim",
             )
         # Tiny irregular boulders soften the cut edge of the navigation grid.
         stone = random.Random(75)
@@ -493,7 +542,11 @@ def details(land, buildings, close=False):
             total += 1
             shade = RNG.randrange(4)
             theta = RNG.random() * tau
-            for dh, rise, r, ms in ((0, 1.65, 0.74, 0), (0.84, 1.53, 0.58, 1), (1.6, 1.65, 0.44, 2)):
+            for dh, rise, r, ms in (
+                (0, 1.65, 0.74, 0),
+                (0.84, 1.53, 0.58, 1),
+                (1.6, 1.65, 0.44, 2),
+            ):
                 forest.cylinder(
                     x,
                     y,
@@ -525,7 +578,9 @@ def details(land, buildings, close=False):
         ]:
             sites.cylinder(x, y, z0 + dh, r0 * r, h, m, n, r * r1, pi / 8)
         crest = z0 + (3.05 if top else 1.25)
-        sites.cylinder(x, y, crest - 0.18, r * 0.73, 0.52, "dark brass", 8, r * 1.15, pi / 8)
+        sites.cylinder(
+            x, y, crest - 0.18, r * 0.73, 0.52, "dark brass", 8, r * 1.15, pi / 8
+        )
         sites.cylinder(x, y, crest + 0.34, r * 1.16, 0.22, "trim", 8, theta=pi / 8)
         sites.cylinder(x, y, crest + 0.55, r * 0.89, 0.48, crystal, 6, r * 0.59)
         sites.cylinder(x, y, crest + 1.0, r * 0.59, 1.35, crystal, 6, 0.05)
@@ -578,10 +633,14 @@ def details(land, buildings, close=False):
             a = arch + tau * j / 32
             r0 = 8.9
             r1 = 10.4 if j % 4 else 11.9
-            sites.road([(x + d * cos(a), y + d * sin(a), 1.14) for d in (r0, r1)], 0.17, "trim")
+            sites.road(
+                [(x + d * cos(a), y + d * sin(a), 1.14) for d in (r0, r1)], 0.17, "trim"
+            )
         for r, h in [(8, 1.06), (8.4, 1.09), (11.0, 1.04)]:
             sites.road(
-                [(x + r * cos(a), y + r * sin(a), h) for a in np.linspace(0, tau, 94)], 0.13, "trim"
+                [(x + r * cos(a), y + r * sin(a), h) for a in np.linspace(0, tau, 94)],
+                0.13,
+                "trim",
             )
     sites.finish()
 
@@ -631,7 +690,9 @@ def render(args):
     scene.render.threads = args.threads
     scene.render.resolution_percentage = 100
     scene.render.resolution_x = args.width
-    scene.render.resolution_y = args.width if args.overhead else round(args.width * 2 / 3)
+    scene.render.resolution_y = (
+        args.width if args.overhead else round(args.width * 2 / 3)
+    )
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
@@ -641,18 +702,29 @@ def render(args):
     world.node_tree.nodes["Background"].inputs[0].default_value = rgb("8197b5")
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.77
     scene.world = world
-    camera(scene, args.overhead, args.pit)
+    close = args.pit or args.infernal
+    camera(scene, args.overhead, close)
     sun("West light", 4.28, (-14, 5, 9), "ffdfaa", 9)
     sun("Cold reflection", 2.2, (10, -6, 7), "98cffa", 16)
     sun("Edge", 3.75, (7, 12, 4.55), "ffc375", 9)
     palette()
-    if args.pit:
+    if close:
         close_materials()
+    if args.infernal:
+        from tools.dragon_plate import set_stage
+
+        set_stage(scene, MATS, rgb, look)
     land = survey(load(args.directory, "navgraph/nav_nodes.csv"), args.grid)
     landscape(land)
     plinth()
-    details(land, load(args.directory, "manifests/building_positions.csv"), args.pit)
-    scene.render.image_settings.file_format = "WEBP" if args.output.suffix == ".webp" else "PNG"
+    details(land, load(args.directory, "manifests/building_positions.csv"), close)
+    if args.infernal:
+        from tools.dragon_plate import centerpiece
+
+        centerpiece(Mesh("The return"), LOWER)
+    scene.render.image_settings.file_format = (
+        "WEBP" if args.output.suffix == ".webp" else "PNG"
+    )
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.quality = 96
     scene.render.filepath = str(args.output.resolve())
@@ -667,6 +739,7 @@ if __name__ == "__main__":
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--overhead", action="store_true")
     views.add_argument("--pit", action="store_true")
+    views.add_argument("--infernal", action="store_true")
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--width", type=int, default=2040)

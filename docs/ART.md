@@ -32,6 +32,7 @@ python3.11 -m venv /tmp/metis-model
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/board.webp --width 2400 --grid 600 --samples 28
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/survey.webp --width 1500 --grid 600 --samples 20 --overhead --threads 2
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/ocean.webp --width 1920 --grid 832 --samples 32 --pit
+/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/infernal.webp --width 2160 --grid 896 --samples 32 --infernal
 ```
 
 ## Earlier concept study
@@ -46,3 +47,7 @@ Composition is critical. The terrain fills 89 percent of the width, 78 percent o
 Light: raking late sunlight glints on the tall eastern ridge and tree tops, delicate gold edge of a cliff catches the light. Deep subtly reflective teal water. Totally crisp high contrast macro details and distinct tactile materials with well-separated silhouettes. Obsidian matte shadows fall into the deep midnight navy background, only sparse blue atmospheric wisps beyond the island; outer 5 percent are an empty uniform ink field. A premium art book lithographic reproduction with very fine film grain.
 Absolutely no letters, text, typography, markers, graphics, UI, compass, arrows, border, stand, title, watermark, characters or figures. No logos, low poly, plastic, lava, toy aesthetic, giant building in the center, waterfalls, neon sci fi or glowing fantasy magic. It is a tangible original crafted landscape.
 ```
+
+## The Infernal study
+
+[The Infernal plate](../metis/public/infernal.webp) uses the same survey, an orthographic close view and a new bronze tabletop sculpture. [The casting code](../tools/dragon_plate.py) sweeps a tapered neck and tail along a spline and spans the wing joints with curved enamel sheets. It adds scales, claws, brass edges and warm lamps to the registered pit. The miniature identifies the objective. Its size, stance, facing, lighting and terrain detail carry no claim about collision, line of sight, hitboxes or the exact Worlds rift. No broadcast image or game mesh was used. The bundled WebP's SHA-256 is `82eccfca59c934ce968ef380d1bc8c98cf488f1959c06b5e8e66908ef76130e9`. Render coefficients, hardware and denoiser versions can change pixels.

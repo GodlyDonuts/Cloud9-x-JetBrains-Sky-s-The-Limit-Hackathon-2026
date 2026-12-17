@@ -123,6 +123,7 @@ PUBLIC = {
     "read-test.js",
     "contact.css",
     "ocean.webp",
+    "infernal.webp",
     "visible-view.js",
     "visible-view.css",
     "order-view.js",
