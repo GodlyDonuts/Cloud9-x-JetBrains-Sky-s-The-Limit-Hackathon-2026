@@ -15,7 +15,6 @@ from .catalog import ROLES
 from .draft import validate
 from .lab import context
 from .playbook import Books, Window, subbits
-from .search import evaluate
 
 
 def record(x, seat, role, c):
@@ -77,10 +76,10 @@ def legal_line(x, menu, bans, fourth):
         if denied:
             continue
         counters = []
-        for last, enemy in x.responses[fourth].items():
+        for last in x.responses[fourth]:
             if last in p["pair"] or last in bans:
                 continue
-            checks = evaluate(p["mode"], p["features"], enemy, clear=p["clear"])
+            checks = x.checks(p, fourth, last)
             score = sum(checks)
             counters.append(
                 dict(
@@ -277,16 +276,28 @@ def entrants(old, x, proof):
     """Player-role records needed by the exhibited worst replies."""
     if not proof:
         return []
-    additions = set()
-    for option in proof["answers"]:
-        if not option.get("counters"):
-            continue
-        mappings = x.enemy[tuple(sorted((proof["fourth"], option["last"])))]
 
-        def extra(m):
-            return tuple((r, c) for r, c in sorted(m.items()) if c not in old.s["pools"]["S"][r])
+    def edges(last):
+        mappings = x.enemy[tuple(sorted((proof["fourth"], last)))]
+        return min(
+            (
+                tuple((r, c) for r, c in sorted(m.items()) if c not in old.s["pools"]["S"][r])
+                for m in mappings
+            ),
+            key=lambda e: (len(e), e),
+        )
 
-        additions.update(min((extra(m) for m in mappings), key=lambda e: (len(e), e)))
+    # A steal can cut every remaining card before Cloud9 locks a pair. The
+    # opposing pick still needs a legal completion, even though there is no
+    # per-card S5. Give a minimum sufficient set of earlier role assignments.
+    counters = [o["last"] for o in proof["answers"] if o.get("counters")]
+    if counters:
+        additions = set().union(*(edges(c) for c in counters))
+    else:
+        additions = min(
+            (edges(c) for c in x.responses[proof["fourth"]] if c not in proof["bans"]),
+            key=lambda e: (len(e), e),
+        )
     return [record(x, "S", role, c) for role, c in sorted(additions)]
 
 
@@ -336,8 +347,49 @@ def scope_data(x, solver, menu):
 _LOCK = RLock()
 
 
+def review_key(payload):
+    """A selected sensitivity test may add historical one-offs and nothing else."""
+    if "approvals" not in payload:
+        return ()
+    rows = payload["approvals"]
+    msg = "Select distinct opponent roles from the one-off pool."
+    if payload.get("wide") is not True or not isinstance(rows, list) or not 1 <= len(rows) <= 50:
+        raise ValueError(msg)
+    result = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"role", "champion"}:
+            raise ValueError(msg)
+        role, champion = row["role"], row["champion"]
+        if not isinstance(role, str) or role not in ROLES or not isinstance(champion, str):
+            raise ValueError(msg)
+        if (role, champion) in result:
+            raise ValueError(msg)
+        result.add((role, champion))
+    return tuple(sorted(result))
+
+
+def add_approvals(config, x, review):
+    """Rebuild the wider window after validating all selected role edges.
+
+    The base menu has already been solved. Taking the set difference after all
+    manual edits prevents a challenge from resurrecting a coach's veto.
+    """
+    candidate = context({**config, "opponentMinimum": 1})
+    taken = set(x.prefix) | set(x.s["locked"])
+    edits = config.setdefault("edits", {}).setdefault("S", {})
+    for role, champion in review:
+        if (
+            champion in taken
+            or champion in x.s["pools"]["S"][role]
+            or champion not in candidate["pools"]["S"][role]
+        ):
+            raise ValueError("Use an available role outside the original pool.")
+        edits.setdefault(role, {})[champion] = True
+    return config
+
+
 @lru_cache(maxsize=2)
-def _build(key, contract, target):
+def _build(key, contract, target, review=()):
     config = json.loads(key)
     x = problem(config, contract, target)
     engine = Books(x)
@@ -349,8 +401,13 @@ def _build(key, contract, target):
         base.update(profile(x, menu))
         if x.s["opponentMinimum"] > 1:
             try:
-                wide = problem({**config, "opponentMinimum": 1}, contract, target)
+                revised = (
+                    add_approvals(config, x, review) if review else {**config, "opponentMinimum": 1}
+                )
+                wide = problem(revised, contract, target)
             except ValueError as ex:
+                if review:
+                    raise
                 alternate = dict(reason=str(ex))
             if wide:
                 # The player's roster, all assignments and jobs remain fixed.
@@ -411,32 +468,42 @@ def sample(x, menu):
 
 
 def repair_line(x, menu, proof, ban=None):
-    """Preserve the opponent's attack. Repair our bans only if necessary."""
-    bans = []
-    for pos, old in enumerate(proof["bans"]):
-        if pos % 2:
-            if pos == 3 and ban and ban not in bans:
-                name = ban
-            elif old in {c for i in menu for c in x.plans[i]["pair"]}:
-                name = next(
-                    (
-                        row["name"]
-                        for row in ban_rows(x, menu, bans)
-                        if row["safe"]
-                        and row["kept"]
-                        and row["name"] not in proof["bans"]
-                        and row["name"] != proof["fourth"]
-                    ),
-                    any_neutral(x, bans),
-                )
-            else:
-                name = old
-        else:
-            name = old
-        bans.append(name)
-    block(x, bans)
-    names = {r["name"] for r in pick_rows(x, menu, bans)}
-    return bans, proof["fourth"] if proof["fourth"] in names else None
+    """Apply C14 insurance and keep the opposing moves whenever supported.
+
+    Delaying protection to C16 can leave no admissible enemy pair. A swap,
+    meanwhile, may put one of the old C9 bans on its new card. Replace those
+    cuts with distinct neutral bans. When insurance removes the old opponent
+    pick itself, rehearse a supported fourth pick with the fewest answers.
+    """
+    first, ours, third, final = proof["bans"]
+    fourth = proof["fourth"]
+    owned = {c for i in menu for c in x.plans[i]["pair"]}
+    bans = [first]
+    neutral = iter(c for c in x.neutral if c not in proof["bans"])
+
+    def allowed(c):
+        return c not in bans and x.active(sum(x.codes.get(n, 0) for n in (*bans, c)))
+
+    if ban and first != ban:
+        if ban in owned or not allowed(ban):
+            raise ValueError("The protected ban is not available at turn 14.")
+        bans.append(ban)
+    else:
+        bans.append(ours if ours not in owned else next(neutral))
+    bans.append(third if allowed(third) else next(neutral))
+    # Keep as much of the original line as possible. A neutral C16 always
+    # leaves the same opposing pool that was available just before it.
+    for candidate in (final, ours):
+        if candidate in owned or not allowed(candidate):
+            continue
+        if not any(c not in (*bans, candidate) for c in x.responses[fourth]):
+            continue
+        bans.append(candidate)
+        break
+    if len(bans) < 4:
+        bans.append(next(neutral))
+    rows = pick_rows(x, menu, bans)
+    return bans, fourth if any(r["name"] == fourth for r in rows) else rows[0]["name"]
 
 
 def practice(x, menu, must=(), required_ban=None):
@@ -522,8 +589,13 @@ def explore(payload):
         target = payload.get("target", 3)
         if not isinstance(contract, str) or type(target) is not int:
             raise ValueError("Choose a playbook test.")
-        x, menu, base, wide, alternate = _build(opening_key(config), contract, target)
+        review = review_key(payload)
+        x, menu, base, wide, alternate = _build(opening_key(config), contract, target, review)
         data = dict(base=base, wide=alternate, contract=contract, target=target, prefix=x.prefix)
+        if review:
+            if wide is None:
+                raise ValueError("No one-off challenge for this pool.")
+            data["review"] = [dict(role=role, champion=c) for role, c in review]
         if not menu:
             return data
         expanded = payload.get("wide", False)

@@ -106,13 +106,21 @@ class Window:
     def active(self, blocked):
         return bool(self.alive & (1 << self.index[blocked]))
 
-    def prepare(self, target=3, contract="jobs"):
+    def checks(self, plan, fourth, last):
+        """Score both the bitset proof and the replay under one consistent rule."""
+        if self.judge is not None:
+            return self.judge(plan, fourth, last)
+        their = self.responses[fourth][last]
+        return evaluate(plan["mode"], plan["features"], their, clear=plan["clear"])
+
+    def prepare(self, target=3, contract="jobs", *, judge=None):
         """For each S4 and plan, all ban sets where that plan guarantees target."""
         if type(target) is not int or not 1 <= target <= 5:
             raise ValueError("Choose a target between one and five checks.")
         if contract not in ("jobs", "front", "score"):
             raise ValueError("Choose the core jobs, front line or score-only test.")
         self.contract = contract
+        self.judge = judge
         self.target = target
         self.coverage = []
         for plan in self.plans:
@@ -121,10 +129,10 @@ class Window:
             for fourth in self.calls:
                 good = bad = 0
                 if fourth not in plan["pair"]:
-                    for last, their in self.responses[fourth].items():
+                    for last in self.responses[fourth]:
                         if last in plan["pair"]:
                             continue
-                        score = sum(evaluate(plan["mode"], plan["features"], their, clear=plan["clear"]))
+                        score = sum(self.checks(plan, fourth, last))
                         if score >= target:
                             good |= self.free[last]
                         else:
