@@ -43,3 +43,8 @@ video time references and authored drills. The footage remains with its publishe
 See [sources and limitations](../../docs/PLAYOFFS.md). No media from the broadcast,
 champion art or private telemetry is included. The generated map is original.
 Each bundled font has a copy of its SIL Open Font License in `../public/fonts/`.
+
+## Draft replay audits
+
+- `../public/book-audit.json` is a separate [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptation of LoL-Draft v2026.08 and Leaguepedia with the ChainCC 2026 CC BY 4.0 player-role and playoff records credited above. It selects first-seat Cloud9 drafts, freezes earlier player pools and compares modeled responses and observed actions.
+- `../public/review-budget.json` aggregates and transforms the ChainCC 2026 team and player files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It includes a count of ordering disagreements with the earlier archive. No source match rows are copied into the summary.

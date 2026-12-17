@@ -257,7 +257,7 @@ export function proofSheet(ctx,book){
     <h4>How the set was picked</h4>
     <p>Among the smallest sets found, prefer those needing no targeted ban, fewer roles with under two starts, more prior pair appearances, then more team experience on the picks. Large searches can stop at the first certified set. No later pick, game outcome or actual player assignment enters the search.</p>
     <p>These are editable tactical checks. They do not establish that a fight, draft or game will be won. The stricter job requirements apply to this rehearsal only. The turn-17 Lab also scores partial job coverage.</p>
-    ${ctx.button('bkScope','Review the evidence '+ctx.icon('arrow',15),'textlink')}</div>`
+    <div class="row">${ctx.button('bkScope','Review the evidence '+ctx.icon('arrow',15),'textlink')}${ctx.button('bkAudit','Check historical coverage','quiet')}</div></div>`
 }
 
 export function scopeSheet(ctx,book){
@@ -265,6 +265,7 @@ export function scopeSheet(ctx,book){
   return `<div class="bkStudy">
     <div class="eyebrow">${fixture(ctx,d)}</div><h3>Which picks count?</h3>
     <p>Earlier whole series only, before ${ctx.date(D.before)}. ${D.playerMinimum?'Every player needs at least '+countText(D.playerMinimum,'earlier start')+' on that champion and role.':'Use catalog lanes.'} Staff edits take priority.</p>
+    <div class="row">${button('bkAudit','Check coverage across recorded games '+ctx.icon('arrow',15),'textlink')}</div>
     <div class="bkTrial"><strong>Original · ${countText(b.details.theirPairs,'opposing pair')}</strong>
     <p>At least ${b.details.enemyMinimum} team picks. ${b.details.replies} distinct fourth picks.</p>
     ${button('bkBase','Replay original','textlink')}</div>

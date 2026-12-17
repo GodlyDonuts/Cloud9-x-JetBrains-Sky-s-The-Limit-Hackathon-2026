@@ -179,3 +179,22 @@
  .bkDiagram{grid-template-columns:29% minmax(0,1fr) 29px}
  .bkChartNote svg{display:none}
 }
+
+.auditCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 0;border-block:1px solid var(--line);margin:15px 0 12px}
+.auditCounts div{font:38px/1.1 var(--display)}
+.auditCounts small,.auditKeys{display:block;font:12px/1.5 var(--mono);color:var(--muted)}
+.auditCounts div:last-child,.auditGames .book{color:var(--accent)}
+.auditGames{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:4px;margin:12px 0 18px}
+.auditGames button{font:14px/1.15 var(--mono);min-height:32px;padding:4px}
+.auditGames .abstained{background:#10171a;color:#a8b9bf}
+.auditGames .no-guarantee{color:var(--side)}
+.auditGames .book{border-color:#719e78}
+.auditGames button[aria-pressed=true]{background:var(--accent);color:#10171a}
+.auditSample h3{margin:5px 0 12px}
+.auditSample h3 em{color:var(--muted);font-size:.73em}
+.auditLine{display:grid;grid-template-columns:1.1fr 1fr;gap:5px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.auditLine small{grid-column:2;color:var(--muted);font-size:13px}
+.auditSample button.textlink{margin:8px 0;text-align:left}
+.replayMethods{margin:18px 0;padding:12px 0;border-block:1px solid var(--line)}
+.replayMethods summary{cursor:pointer;color:var(--accent)}
+@media(max-width:520px){.auditCounts{grid-template-columns:1fr 1fr}.auditLine{grid-template-columns:1fr}.auditLine small{grid-column:1}}

@@ -1,0 +1,1335 @@
+{
+  "approvals_per_seat": 3,
+  "cohorts": {
+    "external": {
+      "end_exclusive": "2026-12-18",
+      "leagues": {
+        "CBLOL": {
+          "baseline_misses": 148,
+          "examples": [
+            {
+              "date": "2026-06-06",
+              "finish": [
+                "Ahri",
+                "Sion"
+              ],
+              "league": "CBLOL",
+              "opener": [
+                "Bard",
+                "Pantheon",
+                "Sivir"
+              ],
+              "reasons": [
+                "opener_no_assignment"
+              ],
+              "side": "red"
+            },
+            {
+              "date": "2026-06-06",
+              "finish": [
+                "Nasus",
+                "Renekton"
+              ],
+              "league": "CBLOL",
+              "opener": [
+                "Ashe",
+                "Renata Glasc",
+                "Twisted Fate"
+              ],
+              "reasons": [
+                "opener_no_assignment",
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-08-01",
+              "finish": [
+                "Galio",
+                "Kai'Sa"
+              ],
+              "league": "CBLOL",
+              "opener": [
+                "Leona",
+                "Syndra",
+                "Wukong"
+              ],
+              "reasons": [
+                "final_champion_unseen_in_observed_role",
+                "residual_role_conflict"
+              ],
+              "side": "red"
+            }
+          ],
+          "full_added_pairs": 5180,
+          "full_rescues": 13,
+          "lineup_disagreement": 18,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 48,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 9572,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 78
+            },
+            "domestic_meta": {
+              "added_pairs": 2817,
+              "added_pairs_fraction": 0.5438223938223938,
+              "all_miss_rescue_fraction": 0.05405405405405406,
+              "approvals": 319,
+              "covered": 56,
+              "mean_added_pairs": 14.372448979591837,
+              "median_added_pairs": 9.0,
+              "pairs": 12389,
+              "rescue_fraction": 0.6153846153846154,
+              "rescues": 8,
+              "zero_pair_seats": 75
+            },
+            "full": {
+              "added_pairs": 5180,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.08783783783783784,
+              "covered": 61,
+              "mean_added_pairs": 26.428571428571427,
+              "median_added_pairs": 10.0,
+              "pairs": 14752,
+              "rescue_fraction": 1.0,
+              "rescues": 13,
+              "zero_pair_seats": 75
+            },
+            "recent_start": {
+              "added_pairs": 2804,
+              "added_pairs_fraction": 0.5413127413127413,
+              "all_miss_rescue_fraction": 0.05405405405405406,
+              "approvals": 319,
+              "covered": 56,
+              "mean_added_pairs": 14.306122448979592,
+              "median_added_pairs": 9.0,
+              "pairs": 12376,
+              "rescue_fraction": 0.6153846153846154,
+              "rescues": 8,
+              "zero_pair_seats": 75
+            },
+            "role_availability": {
+              "added_pairs": 2967,
+              "added_pairs_fraction": 0.5727799227799227,
+              "all_miss_rescue_fraction": 0.05405405405405406,
+              "approvals": 319,
+              "covered": 56,
+              "mean_added_pairs": 15.137755102040817,
+              "median_added_pairs": 9.0,
+              "pairs": 12539,
+              "rescue_fraction": 0.6153846153846154,
+              "rescues": 8,
+              "zero_pair_seats": 75
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 84,
+            "final_champion_unseen_in_observed_role": 13,
+            "opener_no_assignment": 74,
+            "residual_role_conflict": 13
+          },
+          "opener_abstentions": 74,
+          "roster_abstentions": {
+            "stale": 16
+          },
+          "roster_evaluable": 196,
+          "seats": 212,
+          "seats_by_side": {
+            "blue": 106,
+            "red": 106
+          },
+          "source_coverage": {
+            "accepted_games": 275,
+            "accepted_series": 117,
+            "evaluated_games": 106,
+            "evaluated_series": 39,
+            "indexed_evaluation_games": 106,
+            "indexed_games": 275
+          }
+        },
+        "LCP": {
+          "baseline_misses": 119,
+          "examples": [
+            {
+              "date": "2026-06-05",
+              "finish": [
+                "Jhin",
+                "Sion"
+              ],
+              "league": "LCP",
+              "opener": [
+                "Bard",
+                "Cassiopeia",
+                "Jarvan IV"
+              ],
+              "reasons": [
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-06-05",
+              "finish": [
+                "Lee Sin",
+                "Zaahen"
+              ],
+              "league": "LCP",
+              "opener": [
+                "Orianna",
+                "Pyke",
+                "Varus"
+              ],
+              "reasons": [
+                "residual_role_conflict"
+              ],
+              "side": "red"
+            },
+            {
+              "date": "2026-06-05",
+              "finish": [
+                "K'Sante",
+                "Kindred"
+              ],
+              "league": "LCP",
+              "opener": [
+                "Annie",
+                "Ezreal",
+                "Nami"
+              ],
+              "reasons": [
+                "opener_no_assignment",
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-06-06",
+              "finish": [
+                "Aatrox",
+                "Shen"
+              ],
+              "league": "LCP",
+              "opener": [
+                "Maokai",
+                "Tristana",
+                "Ziggs"
+              ],
+              "reasons": [
+                "opener_no_assignment",
+                "final_champion_no_player_evidence",
+                "final_champion_unseen_in_observed_role"
+              ],
+              "side": "red"
+            }
+          ],
+          "full_added_pairs": 9806,
+          "full_rescues": 13,
+          "lineup_disagreement": 10,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 57,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 13767,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 56
+            },
+            "domestic_meta": {
+              "added_pairs": 3733,
+              "added_pairs_fraction": 0.3806852947175199,
+              "all_miss_rescue_fraction": 0.06722689075630252,
+              "approvals": 351,
+              "covered": 65,
+              "mean_added_pairs": 21.210227272727273,
+              "median_added_pairs": 24.0,
+              "pairs": 17500,
+              "rescue_fraction": 0.6153846153846154,
+              "rescues": 8,
+              "zero_pair_seats": 56
+            },
+            "full": {
+              "added_pairs": 9806,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.1092436974789916,
+              "covered": 70,
+              "mean_added_pairs": 55.71590909090909,
+              "median_added_pairs": 42.0,
+              "pairs": 23573,
+              "rescue_fraction": 1.0,
+              "rescues": 13,
+              "zero_pair_seats": 56
+            },
+            "recent_start": {
+              "added_pairs": 3723,
+              "added_pairs_fraction": 0.3796655109116867,
+              "all_miss_rescue_fraction": 0.06722689075630252,
+              "approvals": 351,
+              "covered": 65,
+              "mean_added_pairs": 21.15340909090909,
+              "median_added_pairs": 23.5,
+              "pairs": 17490,
+              "rescue_fraction": 0.6153846153846154,
+              "rescues": 8,
+              "zero_pair_seats": 56
+            },
+            "role_availability": {
+              "added_pairs": 4161,
+              "added_pairs_fraction": 0.4243320416071793,
+              "all_miss_rescue_fraction": 0.058823529411764705,
+              "approvals": 351,
+              "covered": 64,
+              "mean_added_pairs": 23.642045454545453,
+              "median_added_pairs": 25.0,
+              "pairs": 17928,
+              "rescue_fraction": 0.5384615384615384,
+              "rescues": 7,
+              "zero_pair_seats": 56
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 54,
+            "final_champion_unseen_in_observed_role": 17,
+            "opener_no_assignment": 55,
+            "residual_role_conflict": 20
+          },
+          "opener_abstentions": 55,
+          "roster_abstentions": {
+            "stale": 8
+          },
+          "roster_evaluable": 176,
+          "seats": 184,
+          "seats_by_side": {
+            "blue": 92,
+            "red": 92
+          },
+          "source_coverage": {
+            "accepted_games": 280,
+            "accepted_series": 96,
+            "evaluated_games": 92,
+            "evaluated_series": 28,
+            "indexed_evaluation_games": 92,
+            "indexed_games": 283,
+            "invalid_draft_evaluation_games": 0,
+            "invalid_draft_games": 3,
+            "invalid_draft_series": 1
+          }
+        }
+      },
+      "primary": {
+        "dominated_by": [
+          "domestic_meta",
+          "recent_start"
+        ],
+        "intervals": {
+          "added_pairs_fraction": {
+            "lower95": 0.4433998748579386,
+            "replicates": 2000,
+            "upper95": 0.5124212555434425
+          },
+          "rescue_fraction": {
+            "lower95": 0.38095238095238093,
+            "replicates": 2000,
+            "upper95": 0.7667307692307689
+          }
+        },
+        "status": "fail"
+      },
+      "start": "2026-06-01",
+      "summary": {
+        "baseline_misses": 267,
+        "examples": [
+          {
+            "date": "2026-06-06",
+            "finish": [
+              "Ahri",
+              "Sion"
+            ],
+            "league": "CBLOL",
+            "opener": [
+              "Bard",
+              "Pantheon",
+              "Sivir"
+            ],
+            "reasons": [
+              "opener_no_assignment"
+            ],
+            "side": "red"
+          },
+          {
+            "date": "2026-06-06",
+            "finish": [
+              "Nasus",
+              "Renekton"
+            ],
+            "league": "CBLOL",
+            "opener": [
+              "Ashe",
+              "Renata Glasc",
+              "Twisted Fate"
+            ],
+            "reasons": [
+              "opener_no_assignment",
+              "final_champion_no_player_evidence"
+            ],
+            "side": "blue"
+          },
+          {
+            "date": "2026-08-01",
+            "finish": [
+              "Galio",
+              "Kai'Sa"
+            ],
+            "league": "CBLOL",
+            "opener": [
+              "Leona",
+              "Syndra",
+              "Wukong"
+            ],
+            "reasons": [
+              "final_champion_unseen_in_observed_role",
+              "residual_role_conflict"
+            ],
+            "side": "red"
+          }
+        ],
+        "full_added_pairs": 14986,
+        "full_rescues": 26,
+        "lineup_disagreement": 28,
+        "methods": {
+          "baseline": {
+            "added_pairs": 0,
+            "added_pairs_fraction": 0.0,
+            "all_miss_rescue_fraction": 0.0,
+            "covered": 105,
+            "mean_added_pairs": 0,
+            "median_added_pairs": 0.0,
+            "pairs": 23339,
+            "rescue_fraction": 0.0,
+            "rescues": 0,
+            "zero_pair_seats": 134
+          },
+          "domestic_meta": {
+            "added_pairs": 6550,
+            "added_pairs_fraction": 0.43707460296276524,
+            "all_miss_rescue_fraction": 0.0599250936329588,
+            "approvals": 670,
+            "covered": 121,
+            "mean_added_pairs": 17.607526881720432,
+            "median_added_pairs": 15.5,
+            "pairs": 29889,
+            "rescue_fraction": 0.6153846153846154,
+            "rescues": 16,
+            "zero_pair_seats": 131
+          },
+          "full": {
+            "added_pairs": 14986,
+            "added_pairs_fraction": 1.0,
+            "all_miss_rescue_fraction": 0.09737827715355805,
+            "covered": 131,
+            "mean_added_pairs": 40.284946236559136,
+            "median_added_pairs": 18.0,
+            "pairs": 38325,
+            "rescue_fraction": 1.0,
+            "rescues": 26,
+            "zero_pair_seats": 131
+          },
+          "recent_start": {
+            "added_pairs": 6527,
+            "added_pairs_fraction": 0.4355398371813693,
+            "all_miss_rescue_fraction": 0.0599250936329588,
+            "approvals": 670,
+            "covered": 121,
+            "mean_added_pairs": 17.545698924731184,
+            "median_added_pairs": 16.0,
+            "pairs": 29866,
+            "rescue_fraction": 0.6153846153846154,
+            "rescues": 16,
+            "zero_pair_seats": 131
+          },
+          "role_availability": {
+            "added_pairs": 7128,
+            "added_pairs_fraction": 0.47564393433871616,
+            "all_miss_rescue_fraction": 0.056179775280898875,
+            "approvals": 670,
+            "covered": 120,
+            "mean_added_pairs": 19.161290322580644,
+            "median_added_pairs": 16.5,
+            "pairs": 30467,
+            "rescue_fraction": 0.5769230769230769,
+            "rescues": 15,
+            "zero_pair_seats": 131
+          }
+        },
+        "miss_diagnostics": {
+          "final_champion_no_player_evidence": 138,
+          "final_champion_unseen_in_observed_role": 30,
+          "opener_no_assignment": 129,
+          "residual_role_conflict": 33
+        },
+        "opener_abstentions": 129,
+        "roster_abstentions": {
+          "stale": 24
+        },
+        "roster_evaluable": 372,
+        "seats": 396,
+        "seats_by_side": {
+          "blue": 198,
+          "red": 198
+        }
+      }
+    },
+    "main": {
+      "end_exclusive": "2026-12-18",
+      "leagues": {
+        "LCK": {
+          "baseline_misses": 30,
+          "examples": [
+            {
+              "date": "2026-09-01",
+              "finish": [
+                "Lulu",
+                "Yunara"
+              ],
+              "league": "LCK",
+              "opener": [
+                "Camille",
+                "Lee Sin",
+                "Ryze"
+              ],
+              "reasons": [
+                "residual_role_conflict"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-01",
+              "finish": [
+                "Aatrox",
+                "Akali"
+              ],
+              "league": "LCK",
+              "opener": [
+                "Ashe",
+                "Cho'Gath",
+                "Seraphine"
+              ],
+              "reasons": [
+                "opener_no_assignment"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-02",
+              "finish": [
+                "Aatrox",
+                "Skarner"
+              ],
+              "league": "LCK",
+              "opener": [
+                "Lucian",
+                "Milio",
+                "Orianna"
+              ],
+              "reasons": [
+                "final_champion_unseen_in_observed_role",
+                "residual_role_conflict"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-02",
+              "finish": [
+                "Gragas",
+                "Xin Zhao"
+              ],
+              "league": "LCK",
+              "opener": [
+                "Cassiopeia",
+                "Nautilus",
+                "Varus"
+              ],
+              "reasons": [
+                "final_champion_no_player_evidence"
+              ],
+              "side": "red"
+            }
+          ],
+          "full_added_pairs": 5949,
+          "full_rescues": 6,
+          "lineup_disagreement": 0,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 36,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 9899,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 10
+            },
+            "domestic_meta": {
+              "added_pairs": 2190,
+              "added_pairs_fraction": 0.3681290973272819,
+              "all_miss_rescue_fraction": 0.16666666666666666,
+              "approvals": 160,
+              "covered": 41,
+              "mean_added_pairs": 33.18181818181818,
+              "median_added_pairs": 36.0,
+              "pairs": 12089,
+              "rescue_fraction": 0.8333333333333334,
+              "rescues": 5,
+              "zero_pair_seats": 10
+            },
+            "full": {
+              "added_pairs": 5949,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.2,
+              "covered": 42,
+              "mean_added_pairs": 90.13636363636364,
+              "median_added_pairs": 80.0,
+              "pairs": 15848,
+              "rescue_fraction": 1.0,
+              "rescues": 6,
+              "zero_pair_seats": 10
+            },
+            "recent_start": {
+              "added_pairs": 2094,
+              "added_pairs_fraction": 0.3519919314170449,
+              "all_miss_rescue_fraction": 0.1,
+              "approvals": 160,
+              "covered": 39,
+              "mean_added_pairs": 31.727272727272727,
+              "median_added_pairs": 36.0,
+              "pairs": 11993,
+              "rescue_fraction": 0.5,
+              "rescues": 3,
+              "zero_pair_seats": 10
+            },
+            "role_availability": {
+              "added_pairs": 2462,
+              "added_pairs_fraction": 0.41385106740628674,
+              "all_miss_rescue_fraction": 0.1,
+              "approvals": 160,
+              "covered": 39,
+              "mean_added_pairs": 37.303030303030305,
+              "median_added_pairs": 40.5,
+              "pairs": 12361,
+              "rescue_fraction": 0.5,
+              "rescues": 3,
+              "zero_pair_seats": 10
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 9,
+            "final_champion_unseen_in_observed_role": 6,
+            "opener_no_assignment": 10,
+            "residual_role_conflict": 6
+          },
+          "opener_abstentions": 10,
+          "roster_abstentions": {},
+          "roster_evaluable": 66,
+          "seats": 66,
+          "seats_by_side": {
+            "blue": 33,
+            "red": 33
+          },
+          "source_coverage": {
+            "accepted_games": 501,
+            "accepted_series": 187,
+            "evaluated_games": 33,
+            "evaluated_series": 8,
+            "indexed_evaluation_games": 33,
+            "indexed_games": 502,
+            "invalid_fixture_evaluation_games": 0,
+            "invalid_fixture_games": 1,
+            "invalid_fixture_series": 1
+          }
+        },
+        "LCS": {
+          "baseline_misses": 53,
+          "examples": [
+            {
+              "date": "2026-09-05",
+              "finish": [
+                "Gnar",
+                "Karma"
+              ],
+              "league": "LCS",
+              "opener": [
+                "Ezreal",
+                "Syndra",
+                "Vi"
+              ],
+              "reasons": [
+                "opener_no_assignment"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-05",
+              "finish": [
+                "Ambessa",
+                "Wukong"
+              ],
+              "league": "LCS",
+              "opener": [
+                "Akali",
+                "Lulu",
+                "Yunara"
+              ],
+              "reasons": [
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-06",
+              "finish": [
+                "Ahri",
+                "Varus"
+              ],
+              "league": "LCS",
+              "opener": [
+                "Pantheon",
+                "Rakan",
+                "Xayah"
+              ],
+              "reasons": [
+                "opener_no_assignment",
+                "final_champion_unseen_in_observed_role"
+              ],
+              "side": "red"
+            },
+            {
+              "date": "2026-09-12",
+              "finish": [
+                "Annie",
+                "Gnar"
+              ],
+              "league": "LCS",
+              "opener": [
+                "Nautilus",
+                "Taliyah",
+                "Vi"
+              ],
+              "reasons": [
+                "residual_role_conflict"
+              ],
+              "side": "blue"
+            }
+          ],
+          "full_added_pairs": 6786,
+          "full_rescues": 15,
+          "lineup_disagreement": 0,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 41,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 7793,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 17
+            },
+            "domestic_meta": {
+              "added_pairs": 2308,
+              "added_pairs_fraction": 0.34011199528440905,
+              "all_miss_rescue_fraction": 0.16981132075471697,
+              "approvals": 222,
+              "covered": 50,
+              "mean_added_pairs": 24.5531914893617,
+              "median_added_pairs": 27.0,
+              "pairs": 10101,
+              "rescue_fraction": 0.6,
+              "rescues": 9,
+              "zero_pair_seats": 17
+            },
+            "full": {
+              "added_pairs": 6786,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.2830188679245283,
+              "covered": 56,
+              "mean_added_pairs": 72.19148936170212,
+              "median_added_pairs": 67.5,
+              "pairs": 14579,
+              "rescue_fraction": 1.0,
+              "rescues": 15,
+              "zero_pair_seats": 17
+            },
+            "recent_start": {
+              "added_pairs": 2249,
+              "added_pairs_fraction": 0.3314176245210728,
+              "all_miss_rescue_fraction": 0.09433962264150944,
+              "approvals": 222,
+              "covered": 46,
+              "mean_added_pairs": 23.925531914893618,
+              "median_added_pairs": 27.0,
+              "pairs": 10042,
+              "rescue_fraction": 0.3333333333333333,
+              "rescues": 5,
+              "zero_pair_seats": 17
+            },
+            "role_availability": {
+              "added_pairs": 2543,
+              "added_pairs_fraction": 0.3747421161214265,
+              "all_miss_rescue_fraction": 0.1509433962264151,
+              "approvals": 222,
+              "covered": 49,
+              "mean_added_pairs": 27.0531914893617,
+              "median_added_pairs": 29.5,
+              "pairs": 10336,
+              "rescue_fraction": 0.5333333333333333,
+              "rescues": 8,
+              "zero_pair_seats": 17
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 17,
+            "final_champion_unseen_in_observed_role": 9,
+            "opener_no_assignment": 17,
+            "residual_role_conflict": 6
+          },
+          "opener_abstentions": 17,
+          "roster_abstentions": {},
+          "roster_evaluable": 94,
+          "seats": 94,
+          "seats_by_side": {
+            "blue": 47,
+            "red": 47
+          },
+          "source_coverage": {
+            "accepted_games": 260,
+            "accepted_series": 95,
+            "evaluated_games": 47,
+            "evaluated_series": 14,
+            "indexed_evaluation_games": 47,
+            "indexed_games": 260
+          }
+        },
+        "LEC": {
+          "baseline_misses": 31,
+          "examples": [
+            {
+              "date": "2026-09-05",
+              "finish": [
+                "Camille",
+                "Orianna"
+              ],
+              "league": "LEC",
+              "opener": [
+                "Ashe",
+                "Seraphine",
+                "Xin Zhao"
+              ],
+              "reasons": [
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-05",
+              "finish": [
+                "Nautilus",
+                "Viktor"
+              ],
+              "league": "LEC",
+              "opener": [
+                "Jarvan IV",
+                "Jhin",
+                "Ryze"
+              ],
+              "reasons": [
+                "opener_no_assignment"
+              ],
+              "side": "red"
+            },
+            {
+              "date": "2026-09-05",
+              "finish": [
+                "Naafiri",
+                "Olaf"
+              ],
+              "league": "LEC",
+              "opener": [
+                "Lulu",
+                "Ryze",
+                "Yunara"
+              ],
+              "reasons": [
+                "final_champion_unseen_in_observed_role",
+                "residual_role_conflict"
+              ],
+              "side": "red"
+            }
+          ],
+          "full_added_pairs": 3682,
+          "full_rescues": 5,
+          "lineup_disagreement": 0,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 31,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 6683,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 8
+            },
+            "domestic_meta": {
+              "added_pairs": 1753,
+              "added_pairs_fraction": 0.4760999456816947,
+              "all_miss_rescue_fraction": 0.12903225806451613,
+              "approvals": 160,
+              "covered": 35,
+              "mean_added_pairs": 28.274193548387096,
+              "median_added_pairs": 31.5,
+              "pairs": 8436,
+              "rescue_fraction": 0.8,
+              "rescues": 4,
+              "zero_pair_seats": 8
+            },
+            "full": {
+              "added_pairs": 3682,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.16129032258064516,
+              "covered": 36,
+              "mean_added_pairs": 59.38709677419355,
+              "median_added_pairs": 59.5,
+              "pairs": 10365,
+              "rescue_fraction": 1.0,
+              "rescues": 5,
+              "zero_pair_seats": 8
+            },
+            "recent_start": {
+              "added_pairs": 1779,
+              "added_pairs_fraction": 0.4831613253666486,
+              "all_miss_rescue_fraction": 0.12903225806451613,
+              "approvals": 160,
+              "covered": 35,
+              "mean_added_pairs": 28.693548387096776,
+              "median_added_pairs": 31.5,
+              "pairs": 8462,
+              "rescue_fraction": 0.8,
+              "rescues": 4,
+              "zero_pair_seats": 8
+            },
+            "role_availability": {
+              "added_pairs": 1927,
+              "added_pairs_fraction": 0.5233568712656165,
+              "all_miss_rescue_fraction": 0.16129032258064516,
+              "approvals": 160,
+              "covered": 36,
+              "mean_added_pairs": 31.080645161290324,
+              "median_added_pairs": 33.0,
+              "pairs": 8610,
+              "rescue_fraction": 1.0,
+              "rescues": 5,
+              "zero_pair_seats": 8
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 17,
+            "final_champion_unseen_in_observed_role": 5,
+            "opener_no_assignment": 8,
+            "residual_role_conflict": 3
+          },
+          "opener_abstentions": 8,
+          "roster_abstentions": {},
+          "roster_evaluable": 62,
+          "seats": 62,
+          "seats_by_side": {
+            "blue": 31,
+            "red": 31
+          },
+          "source_coverage": {
+            "accepted_games": 383,
+            "accepted_series": 186,
+            "evaluated_games": 31,
+            "evaluated_series": 8,
+            "indexed_evaluation_games": 31,
+            "indexed_games": 383
+          }
+        },
+        "LPL": {
+          "baseline_misses": 41,
+          "examples": [
+            {
+              "date": "2026-09-03",
+              "finish": [
+                "Camille",
+                "Twisted Fate"
+              ],
+              "league": "LPL",
+              "opener": [
+                "Jarvan IV",
+                "Karma",
+                "Sivir"
+              ],
+              "reasons": [
+                "final_champion_unseen_in_observed_role",
+                "residual_role_conflict"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-03",
+              "finish": [
+                "Cho'Gath",
+                "Syndra"
+              ],
+              "league": "LPL",
+              "opener": [
+                "Jayce",
+                "Kalista",
+                "Renata Glasc"
+              ],
+              "reasons": [
+                "final_champion_no_player_evidence"
+              ],
+              "side": "blue"
+            },
+            {
+              "date": "2026-09-04",
+              "finish": [
+                "Ahri",
+                "Camille"
+              ],
+              "league": "LPL",
+              "opener": [
+                "Bard",
+                "Jhin",
+                "Pantheon"
+              ],
+              "reasons": [
+                "opener_no_assignment",
+                "final_champion_unseen_in_observed_role"
+              ],
+              "side": "red"
+            }
+          ],
+          "full_added_pairs": 5053,
+          "full_rescues": 4,
+          "lineup_disagreement": 7,
+          "methods": {
+            "baseline": {
+              "added_pairs": 0,
+              "added_pairs_fraction": 0.0,
+              "all_miss_rescue_fraction": 0.0,
+              "covered": 63,
+              "mean_added_pairs": 0,
+              "median_added_pairs": 0.0,
+              "pairs": 11742,
+              "rescue_fraction": 0.0,
+              "rescues": 0,
+              "zero_pair_seats": 18
+            },
+            "domestic_meta": {
+              "added_pairs": 2853,
+              "added_pairs_fraction": 0.5646150801504057,
+              "all_miss_rescue_fraction": 0.0975609756097561,
+              "approvals": 235,
+              "covered": 67,
+              "mean_added_pairs": 27.432692307692307,
+              "median_added_pairs": 30.5,
+              "pairs": 14595,
+              "rescue_fraction": 1.0,
+              "rescues": 4,
+              "zero_pair_seats": 18
+            },
+            "full": {
+              "added_pairs": 5053,
+              "added_pairs_fraction": 1.0,
+              "all_miss_rescue_fraction": 0.0975609756097561,
+              "covered": 67,
+              "mean_added_pairs": 48.58653846153846,
+              "median_added_pairs": 42.0,
+              "pairs": 16795,
+              "rescue_fraction": 1.0,
+              "rescues": 4,
+              "zero_pair_seats": 18
+            },
+            "recent_start": {
+              "added_pairs": 2811,
+              "added_pairs_fraction": 0.5563031862260044,
+              "all_miss_rescue_fraction": 0.07317073170731707,
+              "approvals": 235,
+              "covered": 66,
+              "mean_added_pairs": 27.028846153846153,
+              "median_added_pairs": 30.5,
+              "pairs": 14553,
+              "rescue_fraction": 0.75,
+              "rescues": 3,
+              "zero_pair_seats": 18
+            },
+            "role_availability": {
+              "added_pairs": 2965,
+              "added_pairs_fraction": 0.586780130615476,
+              "all_miss_rescue_fraction": 0.0975609756097561,
+              "approvals": 235,
+              "covered": 67,
+              "mean_added_pairs": 28.509615384615383,
+              "median_added_pairs": 31.5,
+              "pairs": 14707,
+              "rescue_fraction": 1.0,
+              "rescues": 4,
+              "zero_pair_seats": 18
+            }
+          },
+          "miss_diagnostics": {
+            "final_champion_no_player_evidence": 14,
+            "final_champion_unseen_in_observed_role": 12,
+            "opener_no_assignment": 18,
+            "residual_role_conflict": 7
+          },
+          "opener_abstentions": 18,
+          "roster_abstentions": {},
+          "roster_evaluable": 104,
+          "seats": 104,
+          "seats_by_side": {
+            "blue": 52,
+            "red": 52
+          },
+          "source_coverage": {
+            "accepted_games": 684,
+            "accepted_series": 248,
+            "evaluated_games": 52,
+            "evaluated_series": 13,
+            "indexed_evaluation_games": 52,
+            "indexed_games": 686,
+            "invalid_locks_evaluation_games": 0,
+            "invalid_locks_games": 2,
+            "invalid_locks_series": 1
+          }
+        }
+      },
+      "primary": {
+        "dominated_by": [
+          "domestic_meta"
+        ],
+        "intervals": {
+          "added_pairs_fraction": {
+            "lower95": 0.4405855975272717,
+            "replicates": 2000,
+            "upper95": 0.48487748047757945
+          },
+          "rescue_fraction": {
+            "lower95": 0.5,
+            "replicates": 2000,
+            "upper95": 0.8275862068965517
+          }
+        },
+        "status": "fail"
+      },
+      "start": "2026-09-01",
+      "summary": {
+        "baseline_misses": 155,
+        "examples": [
+          {
+            "date": "2026-09-01",
+            "finish": [
+              "Lulu",
+              "Yunara"
+            ],
+            "league": "LCK",
+            "opener": [
+              "Camille",
+              "Lee Sin",
+              "Ryze"
+            ],
+            "reasons": [
+              "residual_role_conflict"
+            ],
+            "side": "blue"
+          },
+          {
+            "date": "2026-09-01",
+            "finish": [
+              "Aatrox",
+              "Akali"
+            ],
+            "league": "LCK",
+            "opener": [
+              "Ashe",
+              "Cho'Gath",
+              "Seraphine"
+            ],
+            "reasons": [
+              "opener_no_assignment"
+            ],
+            "side": "blue"
+          },
+          {
+            "date": "2026-09-02",
+            "finish": [
+              "Aatrox",
+              "Skarner"
+            ],
+            "league": "LCK",
+            "opener": [
+              "Lucian",
+              "Milio",
+              "Orianna"
+            ],
+            "reasons": [
+              "final_champion_unseen_in_observed_role",
+              "residual_role_conflict"
+            ],
+            "side": "blue"
+          },
+          {
+            "date": "2026-09-02",
+            "finish": [
+              "Gragas",
+              "Xin Zhao"
+            ],
+            "league": "LCK",
+            "opener": [
+              "Cassiopeia",
+              "Nautilus",
+              "Varus"
+            ],
+            "reasons": [
+              "final_champion_no_player_evidence"
+            ],
+            "side": "red"
+          }
+        ],
+        "full_added_pairs": 21470,
+        "full_rescues": 30,
+        "lineup_disagreement": 7,
+        "methods": {
+          "baseline": {
+            "added_pairs": 0,
+            "added_pairs_fraction": 0.0,
+            "all_miss_rescue_fraction": 0.0,
+            "covered": 171,
+            "mean_added_pairs": 0,
+            "median_added_pairs": 0.0,
+            "pairs": 36117,
+            "rescue_fraction": 0.0,
+            "rescues": 0,
+            "zero_pair_seats": 53
+          },
+          "domestic_meta": {
+            "added_pairs": 9104,
+            "added_pairs_fraction": 0.424033535165347,
+            "all_miss_rescue_fraction": 0.14193548387096774,
+            "approvals": 777,
+            "covered": 193,
+            "mean_added_pairs": 27.926380368098158,
+            "median_added_pairs": 30.0,
+            "pairs": 45221,
+            "rescue_fraction": 0.7333333333333333,
+            "rescues": 22,
+            "zero_pair_seats": 53
+          },
+          "full": {
+            "added_pairs": 21470,
+            "added_pairs_fraction": 1.0,
+            "all_miss_rescue_fraction": 0.1935483870967742,
+            "covered": 201,
+            "mean_added_pairs": 65.85889570552148,
+            "median_added_pairs": 59.5,
+            "pairs": 57587,
+            "rescue_fraction": 1.0,
+            "rescues": 30,
+            "zero_pair_seats": 53
+          },
+          "recent_start": {
+            "added_pairs": 8933,
+            "added_pairs_fraction": 0.4160689333954355,
+            "all_miss_rescue_fraction": 0.0967741935483871,
+            "approvals": 777,
+            "covered": 186,
+            "mean_added_pairs": 27.401840490797547,
+            "median_added_pairs": 30.0,
+            "pairs": 45050,
+            "rescue_fraction": 0.5,
+            "rescues": 15,
+            "zero_pair_seats": 53
+          },
+          "role_availability": {
+            "added_pairs": 9897,
+            "added_pairs_fraction": 0.46096879366557986,
+            "all_miss_rescue_fraction": 0.12903225806451613,
+            "approvals": 777,
+            "covered": 191,
+            "mean_added_pairs": 30.358895705521473,
+            "median_added_pairs": 32.0,
+            "pairs": 46014,
+            "rescue_fraction": 0.6666666666666666,
+            "rescues": 20,
+            "zero_pair_seats": 53
+          }
+        },
+        "miss_diagnostics": {
+          "final_champion_no_player_evidence": 57,
+          "final_champion_unseen_in_observed_role": 32,
+          "opener_no_assignment": 53,
+          "residual_role_conflict": 22
+        },
+        "opener_abstentions": 53,
+        "roster_abstentions": {},
+        "roster_evaluable": 326,
+        "seats": 326,
+        "seats_by_side": {
+          "blue": 163,
+          "red": 163
+        }
+      }
+    }
+  },
+  "label": "Model-derived review audit scored against observed drafts",
+  "order_crosscheck": {
+    "F_partition_mismatches": 1,
+    "S_partition_mismatches": 0,
+    "all_pick_set_mismatches": 0,
+    "joined": 210,
+    "maps": 210,
+    "minute_timestamp_mismatches": 20,
+    "ordered_pick_mismatches": 5,
+    "phase_one_ban_mismatches": 0,
+    "phase_one_pick_mismatches": 1,
+    "untrustworthy_maps": 1
+  },
+  "provenance": {
+    "adaptation": "MĒTIS joins public roster and draft records and scores simulated pool revisions.",
+    "inputs": {
+      "players": {
+        "sha256": "2f676860a732cab83c3fced536bfa8e6ae25d2da06cbfd5e0a6531828561887d",
+        "url": "https://chaincc.lol/data/chaincc-players-2026.csv.gz"
+      },
+      "teams": {
+        "sha256": "8890fff677c1e7d657d137906bc156da407bb192059b770af4ddf168ff2f3823",
+        "url": "https://chaincc.lol/data/chaincc-teams-2026.csv.gz"
+      }
+    },
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "protocol_sha256": "fd9a14aec06d4887175ef4670920ef6fe0df78528b2a2eed0d4699a08453c318",
+    "source": "ChainCC League of Legends esports match dataset, accessed December 17, 2026",
+    "source_page": "https://chaincc.lol/free/data"
+  },
+  "schema": "metis-review-budget-v1",
+  "turn": 12
+}

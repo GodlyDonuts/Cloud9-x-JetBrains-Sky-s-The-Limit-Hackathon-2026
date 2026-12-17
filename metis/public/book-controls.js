@@ -1,3 +1,4 @@
+import {auditPanel} from './book-audit.js'
 import {bookRoom,optionsSheet,proofSheet,lineupSheet,scopeSheet,repairSheet,bookDrill,bookText,gapLine} from './book.js'
 
 // Draft edits in the playbook are local rehearsals until a coach chooses
@@ -53,6 +54,15 @@ export function playbook({api,active,context,render,show,close,commit,save,focus
     switch(key){
       case 'bkBase':reset();return run({demo:'sample'},'sample')
       case 'bkProof':return show('Why this playbook?',proofSheet(ctx,book),true)
+      case 'bkLoad':return commit({id:Number(value)},'book')
+      case 'bkAudit':{
+        const id=generation,drawer=document.querySelector('#drawer'),y=drawer.scrollTop
+        const content=await auditPanel(ctx,value===''?null:+value)
+        if(!active()||id!==generation||!drawer.open)return
+        show('Playbook audit',content,true)
+        if(value!=='')drawer.scrollTop=y
+        return
+      }
       case 'bkScope':return show('Scouting assumptions',scopeSheet(ctx,book),true)
       case 'bkMore':return show(d.choices?'Choose a ban':'Change the fourth pick',optionsSheet(ctx,d),true)
       case 'bkAttack':return run({demo:'attack',wide:value==='wide'},'attack')
