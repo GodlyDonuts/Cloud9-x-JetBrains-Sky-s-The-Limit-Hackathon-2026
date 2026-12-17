@@ -106,3 +106,9 @@ instructions](../../docs/RELEASE.md). These data contain no GRID material.
 `release-inputs.json` contains historical count vectors and earlier-ban
 indicators from the same adaptation of ChainCC 2026 data under CC BY 4.0.
 See `tools/release_inputs.py` and [the projection](../../docs/RELEASE.md#recompute-a-call-offline).
+
+The Infernal study contains independent timing and health-bar observations
+of the [LoL Esports Latinoamérica broadcast](https://www.youtube.com/watch?v=iFmz2yFuQbw),
+cross-checked with the [Games of Legends timeline](https://gol.gg/game/stats/83599/page-timeline/).
+[The study](../../docs/INFERNAL.md) credits mechanics, sources and limits.
+No footage or broadcast frames are distributed.

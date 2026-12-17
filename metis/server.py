@@ -37,6 +37,10 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/secure":
+        from .secure import api as secure
+
+        return secure(config)
     if route == "/api/returns":
         from .returns import api as replay
 
