@@ -35,7 +35,7 @@
 .stopList small{font-size:11px;line-height:1.28;letter-spacing:.03em}
 .stopList button.here span,.stopList button.here small{color:var(--accent)}
 .stillEvents{width:85%;padding:20px 0}
-.stillEvents h3{font-size:clamp(30px,3.2vw,56px);margin:7px 0 16px}
+.stillEvents h2{font-size:clamp(30px,3.2vw,56px);margin:7px 0 16px}
 .stillEvents p{margin:17px 0 0;font-size:13px}
 .filmEvents{list-style:none;margin:0;padding:0}
 .filmEvents li{display:grid;grid-template-columns:48px 46px minmax(80px,1fr) 44px minmax(80px,1fr);gap:8px;align-items:center;border-block-start:1px solid var(--line);padding:9px 0}
@@ -78,7 +78,7 @@
  .stillHead b{font-size:18px}
  .stillPlot{min-height:265px}
  .stillEvents{padding:6px 0}
- .stillEvents h3{font-size:34px;margin-bottom:9px}
+ .stillEvents h2{font-size:34px;margin-bottom:9px}
  .filmEvents li{padding:6px 0}
  .filmScale{padding-bottom:10px}
  .filmAct{padding:19px 26px}

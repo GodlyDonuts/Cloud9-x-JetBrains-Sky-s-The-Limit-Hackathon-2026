@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from threading import Thread
@@ -59,6 +60,108 @@ def exercise(page, origin, screenshots):
     capture("resource-comparison")
     close()
     page.evaluate("scrollTo(0,0)")
+    # One registered role changes a pre-ban decision. Rewind, test a legal
+    # counter, preserve the selected practice budget, then carry all 20 turns.
+    action("book").click()
+    expect(main).to_contain_text("Four is the minimum")
+    expect(main).to_contain_text("469 smaller sets fail")
+    expect(main).to_contain_text("One pick short")
+    action("bkPick", "Pantheon").click()
+    expect(main).to_contain_text("group at river")
+    action("bkPick", "Wukong").click()
+    expect(main).to_contain_text("pressure side")
+    action("bkProof").click()
+    expect(dialog).to_contain_text("Ban Annie and Gnar, then take Wukong")
+    expect(dialog).to_contain_text("Take Pantheon")
+    expect(dialog).to_contain_text("15 still leave both bans free")
+    close()
+    action("bkVeto").click()
+    expect(main).to_contain_text("No playbook holds")
+    action("bkVeto").click()
+    expect(main).to_contain_text("Four is the minimum")
+    action("bkFront").click()
+    expect(main).to_contain_text("No playbook holds")
+    action("bkBase").click()
+    expect(main).to_contain_text("One pick short")
+    capture("four-finishes")
+    action("bkAttack").click()
+    expect(main).to_contain_text("K'Sante breaks it")
+    expect(main).to_contain_text("2/5 into Xin Zhao")
+    capture("one-off")
+    action("bkScope").click()
+    expect(dialog).to_contain_text("6 Jun 2026 vs FlyQuest G3")
+    close()
+    action("bkCard", 0).click()
+    expect(dialog).to_contain_text("Lowest score 2/5 into Xin Zhao")
+    action("bkLast", "0|Sejuani").click()
+    expect(dialog).to_contain_text("Against Sejuani")
+    close()
+    action("bkFix").click()
+    expect(main).to_contain_text("Spend one ban")
+    expect(main).to_contain_text("clears 3/5")
+    action("bkAttack").click()
+    action("bkRepairs").click()
+    expect(dialog).to_contain_text("Renekton")
+    expect(dialog).to_contain_text("8 player starts")
+    action("bkSwap", 0, "dialog").click()
+    expect(main).to_contain_text("Renekton replaces K'Sante")
+    action("bkDrill").click()
+    expect(dialog).to_contain_text("26,539 / 26,539")
+    action("bkBudget", 30).click()
+    expect(dialog).to_contain_text("15,187 / 26,539")
+    with page.expect_download() as rep:
+        action("bkSave").click()
+    memo = rep.value.path().read_text()
+    assert "30 MINUTES" in memo and "Pantheon + Renekton" in memo
+    capture("book-drill")
+    action("bkGap").click()
+    expect(main).to_contain_text("Missing a reply")
+    action("bkDrill").click()
+    expect(dialog).to_contain_text("15,187 / 26,539")
+    expect(dialog).to_contain_text("Keep an answer to K'Sante")
+    close()
+    for w, h in [(1440, 960), (1280, 720), (1024, 768), (850, 900), (390, 844), (320, 744)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w, "playbook")
+        assert page.evaluate(
+            """[...document.querySelectorAll('.bkSlot,.bkMove,.bkPoint')].every(e=>e.scrollWidth<=e.clientWidth+1)"""
+        ), (w, "book labels")
+        if w == 390:
+            capture("repairs-mobile")
+    page.set_viewport_size(dict(width=1366, height=768))
+    action("bkCard", 3).click()
+    expect(dialog).to_contain_text("Pantheon + Renekton")
+    action("bkApply").click()
+    expect(main).to_contain_text("Draft complete")
+    expect(main).to_contain_text("Renekton")
+    action("book").click()
+    expect(main).to_contain_text("Second ban phase")
+    action("bkReset").click()
+    expect(main).to_contain_text("Choose an opposing ban")
+
+    def book_move(name):
+        action("bkMore").click()
+        action("bkMove", name, "dialog").click()
+        expect(main.locator("#playbook")).to_have_attribute("aria-busy", "false")
+
+    book_move("Gnar")
+    book_move("Naafiri")
+    book_move("Wukong")
+    book_move("Xin Zhao")
+    expect(main).to_contain_text("Make them commit")
+    action("bkMore").click()
+    action("bkPick", "K'Sante", "dialog").click()
+    expect(main).to_contain_text("Cloud9 can lock")
+    action("bkBack", 3).click()
+    expect(main).to_contain_text("Protect a reply")
+    action("bkMore").click()
+    page.select_option("#bkNeutral", index=1)
+    action("bkOther").click()
+    expect(main).to_contain_text("Make them commit")
+    navigate("lab")
+    expect(main).to_contain_text("Rewind to turn 17")
+    action("reset").click()
+    expect(main).to_contain_text("Malphite + Wukong")
     # Each game-four witness carries picks only. Approving a one-off
     # changes the width of the threat but does not silently edit the replay.
     action("carry").click()
@@ -146,7 +249,7 @@ def exercise(page, origin, screenshots):
     expect(dialog).to_contain_text("Jax")
     action("resourceMode", "lcs").click()
     expect(dialog).to_contain_text("4.76 pp")
-    expect(dialog).to_contain_text("Prior to 1 Sept 2026")
+    expect(dialog).to_contain_text(re.compile("Prior to 1 Sept? 2026"))
     close()
     action("filmCall", "0").click()
     expect(main).to_contain_text("Contact")
@@ -573,7 +676,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

@@ -19,9 +19,9 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
   return `<section class="room"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${actor(seat)} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
     <div class="row">${D.prospective?`<label>Opponent<select id="newOpponent">${choices(M.teams,D.scouts.S.team)}</select></label>`:''}<label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore',D.prospective?'Return to replay':'Restore replay')}</div></div>
     <div class="boardroom"><div><div class="lineups">${team('F')}${team('S')}</div>
-    <div class="bans"><h4>Current bans · ${bans.length} / 10</h4><p>${bans.join(' · ')||'No bans yet'}</p>
-    <h4>Shared series locks · ${locked.size}</h4><p>${D.locked.join(' · ')||'No earlier games'}</p>
-    ${button('history','View turn order '+icon('arrow',14),'textlink')}</div></div>
+    <div class="bans"><h3 class="subhead">Current bans · ${bans.length} / 10</h3><p>${bans.join(' · ')||'No bans yet'}</p>
+    <h3 class="subhead">Shared series locks · ${locked.size}</h3><p>${D.locked.join(' · ')||'No earlier games'}</p>
+    <div class="row">${button('history','View turn order '+icon('arrow',14),'textlink')}${i>=12&&D.first==='Cloud9'?button('book','Test the second bans '+icon('arrow',14),i===12?'primary':''):''}</div></div></div>
     <div class="picker">${i===20?`<h3>What’s left?</h3>
       ${D.games.length<5?`<p>Try to fill every role on both teams without repeating a champion. This checks current pool depth before future bans.</p>
       <label>Additional games<select id="horizon">${choices(Array.from({length:5-D.games.length},(_,i)=>i+1),horizon)}</select></label>

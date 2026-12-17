@@ -6,6 +6,7 @@ turn after 12 contributes to the objective, tie breaks, examples or policy.
 """
 
 import json
+from itertools import combinations
 from collections import Counter
 from functools import lru_cache
 from threading import RLock
@@ -438,6 +439,81 @@ def repair_line(x, menu, proof, ban=None):
     return bans, proof["fourth"] if proof["fourth"] in names else None
 
 
+def practice(x, menu, must=(), required_ban=None):
+    """Exact allocation of 15-minute reps on the displayed book.
+
+    The domain is held fixed as the budget changes. C9 avoids banning its
+    prepared champions, and protects a specified ban if chosen. Prioritize
+    coverage of the current rehearsal, then robust end states, then the
+    count of distinct fourth-pick situations. This is a coverage objective,
+    never an estimate of play frequency or effectiveness.
+    """
+    if len(menu) > 12:
+        return None
+    universe = x.passive(menu)
+    if required_ban is not None:
+        universe &= ~x.free[required_ban]
+    needs = list(x.needs[c] & universe for c in x.calls)
+    total = sum(v.bit_count() for v in needs)
+    prefs = {i: x.preference(i) for i in menu}
+    rows = []
+    for slots in range(1, min(len(menu), 6) + 1):
+        top = None
+        for subset in combinations(menu, slots):
+            if must and set(subset).isdisjoint(must):
+                continue
+            cover = x.contributions(subset)
+            won = universe
+            for mask in cover:
+                won &= mask
+            count = sum((mask & need).bit_count() for mask, need in zip(cover, needs))
+            rank = (
+                won.bit_count(),
+                count,
+                sum(len(prefs[i][0]) for i in subset),
+                sum(prefs[i][1] for i in subset),
+            )
+            if not top or rank > top[0]:
+                top = (rank, subset, won)
+        rank, subset, won = top
+        lost = universe & ~won
+        # A witness for a budget cut must be recoverable with the full book.
+        recoverable = lost & x.success(menu)
+        example = None
+        if recoverable:
+            j = (recoverable & -recoverable).bit_length() - 1
+            mask = x.bans[j]
+            own = x.pool(menu)
+            # Prefer a concrete four-ban practice line over padding wherever
+            # the opponent has earlier stage appearances. Preserve the gap.
+            for c in sorted(x.calls, key=lambda n: (-x.s["scouts"]["S"]["counts"][n], n)):
+                if mask.bit_count() == 4:
+                    break
+                code = x.codes[c]
+                if (own | mask) & code:
+                    continue
+                new = mask | code
+                idx = x.index[new]
+                if recoverable & (1 << idx):
+                    j, mask = idx, new
+            name = next(c for c in x.calls if x.needs[c] & (1 << j) and not x.response(subset, mask, c))
+            own = x.pool(menu)
+            aim = [x.names[c] for c in subbits(mask & own)]
+            others = [x.names[c] for c in subbits(mask & ~own)]
+            pads = iter(sorted(x.neutral, key=lambda name: (-x.s["scouts"]["S"]["counts"][name], name)))
+            while len(aim) + len(others) < 4:
+                others.append(next(pads))
+            while len(aim) < 2:
+                aim.append(others.pop())
+            example = dict(
+                bans=[aim[0], others[0], aim[1], others[1]],
+                fourth=name,
+                restore=x.response(menu, mask, name),
+            )
+        rows.append(dict(slots=slots, ids=subset, states=rank[0], situations=rank[1], example=example))
+    return dict(states=universe.bit_count(), situations=total, rows=rows, pin=must, ban=required_ban)
+
+
 def explore(payload):
     """Interactive turns 13–20 without changing the coach's original draft."""
     with _LOCK:
@@ -493,4 +569,7 @@ def explore(payload):
             data["picks"] = pick_rows(w, menu, bans)
             if pick is not None:
                 data["line"] = legal_line(w, menu, bans, pick)
+        must = [r["id"] for r in data.get("line", {}).get("answers", []) if r["meets"]]
+        required = next((c for c in data["cost"]["fixes"] if c in bans), None)
+        data["practice"] = practice(w, menu, must, required)
         return data

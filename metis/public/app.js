@@ -1,3 +1,4 @@
+import {playbook} from './book-controls.js'
 import {filmRoom,filmSources,filmDrill,filmText,recordTrial,undoTrial} from './film.js'
 const film={data:null,scene:0,frame:0,choice:null,trials:{},loading:false}
 async function openFilm(){
@@ -62,7 +63,7 @@ import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from '
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>['series','practice','evidence','forecast','film'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>['series','practice','evidence','forecast','film','book'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -125,7 +126,7 @@ async function update(config,go=null,keep=false){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result
+    D=data; C=config; R=D.result;bookDesk.reset()
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -150,6 +151,8 @@ function mast() {
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
+const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices}),render,show,
+  close:()=>dialog.close(),commit:update,save:downloadText,focus:()=>focusHeading($('.bkPanel h2,.bkEmpty h2'),true)})
 function rosterButton(){
   return button(D.defense?'pools':'roster',roleLabel(D)+(Object.keys(C.edits||{}).length?' · edited':''),'plain')
 }
@@ -282,11 +285,15 @@ function verdict() {
     <h3>${headline}</h3>
     <p>${R.search.pairs.toLocaleString('en-US')} route pairs tested · ${R.search.replies} replies · scores count tactical checks.${D.opponentMinimum!==D.minimum?' Pick minimum '+D.minimum+' / '+D.opponentMinimum+'.':''}</p></div>
     <div class="scores">${[['Best fixed<br>finish',R.bestFixed.value],['One tactic<br>two pairs',R.same.value],['Two tactics<br>two pairs',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
-    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${R.floor?button('cut','Test last ban','primary'):''}</div></section>`
+    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${button('book','Rewind bans '+icon('back',15),'primary')}</div></section>`
 }
 function lab(ctx) {
   if(D.defense)return defenseRoom(ctx,opening(),replySort)
-  if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Either team can draft first.'}</p><div class="row">${button('series','Series room','primary')}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${D.historical?button('reveal','Reveal actual finish'):''}${button('reset','Restore example')}</div></section>`
+  if(!R&&match().length>16)return `<section class="empty">
+    <div class="eyebrow">Draft lab · ${match().length} of 20 actions</div>
+    <h2>Revisit the decision.</h2><p>Open the first 16 actions to evaluate all fourth picks, or keep working in Series room.</p>
+    <div class="row">${button('rewind','Rewind to turn 17','primary')}${D.first==='Cloud9'?button('book','Rehearse bans'):''}${button('series','Series room')}${button('reset','Restore example')}</div></section>`
+  if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Either team can draft first.'}</p><div class="row">${button('series','Series room','primary')}${D.first==='Cloud9'&&match().length>=12?button('book','Rehearse bans'):''}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${D.historical?button('reveal','Reveal actual finish'):''}${button('reset','Restore example')}</div></section>`
   if(blind)return `<section class="board">${opening().replace(rosterButton(),'')}
     <div class="blind">${button('blind','Exit blind test','quiet')}<div class="eyebrow">Public information only · Turn 17</div>
     <h2>What do you take away?</h2>
@@ -304,7 +311,7 @@ function lab(ctx) {
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
   </div></section>
-  ${verdict()}${ribbon()}${timingStudy()}${resourceLink()}
+  ${verdict()}${ribbon()}<div class="hinge bkShortcut"><div>${icon('book',19)}<span>Ban window</span></div><p>Can the last Cloud9 ban protect a fixed pair?</p>${button('cut','Test last ban '+icon('arrow',15),'textlink')}</div>${timingStudy()}${resourceLink()}
   ${escapeRoute(R)?`<div class="hinge rescueBanner"><div>${icon('target',19)}<span>Hidden role</span></div><p>${escapeRoute(R).r.name} leaves a substitute if ${escapeRoute(R).champion} can move to ${escapeRoute(R).role.toLowerCase()}.</p>${button('escape','Check the precedent '+icon('arrow',15),'textlink',escapeRoute(R).r.name)}</div>`:''}
   ${D.rejoin?`<div class="hinge"><p>Optimistic timing · the solo laner rejoins before contact.</p>${button('timing','Restore conservative timing','textlink')}</div>`:''}
   ${hinge()?`<div class="hinge"><div>${icon('target',21)}<span>Check the assumption</span></div><p>The pivot depends on <strong>${hinge().champion} ${hinge().role.toLowerCase()}</strong>. Inspect the earlier lineups before spending a scrim.</p>${button('hinge','Test this flex '+icon('arrow',15),'textlink')}</div>`:''}
@@ -321,9 +328,13 @@ function render(){
 }
 function buildRoom(){
   const key=page()
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'forecast':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+(key==='film'?'Film room':$('nav [aria-current]').textContent)
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'forecast':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  if(key==='book'){
+    main.innerHTML=bookDesk.room({...ctx,date})
+    return
+  }
   if(key==='film'){
     if(!film.data)openFilm().catch(fail)
     main.innerHTML=filmRoom(ctx,film)+`<footer><span>MĒTIS　/　Film room</span>${film.data?button('filmSources','Notes & timestamps ↗','plain'):''}</footer>`
@@ -378,13 +389,13 @@ function pools(){
     <div class="fields"><label>Opponent team minimum<select id="opponentMinimum">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===(C.opponentMinimum||0)?'selected':''}>${n||'Same as Cloud9'}</option>`).join('')}</select></label><label>Allowed assignments · both teams<select id="playerMinimum">${[0,1,2,3].map(n=>`<option value="${n}" ${D.playerMinimum===n?'selected':''}>${n?'At least '+n+' player game'+(n===1?'':'s')+' in role':'Catalog · include unobserved roles'}</option>`).join('')}</select></label>
     ${scout.choices[role].length?`<label>${role} · prior roster<select id="starter">${choices(scout.choices[role],scout.lineup[role])}</select></label>`:''}</div>
     ${D.playerMinimum?'':`<label><input type="checkbox" id="roleRule" ${C.roleRule?'checked':''}> Require an earlier lineup that forces each role under the catalog. Manual approvals override.</label>`}
-    <h4>Role pool · ${active.length} allowed</h4>
+    <h3 class="subhead">Role pool · ${active.length} allowed</h3>
     <div class="row tabs">${M.roles.map((r,i)=>button('role',esc(customRoster[i]===r||poolSeat==='S'?r:customRoster[i]+' · '+r),role===r?'active':'',r)).join('')}</div>
     ${poolSeat==='F'?`<label>Optional name on practice brief · ${role}<input maxlength="24" id="player" value="${esc(customRoster[M.roles.indexOf(role)])}"></label>`:''}
     <label>Find a champion<input type="search" id="filter" value="${esc(poolFilter)}" placeholder="Search all ${M.champions.length} champions"></label>
     <p class="mininote">Numbers show earlier games by ${scout.lineup[role]||'the player'} in this role / all team picks. An asterisk marks an opening pick.</p>
     <div class="poolgrid">${names.map(c=>`<label><input type="checkbox" data-champ="${c}" ${active.includes(c)?'checked':''}><span>${c}</span><small>${fixed.includes(c)?'* ':''}${scout.played[role][c]||0}/${scout.counts[c]||0}</small></label>`).join('')}</div>
-    <h4>Champion mechanics · both teams</h4>
+    <h3 class="subhead">Champion mechanics · both teams</h3>
     <select id="traitName" aria-label="Champion mechanics">${choices(M.champions,traitName)}</select>
     <div class="taglist">${['start','zone','anchor','side','move','clear','reset','reach'].map(t=>`<label><input type="checkbox" data-tag="${t}" ${D.tags[traitName].includes(t)?'checked':''}>${t}</label>`).join('')}</div>
     <p>Changes recompute immediately. Approving a champion for one role leaves its other roles untouched.</p>
@@ -436,7 +447,9 @@ function downloadText(name,content){
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
+  if(key.startsWith('bk'))return bookDesk.action(key,value)
   switch(key){
+    case 'book':dialog.close();location.hash='book';break
     case 'film':dialog.close();location.hash='film';break
     case 'filmReplay':{
       watch=null

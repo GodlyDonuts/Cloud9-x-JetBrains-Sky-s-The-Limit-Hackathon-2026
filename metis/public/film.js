@@ -63,7 +63,7 @@ function tape(m,s,i,open,button){
    <div>${f.g?`<b>C9 ${gold(lead(f))}</b><small>Gold difference</small>`:'<b>Event log</b><small>Game time</small>'}</div>
    <div>${f.k?`<b>${f.k[0]} — ${f.k[1]}</b><small>C9 / TL kills</small>`:filmLink(m,f)}</div></div>
    <div class="stillPlot">
-    ${showEvents?`<div class="stillEvents"><div class="eyebrow">Observed · after the cue</div><h3>${outcome(s,items)}</h3>
+    ${showEvents?`<div class="stillEvents"><div class="eyebrow">Observed · after the cue</div><h2>${outcome(s,items)}</h2>
         ${eventsTable(m,items,init.time)}
         ${f.g?`<p>Cloud9 gold difference · ${gold(lead(init))} → ${gold(lead(f))}. Includes all income.</p>`:''}</div>`:mapAt(m,f)}
    </div>

@@ -85,10 +85,10 @@ export function forecastRoom(ctx,study){
     <div class="eyebrow">0${index+1} / 04　·　${x.handle}　/　${x.lane}</div>
     <div class="signalHead"><h2>${x.champion}</h2>${gap!=null?`<p><b>${gap} days</b> since last LCS start</p>`:''}</div>
     ${timePlot(x,y,a.cutoff)}
-    <div class="signalEvidence"><div><h4>Earlier draft · ${x.player_role_games} start${x.player_role_games===1?'':'s'}</h4><p>${history}</p>
+    <div class="signalEvidence"><div><h3>Earlier draft · ${x.player_role_games} start${x.player_role_games===1?'':'s'}</h3><p>${history}</p>
       ${close?`<small>Previous closing pair</small><strong>${close.join(' + ')}</strong>`:check?`<small>Earlier teammates</small><strong>${list(check.order.filter(c=>c!==x.champion))}</strong>`:''}
       ${button('reserveSources','Check the draft →','textlink')}</div>
-      <div><h4>Same role · Last 56 days</h4>${abroad(x)}
+      <div><h3>Same role · Last 56 days</h3>${abroad(x)}
       <p>${x.regional_organizations} teams outside LCS. ${x.regional_organizations_on_prior_patches} played it on ${team}’s last two patches.</p></div></div>
     </div></section>
     <div class="forecastDecision"><div><div class="eyebrow">${y?'Observed · September & October':'Pre-cutoff recommendation'}</div>

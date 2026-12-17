@@ -1,0 +1,181 @@
+
+#playbook {--danger:#ff9d8c;--field:#10181b;--band:68px}
+#playbook[aria-busy="true"]{cursor:progress}
+.bkMast h1{font:normal clamp(44px,4.3vw,66px)/1.05 var(--display);letter-spacing:-.02em}
+.bkMast .actions{align-self:center}
+.bkMast .eyebrow{flex-wrap:wrap}
+.bkBoard .opening .plain{margin-left:auto}
+.bkStage{grid-template-columns:minmax(0,1fr) minmax(346px,32%);min-height:0}
+.bkPanel{border-left:1px solid var(--line);padding:27px 30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:430px}
+.bkPanel h2{font-size:clamp(37px,3vw,53px);margin:9px 0 13px;line-height:1.08}
+.bkPanel p,.bkFinding p,.bkEmpty p{font-size:15px;line-height:1.5;color:#afbcbd;margin:0 0 12px}
+.bkPanel .eyebrow{color:var(--accent)}
+.bkPanel .eyebrow.alert{color:var(--danger)}
+.bkPanel .textlink{font-size:13px}
+.bkChallenge{margin-top:17px;border-top:1px solid var(--line);padding-top:13px;width:100%}
+.bkChallenge p{color:var(--ink);font-size:14px;margin:0 0 10px}
+.bkChallenge button{justify-content:space-between;width:100%}
+.bkOptions{display:grid;gap:7px;width:100%;margin:1px 0 12px}
+.bkPick,.bkRepair{justify-content:space-between;background:#1b2428;text-align:left;min-height:43px}
+.bkPick b,.bkRepair b{font-size:15px}
+.bkPick span{display:flex;align-items:center;gap:7px;font:12px var(--mono);color:var(--tone,var(--muted))}
+.bkPick.active{border-color:var(--tone,var(--accent));background:#1f2c31}
+.bkPick.risk span{color:#ff9d8c}
+.bkRepair{min-height:56px}
+.bkRepair small{display:block;color:var(--muted);margin-bottom:1px}
+.bkRepair.primary{background:var(--accent)}
+.bkRepair.primary small{color:#325637}
+.bkRepair.primary:hover{background:#ddffda}
+.bkTrace{min-width:0;display:flex;flex-direction:column;justify-content:center;background:var(--field);padding:18px 23px 16px;gap:15px}
+.bkKey,.bkChartNote,.bkChartNote span{display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--muted)}
+.bkKey button.plain,.bkChartNote,.bkChartNote button{font-size:13px}
+.bkDiagram{display:grid;grid-template-columns:clamp(168px,15vw,245px) 1fr 50px;align-items:center}
+.bkLabel,.bkSlot small,.bkMove small,.bkMove i,.bkControls small{font:10.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bkLabel{align-self:center}
+.bkMoves,.bkRemaining{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+.bkMoves{padding-bottom:6px}
+.bkMove{flex-direction:column;gap:4px;padding:5px 1px 7px;margin:0 3px;border:1px solid transparent;background:none;min-width:0;line-height:1.1;border-radius:5px}
+.bkMove b{font-size:14px;overflow-wrap:anywhere}
+.bkMove i{font-size:10px;letter-spacing:.05em}
+.bkMove.us i{color:var(--accent)}
+.bkMove.them i{color:#e6b492}
+.bkMove.next{border:1px dashed #668574;background:#182725}
+.bkSlot.plain{height:var(--band);display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;width:100%;padding-right:5px}
+.bkSlot .routeId{font-size:11px;width:25px;height:25px}
+.bkSlot:hover .routeId{background:var(--tone);color:var(--ground)}
+.bkSlot small{display:block;color:var(--tone);font-size:10px;margin-bottom:4px}
+.bkSlot strong{display:block;font-size:14px;font-weight:600;line-height:1.18}
+.bkSlot em{font-style:normal;color:var(--muted);font-weight:400}
+.bkPaths{position:relative;background-image:radial-gradient(#273236 .7px,transparent 1px);background-size:15px 15px;background-position:center}
+.bkPaths:before{position:absolute;inset:0;content:"";background-image:linear-gradient(90deg,transparent calc(50% - .6px),#303c40 50%,transparent calc(50% + .6px));background-size:20% 100%}
+.bkSignal{position:relative;height:var(--band)}
+.bkSignal>svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.bkSignal path{stroke:var(--tone);fill:none;vector-effect:non-scaling-stroke}
+.bkSignal .bkBase{stroke-width:1;stroke-dasharray:2 7;opacity:.4}
+.bkSignal .bkFlow{stroke-width:2;stroke-dasharray:1;animation:bkAdvance .38s ease-out both}
+.bkSignal.cut .bkFlow{stroke-width:1.5;opacity:.7}
+.bkNode,.bkStop{background:var(--field);display:grid;place-items:center;position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--tone);height:8px;width:8px}
+.bkNode.passed{background:var(--tone);width:7px;height:7px;box-shadow:0 0 0 3px var(--field);outline:1px solid #34505a;outline-offset:3px}
+.bkStop{width:26px;height:26px;color:var(--danger);border-color:#b7756f;background:#2a2020}
+.bkPoint.plain{height:var(--band);display:flex;width:100%;color:var(--tone);font:32px var(--display);gap:2px}
+.bkPoint small{font:12px var(--mono);align-self:center;color:var(--muted);margin-top:8px}
+.bkEnd{text-align:right}
+.bkPoint.cut{font:19px Geist;color:#88959a}
+.bkPoint.below{color:var(--danger)}
+.bkRemaining,.bkSurvive{padding-top:11px}
+.bkRemaining{text-align:center;color:var(--ink);font:13px/1.1 var(--mono)}
+.bkChartNote{padding-top:14px;border-top:1px solid var(--line)}
+.bkFinding,.bkControls,.bkStress{display:flex;align-items:center;gap:20px;justify-content:space-between}
+.bkFinding{padding:22px 0;border-bottom:1px solid var(--line)}
+.bkFinding h3{margin:5px 0 6px;font-size:clamp(32px,2.8vw,41px)}
+.bkFinding p{font-size:14px;margin:0}
+.bkControls{gap:23px}
+.bkControls>div{display:grid;gap:5px;white-space:nowrap}
+.bkControls strong{font:28px/1.1 var(--display);color:#eac2ae}
+.bkControls .holds{color:var(--accent)}
+.bkStress{padding:19px 0}
+.bkStress button{font-size:13px}
+.bkEmpty{padding:4% 6%;max-width:950px;margin:30px auto}
+.bkEmpty h2{margin:15px 0}
+.bkEmpty .row{margin-top:24px}
+.bkTrial,.bkTable>div{border-top:1px solid var(--line);padding:12px 0}
+.bkTrial p,.bkStudy .bkTrial p{margin:4px 0}
+.bkTable>div{display:grid;grid-template-columns:1fr 1.5fr minmax(60px,auto);gap:10px;font-size:14px;padding:8px 0}
+.bkTable>div:first-child{color:var(--muted);font-size:12px}
+.bkTable>div>*:last-child{text-align:right;font-family:var(--mono)}
+.bkCounter{font-size:14px;padding:13px 16px;line-height:1.5;background:#1d292b;margin:12px 0}
+.bkChecks>div{display:flex;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.bkChecks small{color:#ff9d8c;font:12px/1.6 var(--mono)}
+.bkChecks .yes{color:var(--accent)}
+.bkLast button{min-height:34px;font-size:13px;padding:6px 10px}
+.bkStudy .row,.bkList{margin:12px 0}
+.bkList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.bkMeter{height:5px;background:var(--line);margin-bottom:12px}
+.bkMeter i{display:block;height:100%;background:var(--accent)}
+@keyframes bkAdvance{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.bkSignal .bkFlow{animation:none}}
+
+
+.bkPanel .textlink+.bkOptions{margin-top:14px}
+.bkStop svg{color:var(--danger)}
+.bkMove:not([disabled]):hover{border-color:var(--muted)}
+.bkShortcut {margin-bottom:0}
+@media (max-height:820px) and (min-width:981px){
+ #playbook{--band:59px}
+ .bkMast{margin:22px 0 18px}
+ .bkMast h1{font-size:51px;margin-top:4px}
+ .bkPanel{padding:20px 24px}
+ .bkTrace{padding-block:14px;gap:10px}
+ .bkFinding{padding:16px 0}
+ .bkFinding h3{font-size:34px}
+ .bkChallenge{margin-top:13px;padding-top:12px}
+ .bkSlot small{font-size:10px}
+}
+@media (max-width:1140px){
+ .bkTrace{padding-inline:16px}.bkDiagram{grid-template-columns:148px minmax(0,1fr) 41px}
+ .bkPanel{padding:22px}.bkSlot.plain{gap:6px}.bkSlot small{font-size:9px}
+ .bkMove b{font-size:13px}.bkControls{gap:14px}.bkLabel,.bkControls small{font-size:10px;letter-spacing:.03em}
+ .bkMove small span{display:none}.bkKey .eyebrow b{display:none}.bkControl strong{font-size:25px}
+ .bkChartNote{font-size:12px}.bkChartNote span svg{display:none}
+}
+@media(max-width:980px){
+ .bkStage{grid-template-columns:1fr}
+ .bkPanel{order:0;border:0;border-top:1px solid var(--line);min-height:0;padding:20px 24px}
+ .bkOptions{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+ .bkChallenge{display:flex;justify-content:space-between;gap:12px;align-items:center}
+ .bkChallenge button{width:auto}.bkChallenge p{margin:0}
+ .bkFinding,.bkStress{flex-wrap:wrap;gap:14px}
+ .bkTrace{padding-inline:20px}.bkDiagram{grid-template-columns:165px 1fr 44px}
+ #playbook{--band:53px}.bkBoard .opening{gap:8px}
+ .bkMast .actions{align-self:flex-start}
+ .bkPanel h2{margin:6px 0}.bkPanel p{font-size:14px}
+}
+@media(max-width:650px){
+ #playbook{--band:49px}
+ .bkMast h1{font-size:36px;margin-top:4px}
+ .bkMast .actions .quiet{padding-left:0}
+ .bkMast .eyebrow{font-size:10px;letter-spacing:.055em}
+ .bkBoard .opening{display:grid;grid-template-columns:1fr;gap:5px}
+ .bkBoard .opening .plain{grid-row:3;grid-column:1;margin-left:0;justify-content:flex-start;color:var(--accent)}
+ .bkTrace{padding:14px 12px;gap:10px}
+ .bkDiagram{grid-template-columns:24% minmax(0,1fr) 33px}
+ .bkSlot.plain{gap:3px;align-items:center}
+ .bkSlot .routeId{display:none}
+ .bkSlot strong{font-size:12px;overflow-wrap:anywhere}
+ .bkSlot small{font-size:9px;letter-spacing:.03em;margin-bottom:2px}
+ .bkMove{margin:0;padding:2px 0;gap:3px}
+ .bkMove b{font-size:11px;letter-spacing:-.045em}
+ .bkEnd{font-size:8px}
+ .bkKey .eyebrow{font-size:9px;letter-spacing:.04em}
+ .bkStop{width:20px;height:20px}.bkNode{width:6px;height:6px}
+ .bkPoint.plain{font-size:24px}.bkPoint.cut{font-size:16px}
+ .bkPoint small{font-size:10px;margin-top:5px}
+ .bkRemaining,.bkSurvive{padding-top:4px}
+ .bkChartNote{font-size:11px;padding-top:9px}.bkChartNote button{flex-shrink:0;font-size:12px}
+ .bkControls{width:100%;justify-content:space-between;gap:6px}
+ .bkPanel{padding:16px}
+ .bkOptions{grid-template-columns:1fr}
+ .bkList{grid-template-columns:1fr}
+ .bkChallenge{display:block}.bkChallenge p{margin-bottom:9px}.bkChallenge button{width:100%}
+ .bkTrial{font-size:14px;}
+ .bkTable>div{font-size:12px;gap:5px}
+}
+@media(max-width:480px){
+ #playbook{--band:57px}
+ .bkMove b{display:flex;align-items:center;font-size:11px;line-height:1.12;min-height:54px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:0}
+ .bkMove{gap:4px}
+ .bkMoves{padding-bottom:1px}
+ .bkSlot strong{font-size:11.5px;letter-spacing:-.02em}
+ .bkSlot small{font-size:8px}
+ .bkKey button.plain{font-size:12px}
+ .bkMove i{font-size:9px}
+ .bkDiagram{grid-template-columns:27% minmax(0,1fr) 32px}
+ .bkTrace{padding-inline:11px}
+}
+@media(max-width:357px){
+ .bkControls small{font-size:9px}
+ .bkPanel .bkOptions{grid-template-columns:minmax(0,1fr)}
+ .bkTrace{padding-inline:9px}
+ .bkDiagram{grid-template-columns:29% minmax(0,1fr) 29px}
+ .bkChartNote svg{display:none}
+}

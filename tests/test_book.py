@@ -171,6 +171,40 @@ class BookTests(unittest.TestCase):
             y = problem(cfg, "jobs", 3)
             self.assertTrue(y.comparison()["side"]["force"])
 
+    def test_fifteen_minute_blocks_have_a_real_cut_counterexample(self):
+        d = explore(dict(wide=True, demo="swap", swap=0))
+        x = problem({"opponentMinimum": 1}, "jobs", 3)
+        rep = d["practice"]
+        self.assertEqual([r["states"] for r in rep["rows"]], [0, 15187, 23755, 26539])
+        prepared = tuple(p["id"] for p in d["menu"])
+        for item in rep["rows"]:
+            self.assertEqual(len(item["ids"]), item["slots"])
+            self.assertTrue(set(item["ids"]) & set(rep["pin"]))
+            space = x.passive(prepared)
+            self.assertEqual(
+                item["states"],
+                max(
+                    (space & x.success(menu)).bit_count()
+                    for menu in combinations(prepared, item["slots"])
+                    if set(menu) & set(rep["pin"])
+                ),
+            )
+            if item["states"] == rep["states"]:
+                self.assertIsNone(item["example"])
+            else:
+                gap = item["example"]
+                subset = item["ids"]
+                under = legal_line(x, subset, gap["bans"], gap["fourth"])
+                self.assertFalse(any(a["meets"] for a in under["answers"]))
+                for restore in gap["restore"]:
+                    self.assertNotIn(restore, subset)
+                    self.assertTrue(
+                        legal_line(x, [restore], gap["bans"], gap["fourth"])["answers"][0]["meets"]
+                    )
+        fix = explore(dict(wide=True, demo="ban", ban="Xin Zhao"))["practice"]
+        self.assertEqual(fix["ban"], "Xin Zhao")
+        self.assertEqual(fix["states"], fix["rows"][-1]["states"])
+
     def test_manual_play_and_validation(self):
         data = explore(dict(demo="sample"))
         self.assertIn(["river"], [p["modes"] for p in data["picks"]])
