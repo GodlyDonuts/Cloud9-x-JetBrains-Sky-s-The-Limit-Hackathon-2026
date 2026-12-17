@@ -1,0 +1,109 @@
+"""Loopback-only judge build. Serve just the UI bundle and explicit JSON routes."""
+import argparse
+import json
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .draft import picks
+from .lab import context, decision, metadata, opening, reveal, short_result
+from .series import reserve
+
+ROOT = Path(__file__).with_name("public").resolve()
+
+
+def api(route, config):
+    if route == "/api/meta":
+        return metadata()
+    if route == "/api/solve":
+        return decision(config) if config else opening()
+    if route == "/api/reveal":
+        return reveal(config)
+    if route == "/api/sensitivity":
+        return [short_result({**config, "minimum": n}) for n in (1, 2, 3)]
+    if route == "/api/reserve":
+        s = context(config)
+        used = set(s["locked"])
+        if len(s["games"][-1]) != 20:
+            raise ValueError("Complete the current game first.")
+        used.update(picks(s["games"][-1]))
+        horizon = config["horizon"]
+        if not 1 <= horizon <= 5 - len(s["games"]):
+            raise ValueError("Choose a valid future game count.")
+        return reserve(s["pools"]["F"], s["pools"]["S"], used, horizon)
+    if route == "/api/fixture":
+        from .evidence import synthetic_report
+        return synthetic_report(cutoff=config.get("cutoff", "2026-11-01"))
+    raise ValueError("Unknown analysis.")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def respond(self, data, status=200, kind="application/json"):
+        if not isinstance(data, bytes):
+            data = json.dumps(data, separators=(",", ":"), allow_nan=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store" if kind == "application/json" else "no-cache")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
+    def trusted(self):
+        host = self.headers.get("Host")
+        port = self.server.server_port
+        return host in {f"127.0.0.1:{port}", f"localhost:{port}"} and self.headers.get(
+            "Origin", "http://" + host) == "http://" + host
+
+    def do_GET(self):
+        if not self.trusted():
+            return self.respond({}, 403)
+        path = urlsplit(self.path).path
+        item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
+        if not item.is_relative_to(ROOT) or not item.is_file() or item.suffix not in {
+                ".html", ".js", ".css", ".svg", ".ttf", ".txt", ".json", ".woff2"}:
+            return self.respond({}, 404)
+        self.respond(item.read_bytes(), kind=mimetypes.guess_type(item.name)[0] or "application/octet-stream")
+
+    def do_POST(self):
+        if not self.trusted() or self.headers.get_content_type() != "application/json":
+            return self.respond({}, 403)
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 65536:
+                raise ValueError("Invalid request size.")
+            config = json.loads(self.rfile.read(size))
+            if not isinstance(config, dict):
+                raise ValueError("Expected settings object.")
+            self.respond(api(self.path, config))
+        except ValueError as ex:
+            self.respond(dict(error=str(ex)), 400)
+        except (TypeError, KeyError, AttributeError, IndexError, RecursionError):
+            self.respond(dict(error="Invalid settings."), 400)
+
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        opening()
+        print(f"MĒTIS • http://127.0.0.1:{server.server_port} • Ctrl+C to close", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

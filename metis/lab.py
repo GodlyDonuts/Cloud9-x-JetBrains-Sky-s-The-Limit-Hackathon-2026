@@ -1,0 +1,132 @@
+"""Assemble an auditable draft decision without looking at the held-back finish."""
+from datetime import date
+from functools import lru_cache
+from itertools import combinations
+
+from .catalog import CHAMPIONS, LANES, ROLES, TAGS
+from .draft import (ARCHIVE, PICKS, SEATS, cases, completions, history, picks, pool,
+                    scout, snapshot, validate)
+from .search import CHECKS, solve
+
+DEFAULT = next(x["id"] for x in cases() if x["opponent"] == "FlyQuest"
+               and x["at"].startswith("2026-08-16"))
+
+
+def metadata():
+    return dict(cases=cases()[::-1], default=DEFAULT, roles=ROLES, champions=CHAMPIONS,
+                lanes=LANES, tags=TAGS, checks=CHECKS, seats=SEATS, picks=PICKS,
+                teams=sorted({g["first"] for g in ARCHIVE} - {"Cloud9"}))
+
+
+def context(config):
+    index = config.get("id", DEFAULT)
+    if index not in {x["id"] for x in cases()}:
+        raise ValueError("Choose a Cloud9 first-seat case.")
+    case = ARCHIVE[index]
+    games = config.get("games", snapshot(index))
+    locked = validate(games)
+    opponent = config.get("opponent", case["second"])
+    if opponent not in metadata()["teams"]:
+        raise ValueError("Select a listed opponent.")
+    before = config.get("before", case["at"][:10])
+    if date.fromisoformat(before).isoformat() != before or before > case["at"][:10]:
+        raise ValueError("The cutoff cannot extend beyond the case date.")
+    past = history(before, case["patch"] if config.get("patchOnly") else None)
+    minimum = config.get("minimum", 2)
+    if minimum not in (1, 2, 3, 4, 5):
+        raise ValueError("Use a threshold of one to five picks.")
+    scouts, pools = {}, {}
+    for seat, team in zip("FS", ("Cloud9", opponent)):
+        scouts[seat] = scout(team, past)
+        pools[seat] = pool(scouts[seat], picks(games[-1][:16], seat), minimum,
+                           config.get("edits", {}).get(seat))
+    tags = TAGS.copy()
+    for name, values in config.get("traits", {}).items():
+        if name not in CHAMPIONS or not isinstance(values, list) or len(set(values)) != len(values) or any(
+                v not in {"start", "zone", "anchor", "side", "move", "clear", "reset", "reach"} for v in values):
+            raise ValueError("Invalid champion tags.")
+        tags[name] = values
+    return dict(games=games, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
+                historical=games == snapshot(index) and opponent == case["second"], before=before,
+                patch=case["patch"], side=config.get("side",case["side"]), minimum=minimum, id=index)
+
+
+def break_plan(games, plans, pools):
+    """Minimum changed S bans plus one legal S4 that denies both exact finishes.
+
+    Keep the rest of the prefix fixed. Demand a witness with two complete lineups.
+    Other completions for Cloud9 are deliberately allowed.
+    """
+    locked = validate(games)
+    action = games[-1]
+    pairs = [set(p["pair"]) for p in plans]
+    targets = sorted(set.union(*pairs))
+    for changes in range(3):
+        for indices in combinations((14, 12), changes):
+            for bans in combinations(targets, changes):
+                revised = action.copy()
+                for i, champion in zip(indices, bans):
+                    revised[i] = champion
+                denied = locked.union(revised)
+                enemy = completions(picks(revised, "S"), pools["S"], denied)
+                allies = completions(picks(revised, "F"), pools["F"], denied)
+                for pair in sorted(enemy):
+                    for fourth, last in (pair, pair[::-1]):
+                        if not all(p.intersection((*bans, fourth)) for p in pairs):
+                            continue
+                        backup = next((p for p in sorted(allies) if not set(p).intersection(pair)), None)
+                        if backup:
+                            witness = revised + [fourth, *backup, last]
+                            validate(games[:-1] + [witness])
+                            return dict(changes=[dict(turn=i+1, old=action[i], new=c)
+                                                 for i, c in zip(indices, bans)],
+                                        fourth=fourth, witness=witness, backup=backup)
+    return None
+
+
+def decision(config):
+    state = context(config)
+    if len(state["games"][-1]) != 16:
+        return state
+    result = solve(state["games"], state["pools"], state["scouts"], state["tags"])
+    if "plans" in result:
+        result["attack"] = break_plan(state["games"], result["plans"], state["pools"])
+        result["unseen"] = []
+        prior = history(state["before"], state["patch"] if config.get("patchOnly") else None)
+        opponent = state["scouts"]["S"]["team"]
+        for p in result["plans"]:
+            eligible = []
+            for g in prior:
+                if g["second"] != opponent:
+                    continue
+                unavailable = set(g["actions"][:16])
+                for h in prior:
+                    if h["series"] == g["series"] and h["game"] < g["game"]:
+                        unavailable.update(picks(h["actions"]))
+                if not unavailable.intersection(p["pair"]):
+                    eligible.append(g)
+            result["unseen"].append(dict(eligible=len(eligible), faced=sum(
+                set(g["actions"][17:19]) == set(p["pair"]) for g in eligible)))
+    state["result"] = result
+    return state
+
+
+def short_result(config):
+    s = context(config)
+    r = solve(s["games"], s["pools"], s["scouts"], s["tags"])
+    if "plans" not in r:
+        return dict(minimum=s["minimum"], reason=r["reason"])
+    return dict(minimum=s["minimum"], fixed=r["bestFixed"], delayed=r["floor"],
+                pairs=[p["pair"] for p in r["plans"]], replies=r["search"]["replies"])
+
+
+def reveal(config):
+    state = context(config)
+    if not state["historical"]:
+        raise ValueError("Reopen the original case to see its historical finish.")
+    return dict(actions=ARCHIVE[state["id"]]["actions"][16:])
+
+
+@lru_cache(maxsize=1)
+def opening():
+    return decision({})
