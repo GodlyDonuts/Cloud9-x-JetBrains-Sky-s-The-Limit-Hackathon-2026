@@ -33,7 +33,7 @@ function tape(ctx,r,s){
 function question(ctx,r,s){
   const mapping=names(r)
   return `<div class="eyebrow">${s.quiz?`Call ${s.quiz.results.length+1} of ${s.quiz.ids.length}`:s.id===s.data.replay.intro?'Selected example · Post hoc':'Observer drill'}　 /　${label(r)}</div>
-  <h2>Who gets four to ${r.kind}?</h2>
+  <h2>Who gets <em>four</em> to ${r.kind}?</h2>
   <p>At <strong>${clock(r.minute*60+60)}</strong>, which side will have at least four players inside the circle?</p>
   <div class="mtAnswers">${['blue','red','both','neither'].map(a=>ctx.button('mtCall',ctx.esc(mapping[a])+ctx.icon('arrow',17),a,a)).join('')}</div>
   <div class="mtLower">${s.quiz?'<p>One call per setup · 3,000 units</p>':ctx.button('mtCall','Reveal without a call','textlink','pass')}</div>`
@@ -99,6 +99,7 @@ export function motionRoom(ctx,s){
     <div class="mtTheatre">
       <div id="mtMap">${tacticalMap(r,s)}</div>
       <div class="mtRoster">
+        <div class="mtLayer">${['Riot map','Relief'].map((name,i)=>`<button class="plain" data-do="mtMap" data-val="${i}" aria-pressed="${s.riot===!i}">${name}</button>`).join('')}</div>
         <div id="mtRanking">${ranking(ctx,r,s)}</div>
         <div class="mtFocus" id="mtFocus">${focusNote(ctx,s)}</div>
       </div>
@@ -199,7 +200,7 @@ export function limits(ctx,s){
   return `<h3>Two anchors, one minute.</h3>
     <p>At each objective we take the last minute tick at least five seconds before scheduled spawn. Check once more at the next minute. ${sample.cue} of ${sample.eligible} spawns had all ten positions at the first tick. ${sample.both} were complete at both.</p>
     <h4>Reading the map</h4>
-    <p>Blue circles and red-side diamonds show anonymous role slots. J is jungle, B is bot. A leader points to the measured position when labels crowd together. Fill means inside. The radius uses straight-line game units, including approaches across walls. The shading illustrates the source navigation cells. It does not measure terrain height.</p>
+    <p>Blue circles and red-side diamonds show anonymous role slots. J is jungle, B is bot. A leader points to the measured position when labels crowd together. Fill means inside. The radius uses straight-line game units, including approaches across walls. The Riot layer uses the Data Dragon minimap, an approximate reference. The relief layer illustrates sampled navigation cells. Neither determines distance, wall collision or terrain height. We use game coordinates directly for all measurements.</p>
     <p>The first and last frames use the release’s V5 minute anchors. An absent slot may be untracked for several reasons. We show every possible count, including the missing players. If four is still undecidable, the result stays open.</p>
     <h4>Inside the minute</h4>
     <p>The interior frames sample broadcast detector estimates every two seconds. A faint dot is an earlier estimate. The authors report about 7% gross detection identity errors. Gaps stay blank. These samples can depend on future frames and are excluded from scoring.</p>

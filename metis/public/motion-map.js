@@ -57,12 +57,17 @@ function ring(site,radius){
     <circle r="13" stroke-dasharray="3 3"/></g>`
 }
 
+// The Data Dragon underlay uses the published community bounds
+// (-120,-120) to (14870,14980). Position, radius and score use only the
+// game coordinates above. Map art can differ from the historical patch.
 export function tacticalMap(r,s){
   const {second,focus,radius}=s
   const frame=frameAt(r,second),points=marks(frame,pos(r.site))
   const sides=at(r,frame,radius),anchor=second===0||second===60
   return `<svg viewBox="0 0 600 600" class="motionPlot ${anchor?'observed':'estimate'}" role="img" aria-label="Observer positions at ${clock(60*r.minute+second)}. ${sides[0].count} blue and ${sides[1].count} red inside ${number(radius)} units. Full distances alongside.">
-    <image width="600" height="600" href="river-map.webp"/>
+    ${s.riot?
+      '<image href="riot/map11.png" x="-4.8" y=".8" width="599.6" height="604" opacity=".68" preserveAspectRatio="none"/>':
+      '<image width="600" height="600" href="river-map.webp"/>'}
     ${ring(r.site,radius)}
     ${s.paths&&second?trail(r,second,focus,s.data.replay.step):''}
     ${points.map(({p,label,id,offset})=>offset?pin(p,id,focus!==null&&focus!==id?'muted':'',`<path stroke="currentColor" stroke-width="1.65" d="M0 0 l${label[0]-p[0]} ${label[1]-p[1]}"/><circle r="3.8" fill="currentColor" stroke="#10181b"/>`):'').join('')}

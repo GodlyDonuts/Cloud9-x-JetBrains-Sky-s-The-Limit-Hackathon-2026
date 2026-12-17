@@ -1,3 +1,4 @@
+import {portrait} from './map.js'
 // A row is one exact closing pair with its intended map jobs. Every stop
 // is caused by a named draft action. Checks are evaluated at the last pick.
 const number=n=>n.toLocaleString('en-US')
@@ -29,7 +30,7 @@ function sequence({button,icon,D,esc},d){
     const name=moves[i]
     return `<button data-do="bkBack" data-val="${i}" class="bkMove ${i%2?'us':'them'} ${i===moves.length?'next':''}" ${i>moves.length?'disabled':''}
       title="${title}" aria-description="${title}${name?'. Change move.':''}">
-      <small>${13+i}<span> · ${verb}</span></small><b>${name||'—'}</b>
+      <small>${13+i}<span> · ${verb}</span></small><span class="bkPortrait">${name?portrait(name):''}</span><b>${name||'—'}</b>
       <i>${i%2?'C9':'Opp.'}</i></button>`
   }).join('')
   const deck=d.menu.map((p,i)=>`<button class="plain bkSlot ${p.mode}" data-do="bkCard" data-val="${i}" aria-description="Review lineup.">
@@ -112,6 +113,18 @@ function rail(ctx,book){
   const call=button('bkMore',countText(d.picks.length,'fourth pick')+' '+icon('arrow',15),'textlink')
   const ref=d.expanded?caseData.entrants?.[0]:null
   const stage=book.stage
+  const timing=c?.mode==='river'&&a?.last?button('bkDuties','Test who commits first '+icon('arrow',15),'textlink',d.menu.indexOf(c)+'|'+a.last):''
+  if(stage==='review'){
+    const held=!!a?.meets
+    const detail=d.review?.map(e=>e.champion+' '+e.role.toLowerCase()).join(', ')
+    return `<div class="eyebrow ${held?'':'alert'}">Pool challenge · Modeled</div>
+      <h2>${held?'This line holds.':'The book breaks.'}</h2>
+      <p>${detail?'Allow '+detail+'.':'Original approvals.'} ${c?d.fourth+' leaves '+pair(c)+' at '+a.score+'/5 into '+a.last+'.':'No rehearsed pair can answer '+d.fourth+'.'}</p>
+      <p>${d.cost.force?'Cloud9 can protect the book with targeted bans.':'With this book the opponent can force a miss even if Cloud9 adapts both bans.'}</p>
+      <div class="bkOptions">${c?button('bkCard','Inspect '+pair(c)+' '+icon('arrow',15),'primary',d.menu.indexOf(c)):''}
+      ${button('bkBack','Rewind the first Cloud9 ban','',1)}</div>
+      ${button('bkFault','Review approvals '+icon('arrow',15),'textlink',D.id+'|'+book.challenge.selection)}`
+  }
   if(stage==='gap'){
     return `<div class="eyebrow alert">Budget cut · ${book.budget} min</div>
       <h2>Missing a reply.</h2>
@@ -126,6 +139,7 @@ function rail(ctx,book){
       <p>${c?`${d.fourth} leaves ${pair(c)} at ${a.score}/5 into ${a.last}.`:'No prepared finish has a supported answer.'} ${ref?`${ref.player} had ${countText(ref.starts,'earlier start')} on ${ref.champion} ${ref.role.toLowerCase()}.`:''}</p>
       ${c?button('bkCard','Inspect the last pick '+icon('arrow',15),'textlink',d.menu.indexOf(c)):call}
       <div class="bkOptions">
+      ${timing}
       ${offered?button('bkFix',`<span><small>Spend a ban</small><b>Ban ${offered}</b></span>${icon('arrow')}`,'bkRepair',offered):''}
       ${replacement?button('bkSwap',`<span><small>Keep both bans</small><b>Rehearse ${replacement.new}</b></span>${icon('arrow')}`,'bkRepair primary',0):''}</div>
       ${caseData.swaps.length>1?button('bkRepairs','Compare all '+caseData.swaps.length+' substitutions','textlink'):''}`
@@ -137,7 +151,8 @@ function rail(ctx,book){
       <h2>${stage==='ban'?'Spend one ban.':'Keep both bans.'}</h2>
       <p>${stage==='ban'?`Deny ${book.ban} and keep the original finishes.${c?' '+pair(c)+' now clears '+a.score+'/5 against '+a.last+'.':''}`:
       `${sub.new} replaces ${sub.old}. ${countText(sub.starts,'prior start')} in ${sub.role.toLowerCase()}, ${countText(sub.prior,'earlier game')} with this pair on Cloud9.`}</p>
-      <p>${!d.cost.losses?'The target holds with any two supported Cloud9 bans outside the prepared pairs.':`Protect this ban through turn 16. Other bans can reopen the failure.`}</p>
+      ${d.bans[2]!==caseData.attack.bans[2]||d.fourth!==caseData.attack.fourth?'<p>The original attack no longer fits these pools. The chart shows a supported alternative.</p>':''}
+      <p>${!d.cost.losses?'The target holds with any two supported Cloud9 bans outside the prepared pairs.':`Spend the ban on turn 14. Waiting until turn 16 can close the window.`}</p>
       <div class="bkOptions">${button('bkDrill','Plan the rehearsal '+icon('arrow'),'primary')}
       ${c?button('bkCard','Check '+pair(c),'',d.menu.indexOf(c)):''}</div>
       ${button('bkAttack',icon('back',15)+' Retry the attack','textlink',d.expanded?'wide':'base')}`
@@ -202,14 +217,14 @@ function failure(ctx,book){
 export function bookRoom(ctx,book){
   const {button,icon,D}=ctx,d=book.data
   const title=`<div class="mast bkMast"><div><div class="eyebrow"><span class="dot"></span>${fixture(ctx,d)}</div><h1>Second ban phase</h1></div>
-    <div class="actions">${button('lab',icon('back',16)+' Draft lab','quiet')}${button('bkProof','Method '+icon('book',15),'', '')}${d?.menu?button('bkDrill','Rehearse '+icon('arrow',15)):''}</div></div>`
+    <div class="actions">${button('lab',icon('back',16)+' Draft lab','quiet')}${button('bkFault','Break the book','quiet','77|')}${button('bkProof','Method '+icon('book',15),'', '')}${d?.menu?button('bkDrill','Rehearse '+icon('arrow',15)):''}</div></div>`
   if(!d&&!book.error)return `<p class="load" role="status">Testing the last four bans…</p>`
   if(!d?.menu)return title.replace(button('bkProof','Method '+icon('book',15),'', ''),'')+failure(ctx,book)
   const seats=d.prefix,th=scope(d).details
   return title+`<div class="board bkBoard">
-    <div class="opening"><div class="team"><strong>C9</strong>${[6,9,10].map(i=>`<span class="champ">${seats[i]}</span>`).join('')}</div>
-    <div class="team"><strong>${D.scouts.S.team}</strong>${[7,8,11].map(i=>`<span class="champ">${seats[i]}</span>`).join('')}</div>
-    ${button('bkScope',`${d.expanded?'Expanded':'Original'} · ${th.theirPairs} opposing pairs ${icon('down',14)}`,'plain')}</div>
+    <div class="opening"><div class="team"><strong>C9</strong>${[6,9,10].map(i=>`<span class="champ">${portrait(seats[i])}${seats[i]}</span>`).join('')}</div>
+    <div class="team"><strong>${D.scouts.S.team}</strong>${[7,8,11].map(i=>`<span class="champ">${portrait(seats[i])}${seats[i]}</span>`).join('')}</div>
+    ${button('bkScope',`${d.review?'Selected additions':d.expanded?'Expanded':'Original'} · ${th.theirPairs} opposing pairs ${icon('down',14)}`,'plain')}</div>
     <div class="stage bkStage">
       ${sequence(ctx,d)}
       <aside class="controls bkPanel" aria-live="polite">${rail(ctx,book)}</aside>
@@ -253,7 +268,7 @@ export function proofSheet(ctx,book){
     <h4>Ban freedom</h4>
     <p>${size.available} possible first bans collapse into ${size.classes} effect classes. Each ban must leave at least one opposing role pair. We keep order for decisions and merge repeated end states for scoring.</p>
     <p>For the current set, ${number(cost.losses)} of ${number(cost.eligible)} distinct end states fail when C9 avoids its prepared picks. Counts are distinct ban effects. They have no frequency weights.</p>
-    ${any?.surviving!=null?`<p>Widen the opponent pool to one prior team game. ${any.surviving} of the original ${b.count} minimum sets still work with adaptive bans. ${any.passive} still leave both bans free.</p>`:''}
+    ${any?.surviving!=null?`<p>${d.review?'Add only '+d.review.map(e=>e.champion+' '+e.role.toLowerCase()).join(', ')+'.':'Widen the opponent pool to one prior team game.'} ${any.surviving} of the original ${b.count} minimum sets still work with adaptive bans. ${any.passive} still leave both bans free.</p>`:''}
     <h4>How the set was picked</h4>
     <p>Among the smallest sets found, prefer those needing no targeted ban, fewer roles with under two starts, more prior pair appearances, then more team experience on the picks. Large searches can stop at the first certified set. No later pick, game outcome or actual player assignment enters the search.</p>
     <p>These are editable tactical checks. They do not establish that a fight, draft or game will be won. The stricter job requirements apply to this rehearsal only. The turn-17 Lab also scores partial job coverage.</p>
@@ -265,12 +280,12 @@ export function scopeSheet(ctx,book){
   return `<div class="bkStudy">
     <div class="eyebrow">${fixture(ctx,d)}</div><h3>Which picks count?</h3>
     <p>Earlier whole series only, before ${ctx.date(D.before)}. ${D.playerMinimum?'Every player needs at least '+countText(D.playerMinimum,'earlier start')+' on that champion and role.':'Use catalog lanes.'} Staff edits take priority.</p>
-    <div class="row">${button('bkAudit','Check coverage across recorded games '+ctx.icon('arrow',15),'textlink')}</div>
+    <div class="row">${button('bkFault','Test one-off approvals','',D.id+'|')}${button('bkAudit','Check coverage across recorded games '+ctx.icon('arrow',15),'textlink')}</div>
     <div class="bkTrial"><strong>Original · ${countText(b.details.theirPairs,'opposing pair')}</strong>
     <p>At least ${b.details.enemyMinimum} team picks. ${b.details.replies} distinct fourth picks.</p>
     ${button('bkBase','Replay original','textlink')}</div>
-    ${w&&!w.reason?`<div class="bkTrial"><strong>Expanded · ${countText(w.details.theirPairs,'opposing pair')}</strong>
-    <p>Allow a single team pick. Keep Cloud9’s preparations unchanged. ${w.details.replies} fourth picks. ${w.force?'Cloud9 can still protect the target.':'Even optimal bans can fail.'}</p>
+    ${w&&!w.reason?`<div class="bkTrial"><strong>${d.review?'Selected additions':'Expanded'} · ${countText(w.details.theirPairs,'opposing pair')}</strong>
+    <p>${d.review?'Add only '+d.review.map(e=>e.champion+' '+e.role.toLowerCase()).join(', ')+'.':'Allow a single team pick.'} Keep Cloud9’s preparations unchanged. ${w.details.replies} fourth picks. ${w.force?'Cloud9 can still protect the target.':'Even optimal bans can fail.'}</p>
     ${w.attack?button('bkAttack','Play the counter →','textlink','wide'):button('bkWide','Rehearse expanded pool','textlink')}</div>`:''}
     ${w?.entrants?.length?`<h4>Added roles in the counterexample</h4>
     ${w.entrants.map(r=>`<p>${historic(ctx,r)}</p>`).join('')}<p>The earlier record supports the assignment. The ban sequence and reply are generated.</p>`:''}
@@ -306,7 +321,7 @@ export function lineupSheet(ctx,d,i,last){
       <h4>Against ${choice.last} · ${choice.score}/5</h4>
       <div class="bkChecks">${M.checks[p.mode].map((text,j)=>`<div><small class="${choice.tests[j]?'yes':''}">${choice.tests[j]?'Pass':'Miss'}</small>${text}</div>`).join('')}</div>
       <p>Five kit checks. The opponent may still execute a successful counter.</p>
-      <div class="row">${button('bkApply','Take to Series room '+icon('arrow',15),'primary',i+'|'+choice.last)}${button('bkDrill','Rehearse')}</div>`:
+      <div class="row">${p.mode==='river'?button('bkDuties','Test who commits first','',i+'|'+choice.last):''}${button('bkApply','Take to Series room '+icon('arrow',15),'primary',i+'|'+choice.last)}${button('bkDrill','Rehearse')}</div>`:
       `<p>${d.fourth?'No opposing last pick remains in this model. This finish earns no credit.':'Play the draft through turn 17 to inspect legal counterpicks.'}</p>`}
     </div>`
 }

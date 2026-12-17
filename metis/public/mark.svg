@@ -1,4 +1,11 @@
-<svg viewBox="0 0 44 44" fill="none" stroke="#c1efba" stroke-width="1.65" xmlns="http://www.w3.org/2000/svg">
-<path d="M2 32 10 7 22 22 34 7 42 32M5 35 12 16 22 28 32 16 39 35M10 36 14 24 22 34 30 24 34 36"/>
-<path fill="#c1efba" stroke="none" d="m22 5 4 5-4 5-4-5z"/>
+<svg viewBox="0 0 68 62" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#e8cc95" stroke-linejoin="miter" stroke-width="2.6">
+<defs>
+  <g id="wing">
+    <path d="M34 25 4 9l9 28 21 19V25Z"/>
+    <path d="M5 10 24 39l10 17M9 23c11 0 17 8 19 14M19 17c5 3 12 8 15 16"/>
+    <path d="M18 22c-3 12 11 16 13 7Z" fill="#e8cc95" stroke="none"/>
+  </g>
+</defs>
+<use href="#wing"/><use href="#wing" transform="translate(68 0) scale(-1 1)"/>
+<path d="M34 1 36.5 8.5 42 11 36.5 13.5 34 20 31.5 13.5 26 11 31.5 8.5Z" fill="#e8cc95" stroke="none"/>
 </svg>

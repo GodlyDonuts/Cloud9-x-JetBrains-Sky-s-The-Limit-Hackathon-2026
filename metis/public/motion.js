@@ -2,7 +2,7 @@ import {at,matches,outcome,packet} from './motion-model.js'
 import {motionRoom,redraw,browserList,library,method,limits,rehearsal,comparison,drillText,results} from './motion-view.js'
 
 export function motionDesk({show,close,render,save,active,context,focus}){
-  const s={data:null,id:0,second:0,focus:null,paths:true,play:null,radius:3000,
+  const s={data:null,id:0,second:0,focus:null,paths:true,riot:true,play:null,radius:3000,
     answer:null,error:false,loading:false,quiz:null,saved:null,filters:{}}
   let seed=91725
   const exposed=new Set()
@@ -91,6 +91,7 @@ export function motionDesk({show,close,render,save,active,context,focus}){
         s.focus=s.focus===+value?null:+value
         return refresh()
       case 'mtClear':s.focus=null;refresh();return document.querySelector('.mtBar')?.focus({preventScroll:true})
+      case 'mtMap':s.riot=!+value;return render()
       case 'mtTrail':s.paths=!s.paths;return render()
       case 'mtSources':return show('Map and sources',limits(ctx,s),true)
       case 'mtStudy':return show('The fourth player',method(ctx,s),true)

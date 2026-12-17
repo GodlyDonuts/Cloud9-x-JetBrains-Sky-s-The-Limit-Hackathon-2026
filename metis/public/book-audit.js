@@ -42,6 +42,7 @@ function detail(ctx,r){
     <div class="auditLine"><span>Observed • ${esc(r.opponent)}</span><strong>${esc(o.fourth)} + ${esc(o.last)}</strong><small>${reason(o.opponentPairGate)}</small></div>
     <div class="auditLine"><span>Observed • Cloud9</span><strong>${esc(o.cloud9Pair.join(' + '))}</strong><small>${reason(o.cloud9PairGate)}</small></div>
     <p>${r.status==='book'?`${o.tree.respondingCards} of ${r.bookSize} rehearsed finishes covered ${esc(o.fourth)} after the four historical bans. ${standing}`:esc(r.reason||'The search abstained.')}</p>
+    ${r.status==='book'?button('bkFault','Test one-off approvals','',r.id+'|'):''}
     ${button('bkLoad','Open the recorded draft with default settings '+ctx.icon('arrow',15),'textlink',r.id)}
   </div>`
 }

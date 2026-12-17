@@ -1,3 +1,4 @@
+import {portrait} from './map.js'
 import {link,video} from './proof.js'
 
 // The notes are observations at discrete frames. Pins encode named zones only.
@@ -28,13 +29,7 @@ function mapAt(m,f){
     </g>`
   }).join('')
   return `<svg class="riverStill" viewBox="0 0 730 430" role="img" aria-label="Observed groups. ${f.groups.map(([zone,t,...players])=>t+' '+players.join(' and ')).join('. ')}. Schematic, partial view.">
-    <image x="35" href="terrain.webp" width="660" height="440" opacity=".84"/>
-    <g transform="translate(35)">
-    <path d="M32 221L330 33 627 221 330 407Z M330 377L77 220 330 63 583 220Z M330 377V63" fill="none" stroke="#a2b8b6" stroke-width="1.5" opacity=".65"/>
-    <path d="M45 220 Q151 244 209 213 T328 220 455 221 613 220" fill="none" stroke="#92c7c8" stroke-width="1.5" opacity=".7"/>
-    <circle cx="235" cy="204" r="14" stroke="#b3d6e2" fill="none" stroke-dasharray="3 4"/>
-    <circle cx="420" cy="229" r="14" stroke="#b3d6e2" fill="none" stroke-dasharray="3 4"/>
-    </g>
+    <image x="35" y="-8" href="relief.png" width="660" height="440" opacity=".84"/>
     ${pinsText}
   </svg>`
 }
@@ -105,7 +100,7 @@ export function filmRoom({button,icon,D},room){
     <div class="tabs filmTabs">${scenes.map((clip,j)=>button('filmScene',clip.objective,scene===j?'active':'',j)).join('')}</div>
    </div>
    <div class="board filmBoard">
-    <div class="filmOpen">${Object.entries(m.lineup).map(([name,players])=>`<div><strong>${name==='Cloud9'?'C9':'TL'}</strong>${players.map(([who,c],i)=>`<span title="${who} · ${m.seats[i]}">${c}</span>`).join('')}</div>`).join('')}</div>
+    <div class="filmOpen">${Object.entries(m.lineup).map(([name,players])=>`<div><strong>${name==='Cloud9'?'C9':'TL'}</strong>${players.map(([who,c],i)=>`<span class="filmpick" title="${who} · ${m.seats[i]}">${portrait(c)}${c}</span>`).join('')}</div>`).join('')}</div>
     <div class="filmStage">${tape(m,s,frame,chosen,button)}${callPanel(m,s,frame,choice,button,icon)}</div>
    </div>
    <div class="filmCaveat"><p>Observer view · Selected after the scouting test. Pins show approximate groups in view. Player vision, comms and intent are unknown. The forecast covered only the player, role and champion.</p>

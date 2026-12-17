@@ -59,7 +59,8 @@ import {cutSheet,abilitySheet} from './cuts.js'
 let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
-import {atlas} from './map.js'
+import {atlas,portrait} from './map.js'
+let overheadMap=false
 import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
 const $ = s=>document.querySelector(s)
@@ -121,13 +122,13 @@ function show(title,html,large=false){
   else focusHeading($('#dialogTitle'))
   dialog.scrollTop=0
 }
-async function update(config,go=null,keep=false){
+async function update(config,go=null,keep=false,challenge=null){
   const token=++revision
   busy=true; document.body.classList.add('busy')
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result;bookDesk.reset()
+    D=data; C=config; R=D.result;bookDesk.reset(challenge)
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -147,6 +148,20 @@ function mast() {
   const siblings=allCases().filter(g=>g.series===selected().series).sort((a,b)=>a.game-b.game)
   const forecast=(D.games.length<5&&[16,20].includes(match().length))?button('carry','Test G'+(D.games.length+1),'future'):''
   const games=D.historical&&siblings.length>1?`<div class="toggles" aria-label="Recorded games in this series">${siblings.map(g=>button('case','G'+g.game,g.id===D.id?'here':'',g.id)).join('')}</div>`:''
+  if(document.body.classList.contains('atRift')){
+    const origin=D.prospective?'Practice':D.historical?D.holdout?'Holdout':'LCS':'What-if'
+    const team=(seat,name)=>`<div class="inkSide">
+      <button class="plain inkName" data-do="cases" aria-label="Change matchup, ${name}">${name}${seat==='S'?icon('down',19):''}</button>
+      <div class="inkPicks">${firstSix(seat).map(c=>`<span>${portrait(c)}${c}</span>`).join('')}</div>
+      </div>`
+    return `<div class="folio">
+      <div class="inkMeta"><div class="inkDate">${origin}<i></i>${date(D.prospective?M.lastStart:selected().at)}<i></i>Patch ${D.patch}</div>
+        <div class="inkControls">${games||`<span>Game ${D.games.length}</span>`}${button('history',D.locked.length+' locked','plain')}${forecast}${button('pools',icon('settings',16)+' Edit pools','plain')}${button('cases',icon('swap',16)+' Match','plain')}</div>
+      </div>
+      <h1 class="srOnly">Cloud9 vs ${D.scouts.S.team}</h1>
+      <div class="inkFixture">${team('F','Cloud9')}<em>vs</em>${team('S',D.scouts.S.team)}</div>
+    </div>`
+  }
   return `<div class="mast"><div><div class="eyebrow"><span class="dot"></span>${D.prospective?'Practice · through '+date(M.lastStart):`${D.historical?D.holdout?'Holdout replay':'LCS replay':'What-if draft'} <b>/</b> ${date(selected().at)}`} <b>/</b> ${D.prospective?'Ref. patch':'Patch'} ${D.patch}${D.first==='Cloud9'?'':' <b>/</b> C9 second'}</div>
     <h1>${button('cases',`Cloud9 <em>vs</em> ${D.scouts.S.team} ${icon('down',24)}`,'match plain')}</h1></div>
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
@@ -167,9 +182,8 @@ function opening(){
 function planCaption(p,i){
   const d=view===i&&answer?answer:reply?.details[i],denied=d?.denied
   return `<button class="plan ${i?'side':'river'} ${denied?'denied':''} ${view===i?'chosen':''}" data-do="view" data-val="${i}" aria-pressed="${view===i}">
-  <span class="routeId">${signs[i]}</span><span><span class="planname">${routes[i]}</span>
-  <span class="duo">${p.pair.join(' + ')}</span></span>
-  ${d?`<span class="grade">${denied?'Denied':d.score+' / 5'}</span>`:''}</button>`
+  <span class="planTitre"><span class="routeId">${signs[i]}</span>${i?'Top lane':'Lower river'}${d?`<span class="grade">${denied?'Denied':d.score+' / 5'}</span>`:''}</span>
+    <span class="planname">${routes[i]}</span><span class="duo">${p.pair.join(' + ')}</span></button>`
 }
 
 function featured() {
@@ -206,11 +220,11 @@ function control(){
       ${!d.denied?button('lock','Play this draft in Series room '+icon('arrow',15),'textlink'):''}`
   }
   return `<div class="eyebrow"><span class="dot"></span> Turn 17 / 20 　·　 ${team}</div>
-    <h2>What would you deny?</h2>
-    <p>Pick fourth for ${team}. Cloud9 picks twice. You get the last counterpick.</p>
+    <h2>What would<br> you <em>deny?</em></h2>
+    <p>Take ${team}’s fourth pick. Cloud9 picks twice, then you get the last word.</p>
     <div class="replylist">${featured().map(r=>{
       const roles=M.roles.filter(role=>D.pools.S[role].includes(r.name))
-      return button('choose',`<span class="crest">${icon(roles.length===1?roles[0]:'swap',21)}</span><span class="replyname">${r.name}<small>${r.available?'Prior S4 · '+r.count+' / '+r.available:'No prior S4 window'}</small></span><span class="cue">${roles.length>1?'Flex':roles[0]}</span>${icon('arrow')}`,'reply',r.name)
+      return button('choose',`${portrait(r.name)}<span class="replyname">${r.name}<small>${r.available?'Prior S4 · '+r.count+' / '+r.available:'No prior S4 window'}</small></span><span class="cue">${roles.length>1?'Flex':roles[0]}</span>${icon('arrow')}`,'reply',r.name)
     }).join('')}</div>
     <div class="row replylinks">${button('all',`All ${R.responses.length} modeled picks ${icon('arrow',15)}`,'textlink')}${button('blind','Blind test','blindBtn')}</div>`
 }
@@ -288,7 +302,7 @@ function verdict() {
     <h3>${headline}</h3>
     <p>${R.search.pairs.toLocaleString('en-US')} route pairs tested · ${R.search.replies} replies · scores count tactical checks.${D.opponentMinimum!==D.minimum?' Pick minimum '+D.minimum+' / '+D.opponentMinimum+'.':''}</p></div>
     <div class="scores">${[['Best fixed<br>finish',R.bestFixed.value],['One tactic<br>two pairs',R.same.value],['Two tactics<br>two pairs',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
-    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${button('book','Rewind bans '+icon('back',15),'primary')}</div></section>`
+    <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${button('book','Second ban phase '+icon('back',15),'primary')}</div></section>`
 }
 function lab(ctx) {
   if(D.defense)return defenseRoom(ctx,opening(),replySort)
@@ -305,15 +319,20 @@ function lab(ctx) {
     <p>Current bans · ${match().filter((c,i)=>!M.picks.includes(i)).join(' · ')}</p>
     <div class="blindgrid">${[...R.responses].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>button('choose',r.name,'',r.name)).join('')}</div></div></section>`
   const p=R.plans[view]
-  return `<section class="board">${opening()}<div class="stage">
-    <div class="chart">
-      <div class="plothead"><div class="eyebrow">${p?'Plan '+signs[view]:'One opening · Two routes'}</div>${button('why','Model '+icon('book',14),'plain')}</div>
-      <div class="mapbox">${atlas(view,D.side,R.plans)}</div>
-      <div class="legend">${R.plans.map(planCaption).join('')}</div>
-      <div class="caption">${p?view===0?'Group five at lower river. Chain the entry and hold the choke.':jobsLine(p):'Select a route to isolate it · Illustrative paths'}</div>
+  const status=p?view===0?'Enter together. Hold the choke for the second engage.':jobsLine(p):'Two finishes share this opening. Select one to isolate its route.'
+  return `<section class="plateWrap">
+    <div class="atlasPage ${overheadMap?'plane':''}">
+      <div class="plate">
+       ${atlas(view,D.side,R.plans,overheadMap)}
+       <div class="routeLabels">${R.plans.map(planCaption).join('')}</div>
+       <div class="switchMap"><button class="plain" data-do="map" data-val="0" aria-pressed="${!overheadMap}">Relief</button><button class="plain" data-do="map" data-val="1" aria-pressed="${overheadMap}">Riot map</button></div>
+       <div class="plateTitle"><i>Fig. 01</i> Summoner’s Rift</div>
+      </div>
+      <div class="plateNote"><span>${overheadMap?'Data Dragon · Map 11':'Artist’s relief'}　 /　Illustrative routes</span> <span>${status}</span></div>
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
-  </div></section>
+  </section>
+  <div class="draftLinks">${button('book',icon('back',16)+' Rewind bans','plain toBook')}${button('history','View all bans '+icon('down',14),'plain')} ${rosterButton()} ${button('why','Read the model '+icon('book',16),'plain')}</div>
   ${verdict()}${ribbon()}<div class="hinge bkShortcut"><div>${icon('book',19)}<span>Ban window</span></div><p>Can the last Cloud9 ban protect a fixed pair?</p>${button('cut','Test last ban '+icon('arrow',15),'textlink')}</div>${timingStudy()}${resourceLink()}
   ${escapeRoute(R)?`<div class="hinge rescueBanner"><div>${icon('target',19)}<span>Hidden role</span></div><p>${escapeRoute(R).r.name} leaves a substitute if ${escapeRoute(R).champion} can move to ${escapeRoute(R).role.toLowerCase()}.</p>${button('escape','Check the precedent '+icon('arrow',15),'textlink',escapeRoute(R).r.name)}</div>`:''}
   ${D.rejoin?`<div class="hinge"><p>Optimistic timing · the solo laner rejoins before contact.</p>${button('timing','Restore conservative timing','textlink')}</div>`:''}
@@ -331,6 +350,8 @@ function render(){
 }
 function buildRoom(){
   const key=page()
+  document.body.dataset.room=key
+  document.body.classList.toggle('atRift',!!(key==='lab'&&R?.plans&&!D.defense&&!blind))
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
@@ -455,6 +476,7 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('mt'))return movement.action(key,value)
+  if(/^ex[A-Z]/.test(key))return bookDesk.exchange(key,value)
   if(key.startsWith('bk'))return bookDesk.action(key,value)
   switch(key){
     case 'book':dialog.close();location.hash='book';break
@@ -573,6 +595,7 @@ async function action(key,value) {
       await update(prev.settings,'lab');break
     }
     case 'blind':blind=!blind;render();focusHeading($(blind?'.blind h2':'.controls h2'),true);break
+    case 'map':overheadMap=value==='1';render();break
     case 'view':fixedMemo=null;answer=null;view=view===+value&&!reply?null:+value;render();break
     case 'choose':{
       fixedMemo=null;blind=false;answer=null;reply=R.responses.find(r=>r.name===value)
@@ -875,6 +898,7 @@ async function action(key,value) {
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
     <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. The 17 later Cloud9 drafts, earlier regional scouting counts and study aggregates are separate ChainCC adaptations. Later roles never enter the forecast. Only prior whole series inform the pools.</p>
+    <h4>Cartography and portraits</h4><p>Map 11 and champion portraits © Riot Games via <a href="https://developer.riotgames.com/docs/lol">Data Dragon</a>. The illustrated relief is an artistic interpretation. Routes show intended destinations, with no pathfinding or timing implied.</p>
     <h4>Fourth-player replays</h4><p>Worlds 2025 minute positions and broadcast detector estimates adapted from <a href="https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data" target="_blank" rel="noreferrer">Gao, Liu, Yang and Li</a> and Leaguepedia contributors. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. No Riot Games endorsement. ${button('motion','Open film room','textlink')}</p>
     <h4>Model</h4><p>Routes, kit tags and map paths are tactical hypotheses. Scores are five binary checks. No opponent intent, win probability or pro adoption is assumed.</p><h4>Local feeds</h4><p>Macro examples are synthetic unless you load a report. Official match data is provided by GRID. No GRID records are bundled. MĒTIS is not endorsed by Riot Games.</p>${button('reset','Reset demo')}`);break
     case 'lock':{

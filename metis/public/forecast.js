@@ -1,3 +1,4 @@
+import {studies} from './riot/studies.js'
 import {link} from './proof.js'
 // No result or later pick is sent to this view until the user opens the evaluation.
 const list=xs=>xs.join(' · ')
@@ -70,20 +71,21 @@ export function forecastRoom(ctx,study){
   const gap=x.own_last_date?Math.round(day(a.cutoff)-day(x.own_last_date)):null
   const n=results?.primary.teams.find(t=>t.team===team)
   return `<div class="mast forecastMast">
-    <div><div class="eyebrow"><span class="dot"></span>Historical test　/　1 Sep 2026　/　LCS</div><h1>Four picks to review.</h1></div>
+    <div><div class="eyebrow"><span class="dot"></span>Historical test　/　1 Sep 2026　/　LCS</div><h1>Four picks to <em>review.</em></h1></div>
     <div class="row"><label>Scout team<select id="scoutTeam">${choices(a.cards.map(t=>t.team),team)}</select></label>
     ${button('reserveMethods','Study design '+icon('book',15))}</div></div>
    <section class="board scoutBoard"><aside class="nominees"><div class="eyebrow">${team} · Frozen list</div>
-    <p>Four picks outside the team’s recorded pool. Check each against the player’s history.</p>
+    <p>One earlier team pick each. Check the player’s history before adding a reply.</p>
     ${card.queue.map((c,i)=>{
       const actual=results?.scout_cards.find(t=>t.team===team).queue[i].reveal
       return button('nominee',`<span>0${i+1}</span><span><b>${c.champion}</b><small>${c.handle} · ${c.lane}</small></span>${actual?`<em class="${actual.status}">${outcomes[actual.status]}</em>`:icon('arrow',17)}`,'plain nominee '+(i===index?'here':''),i)
     }).join('')}
     <div class="stamp"><span>${n?n.hits.regional_player+' hits · '+n.series+' later series':'Forecast fingerprint'}</span>${button('reserveMethods',a.digest.slice(0,14)+'…','textlink')}</div>
    </aside>
+   <div class="studyPlate"><img alt="" width="308" height="560" src="riot/${studies[x.champion]}"></div>
    <div class="signal">
     <div class="eyebrow">0${index+1} / 04　·　${x.handle}　/　${x.lane}</div>
-    <div class="signalHead"><h2>${x.champion}</h2>${gap!=null?`<p><b>${gap} days</b> since last LCS start</p>`:''}</div>
+    <div class="signalHead"><h2>${x.champion}</h2>${gap!=null?`<p><b>${gap} days</b> <span>since last LCS start</span></p>`:''}</div>
     ${timePlot(x,y,a.cutoff)}
     <div class="signalEvidence"><div><h3>Earlier draft · ${x.player_role_games} start${x.player_role_games===1?'':'s'}</h3><p>${history}</p>
       ${close?`<small>Previous closing pair</small><strong>${close.join(' + ')}</strong>`:check?`<small>Earlier teammates</small><strong>${list(check.order.filter(c=>c!==x.champion))}</strong>`:''}
