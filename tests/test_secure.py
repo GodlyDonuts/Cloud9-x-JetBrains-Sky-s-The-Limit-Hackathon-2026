@@ -60,6 +60,14 @@ class TestSecure(TestCase):
         self.assertTrue(api({"damage": 2948, "enemy": 1000})["soul"]["clear"])
         self.assertEqual(api({"smite": 0})["soul"]["paths"][0]["order"], [])
 
+    def test_repair_after_the_largest_permitted_loss(self):
+        for lost in (1, 1400, 20000):
+            short = api({"damage": lost, "rend": lost, "lost": True})
+            self.assertEqual(short["available"], 0)
+            recovered = api({**short["settings"], "damage": short["nextDamage"]})
+            self.assertEqual(recovered["available"], 2948)
+            self.assertFalse(recovered["soul"]["short"])
+
     def test_bad_inputs(self):
         for payload in (
             None,
@@ -72,6 +80,9 @@ class TestSecure(TestCase):
             {"damage": True},
             {"damage": 3.0},
             {"damage": -1},
+            {"damage": 20001},
+            {"damage": 20001, "rend": 20001, "lost": True},
+            {"damage": 22001, "rend": 2000, "lost": True},
             {"rend": "100"},
             {"access": 1},
             {"lost": 0},

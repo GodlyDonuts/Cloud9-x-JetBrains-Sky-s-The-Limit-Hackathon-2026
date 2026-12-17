@@ -138,7 +138,7 @@ function reveals(d, r, ctx) {
         ${credits(r)}
         ${r.missing ? '<p>One actual pick was outside the ranking pool. It stayed in the denominator.</p>' : ''}
      </div>
-     <div class="rtMove">${button('rtStudy', 'Study results', 'plain')}${button('rtGo', paired + ' ' + icon('arrow', 18), 'primary', d.partner)}</div></div>
+     <div class="rtMove">${d.ref === 'LOLTMNT02_479631' ? `${button('rtGo', paired, 'plain', d.partner)}<a class="rtInfernal" href="#infernal">Test the Vi finish ${icon('arrow', 18)}</a>` : button('rtStudy', 'Study results', 'plain') + button('rtGo', paired + ' ' + icon('arrow', 18), 'primary', d.partner)}</div></div>
    </div>`
 }
 

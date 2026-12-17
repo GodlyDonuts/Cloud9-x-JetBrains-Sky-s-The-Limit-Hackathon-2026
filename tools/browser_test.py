@@ -674,6 +674,131 @@ def change_matchup(page, action, navigate, close, capture):
     expect(main).to_contain_text("Malphite + Wukong")
 
 
+def check_infernal(page, action, close, capture):
+    """The result stays hidden until a call or an explicit skip."""
+    main, drawer = page.locator("main"), page.locator("dialog")
+
+    def pick(name, value=None, root=None):
+        action(
+            "in" + name, value, root or ("dialog" if drawer.is_visible() else "main")
+        ).click()
+
+    def fits():
+        saved = page.viewport_size
+        for w in (320, 390, 620, 735, 736, 820, 980, 981, 1024, 1280, 1366, 1920):
+            page.set_viewport_size(dict(width=w, height=768))
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+              [...document.querySelectorAll('.inCommands,.inSpread,.inBottom,.inTools,.inNotes,.inPath,.inCommands>div,.inAnswer,.inPaper,.inSession')].every(el=>el.scrollWidth<=el.clientWidth+2)"""), (
+                page.url,
+                w,
+            )
+        page.set_viewport_size(saved)
+
+    main.locator(".rtInfernal").click()
+    expect(main.locator(".inClock")).to_contain_text("34:05")
+    expect(main.locator(".inStack")).to_contain_text("3,716")
+    expect(main).not_to_contain_text("The steal")
+    expect(main.locator(".inChoices button")).to_have_count(3)
+    fits()
+    capture("infernal")
+    pick("Sources")
+    expect(drawer).to_contain_text("remaining film notes")
+    expect(drawer).not_to_contain_text("1,802")
+    close()
+    pick("Frame", 0)
+    expect(main.locator(".inClock")).to_contain_text("24:16")
+    pick("Frame", 1)
+    pick("Call", 0)
+    expect(main.locator(".inClock")).to_contain_text("34:09")
+    expect(main.locator(".inCallLine")).to_contain_text("Finish")
+    pick("Frame", 3)
+    expect(main.locator(".inPaper")).to_contain_text("402 HP")
+    pick("Frame", 4)
+    expect(main.locator(".inPaper")).to_contain_text("Vi steals Infernal")
+    capture("infernal-steal")
+    pick("Model", root=".inPaper")
+    expect(main.locator(".inAnswer")).to_contain_text("496 HP")
+    expect(main.locator(".inAnswer")).to_contain_text("632 more")
+    fits()
+    capture("infernal-gap")
+    pick("Raise")
+    expect(main.locator(".inAnswer")).to_contain_text("1,399.71 HP")
+    expect(main.locator(".inChecks")).to_contain_text("1,783")
+    pick("Edge")
+    expect(main.locator(".inAnswer")).to_contain_text("Only one order holds")
+    expect(main.locator(".inPath")).to_have_count(2)
+    expect(main.locator(".inChecks")).to_contain_text("1,400.64")
+    fits()
+    capture("infernal-order")
+    pick("Edge", 1782)
+    expect(main.locator(".inAnswer")).to_contain_text("Vi can answer")
+    expect(main.locator(".inVulnerable")).to_have_count(2)
+    pick("Access", 0)
+    expect(main.locator(".inAnswer")).to_contain_text("This line holds")
+    pick("Sample", 1)
+    expect(main.locator(".inRule")).to_contain_text("1,802")
+    pick("Settings")
+    expect(drawer.locator("#in-rend")).to_have_count(0)
+    expect(drawer.locator("#in-damage")).to_have_value("402")
+    close()
+    pick("Sample", 0)
+    expect(main.locator(".inRule")).to_contain_text("3,716")
+    pick("Settings")
+    drawer.locator("#in-smite").select_option("1000")
+    drawer.locator("#in-damage").fill("1000")
+    drawer.locator("#in-rend").fill("1050")
+    pick("Apply")
+    expect(drawer.locator(".inMessage")).to_contain_text("part of")
+    drawer.locator("#in-damage").fill("20001")
+    pick("Apply")
+    expect(drawer.locator(".inMessage")).to_contain_text("20,000")
+    drawer.locator("#in-damage").fill("20000")
+    drawer.locator("#in-rend").fill("20000")
+    drawer.locator("#in-access").uncheck()
+    drawer.locator("#in-lost").check()
+    pick("Apply")
+    expect(main.locator(".inAnswer")).to_contain_text("2,716 HP")
+    pick("Raise")
+    expect(main.locator(".inAnswer")).to_contain_text("This line holds")
+    pick("Settings")
+    expect(drawer.locator("#in-damage")).to_have_value("23457")
+    close()
+    pick("Baseline")
+    expect(main.locator(".inAnswer")).to_contain_text("496 HP")
+    pick("Raise")
+    pick("Practice")
+    expect(main.locator(".inSession")).to_contain_text("No trials recorded")
+    fits()
+    capture("infernal-practice")
+    pick("Entry", 0)
+    expect(drawer).to_contain_text("Vi denied")
+    close()
+    pick("Entry", 1)
+    expect(drawer).to_contain_text("Vi returns")
+    for field, choice in (
+        ("call", "Finish"),
+        ("access", "Yes"),
+        ("owner", "Cloud9"),
+        ("loss", "None"),
+    ):
+        drawer.locator("#inLog-" + field).select_option(choice)
+    pick("Log", 1)
+    expect(main.locator(".inRecord")).to_contain_text("Exposed")
+    fits()
+    with page.expect_download() as event:
+        pick("Save")
+    saved = event.value.path().read_text()
+    assert "Exposed" in saved and "Drake Cloud9" in saved and "2,948" in saved
+    pick("Reset")
+    pick("Model")
+    pick("Practice")
+    expect(main.locator(".inRecord")).to_contain_text("Exposed")
+    pick("Undo")
+    expect(main.locator(".inSession")).to_contain_text("No trials recorded")
+    main.locator('.inTools a[href="#returns"]').click()
+    expect(main.locator(".rtMine")).to_have_text("Vi")
+
+
 def check_returns(page, action, close, capture):
     """Only one chosen name, a result-free prefix and a separate scenario test."""
     main, drawer = page.locator("main"), page.locator("dialog")
@@ -735,6 +860,7 @@ def check_returns(page, action, close, capture):
     expect(main.locator(".rtMine")).to_have_text("Vi")
     fits()
     capture("return-vi")
+    check_infernal(page, action, close, capture)
     pick("Go")
     expect(main.locator(".rtTitle")).to_contain_text("FURIA")
     expect(main).not_to_contain_text("Largest new miss")
@@ -766,6 +892,7 @@ def check_returns(page, action, close, capture):
     pick("Menu")
     pick("Go", 27)
     expect(main.locator(".rtHero")).to_contain_text("Renata Glasc")
+    main.locator(".rtType").first.hover()
     fits()
     pick("Reveal")
     expect(main).to_contain_text("The opening six.")
@@ -2044,7 +2171,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed the paired scrim, blind draws and cue scoring, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed the Worlds ban replay, Infernal damage and staff log, paired scrim, blind draws and cue scoring, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

@@ -34,7 +34,14 @@ def render(path, scenario, budget):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(
-            server + ("#wave" if scenario in ("wave", "contact") else "#lab"),
+            server
+            + (
+                "#infernal"
+                if scenario == "infernal"
+                else "#wave"
+                if scenario in ("wave", "contact")
+                else "#lab"
+            ),
             wait_until="networkidle",
         )
 
@@ -43,7 +50,16 @@ def render(path, scenario, budget):
             field = "" if not v else f'[data-val="{v}"]'
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
-        if scenario in ("wave", "contact"):
+        if scenario == "infernal":
+            if budget and budget != 15:
+                raise ValueError("The Infernal drill takes 15 minutes.")
+            click("inCall", "0")
+            click("inFrame", "4")
+            click("inModel")
+            click("inRaise")
+            click("inPractice")
+            expect(page.locator(".inPractice")).to_contain_text("Vi can answer")
+        elif scenario in ("wave", "contact"):
             if budget and budget != 30:
                 raise ValueError("The paired wave test takes 30 minutes.")
             click("wvFirst", "Annie")
@@ -51,7 +67,9 @@ def render(path, scenario, budget):
             click("wvPlay")
             if scenario == "contact":
                 click("wvDuel")
-                expect(page.locator("dialog[open] .wvPressure")).to_be_visible(timeout=20000)
+                expect(page.locator("dialog[open] .wvPressure")).to_be_visible(
+                    timeout=20000
+                )
                 click("wvToggleTop", "0")
                 expect(page.locator(".wvPressure")).to_contain_text("One finish holds.")
                 click("wvAdopt")
@@ -65,7 +83,9 @@ def render(path, scenario, budget):
             expect(page.locator(".wvNotebook")).to_contain_text("Who clears mid?")
         elif scenario == "repair":
             if budget and budget > 60:
-                raise ValueError("The repaired playbook contains four 15-minute drills.")
+                raise ValueError(
+                    "The repaired playbook contains four 15-minute drills."
+                )
             click("book")
             click("bkAttack")
             click("bkSwap")
@@ -108,19 +128,26 @@ def render(path, scenario, budget):
                 click("abilityRehearse")
             else:
                 click("rehearseCut")
-        numbers = [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
+        numbers = (
+            [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
+        )
         if scenario in ("wave", "contact"):
             numbers = [30]
+        elif scenario == "infernal":
+            numbers = [15]
         for number in numbers:
             destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
             page.emulate_media(media="screen")
-            if scenario not in ("wave", "contact"):
+            if scenario not in ("wave", "contact", "infernal"):
                 page.select_option("#budget", str(number))
             page.emulate_media(media="print")
             expect(page.locator("#coachSheet")).to_be_visible()
             page.evaluate("document.fonts.ready")
             pdf = page.pdf(
-                path=str(destination), format="A4", print_background=True, prefer_css_page_size=True
+                path=str(destination),
+                format="A4",
+                print_background=True,
+                prefer_css_page_size=True,
             )
             # Chromium PDF page entries are distinct from /Pages and /PageLabels.
             pages = len(re.findall(rb"/Type\s*/Page\b", pdf))
@@ -148,6 +175,7 @@ if __name__ == "__main__":
             "roles",
             "wave",
             "contact",
+            "infernal",
             "all",
         ],
         default="repair",
@@ -166,11 +194,19 @@ if __name__ == "__main__":
             "roles",
             "wave",
             "contact",
+            "infernal",
         ):
             render(opts.path / "sheet.pdf", scenario, None)
     else:
         render(
             opts.path,
             opts.scenario,
-            opts.minutes or (30 if opts.scenario in ("wave", "contact") else 45),
+            opts.minutes
+            or (
+                15
+                if opts.scenario == "infernal"
+                else 30
+                if opts.scenario in ("wave", "contact")
+                else 45
+            ),
         )

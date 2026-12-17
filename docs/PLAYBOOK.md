@@ -14,6 +14,14 @@ Open MĒTIS with `python3 run.py`. The **Match Study** is a worked case. It alwa
 
 In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **Split the angles** change the entrance and watch the defenders exchange jobs. **Rehearse this call** tests the same disclosed entrance twice with different wave clears. Then choose **Run a blind test**. Pick a Destiny timing and draw a concealed attack or a decoy. Give defenders the player brief and withhold every staff view. Use their footage to decide whether the first commitment had a visible cue. [Referee procedure](CONTACT.md)
 
+## Rehearse the second life of Vi
+
+Open [Worlds](http://127.0.0.1:8765/#returns) from **Scout**. Before revealing the first pick of game two, switch Vi off and on in the previous game’s bans. Name one champion you expect Karmine Corp to take. The team has changed draft seats. A prior ban can now come back as a first pick. **Study results** compares all 182 forecasts with simple alternatives. Follow the paired FURIA case to see where this advice displaces a correct read. [Forecast and limits](RELEASE.md)
+
+In the KC result follow Vi to [Infernal](http://127.0.0.1:8765/#infernal). At 34:05 choose **Finish**, **Turn** or **Give** before revealing what happened. Check the evidence on the timeline. **Test the finish** keeps the two-drake inputs fixed and moves the same burst to soul point. Add the missing damage. Notice the opponent’s reply. Try the smallest theoretical final Rend and subtract one. Switch off Vi’s access, or choose the later frame to drop Rend entirely. Changing frames starts a fresh calibration.
+
+Choose **Practice the call**. Keep Vi’s approach private from the caller. Use **Log a rep** for actual trials only. A Cloud9 last hit can still be exposed. **Replay** keeps the log until the tab reloads. Export the staff notes before closing. The first decision, damage assumptions and results travel with each entry. Use **Print the practice sheet** for paper scoring. [Observer notes and assumptions](INFERNAL.md)
+
 ## Prepare another team
 
 1. In **Series room → Match**, select an opponent. **Start fresh** uses a clean first game and the latest scouting window in the archive. **Copy this draft** retains the sequence and series locks for a counterfactual opponent. Or select a dated replay in either draft seat.

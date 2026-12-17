@@ -47,7 +47,14 @@ class Trial:
             or self.enemy not in TIERS
         ):
             raise ValueError("Choose an available clock and Smite tier.")
-        if self.rend > self.damage or self.damage > 20000 or self.fixed > self.hp:
+        # Withdrawing a hit keeps the original amount on the sheet. A coach
+        # can then add replacement damage up to the same active limit.
+        if (
+            self.rend > self.damage
+            or self.rend > 20000
+            or self.available > 20000
+            or self.fixed > self.hp
+        ):
             raise ValueError(
                 "Rend is a part of the two-drake damage. Check the damage totals."
             )

@@ -33,7 +33,7 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 
 Two seconds before Liquid takes Ocean Drake, the [spectator feed](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=1188s) shows two labels reading “TLAW Yeon”. We cannot know what Cloud9 saw. In a hypothetical Wukong draft, Lulu and Xin Zhao might each be able to cover one approach. If their jobs must switch, a late identification can break a plan that passed the draft test. [Film log and assignment test](docs/CONTACT.md)
 
-The draft record through turn 14 is observed. Later branches are conditional searches over role evidence, legal choices and disputed spell credits. **The played game had Naafiri and Shen against Sejuani and Ambessa.** The artwork shows approximate zones and proposed jobs. We selected this example after inspection. Fifteen of 43 Cloud9 first-selection drafts have both lineups under the baseline gates. Only this one changed coverage under the timing rule. The proposed scrim has no recorded results.
+The draft record through turn 14 is observed. Later branches are conditional searches over role evidence, legal choices and disputed spell credits. **Team Liquid played Naafiri and Shen. Cloud9 played Sejuani and Ambessa.** The artwork shows approximate zones and proposed jobs. We selected this example after inspection. Fifteen of 43 Cloud9 first-selection drafts have both lineups under the baseline gates. Only this one changed coverage under the timing rule. The proposed scrim has no recorded results.
 
 ## Beyond the match study
 
@@ -44,6 +44,7 @@ The draft record through turn 14 is observed. Later branches are conditional sea
 | What breaks if practice loses 15 minutes? | Draft lab → Rewind bans → Test their one-offs | [Minimum book](docs/BOOK_AUDIT.md) · [Rehearsal](docs/REHEARSAL.md) |
 | Have they seen the same work under different names? | Evidence → Side pressure | [Job assignments](docs/REPERTOIRE.md) · [Early resources](docs/RESOURCES.md) |
 | Could last game’s ban be their next pick? | [Worlds · Read the bans](http://127.0.0.1:8765/#returns) → name a pick → test the opposite result | [All 182 decisions](docs/RELEASE.md) · [Frozen predictions](docs/RELEASE_LOCK.md) |
+| Does our finish still work at soul point? | [Infernal · 34:05](http://127.0.0.1:8765/#infernal) → make the call → test the finish → log two reps | [Observer notes and damage test](docs/INFERNAL.md) |
 | Which reserve picks merit film time? | Scout → Team Liquid → Morgan → Test in draft | [September replay](docs/PLAYOFFS.md) · [Failed replication](docs/REPLICATION.md) |
 | Can an objective lead reverse at every radius? | Film room → make the call before revealing the next minute | [Distance ranks](docs/ORDER.md) · [Movement model](docs/MOVEMENT.md) |
 
