@@ -45,6 +45,10 @@ def api(route, config):
         return supported_openings()
     if route == "/api/rank-benchmark":
         return rank_benchmark()
+    if route == "/api/book":
+        from .pressure import explore
+
+        return explore(config)
     if route == "/api/continuity":
         from .carry import continuity
 
