@@ -37,6 +37,20 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/wave":
+        from .wave import api as wave
+
+        return wave(config)
+    if route == "/api/wave-record":
+        from .draft import REPLAYS
+        from .wave import freeze
+
+        state = freeze(config.get("id"), "default")
+        return {"actions": REPLAYS[state["id"]]["actions"][14:]}
+    if route == "/api/wave-audit":
+        from .wave import population
+
+        return population()
     if route == "/api/forecast":
         from .bridge import slate
 
