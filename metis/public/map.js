@@ -60,7 +60,7 @@ function trace(line,role,scale,dash=false){
    </g>`
 }
 
-export function atlas(active,side,plans,mode=0){
+export function atlas(active,side,plans,mode=0,interaction='view',plot=null){
   const q=pt=>project(pt,mode)
   const line=routes[side==='blue'?'blue':'red']
   const layer=active===null?'both':active===0?'river':'side'
@@ -70,6 +70,7 @@ export function atlas(active,side,plans,mode=0){
     [[`M${q(solo)} H547 L449 294 H55`,'side'],[`M${q(lower)} L1310 851 H1848`,'river']]:
     [[`M${q(solo)} L372 294 H52`,'side'],[`M${q(lower)} L1480 851 H1864`,'river']]
   const subject=['Illustrated terrain model','Riot Data Dragon map','Overhead terrain model'][mode]
+  if(plot)return `<svg viewBox="0 0 1940 1160" class="rift ${mode?'flat':'carved'}" role="img" aria-label="${subject}. ${plot.label}">${art}${plot.draw({q,line,solo,middle,lower,mode,trace,routePath,wire:connector[0][0]})}</svg>`
   return `<svg viewBox="0 0 1940 1160" class="rift show-${layer} ${mode?'flat':'carved'}" role="img" aria-label="${subject}. Proposed routes. A groups five toward lower river. B sends ${plans[1].solo} to the top lane while four hold mid.">
     ${art}
     ${connector.map(([d,c])=>`<g class="wire ${c}" fill="none"><path d="${d}" stroke="#030d18" stroke-width="7" opacity=".55"/><path d="${d}" stroke="var(--tone)" stroke-width="1.7"/></g>`).join('')}
@@ -77,9 +78,9 @@ export function atlas(active,side,plans,mode=0){
      ${trace(routePath(line.other,mode),'side',1,true)}
      ${trace(routePath(line.river,mode),'river',1)}
      ${trace(routePath(line.top,mode),'side',1)}
-     <g class="pin river" data-do="view" data-val="0"><title>River collapse</title>${beacon(q(lower),'A',1.08)}</g>
-     <g class="pin side" data-do="view" data-val="1"><title>Side pressure</title>${beacon(q(solo),'B',1.08)}</g>
-     <g class="pin side" data-do="view" data-val="1" transform="translate(${q(middle)})"><title>Four hold mid</title><circle r="22" stroke="currentColor" stroke-width="2" fill="#10131a"/><text y="9" text-anchor="middle">4</text></g>
+     <g class="pin river" data-do="${interaction}" data-val="0"><title>River collapse</title>${beacon(q(lower),'A',1.08)}</g>
+     <g class="pin side" data-do="${interaction}" data-val="1"><title>Side pressure</title>${beacon(q(solo),'B',1.08)}</g>
+     <g class="pin side" data-do="${interaction}" data-val="1" transform="translate(${q(middle)})"><title>Four hold mid</title><circle r="22" stroke="currentColor" stroke-width="2" fill="#10131a"/><text y="9" text-anchor="middle">4</text></g>
      <g transform="translate(${q(line.start)})"><path d="M-27 0L0-27 27 0 0 27Z" stroke="#fcf3d4" stroke-width="3" fill="#0c1420"/><path fill="#fff9dc" d="M-13 0 0-13 13 0 0 13Z"/></g>
     </g>
   </svg>`

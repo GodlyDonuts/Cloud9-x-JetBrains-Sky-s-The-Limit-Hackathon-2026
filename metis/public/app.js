@@ -1,3 +1,4 @@
+import {matchStudy} from './wave.js'
 import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
 import {playbook} from './book-controls.js'
@@ -72,7 +73,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>['series','practice','evidence','forecast','film','book','motion'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash?'wave':['wave','series','practice','evidence','forecast','film','book','motion'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -174,6 +175,8 @@ function mast() {
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
+const matchDesk=matchStudy({api,show,close:()=>dialog.close(),render,save:downloadText,focusHeading,notify,active:()=>page()==='wave',context:()=>({...scoutContext(),date}),fail,
+  open:async id=>{watch=null;seatHistory=[];await update({id},'lab')}})
 const roleDesk=roleStudy({api,show,close:()=>dialog.close(),render,update,action,context:()=>({...scoutContext(),C,date,game:selected()})})
 const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,context:()=>({...scoutContext(),C,date}),
   open:()=>{dialog.close();tab='archive';if(page()==='evidence')render();else location.hash='evidence'},
@@ -389,6 +392,10 @@ function buildRoom(){
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  if(key==='wave'){
+    main.innerHTML=matchDesk.view()
+    return
+  }
   if(key==='motion'){
     main.innerHTML=movement.room({...ctx,date})
     return
@@ -516,6 +523,7 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
+  if(/^wv[A-Z]/.test(key))return matchDesk.act(key,value)
   if(/^vs[A-Z]/.test(key))return roleDesk.act(key,value)
   if(key.startsWith('rp'))return comparison.action(key,value)
   if(key.startsWith('mt'))return movement.action(key,value)
@@ -1066,6 +1074,7 @@ document.addEventListener('change',e=>change(e.target).catch(fail))
 async function boot(){
   M=await api('meta')
   const replay=incomingReplay()
+  if(page()==='wave')matchDesk.start()
   await update(replay?{id:replay.id}:{})
 }
 boot().catch(err=>{main.textContent='Could not load the local archive. '+err.message})

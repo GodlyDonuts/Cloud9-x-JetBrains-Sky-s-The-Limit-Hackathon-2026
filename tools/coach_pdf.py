@@ -33,14 +33,22 @@ def render(path, scenario, budget):
         page.set_default_timeout(6000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(server, wait_until="networkidle")
+        page.goto(server + ("#wave" if scenario == "wave" else "#lab"), wait_until="networkidle")
 
         def click(key, v=None):
             where = "dialog" if page.locator("dialog[open]").count() else "main"
             field = "" if not v else f'[data-val="{v}"]'
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
-        if scenario == "repair":
+        if scenario == "wave":
+            if budget and budget != 30:
+                raise ValueError("The paired wave test takes 30 minutes.")
+            click("wvFirst", "Annie")
+            click("wvTiming", "sequential")
+            click("wvPlay")
+            click("wvDrill")
+            expect(page.locator(".wvNotebook")).to_contain_text("Who clears mid?")
+        elif scenario == "repair":
             if budget and budget > 60:
                 raise ValueError("The repaired playbook contains four 15-minute drills.")
             click("book")
@@ -79,10 +87,13 @@ def render(path, scenario, budget):
             else:
                 click("rehearseCut")
         numbers = [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
+        if scenario == "wave":
+            numbers = [30]
         for number in numbers:
             destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
             page.emulate_media(media="screen")
-            page.select_option("#budget", str(number))
+            if scenario != "wave":
+                page.select_option("#budget", str(number))
             page.emulate_media(media="print")
             expect(page.locator("#coachSheet")).to_be_visible()
             page.evaluate("document.fonts.ready")
@@ -104,13 +115,13 @@ if __name__ == "__main__":
     cli.add_argument("path", type=Path)
     cli.add_argument(
         "--scenario",
-        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "roles", "all"],
+        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "roles", "wave", "all"],
         default="repair",
     )
-    cli.add_argument("--minutes", type=int, choices=range(15, 91, 15), default=45)
+    cli.add_argument("--minutes", type=int, choices=range(15, 91, 15))
     opts = cli.parse_args()
     if opts.scenario == "all":
-        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence", "roles"):
+        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence", "roles", "wave"):
             render(opts.path / "sheet.pdf", scenario, None)
     else:
-        render(opts.path, opts.scenario, opts.minutes)
+        render(opts.path, opts.scenario, opts.minutes or (30 if opts.scenario == "wave" else 45))

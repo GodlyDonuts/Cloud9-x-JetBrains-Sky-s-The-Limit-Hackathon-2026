@@ -10,7 +10,7 @@ export function protocol({D,R,reply,answer,view,fixedMemo}){
   const helper=group.find(c=>c!==runner&&D.tags[c].includes('move'))
   const wave=group.find(c=>c!==runner&&D.tags[c].includes('clear'))
   if(fixedMemo){
-    const opponent=side.released||side.worst
+    const opponent=side.challenge||side.released||side.worst
     return {opponent:D.scouts.S.team,side:D.side,patch:D.patch,ours:side.mapping,
       enemy:opponent.enemy,roster:D.scouts.F.lineup,fourth:opponent.pair[0],last:opponent.pair[1],
       runner,solo:side.solo,holder:side.holder||wave||runner,rotator:side.mover||helper}
