@@ -1,3 +1,4 @@
+import {videoLink} from './proof.js'
 import {lineup} from './scout.js'
 
 const joined=pair=>pair?.join(' + ')||'Unsupported'
@@ -13,6 +14,7 @@ function dependency(ctx,report){
   const row=D.scouts.F.games.find(g=>g.players?.[role.role]?.[1]===role.champion && g.players[role.role][0]===role.player)
   return `<div class="cutDependency"><strong>${role.player||role.role} · ${role.champion} ${role.role.toLowerCase()}</strong>
     <p>Every qualifying solution requires this assignment. ${role.count} earlier appearance${role.count===1?'':'s'}${row?' · '+row.at.slice(0,10)+' vs '+row.vs+' G'+row.game:''}.</p>
+    ${videoLink(row)}
     ${button('cutVeto','Veto '+role.champion+' '+role.role.toLowerCase()+' →','textlink',role.role+'|'+role.champion)}
   </div>`
 }
@@ -31,6 +33,7 @@ function proof(ctx,row){
       const pick=record?.players?.[role]
       return `<details><summary><strong>${g.pair.map(c=>c===row.ban?'<s>'+c+'</s>':c).join(' + ')}</strong><span>${g.checks?g.score+' / 5':'Denial'}</span></summary>
       <p>${their} · ${pairHistory(g)} ${!g.seen&&pick&&pick[1]===partner?pick[0]+' played '+partner+' '+role.toLowerCase()+' on '+record.at.slice(0,10)+' vs '+record.vs+'.':''}</p>
+      ${videoLink(g.seen?g.lastSeen.at(-1):record)}
       ${g.checks?`<div class="checks">${g.checks.map((passes,i)=>`<div class="${passes?'yes':'no'}"><span>${passes?'✓':'×'}</span>${M.checks[row.mode][i]}</div>`).join('')}</div>`:'<p>They can select a required champion at S4.</p>'}
       </details>`
     }).join('')}</div>`
@@ -41,22 +44,27 @@ export function cutSheet(ctx,report,expanded,selected){
   const sensitivity=report.wider
   const options=expanded?sensitivity.solutions:report.rows.filter(r=>r.qualifying)
   const candidates=options.length
+  const previousQualifiers=report.rows.filter(x=>x.qualifying)
+  const retained=new Set(options.map(x=>x.ban))
+  const changes=expanded?previousQualifiers.filter(r=>!retained.has(r.ban)):[]
+  const chips=options.slice(0,6).concat(changes.slice(0,3))
   const count=expanded?sensitivity.eligible:report.eligible
   const row=options.find(r=>r.ban===selected)||options[0]||report.rows.find(r=>r.ban===selected)||report.previous
   const current=report.previous
   const target=report.target
   const name=D.scouts.S.team
   return `<div class="eyebrow">Cloud9 · action 16 · prior 15 actions fixed</div>
-    <h3>${!candidates?'Keep the second finish.':candidates===1?'Only '+row.ban+' holds.':candidates+' of '+count+' bans hold.'}</h3>
+    <h3>${expanded&&sensitivity.reason?'Comparison unavailable.':!candidates?'Keep the second finish.':candidates===1?'Only '+row.ban+' holds.':candidates+' of '+count+' bans hold.'}</h3>
     <p>With the ${report.current} ban, a fixed finish guarantees ${current.value??'no supported score'}${current.value!=null?' / 5':''}. Can one finish match the two-route minimum of <strong>${target} checks</strong> if we change that ban?</p>
     ${sensitivity.enabled?`<div class="row tabs cutTabs">${button('cutDepth','Current pools',expanded?'':'active','base')}${button('cutDepth','Allow their one-offs',expanded?'active':'','wide')}</div>`:''}
     <p class="cutContext">${expanded?`Hold Cloud9 fixed. Lower ${name}’s team minimum from ${D.opponentMinimum} to 1. Test ${sensitivity.pairs} possible opposing pairs before the ban instead of ${report.pairs}.`:`Test ${report.prepared} fixed finishes against ${report.pairs} opposing pairs before the ban. Include each available pool ban plus the current one.`}</p>
-    ${expanded&&sensitivity.reason?`<p>${sensitivity.reason}</p>`:`<div class="banOptions">${report.rows.filter(x=>x.qualifying).slice(0,6).map(x=>{
-      const val=expanded?x.expanded:x.value
+    ${expanded&&sensitivity.reason?`<p>${sensitivity.reason}</p>`:`<div class="banOptions">${chips.map(x=>{
+      const old=report.rows.find(r=>r.ban===x.ban)
+      const val=retained.has(x.ban)?x.value:x.expanded
       const safe=val>=target
-      return `<button class="${x.ban===row.ban?'picked':''} ${safe?'':'failed'}" data-do="cutPick" data-val="${x.ban}" ${!safe?'disabled':''}><span>Ban ${x.ban}</span><strong>${expanded&&val!==x.value?x.value+' → ':''}${val??'—'} / 5</strong></button>`
+      return `<button class="${x.ban===row.ban?'picked':''} ${safe?'':'failed'}" data-do="cutPick" data-val="${x.ban}" ${!safe?'disabled':''}><span>Ban ${x.ban}</span><strong>${expanded&&val!==old?.value?(old?.value??'—')+' → ':''}${val??'—'} / 5</strong></button>`
     }).join('')}</div>`}
-    ${candidates>6||options.some(x=>!report.rows.slice(0,6).find(r=>r.ban===x.ban))?`<label>Inspect any qualifying ban<select id="cutPick">${options.map(x=>`<option ${x.ban===row.ban?'selected':''}>${x.ban}</option>`).join('')}</select></label>`:''}
+    ${candidates>6?`<label>Inspect any qualifying ban<select id="cutPick">${options.map(x=>`<option ${x.ban===row.ban?'selected':''}>${x.ban}</option>`).join('')}</select></label>`:''}
     ${!candidates?`${experiments(ctx,row)}<p>Within the declared roles, no tested ban can protect a single finish at this level. Check the assignments or return to the draft.</p>${button('close','Back to draft') }`:
     `<div class="cutChoice"><span>${row.mode==='river'?'River collapse':'Side pressure'}</span><strong>${joined(row.pair)}</strong><span>${row.opposingPairs} enemy pairs remain</span></div>
     ${proof(ctx,row)}
@@ -143,7 +151,7 @@ export function abilitySheet(ctx,x){
   <p>Lock <strong>${joined(row.pair)}</strong> against ${row.opposingPairs} enemy pairs. ${row.mode==='side'?`${row.solo} pressures top. ${row.holder||'No credited player'} holds mid. ${row.mover||'No credited player'} rotates.`:'Group five for the lower river.'}</p>
   ${prior?`<div class="cutDependency"><strong>Closest earlier five · ${prior.matched.length} / 5 roles</strong>
   <p>${prior.at.slice(0,10)} · Game ${prior.game} against ${prior.vs} · ${prior.patch}<br>${prior.matched.map(([r,c])=>ctx.D.scouts.F.lineup[r]+' on '+c).join(' · ')}</p>
-  <p>Same players on those picks. The scoreboard cannot confirm their movement.</p></div>`:''}`:''}
+  <p>Same players on those picks. The scoreboard cannot confirm their movement.</p>${videoLink(prior)}</div>`:''}`:''}
   <div class="row">${row.value&&row.qualifying?button('abilityRehearse','Test this five in practice','primary'):''}${button('abilityUse','Apply and re-solve')}${button('cutDepth','Back to bans','quiet',ctx.cutWide?'wide':'base')}</div>
   <p class="note">Neither branch is a claim about spell state in the recorded match. Changing the assumption reruns the full fixed-finish search over the same enemy and Cloud9 pools.</p>`
 }

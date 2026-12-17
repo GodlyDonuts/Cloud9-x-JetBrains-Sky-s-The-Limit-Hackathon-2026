@@ -1,3 +1,19 @@
+import {videoLink} from './proof.js'
+let tactics=null
+import {forecastRoom,reserveSources,reserveMethods,reserveComparison,scoutGames,approvalBanner} from './forecast.js'
+const study={slate:null,team:null,index:0,results:null,control:null}
+let watch=null,studyLoading=false
+async function startStudy(){
+  if(study.slate||studyLoading)return
+  studyLoading=true
+  try{
+    study.slate=await api('forecast')
+    study.team=D.scouts.S.team
+    if(page()==='forecast')render()
+  }finally{studyLoading=false}
+}
+import {carryRoom,carryText,carryProof} from './carry.js'
+let carryState=null, carryStart='S', carryIndex=0, carried=null, carryRequest=0
 import {defenseRoom, defensePractice, defenseText, defensePair, defenseSheet, defenseStudy} from './defense.js'
 let supported=null, supportedOnly=false, caseSeat='F', defenseAudit=null, defenseDetail=null, defenseLast=null, replySort='worst'
 import {cutSheet,abilitySheet} from './cuts.js'
@@ -9,7 +25,7 @@ import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from '
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>['series','practice','evidence'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>['series','practice','evidence','forecast'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -33,10 +49,32 @@ async function api(route,body={}) {
   if (!response.ok) throw Error(result.error||'Analysis unavailable.')
   return result
 }
+function focusHeading(target,scroll=false){
+  if(!target)return
+  target.tabIndex=-1
+  target.focus({preventScroll:true})
+  const box=target.getBoundingClientRect()
+  if(scroll&&(box.top<0||box.bottom>innerHeight))target.scrollIntoView({block:'center'})
+}
+function restoreFocus(root){
+  const active=document.activeElement
+  if(!root.contains(active))return ()=>{}
+  const id=active.id,trigger=active.dataset.do,value=active.dataset.val
+  return ()=>{
+    const match=id?root.querySelector('#'+CSS.escape(id)):trigger?
+      [...root.querySelectorAll('[data-do]')].find(b=>b.dataset.do===trigger&&b.dataset.val===value&&!b.disabled):null
+    if(match)match.focus({preventScroll:true})
+    else if(active.matches('button,input,select'))focusHeading(root.querySelector('h2,h1'))
+  }
+}
 function show(title,html,large=false){
+  const restore=restoreFocus(dialog)
+  const old=$('#dialogTitle')?.textContent
   dialog.className=large?'wide':''
   dialog.innerHTML=`<div class="dialoghead"><h2 id="dialogTitle">${title}</h2><button class="plain" data-do="close" aria-label="Close">${icon('close',24)}</button></div><div class="dialogbody">${html}</div>`
   if (!dialog.open) dialog.showModal()
+  else if(old===title)restore()
+  else focusHeading($('#dialogTitle'))
   dialog.scrollTop=0
 }
 async function update(config,go=null,keep=false){
@@ -56,21 +94,22 @@ async function update(config,go=null,keep=false){
     if(token===revision){busy=false;document.body.classList.remove('busy')}
   }
 }
-const allCases=()=>M.cases.concat(M.defenseCases)
+const allCases=()=>M.cases.concat(M.defenseCases,M.playoffs)
 const selected=()=>allCases().find(g=>g.id===D.id)
 const match=()=>D.games.at(-1)
 const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
 const firstSix=seat=>match().slice(0,12).filter((_,i)=>M.picks.includes(i)&&actor(M.seats[i])===D.scouts[seat].team)
 function mast() {
   const siblings=allCases().filter(g=>g.series===selected().series).sort((a,b)=>a.game-b.game)
+  const forecast=(D.games.length<5&&[16,20].includes(match().length))?button('carry','Test G'+(D.games.length+1),'future'):''
   const games=D.historical&&siblings.length>1?`<div class="toggles" aria-label="Recorded games in this series">${siblings.map(g=>button('case','G'+g.game,g.id===D.id?'here':'',g.id)).join('')}</div>`:''
-  return `<div class="mast"><div><div class="eyebrow"><span class="dot"></span>${D.prospective?'Practice · through '+date(M.lastStart):`${D.historical?'LCS replay':'What-if draft'} <b>/</b> ${date(selected().at)}`} <b>/</b> ${D.prospective?'Ref. patch':'Patch'} ${D.patch}${D.first==='Cloud9'?'':' <b>/</b> C9 second'}</div>
+  return `<div class="mast"><div><div class="eyebrow"><span class="dot"></span>${D.prospective?'Practice · through '+date(M.lastStart):`${D.historical?D.holdout?'Holdout replay':'LCS replay':'What-if draft'} <b>/</b> ${date(selected().at)}`} <b>/</b> ${D.prospective?'Ref. patch':'Patch'} ${D.patch}${D.first==='Cloud9'?'':' <b>/</b> C9 second'}</div>
     <h1>${button('cases',`Cloud9 <em>vs</em> ${D.scouts.S.team} ${icon('down',24)}`,'match plain')}</h1></div>
-    <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
+    <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
-const scoutContext=()=>({M,D,R,button,routes,view,reply,answer,fixedMemo})
+const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
 function rosterButton(){
-  return button(D.defense?'pools':'roster',roleLabel(D),'plain')
+  return button(D.defense?'pools':'roster',roleLabel(D)+(Object.keys(C.edits||{}).length?' · edited':''),'plain')
 }
 function opening(){
   return `<div class="opening"><div class="team"><strong>C9</strong>${firstSix('F').map(c=>pick(c,'F')).join('')}</div>
@@ -119,15 +158,13 @@ function control(){
       ${!d.denied?button('lock','Play this draft in Series room '+icon('arrow',15),'textlink'):''}`
   }
   return `<div class="eyebrow"><span class="dot"></span> Turn 17 / 20 　·　 ${team}</div>
-    <h2>Take their seat.</h2>
-    <p>Pick fourth for ${team}. Cloud9 gets two picks next. You still have the last word.</p>
+    <h2>What would you deny?</h2>
+    <p>Pick fourth for ${team}. Cloud9 picks twice. You get the last counterpick.</p>
     <div class="replylist">${featured().map(r=>{
-      const ds=r.details, tie=ds[0].score===ds[1].score
-      const txt=ds.every(d=>d.denied)?'Deny both':ds[0].denied?'Deny A':ds[1].denied?'Deny B':tie?'Tie':ds[0].score<ds[1].score?'Favors B':'Favors A'
       const roles=M.roles.filter(role=>D.pools.S[role].includes(r.name))
-      return button('choose',`<span class="crest">${icon(roles.length===1?roles[0]:'swap',21)}</span><span class="replyname">${r.name}<small>${r.available?'Prior S4 · '+r.count+' / '+r.available:'No prior S4 window'}</small></span><span class="cue">${txt}</span>${icon('arrow')}`,'reply',r.name)
+      return button('choose',`<span class="crest">${icon(roles.length===1?roles[0]:'swap',21)}</span><span class="replyname">${r.name}<small>${r.available?'Prior S4 · '+r.count+' / '+r.available:'No prior S4 window'}</small></span><span class="cue">${roles.length>1?'Flex':roles[0]}</span>${icon('arrow')}`,'reply',r.name)
     }).join('')}</div>
-    <div class="row replylinks">${button('all',`All ${R.responses.length} replies ${icon('arrow',15)}`,'textlink')}${button('blind','Blind test','plain')}</div>`
+    <div class="row replylinks">${button('all',`All ${R.responses.length} modeled picks ${icon('arrow',15)}`,'textlink')}${button('blind','Blind test','blindBtn')}</div>`
 }
 function hinge(){
   if(!R?.plans || D.playerMinimum)return null
@@ -166,6 +203,7 @@ function proofTitle(){
 function substitution(){
   const both=R.certificate.every(x=>x.gaps.length)
   show('Can one tactic do both jobs?',`<div class="eyebrow">Exact within the declared pools</div><h3>${proofTitle()}</h3>
+  <p>With a single tactic and two pairs, ${R.same.pairs.map(p=>p.join(' + ')).join(' or ')} protect ${R.same.value} / 5 on ${R.same.mode==='river'?'river collapse':'side pressure'}. Preparing both tactics protects ${R.floor} / 5.</p>
   <p>${both?'Each single tactic drops at least one reply below the two-route score, even with unlimited champion swaps.':'A single tactic can match or exceed every displayed reply score if you rehearse the replacements below.'} The worst-case floor alone can hide these differences.</p>
   ${R.certificate.map((cert,i)=>`<div class="block"><h4>${routes[i]} only</h4>${cert.gaps.length?`
     <p>Even the best ${routes[i].toLowerCase()} finish falls short on ${cert.gaps.length} of ${R.responses.length} fourth picks. The columns show the best single-tactic score and the fork score.</p>
@@ -195,11 +233,13 @@ function ribbon(){
     ${button('substitution','Test substitutes '+icon('arrow',14),'textlink')}</section>`
 }
 function verdict() {
-
+  const distinct=R.certificate.every(c=>c.gaps.length)
+  const equal=R.floor===R.same.value
+  const headline=equal&&distinct?'Two tactics tie one at '+R.floor+'/5.':proofTitle()
   return `<section class="verdict"><div><div class="eyebrow">Model · worst case</div>
-    <h3>${proofTitle()}</h3>
+    <h3>${headline}</h3>
     <p>${R.search.pairs.toLocaleString('en-US')} route pairs tested · ${R.search.replies} replies · scores count tactical checks.${D.opponentMinimum!==D.minimum?' Pick minimum '+D.minimum+' / '+D.opponentMinimum+'.':''}</p></div>
-    <div class="scores">${[['Fixed',R.bestFixed.value],['Same plan',R.same.value],['Two plans',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
+    <div class="scores">${[['Best fixed<br>finish',R.bestFixed.value],['One tactic<br>two pairs',R.same.value],['Two tactics<br>two pairs',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
     <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${R.floor?button('cut','Test last ban','primary'):''}</div></section>`
 }
 function lab(ctx) {
@@ -209,6 +249,7 @@ function lab(ctx) {
     <div class="blind">${button('blind','Exit blind test','quiet')}<div class="eyebrow">Public information only · Turn 17</div>
     <h2>What do you take away?</h2>
     <p>Lock one pick for ${D.scouts.S.team}. Cloud9 has two picks left. You close the draft. The plans stay hidden until you choose.</p>
+    <p>${R.responses.length} choices within the current player pools. ${D.locked.length} shared locks.</p>
     <p>Current bans · ${match().filter((c,i)=>!M.picks.includes(i)).join(' · ')}</p>
     <div class="blindgrid">${[...R.responses].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>button('choose',r.name,'',r.name)).join('')}</div></div></section>`
   const p=R.plans[view]
@@ -232,11 +273,22 @@ function lab(ctx) {
 }
 function render(){
   if(!D)return
+  const restore=restoreFocus(main)
+  buildRoom()
+  restore()
+}
+function buildRoom(){
   const key=page()
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+$('nav [aria-current]').textContent
-  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy}
-  main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
+  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  if(key==='forecast'){
+    if(!study.slate)startStudy().catch(fail)
+    main.innerHTML=forecastRoom(ctx,study)+`<footer><span>MĒTIS　/　Scouting</span>${button('about','Sources & assumptions ↗','plain')}</footer>`
+    return
+  }
+  const projected=carried&&carried.games===JSON.stringify(D.games)
+  main.innerHTML=mast()+(['lab','series'].includes(key)?approvalBanner(ctx,watch):'')+(projected?`<div class="projection">Hypothetical next game · ${carried.note} ${button('returnCarry','Return to the prior decision','textlink')}</div>`:'')+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
 function historyTable(actions){
@@ -256,6 +308,7 @@ function why() {
     ].map(([l,v,n])=>`<div><strong>${l}</strong><b>${v} / 5</b><p>${n}</p></div>`).join('')}</div>
     <h3>When does it matter?</h3><p>A is strictly better for ${R.switches[0]} replies. B is better for ${R.switches[1]}. They tie on ${R.responses.length-R.switches[0]-R.switches[1]} of ${R.responses.length}. A tie need not imply equal execution difficulty. Opening role icons show catalog defaults or a flex symbol.</p>
     <div class="row">${button('belief','Test a read','primary')}${button('sensitivity','Vary pool depth')}${button('stress','Challenge kit tags')}${button('roster','Check roles')}</div>
+    <div class="researchLink">${button('tacticStudy','River checks missed their first-dragon target. See the test →','textlink')}</div>
     <h3>Where is the solo laner?</h3><p>${D.rejoin?'Optimistic. Credit the solo laner’s disengage after a timely return.':'Conservative. Only the four near river can disengage. The solo laner cannot clear their wave for them.'} This toggle changes the reset test only. It assumes the side wave was already pushed.</p>
     ${button('timing',D.rejoin?'Keep solo laner away':'Assume an on-time return')}
     <h3>Wave timing</h3><p>${D.sequential?'A player can clear first and then rotate.':'Require separate players to hold mid and rotate.'} The solo laner cannot take either job.</p>${button('sequence','Change timing and compare')}
@@ -298,6 +351,7 @@ function chooseCases(){
     ${button('prepare','New series · latest archive','',D.scouts.S.team)}</div>
     <p class="mininote">Start from an empty draft against ${D.scouts.S.team} with evidence through ${date(M.lastStart)}. Change teams in Series room.</p>
     <div class="row tabs">${button('caseSeat','C9 first · '+M.cases.length,caseSeat==='F'?'active':'','F')}${button('caseSeat','C9 second · '+M.defenseCases.length,caseSeat==='S'?'active':'','S')}</div>
+    <p>${button('forecast','September holdout · Scout the reserves →','textlink')}</p>
     <div class="caseKey">${button('supportedOnly',supportedOnly?'Show all replays':'Show '+count+' supported','textlink')}<span><i></i>Default pools support ${caseSeat==='F'?'two plans':'a defense'}</span></div>
     <div class="caseList">${choicesBySeat.filter(g=>!supportedOnly||supported.includes(g.id)).map(g=>button('case',`<span>${date(g.at)}</span><strong>${g.opponent}${supported.includes(g.id)?'<i class="supported" role="img" aria-label="supported"></i>':''}</strong><span>G${g.game} · ${g.patch}</span>`,g.id===D.id&&D.historical?'active':'',g.id)).join('')}</div>`)
 }
@@ -315,19 +369,110 @@ function attack() {
     ${button('repair','Re-solve from this attack '+icon('arrow'),'primary')}
     <h4>Legal counterexample · all 20 actions</h4>${historyTable(a.witness)}`:'<p>No complete denial witness within two opposing ban edits and a legal fourth pick. This does not rule out different openings or in-game counters.</p>')
 }
+async function loadCarry(seat='F',scope='all',start='S'){
+  const ticket=++carryRequest, token=revision
+  const startTop=dialog.open?dialog.scrollTop:0
+  if(!dialog.open)show('Next game','<p>Checking both draft orders…</p>',true)
+  const both=await Promise.all(['F','S'].map(key=>api('continuity',{...C,targetSeat:seat,scope,attackerFirst:key!==seat})))
+  if(ticket!==carryRequest||token!==revision||!dialog.open)return
+  carryState={F:both[0],S:both[1]}
+  carryStart=start;carryIndex=0;presentCarry(startTop)
+}
+function presentCarry(scroll=0){
+  show('Next game',carryRoom(scoutContext(),carryState,carryStart,carryIndex),true)
+  dialog.scrollTop=scroll
+}
+function downloadText(name,content){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   switch(key){
-    case 'blind':blind=!blind;render();break
+    case 'nominee':study.index=+value;render();break
+    case 'openReserve':{
+      if(study.results)study.results=null
+      else{
+        const [results,ctrl,replication]=await Promise.all(['reserves.json','control.json','replication.json'].map(x=>fetch(x).then(r=>r.json())))
+        if(study.slate.digest!==results.forecast_sha256||ctrl.forecast!==study.slate.digest)throw Error('Forecast version mismatch.')
+        study.results=results;study.control=ctrl;study.replication=replication
+      }
+      render();break
+    }
+    case 'reserveSources':show('Scouting record',reserveSources(study));break
+    case 'reserveMethods':show('Forecast protocol',reserveMethods(study),true);break
+    case 'reserveControl':show('Test the baseline',reserveComparison(study),true);break
+    case 'openFailure':{
+      const x=study.results.headline_cases.false_alarm
+      study.team=x.team;study.index=x.regional_rank-1
+      render();window.scrollTo(0,0);break
+    }
+    case 'scoutGames':show('Replay the matchup',scoutGames(scoutContext(),study));break
+    case 'scoutGame':{
+      const card=study.slate.cards.find(t=>t.team===study.team)
+      watch={team:study.team,index:study.index,pick:card.queue[study.index]}
+      seatHistory=[];customRoster=[...M.roles]
+      const empty=+value===-1
+      await update(empty?{prospective:true,opponent:study.team==='Cloud9'?D.scouts.S.team:study.team}:{id:+value},empty?'series':'lab')
+      break
+    }
+    case 'acknowledge':{
+      const config=structuredClone(C);config.edits??={}
+      for(const x of D.approvals){
+        config.edits[x.seat]??={};config.edits[x.seat][x.role]??={}
+        config.edits[x.seat][x.role][x.champion]=true
+      }
+      await update(config);break
+    }
+    case 'approveWatch':{
+      const config=structuredClone(C)
+      const x=watch.pick
+      config.edits??={};config.edits[value]??={};config.edits[value][x.lane]??={}
+      const allowed=D.pools[value][x.lane].includes(x.champion)
+      config.edits[value][x.lane][x.champion]=!allowed
+      const keep=D.defense?.selected
+      await update(config)
+      if(keep&&D.defense?.fourths.some(f=>f.name===keep))await action('defend',keep)
+      break
+    }
+    case 'carry':await loadCarry();break
+    case 'carryFirst':carryStart=value;carryIndex=0;presentCarry();break
+    case 'carryTarget':await loadCarry(value,carryState[carryStart].scope,carryStart);break
+    case 'carryScope':await loadCarry(carryState[carryStart].targetSeat,value,carryStart);break
+    case 'carryProof':show('Minimum approvals',carryProof(scoutContext(),carryState[carryStart],+value),true);break
+    case 'carryBack':presentCarry();break
+    case 'carryDownload':downloadText('metis-next-game.txt',carryText(D,carryState,carryStart,carryIndex));break
+    case 'carryPlay':{
+      const r=carryState[carryStart]
+      const [role,index]=value.split('|').map(Number)
+      const w=value==='main'?{add:[],attack:r.attack}:r.rolesTested[role].witnesses[index]
+      const a=w.attack
+      const back={settings:structuredClone(C),seats:structuredClone(seatHistory),note:w.add.length?'Testing '+w.add.join(' and '):'Example bans and first selection'}
+      const games=[...D.games.slice(0,-1),a.current,a.next]
+      const config={...structuredClone(C),games,first:a.first}
+      if(w.add.length){
+        const roleName=r.rolesTested[role].role
+        config.edits??={};config.edits[r.targetSeat]??={};config.edits[r.targetSeat][roleName]??={}
+        for(const c of w.add)config.edits[r.targetSeat][roleName][c]=true
+      }
+      seatHistory.push({first:D.first,side:D.side})
+      carried={...back,games:JSON.stringify(games)}
+      await update(config,'series');break
+    }
+    case 'returnCarry':{
+      const prev=carried;carried=null;seatHistory=prev.seats
+      await update(prev.settings,'lab');break
+    }
+    case 'blind':blind=!blind;render();focusHeading($(blind?'.blind h2':'.controls h2'),true);break
     case 'view':fixedMemo=null;answer=null;view=view===+value&&!reply?null:+value;render();break
     case 'choose':{
       fixedMemo=null;blind=false;answer=null;reply=R.responses.find(r=>r.name===value)
       const [a,b]=reply.details
       view=a.score===b.score?(view??0):a.score>b.score?0:1
-      dialog.close();render()
-      const target=$('.controls h2');target.tabIndex=-1;target.focus({preventScroll:true})
-      if(target.getBoundingClientRect().top<0||target.getBoundingClientRect().bottom>innerHeight)target.scrollIntoView({block:'center'})
+      dialog.close()
+      if(page()!=='lab')location.hash='lab'
+      else {render();focusHeading($('.controls h2'),true)}
       break
     }
     case 'retry':answer=reply=view=null;render();$('.reply').focus({preventScroll:true});break
@@ -372,6 +517,7 @@ async function action(key,value) {
     }
     case 'undoEdit':await update(pending,'lab');break
     case 'why':why();break
+    case 'tacticStudy':dialog.close();await roomAction('tab','tactics');location.hash='evidence';break
     case 'all':replyTable();break
     case 'attack':attack();break
     case 'repair':{
@@ -541,7 +687,7 @@ async function action(key,value) {
       supportedOnly=false;caseSeat=D.first==='Cloud9'?'F':'S';chooseCases();break
     }
     case 'caseSeat':caseSeat=value;chooseCases();break
-    case 'prepare':seatHistory=[];customRoster=[...M.roles];await update({prospective:true,opponent:value,first:'Cloud9'},'series');break
+    case 'prepare':watch=null;seatHistory=[];customRoster=[...M.roles];await update({prospective:true,opponent:value,first:'Cloud9'},'series');break
     case 'defend':{
       const token=++revision
       const data=await api('solve',{...C,fourth:value})
@@ -578,9 +724,9 @@ async function action(key,value) {
       show('Second selection',defenseStudy(defenseAudit,button),true);break
     }
     case 'defenseCase':seatHistory=[];await update({id:+value,playerMinimum:defenseAudit.playerMinimum},'lab');break
-    case 'case':seatHistory=[];await update({id:+value},'lab');break
+    case 'case':if(!M.playoffs.some(g=>g.id===+value))watch=null;seatHistory=[];await update({id:+value},'lab');break
     case 'restore':seatHistory=[];await update({id:D.id},'lab');break
-    case 'reset':seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
+    case 'reset':watch=null;seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
     case 'history':show('Draft sequence',`<p>First selection · ${D.first}. Cloud9 on ${D.side} side. F and S refer to draft order. Picks by either team are unavailable for the rest of this series. Bans reset after each game.</p>
       <h4>Series locks · ${D.locked.length}</h4><p>${D.locked.join(' · ')||'None yet'}</p>${historyTable(match())}${button('series','Open Series room','primary')}`);break
     case 'reveal':{
@@ -602,14 +748,14 @@ async function action(key,value) {
         }
         show('What happened next',`<div class="eyebrow">Observed · ${date(selected().at)} · Game ${D.games.length}</div><h3>Cloud9 took ${s}.</h3>
           <p>${D.scouts.S.team} closed with <strong>${a} + ${b}</strong>. Cloud9 took <strong>${last}</strong> last.</p><p>${coverage} The draft cannot identify either team’s intended tactic.</p>
-          ${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
+          ${videoLink(selected())}${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
         break
       }
       const predicted=R?.responses?.find(r=>r.name===s)
       show('What happened next',`<div class="eyebrow">Observed · ${date(selected().at)} · Game ${D.games.length}</div><h3>${D.scouts.S.team} took ${s}.</h3>
         <p>Cloud9 closed with <strong>${a} + ${b}</strong>. ${D.scouts.S.team} last-picked <strong>${last}</strong>.</p>
         <p>${predicted?'The fourth pick was in the modeled pool.':'The fourth pick fell outside this search.'} ${R?.plans?.some(p=>p.pair.includes(a)&&p.pair.includes(b))?'One modeled pair appeared.':'Neither proposed closing pair was observed.'} This draft cannot validate execution or a win advantage.</p>
-        ${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
+        ${videoLink(selected())}${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
       break
     }
     case 'actual':await update({...C,games:[...D.games.slice(0,-1),[...match(),...(await api('reveal',C)).actions]]},'series');break
@@ -619,13 +765,13 @@ async function action(key,value) {
     case 'resetPools':customRoster=[...M.roles];await update({id:D.id,prospective:D.prospective,games:D.games,opponent:D.scouts.S.team,side:D.side,first:D.first});break
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
-    <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. Only prior series with a six-hour buffer inform the replay.</p>
+    <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. The 17 later Cloud9 drafts, earlier regional scouting counts and study aggregates are separate ChainCC adaptations. Later roles never enter the forecast. Only prior whole series inform the pools.</p>
     <h4>Model</h4><p>Routes, kit tags and map paths are tactical hypotheses. Scores are five binary checks. No opponent intent, win probability or pro adoption is assumed.</p><h4>Local feeds</h4><p>Macro examples are synthetic unless you load a report. Official match data is provided by GRID. No GRID records are bundled. MĒTIS is not endorsed by Riot Games.</p>${button('reset','Reset demo')}`);break
     case 'lock':{
       const actions=[...match(),reply.name,...R.plans[view].pair,(answer||reply.details[view]).last]
       await update({...C,games:[...D.games.slice(0,-1),actions]},'series');break
     }
-    case 'series':case 'practice':case 'evidence':case 'lab':if(key==='evidence')tab='archive';dialog.close();location.hash=key;break
+    case 'series':case 'forecast':case 'practice':case 'evidence':case 'lab':if(key==='evidence')tab='archive';dialog.close();location.hash=key;break
     default:await roomAction(key,value)
   }
 }
@@ -635,7 +781,14 @@ document.addEventListener('click',e=>{
   if(target)action(target.dataset.do,target.dataset.val).catch(fail)
   if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()
 })
-window.addEventListener('hashchange',()=>{dialog.close();render();window.scrollTo(0,0)})
+$('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
+window.addEventListener('hashchange',()=>{
+  dialog.close()
+  render()
+  window.scrollTo(0,0)
+  const selectedReply=page()==='lab'&&reply
+  focusHeading((selectedReply?$('.controls h2'):main.querySelector('h1,h2'))||main,!!selectedReply)
+})
 function changeRead(){
   const q=+$('#share').value,l=+$('#leak').value
   $('#shareRead').value=q+'%';$('#leakRead').value=l+'%'
@@ -655,6 +808,10 @@ document.addEventListener('input',e=>{
 })
 async function change(t) {
   let config=structuredClone(C)
+  if(t.id==='scoutTeam'){study.team=t.value;study.index=0;render();$('#scoutTeam').focus({preventScroll:true});return}
+  if(t.id==='carryChoice'){
+    carryIndex=+t.value;presentCarry(dialog.scrollTop);$('#carryChoice').focus({preventScroll:true});return
+  }
   if(t.id==='cutPick')return action('cutPick',t.value)
   if(t.id==='first')return update({...C,first:t.value})
   if(t.id==='newOpponent'){
@@ -731,9 +888,10 @@ async function roomAction(key,value){
       tab=value
       if(tab==='audit'&&!audit){render();audit=await api('audit')}
       if(tab==='transfer'&&!transfer)transfer=await (await fetch('transfer.json')).json()
+      if(tab==='tactics'&&!tactics)tactics=await (await fetch('tactics.json')).json()
       if(tab==='feed'&&!report)report=await api('fixture')
       render();break
-    case 'test':await action('choose',value);location.hash='lab';break
+    case 'test':await action('choose',value);break
     case 'auditDepth':{
       audit=null;render();audit=await api('audit',{playerMinimum:+value});render();break
     }
@@ -769,8 +927,7 @@ async function roomAction(key,value){
     case 'print':await document.fonts.ready;window.print();break
     case 'save':{
       const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
-      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))
-      a.download='metis-practice.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
+      downloadText('metis-practice.txt',content);break
     }
     default:throw Error('Unknown action')
   }

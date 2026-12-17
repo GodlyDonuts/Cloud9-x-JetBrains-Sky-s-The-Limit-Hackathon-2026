@@ -1,3 +1,4 @@
+import {videoLink} from './proof.js'
 // Earlier player observations and independent attempts to refute the chosen lines.
 const formats = new Intl.NumberFormat('en-US', {maximumFractionDigits:1})
 const mid = values=>{
@@ -58,7 +59,7 @@ export function observations(ctx,value){
   <div class="facts"><div><strong>Median CS gained · 10–15</strong><b>${fmt(a.cs)} vs ${fmt(b.cs)}</b></div>
    <div><strong>Median gold gained · 10–15</strong><b>${fmt(a.gold)} vs ${fmt(b.gold)}</b></div></div>
   <p>On ${c} compared with all earlier ${player} games in this role, including ${c}.</p>
-  ${[...rows].reverse().map(g=>{const v=g.players[role];return `<details><summary>${g.at.slice(0,10)} · ${g.vs} · G${g.game} · ${v[2]} → ${v[3]} CS</summary><p>Patch ${g.patch} · ${g.at} UTC<br>Gold ${fmt(v[4])} → ${fmt(v[5])} · CS ${v[2]} → ${v[3]}<br>${Object.values(g.players).map(x=>x[0]+' · '+x[1]).join(' / ')}</p><p>ChainCC game ${g.reference}</p></details>`}).join('')}
+  ${[...rows].reverse().map(g=>{const v=g.players[role];return `<details><summary>${g.at.slice(0,10)} · ${g.vs} · G${g.game} · ${v[2]} → ${v[3]} CS</summary><p>Patch ${g.patch} · ${g.at} UTC<br>Gold ${fmt(v[4])} → ${fmt(v[5])} · CS ${v[2]} → ${v[3]}<br>${Object.values(g.players).map(x=>x[0]+' · '+x[1]).join(' / ')}</p><p>ChainCC game ${g.reference}</p>${videoLink(g)}</details>`}).join('')}
     <div class="row studyBack">${D.defense?'':button('roster','All roles')} ${button('pools','Review approval')}</div>${source}`
 }
 

@@ -25,7 +25,7 @@ function defenseOverview({button,D,icon},f){
     ${x?`<div><div class="eyebrow">Price of uncertainty · ${paired} ${paired===1?'pair':'pairs'}</div><h3>${pair(x.pair)}</h3>
       <p>They can keep ${x.hidden} checks if you guess. Knowing their tactic cuts it to ${x.informed}. ${f.informed===f.hidden?'The overall worst case stays the same.':''}</p>
       ${button('defensePair','Compare last picks '+icon('arrow',16),'primary',code(x))}</div>`:`<div><div class="eyebrow">${f.roleGaps?'Role shortage':'Blind defense'}</div>
-      <h3>${f.roleGaps?'They can block the fifth.':!f.viable?'No supported defense.':f.twoPlan?'One answer can cover both.':'No two-plan replies.'}</h3>
+      <h3>${f.roleGaps?'They can block the fifth.':!f.viable?'No supported defense.':f.twoPlan?'No worst-case penalty.':'No two-plan replies.'}</h3>
       <p>${f.roleGaps?pair(f.gap)+' takes away every eligible last pick.':!f.viable?'Check the role assignments or change the opening.':f.twoPlan?'No scored pair improves for Cloud9 when their tactic is known in advance.':'The pools support at most one map plan per scored opposing pair.'}</p>
       ${f.gap?button('defensePair','Inspect the gap '+icon('arrow',16),'primary',f.gap.join('|')):button('pools','Review assumptions '+icon('arrow',16))}</div>`}
     <div><div class="eyebrow">${threat?'Worst scored pair':'Coverage'}</div>
@@ -119,7 +119,7 @@ export function defenseText(ctx){
   return [`MĒTIS / Cloud9 second vs ${D.scouts.S.team} / G${D.games.length} / ${D.patch} / ${D.side} side`,
     'Series locks · '+(list(D.locked)||'None'),
     'Turns 1–16 · '+list(match),
-    `Take ${d.selected} fourth. Worst opposing checks ${grade(f.hidden)} with their plan hidden, ${grade(f.informed)} if revealed. Lower is better for C9.`,
+    `Take ${d.selected} fourth. Worst opposing checks among scored pairs ${grade(f.hidden)} with their plan hidden, ${grade(f.informed)} if revealed. Lower is better for C9.`,
     `${f.unscored} unscored. ${f.roleGaps} role gaps. Based on earlier drafts before ${D.before} UTC. C9 / opponent team minimum ${D.minimum} / ${D.opponentMinimum}. ${D.playerMinimum?D.playerMinimum+' game(s) per player on role.':'Catalog roles.'} Edits override.`,
     `${t.minutes} of ${ctx.budget} min · ${t.covered} of ${t.total} scored pairs at best blind defense.`,
     ...t.selected.map(r=>`15 min · ${r.name}. ${r.setup} ${r.test} ${r.fail}`),

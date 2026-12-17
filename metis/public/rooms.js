@@ -45,7 +45,7 @@ function roleTransfer(x,button,opened){
     <div class="roomtop"><div>${title('Study 02 · 2025 · three 45-day holdouts','Which role would you scout?',`Flag up to three unfamiliar roles per league before each block. We found ${m.queued} nominations in ${x.primary.budget_per_method} slots across LTA North and the LEC. Only game one counts.`)}</div>
     ${button('flexReveal',opened?'Rewind study':'Reveal later roles',opened?'':'primary')}</div>
     <p>Require at least two LCK or LPL series in the new role in the past 56 days. A hit needs two later series with that role in the target league and at least six series where the champion was unbanned.</p>
-    <div class="nominees">${rows.map(r=>`<div class="nominee">
+    <div class="flexNominees">${rows.map(r=>`<div class="flexNominee">
       <div><div class="eyebrow">${r.target} · ${r.cutoff}</div><h3>${r.champion} <em>${role(r.anchor)} → ${role(r.role)}</em></h3>
       <p>${r.recent_series} recent LCK/LPL series in the new role across ${r.recent_teams} clubs. ${r.anchor_series} earlier series in the original role at home.</p></div>
       ${opened?`<div class="result ${r.status}"><div class="eyebrow">${statuses[r.status]}</div><h3>${r.holdout.picks} / ${r.holdout.opportunities}</h3>
@@ -92,10 +92,12 @@ function evidenceFeed({report:r,button,esc,choices,privateReport}){
     <p class="note">Reports stay in this browser tab. Load an output from python3 -m metis.evidence. Do not share private extracts.</p>
   </article>`
 }
+import {tacticStudy} from './proof.js'
 export function evidenceRoom(ctx){
   const {D,R,tab,button,transfer,unseal}=ctx
   const s=D.scouts.S
-  const base=`<div class="tabs">${[['archive','Opponent'],['audit','All openings'],['transfer','Foresight'],['feed','Macro evidence']].map(([k,v])=>button('tab',v,tab===k?'active':'',k)).join('')}</div>`
+  const base=`<div class="tabs">${[['archive','Opponent'],['audit','All openings'],['tactics','Model check'],['transfer','Foresight'],['feed','Macro evidence']].map(([k,v])=>button('tab',v,tab===k?'active':'',k)).join('')}</div>`
+  if(tab==='tactics')return base+tacticStudy(ctx)
   if(tab==='audit'){
     const a=ctx.audit
     if(!a)return base+'<p class="load">Solving all first-seat openings…</p>'
@@ -146,7 +148,7 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
       'Push mid, enter lower river as five and name the first engage target. Keep the second entry tool for the flank.'
     const fail=i?'Fail if the four lose a player before the top wave reaches tower, or the solo laner has no exit.':'Fail if fewer than four reach river ten seconds before the objective or both entry tools hit the same frontliner.'
     drills.push({name:i?'Hold four, push one':'Chain the river entry',cost:30,risks:[route],setup:opener,test,fail,
-      reason:`Removing this route costs ${loss} guaranteed checks. ${critical.length} replies strictly favor it. ${response.available?response.name+' was S4 in '+response.count+' of '+response.available+' earlier games when open.':'No earlier opportunities for '+response.name+' at S4.'}`})
+      reason:`Within the displayed two finishes, dropping ${p.pair.join(' + ')} costs ${loss} checks in the worst case. ${critical.length} replies strictly favor it. ${response.available?response.name+' was S4 in '+response.count+' of '+response.available+' earlier games when open.':'No earlier opportunities for '+response.name+' at S4.'}`})
   })
   const trial=protocol({D,R,view,reply,answer})
   if(trial){
@@ -268,13 +270,14 @@ export function practiceRoom(ctx){
     <div class="roomtop"><div>${title('Model · Coach approval required','One block left.',`Use ${plan.minutes} of ${budget} minutes. Cover ${plan.score} of ${plan.total} priority points. These are practice weights, not predicted improvement.`)}</div>
     <div class="row"><label>Minutes<select id="budget">${choices([15,30,45,60,75,90],budget)}</select></label>
     <label>Emphasis<select id="priority">${[['balance','Balanced'],['river','River ×3'],['side','Side ×3']].map(([k,v])=>`<option value="${k}" ${drillPriority===k?'selected':''}>${v}</option>`).join('')}</select></label></div></div>
+    <p>With two different pairs for one tactic, ${ctx.R.same.mode==='river'?'river collapse':'side pressure'} protects ${ctx.R.same.value}/5. The two routes protect ${ctx.R.floor}/5.</p>
     <p>${ctx.R.certificate.some(c=>c.replacements.length)?'One tactic can match these replies. Check the substitute pairs before rehearsing both routes.':'Each tactic alone leaves at least one reply uncovered. Rehearse the switch before paying for a second full scrim.'}</p>
     ${ctx.R.certificate.map((c,i)=>c.replacements.length?`<p><strong>${ctx.routes[i]} only</strong> · ${c.replacements.map(p=>p.join(' + ')).join(' / ')}</p>`:'').join('')}
     <div class="drillstrip">${plan.selected.map(d=>`<span style="flex:${d.cost}">${d.cost} min</span>`).join('')}${budget>plan.minutes?`<span style="flex:${budget-plan.minutes}">Free</span>`:''}</div>
     ${plan.selected.map((d,i)=>`<section class="drill"><div><div class="eyebrow">0${i+1} · ${d.cost} min</div><h3>${d.name}</h3><p>${d.reason}</p></div><div><p><strong>${d.setup}</strong></p><p>${d.test}</p><p class="failure">${d.fail}</p></div></section>`).join('')}
     ${protocol(ctx)?`<div class="timingLink"><div><div class="eyebrow">Paired scrim · ${protocol(ctx).runner}</div><p>${verdict(protocol(ctx))}</p></div>${button('waves','Rotation notebook '+icon('arrow',15))}</div>`:''}
     <div class="roomtop"><div><h3>If you lose 15 minutes</h3><p>${shorter.selected.map(d=>d.name).join(' · ')||'No full drill fits. Review the legal draft offline.'}</p></div><div class="row">${button('print','Print / PDF')}${button('save','Download brief '+icon('arrow'),'primary')}</div></div>
-    <details><summary>How the block is selected</summary><p>Test all ${2**plan.drills.length} subsets, maximize covered priority points and prefer shorter blocks on ties. Route priority is one plus the drop in guaranteed checks if the route is removed, multiplied by the chosen emphasis. Add three for the selected live route, three for a flex review, two for timing (five if staggered), two for a ban-denial drill, two for a substitute review (four for the selected reply) and one for a blind call. Counts treat modeled replies equally. Scrim times are planning estimates.</p>
+    <details><summary>How the block is selected</summary><p>Test all ${2**plan.drills.length} subsets, maximize covered priority points and prefer shorter blocks on ties. Route priority is one plus the drop in worst-case checks when restricted to the other displayed finish, multiplied by the chosen emphasis. Add three for the selected live route, three for a flex review, two for timing (five if staggered), two for a ban-denial drill, two for a substitute review (four for the selected reply) and one for a blind call. Counts treat modeled replies equally. Scrim times are planning estimates.</p>
     ${grid(['Drill','Minutes','Priority','In block'],plan.drills.map(d=>[d.name,d.cost,plan.weights[d.risks[0]],plan.selected.includes(d)?'Yes':'No']))}</details>
     </article>`
 }
