@@ -58,7 +58,9 @@ def check_allocations(page):
     }""",
         rows,
     )
-    assert actual == expected, next((row, a, b) for row, a, b in zip(rows, actual, expected) if a != b)
+    assert actual == expected, next(
+        (row, a, b) for row, a, b in zip(rows, actual, expected) if a != b
+    )
 
 
 def check_contact(page):
@@ -74,7 +76,9 @@ def check_contact(page):
 
     def options(mask, j):
         return {
-            u for u, v in permutations((0, 1)) if (mask >> (3 * u)) & 1 and (mask >> (3 * v + j)) & 1
+            u
+            for u, v in permutations((0, 1))
+            if (mask >> (3 * u)) & 1 and (mask >> (3 * v + j)) & 1
         }
 
     def fixed(mask):
@@ -96,9 +100,13 @@ def check_contact(page):
         assert {x["next"] for x in result["repairs"]} == expected
     assert Counter(r["kind"] for r in answers) == {"stop": 47, "early": 15, "react": 2}
     runs = [
-        dict(wave=w, leave=9, arrive=12, contact=c, confirm=t, exit=e)
-        for w, c, t, e in product(
-            (6, 12, 14), (10, 12, 13), (None, 11, 12, 13, 14), ("caught", "clear", "uncertain")
+        dict(wave=w, leave=9, arrive=12, set=max(w, p), contact=c, confirm=t, exit=e)
+        for w, c, t, e, p in product(
+            (6, 12, 14),
+            (10, 12, 13),
+            (None, 11, 12, 13, 14),
+            ("caught", "clear", "uncertain"),
+            (12, 13, 15),
         )
     ]
     results = page.evaluate(
@@ -109,13 +117,112 @@ def check_contact(page):
         runs,
     )
     for r, status in zip(runs, results):
-        lag = min([r["contact"] - r[k] for k in ("wave", "arrive", "confirm") if r[k] is not None])
+        lag = min(
+            [r["contact"] - r[k] for k in ("wave", "arrive", "set", "confirm") if r[k] is not None]
+        )
         if r["exit"] == "caught" or lag < 0 or r["confirm"] is None:
             assert status == "Failed"
         elif not lag or r["exit"] == "uncertain":
             assert status == "Review"
         else:
             assert status == "Passed"
+
+    assert page.evaluate("""async()=>{
+      const {measureRun}=await import('/wave-notebook.js')
+      const run={wave:5,leave:7,arrive:11,set:12,contact:14,confirm:13,exit:'clear'}
+      return [{exit:'void'},{exit:'failed'},{exit:'concede'},{exit:'caught'},
+         {...run,set:10},{...run,exit:'void'}, {...run,arrive:7}, {...run,leave:4}, {...run,confirm:9.11},
+         {...run,exit:'concede'}, {...run,set:15}].map(r=>{
+           try{return measureRun(r,1).status}catch{return 'Invalid'}
+         })
+    }""") == [
+        "Void",
+        "Failed",
+        "Conceded",
+        "Failed",
+        *["Invalid"] * 5,
+        "Conceded",
+        "Failed",
+    ]
+
+
+def check_probes(page):
+    """Independent cue, action and exit order on every script for each trigger."""
+    from itertools import product
+
+    rows, expected = [], []
+    for trigger, mask, decision, exit_type in product(
+        ("early", "late"),
+        range(4),
+        ("river", "jungle", "hold", "out"),
+        ("clear", "caught", "uncertain"),
+    ):
+        commit = decision in {"river", "jungle"}
+        cast = 1 if trigger == "early" else 5
+        common = dict(choice=decision, exit=exit_type, cast=cast, wave=4, gate=6)
+        if mask >= 2:
+            for spent in ("yes", "no"):
+                rows.append([mask, trigger, dict(**common, spent=spent)])
+                if spent == "yes" or commit:
+                    expected.append("False alarm")
+                else:
+                    expected.append(
+                        dict(clear="Held", caught="Failed", uncertain="Review")[exit_type]
+                    )
+            continue
+        correct = decision == ("river", "jungle")[mask]
+        for cue, ready in product((None, 6, 7, 8), (None, 10, 11, 12) if commit else (None,)):
+            rows.append(
+                [
+                    mask,
+                    trigger,
+                    dict(
+                        **common,
+                        origin="none" if cue is None else "vision",
+                        seen=cue,
+                        call=7 if commit else None,
+                        ready=ready,
+                        danger=11,
+                    ),
+                ]
+            )
+            if not commit:
+                expected.append(
+                    dict(clear="Stood down", caught="Failed", uncertain="Review")[exit_type]
+                )
+            elif not correct or exit_type == "caught" or ready in {None, 12}:
+                expected.append("Failed")
+            elif cue in {None, 8}:
+                expected.append("Unverified")
+            elif cue == 7 or ready == 11 or exit_type == "uncertain":
+                expected.append("Review")
+            else:
+                expected.append("Answered")
+    results = page.evaluate(
+        """async rows=>{
+       const {scriptFor,scoreProbe,breakdown}=await import('/read-test.js')
+       const log=rows.map(([m,k,r])=>{const script=scriptFor(m,k);return {script,...scoreProbe(script,r)}})
+       const ref={wave:4,cast:3,gate:5,origin:'destiny',seen:6,choice:'river',call:7,ready:10,danger:11,exit:'clear'}
+       const reasons=[{seen:1},{gate:null},{seen:4.31},{gate:2},{call:11},{origin:'none'},
+         {wave:3},{wave:2},{gate:3.5},{void:'missing'},{void:'garbage'}]
+       const outcomes=reasons.map(r=>{
+         try{return scoreProbe(scriptFor(0,'early'),{...ref,...r}).status}catch{return 'Invalid'}
+       })
+       return {status:log.map(d=>d.status),early:breakdown(log,'early'),late:breakdown(log,'late'),outcomes}
+    }""",
+        rows,
+    )
+    assert results["status"] == expected, next(
+        (row, a, b) for row, a, b in zip(rows, results["status"], expected) if a != b
+    )
+    assert results["outcomes"] == [*["Invalid"] * 6, *["Void"] * 4, "Invalid"]
+    for trigger in ("early", "late"):
+        counts = results[trigger]
+        group = [s for (_, k, _), s in zip(rows, expected) if k == trigger]
+        assert counts["total"] == len(group)
+        assert counts["falseAlarms"] == group.count("False alarm")
+        assert counts["answered"] == group.count("Answered")
+        assert counts["real"] + counts["controls"] == len(group)
 
 
 def exercise_wave(page, action, close, capture):
@@ -145,6 +252,7 @@ def exercise_wave(page, action, close, capture):
     expect(main).to_contain_text("9 ways to finish")
     expect(page.locator("nav [aria-current=page]")).to_have_attribute("href", "#wave")
     check_contact(page)
+    check_probes(page)
     click("Ocean")
     expect(main).to_contain_text("Two Yeons.")
     expect(main.locator(".ocSurvey text").filter(has_text="TLAW Yeon")).to_have_count(2)
@@ -222,9 +330,85 @@ def exercise_wave(page, action, close, capture):
     assert "Jungle entry" in player1 and "River entry" in player1 and "Staff only" not in player1
     assert "Jungle entry" in staff and "River entry" not in staff
     assert player1.count("\n") > 8
+    click("LogProbe")
+    expect(main).to_contain_text("The false flank.")
+    check_layout("blind")
+    click("LogProbeNotes")
+    expect(dialog).to_contain_text("independently")
+    close()
+    click("LogProbeTiming", "early")
+    click("LogProbeDraw")
+    title = main.locator(".rdSpread .wvPaper h2")
+    original = title.text_content()
+    route = "river" if "River" in original else "jungle"
+    clone = "Clone" in original
+    assert route.title() in original and ("Commit" in original or clone)
+    expect(main.locator(".rdPlate")).to_be_visible()
+    assert main.locator(".rdPlate").bounding_box()["width"] > 300
+    click("LogProbeHide")
+    expect(title).to_have_text("Script hidden.")
+    expect(main.locator(".rdPlate")).to_have_attribute(
+        "aria-label", "Proposed approaches to dragon. No entry disclosed."
+    )
+    assert player1 == download("LogPlayer")
+    click("LogProbeBack")
+    assert "Awaiting review" in download("LogSave")
+    click("LogProbe")
+    expect(title).to_have_text("Script hidden.")
+    click("LogProbeShow")
+    assert title.text_content() == original
+    click("LogProbeScore")
+    click("LogProbeSave")
+    expect(dialog.locator("#rdError")).to_contain_text("Gate")
+    fields = dict(cast=1, wave=2, gate=4)
+    choices = dict(choice="hold" if clone else route, exit="clear")
+    if clone:
+        choices["spent"] = "no"
+    else:
+        fields.update(seen=1.5, call=3, ready=10, danger=12)
+        choices["origin"] = "destiny"
+    for k, v in fields.items():
+        dialog.locator(f'input[name="{k}"]').fill(str(v))
+    for k, v in choices.items():
+        dialog.locator(f'select[name="{k}"]').select_option(v)
+    dialog.locator("[name=note]").fill("<i>review</i> & comms")
+    click("LogProbeSave")
+    expect(main.locator(".rdLevel")).to_contain_text("Held" if clone else "Answered")
+    click("LogProbeReview")
+    expect(dialog).to_contain_text("<i>review</i> & comms")
+    click("LogProbeCorrect")
+    expect(dialog.locator("[name=note]")).to_have_value("<i>review</i> & comms")
+    if clone:
+        dialog.locator("[name=spent]").select_option("yes")
+    else:
+        dialog.locator("[name=seen]").fill("3.1")
+    click("LogProbeUpdate")
+    expect(main.locator(".rdLevel")).to_contain_text("False alarm" if clone else "Unverified")
+    click("LogProbeReview")
+    expect(dialog).to_contain_text("Superseded")
+    close()
+    click("LogProbeDraw")
+    click("LogProbeVoid")
+    click("LogProbeDiscard", "route")
+    expect(main.locator(".rdLevel")).to_contain_text("Void")
+    click("LogProbeBack")
+    assert player1 == download("LogPlayer")
+    staff = download("LogSave")
+    assert "Entry script changed" in staff and "Superseded" in staff
+    click("LogNew")
+    dialog.locator("[name=exit0]").select_option("void")
+    dialog.locator("[name=exit1]").select_option("concede")
+    click("LogAdd")
+    expect(main).to_contain_text("A untested · B passed 0/1")
+    expect(main.locator(".wvBars")).to_contain_text("Conceded")
+    click("LogRead")
+    click("LogUndo")
     click("LogNew")
     for i in range(2):
-        for key, v in zip(("wave", "leave", "arrive", "contact", "confirm"), (5, 7, 11, 13, 14)):
+        for key, v in zip(
+            ("wave", "leave", "arrive", "set", "contact", "confirm"),
+            (5, 7, 11, 11, 13, 14),
+        ):
             dialog.locator(f'input[name="{key}{i}"]').fill(str(v))
         dialog.locator(f'select[name="exit{i}"]').select_option("clear")
     dialog.locator("input[name=missed1]").check()
@@ -346,9 +530,9 @@ def exercise_wave(page, action, close, capture):
     click("LogNew")
     expect(dialog).to_contain_text("A then B")
     click("LogAdd")
-    expect(dialog).to_contain_text("Enter all four times")
+    expect(dialog).to_contain_text("Enter all five times")
     for i in range(2):
-        for key, v in zip(("wave", "leave", "arrive", "contact"), (7, 5, 10, 10 + i)):
+        for key, v in zip(("wave", "leave", "arrive", "set", "contact"), (7, 5, 10, 10, 10 + i)):
             dialog.locator(f'input[name="{key}{i}"]').fill(str(v))
         dialog.locator(f'select[name="exit{i}"]').select_option("clear")
     click("LogAdd")
@@ -463,7 +647,9 @@ def exercise(page, origin, screenshots):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on(
         "request",
-        lambda request: external.append(request.url) if not request.url.startswith(origin) else None,
+        lambda request: (
+            external.append(request.url) if not request.url.startswith(origin) else None
+        ),
     )
 
     def action(name, value=None, root=""):
@@ -493,7 +679,9 @@ def exercise(page, origin, screenshots):
     expect(main).to_contain_text("Malphite + Wukong")
     check_allocations(page)
     expect(page.locator(".firstRead")).to_contain_text("Fixed 2/5")
-    expect(page.locator(".bkShortcut")).to_contain_text("Thanatos on Twisted Fate top (1 prior start)")
+    expect(page.locator(".bkShortcut")).to_contain_text(
+        "Thanatos on Twisted Fate top (1 prior start)"
+    )
     capture("opening")
     action("cases").click()
     action("vsInspect", 209, "dialog").click()
@@ -842,9 +1030,19 @@ def exercise(page, origin, screenshots):
     expect(dialog).to_contain_text("15,187 / 26,539")
     expect(dialog).to_contain_text("Keep an answer to K'Sante")
     close()
-    for w, h in [(1440, 960), (1280, 720), (1024, 768), (850, 900), (390, 844), (320, 744)]:
+    for w, h in [
+        (1440, 960),
+        (1280, 720),
+        (1024, 768),
+        (850, 900),
+        (390, 844),
+        (320, 744),
+    ]:
         page.set_viewport_size(dict(width=w, height=h))
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w, "playbook")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+            w,
+            "playbook",
+        )
         assert page.evaluate(
             """[...document.querySelectorAll('.bkSlot,.bkMove,.bkPoint')].every(e=>e.scrollWidth<=e.clientWidth+1)"""
         ), (w, "book labels")
@@ -994,7 +1192,10 @@ def exercise(page, origin, screenshots):
     expect(main).not_to_contain_text("5 losses")
     for width in (320, 390, 768, 1024, 1366):
         page.set_viewport_size(dict(width=width, height=768))
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (width, "film")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+            width,
+            "film",
+        )
     capture("film")
     action("filmSources").click()
     expect(dialog).to_contain_text("21:45")
@@ -1167,11 +1368,16 @@ def exercise(page, origin, screenshots):
     bad_log["trial"]["patch"] = "other"
     page.set_input_files(
         "#repFile",
-        {"name": "timing.json", "mimeType": "application/json", "buffer": json.dumps(bad_log).encode()},
+        {
+            "name": "timing.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(bad_log).encode(),
+        },
     )
     expect(dialog).to_contain_text("Load a timing log made for this lineup")
     page.set_input_files(
-        "#repFile", {"name": "timing.json", "mimeType": "application/json", "buffer": rep}
+        "#repFile",
+        {"name": "timing.json", "mimeType": "application/json", "buffer": rep},
     )
     expect(dialog).to_contain_text("Miss -2.0s")
     capture("notebook-test-only")
@@ -1329,7 +1535,11 @@ def exercise(page, origin, screenshots):
     )
     page.set_input_files(
         "#report",
-        {"name": "fixture.json", "mimeType": "application/json", "buffer": json.dumps(sample).encode()},
+        {
+            "name": "fixture.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(sample).encode(),
+        },
     )
     expect(main).to_contain_text("Unload report")
     action("fixture").click()
@@ -1345,7 +1555,8 @@ def exercise(page, origin, screenshots):
     page.select_option("#first", "Team Liquid")
     expect(main).to_contain_text("Team Liquid to ban")
     page.set_input_files(
-        "#loadCase", {"name": "series.json", "mimeType": "application/json", "buffer": series_data}
+        "#loadCase",
+        {"name": "series.json", "mimeType": "application/json", "buffer": series_data},
     )
     expect(main).to_contain_text("Turn 17 of 20")
     action("cases").click()
@@ -1466,7 +1677,10 @@ def exercise(page, origin, screenshots):
     capture("all-ranks")
     for w, h in [(320, 744), (390, 844), (820, 1024), (1024, 780), (1366, 768)]:
         page.set_viewport_size(dict(width=w, height=h))
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w, "order")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+            w,
+            "order",
+        )
         assert page.locator(".ordRanking").evaluate(
             """grid=>Array.from(grid.querySelectorAll('.ordRank')).every((el,i)=>{
             let a=el.getBoundingClientRect()
@@ -1608,7 +1822,14 @@ def exercise(page, origin, screenshots):
     action("mtResults").click()
     action("mtLeave").click()
     navigate("lab")
-    for w, h in [(1440, 960), (1280, 720), (1024, 768), (850, 900), (390, 844), (320, 744)]:
+    for w, h in [
+        (1440, 960),
+        (1280, 720),
+        (1024, 768),
+        (850, 900),
+        (390, 844),
+        (320, 744),
+    ]:
         page.set_viewport_size(dict(width=w, height=h))
         for room in ["lab", "series", "practice", "evidence", "forecast", "motion"]:
             navigate(room)
@@ -1622,7 +1843,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed the paired scrim, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed the paired scrim, blind draws and cue scoring, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

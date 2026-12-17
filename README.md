@@ -23,7 +23,7 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 1. **Play Team Liquid.** In the June 13 LCS lower final, 20 champions are locked out. Cloud9 has shown Lulu, Yunara and Twisted Fate. Ban Wukong. Cloud9 has an answer. Choose **Find the forcing ban** or restart and try Annie.
 2. **Follow the nine lines.** Click a finish to inspect who can play it and what breaks it. Let Twisted Fate clear mid before rotating. Which last ban now covers all 18 supported fourth picks?
 3. **Try to disprove the answer.** Test Wukong fourth. Choose **Can their top force a fight?** Count Ambessa as engage, then Jax. With both credited the proposed escape fails. Keep Jax on if that is your ruling.
-4. **Prepare one experiment.** If Jax cannot reach the four, switch Jax off. Choose the remaining Ambessa pair. Review the actual river setup, test the peel call and switch Neeko’s entrance. Rehearse the call or remove a defender’s coverage and see when to leave.
+4. **Prepare one experiment.** If Jax cannot reach the four, switch Jax off. Choose the remaining Ambessa pair. Review the actual river setup, test the peel call and switch Neeko’s entrance. Try **Rehearse this call → Run a blind test**. Draw a concealed attack or clone. Remove a defender’s coverage and see when to leave.
 
 [Operator guide](docs/DEMO.md) · [Other coaching workflows](docs/PLAYBOOK.md) · [Research log](docs/RESEARCH.md) · [Method and limits](docs/WAVE.md)
 

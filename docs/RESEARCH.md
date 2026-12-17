@@ -34,6 +34,12 @@ This register follows the decision through the studies. Results describe their o
 | [Predict four nearby players](MOVEMENT.md) | On Worlds after fitting at MSI, formation Brier loss was .134093 versus .129793 for simple counts. Keep the simpler baseline. |
 | [Change the distance measure](ORDER.md) | One team was closer at all five ranks in 130 Worlds cues. Of 64 complete a minute later, 19 reversed all five ranks. A separate MSI check saw 18 of 82. Missing endpoints can materially change the proportions. |
 
+## 17 December · An experiment that leaks the answer
+
+The original matched drill asked staff to hide an entry, then repeat it. A defender who remembered the entrance or simply guessed it could pass. It also counted clearance as sufficient for a safe rotation. We rejected that interpretation before running any team trials and [froze the separation](READ_PROTOCOL.md). The announced pair now measures the last person to reach safety. A different exercise checks the first identification against defending POV on fresh, concealed draws with clone controls.
+
+Independent scoring expectations passed in Chromium and WebKit for 405 scheduled timing cases and 576 probe cases. We also exercised ties, missing data, invalid orders, voids, corrected scores, protected player exports and random script retention. The first attempt to fit the blind map at all widths produced a zero-width SVG at 1366. A fixed aspect ratio and browser dimension check resolved that fault. There are zero completed field trials. The method can reject an implausible response, and it cannot establish either a team's identification skill or a causal advantage for revealing early.
+
 ## Reproduce and challenge
 
 The [brief](BRIEF.md) records the original ambition. Individual study pages link to the relevant protocols, input manifests, commands, negative controls and exclusions. The two historical scouting queues have separate [forecast](RESERVE_LOCK.md) and [replication](REPLICATION_LOCK.md) locks. The [August adoption study](PROTOCOL.md) and [visible role study](VISIBLE_PROTOCOL.md) answer different questions. The density of apparent counterexamples motivated the [exit protocol](EXIT_PROTOCOL.md), [wave protocol](WAVE_PROTOCOL.md) and exploratory [contact protocol](CONTACT_PROTOCOL.md).
@@ -53,6 +59,6 @@ For licensed inputs, see the [separate local adapter](EVIDENCE.md). Compressed-f
 ## Outstanding tests
 
 - Obtain independent staff rulings on Jax, Viktor, TF top and whether the assumed exits can be executed with actual vision, cooldowns and distances.
-- Check the full departure and protection of the last member to move. A repeated hidden entrance can leak into the second rep. A correct guess without an observable cue has weak evidentiary value.
+- Verify the actual safety posts, wave crash and both disengages through a possible second Cyclone. Check whether the scrim patch and defending POV offer any reliable earlier cue when using Destiny.
 - Run actual team sessions, preserve failed reps and measure whether the proposed play buys enough side pressure to justify the objective concession. There is no completed practice or coach endorsement in this build.
 - For another adoption study, reserve an untouched competition window and freeze the candidate list, exclusions, baseline, metric and decision threshold before scoring. Do not retune the published holdouts.

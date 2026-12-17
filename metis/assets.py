@@ -79,6 +79,7 @@ PUBLIC = {
     "wave-challenge.js",
     "wave.css",
     "contact.js",
+    "read-test.js",
     "contact.css",
     "ocean.webp",
     "visible-view.js",

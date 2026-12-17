@@ -57,7 +57,7 @@ The 43 Cloud9 first-selection windows include the later playoff replays with Sep
 
 ## Measure before committing
 
-Lock both lineups, wave, vision, cooldowns and opposing engage cue. Start the stopwatch at dragon minus 45 seconds. Run A with Yunara clearing and B with Twisted Fate clearing. Reverse the order next pair. Record wave completion, TF departure and arrival and first opposing engage on the four. Margin is contact time minus the later of wave clear and arrival. A negative margin or failed exit by either group fails the rep. A tie or unclear exit goes to film review unless there is already a failure. The app keeps manual entries for this matchup and set of assumptions in this tab. Print a sheet or save a text copy before reloading. No reps are prefilled.
+Lock both lineups, wave, vision, cooldowns and opposing engage cue. Start the stopwatch at dragon minus 45 seconds. Run A with Yunara clearing and B with Twisted Fate clearing. Reverse the order next pair. Record wave completion, TF departure and arrival, when all four are in position and the first correct call where required. The deadline is the planned pressure cue, moved earlier if the opponent engages first. Subtract the last prerequisite from this deadline. A negative margin, missing call or failed exit fails the rep. A clear pass requires the assigned top crash and both groups out. Review ties. Void absent pressure. Announce the same entrance to both teams for A and B. Use [fresh hidden draws](CONTACT.md) for the separate recognition test. The app keeps manual entries for this matchup and set of assumptions in this tab. Print a sheet or save a text copy before reloading. No reps are prefilled.
 
 ## Reproduce locally
 

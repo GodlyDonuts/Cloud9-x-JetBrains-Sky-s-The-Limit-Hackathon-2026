@@ -10,6 +10,10 @@ Open MĒTIS with `python3 run.py`. The **Match Study** is a worked case. It alwa
 - **Synthetic** means an invented fixture used for testing. The GRID demonstration stays separate from the open historical records.
 - **Unknown** means the model cannot establish the answer. An empty pool is a prompt to review evidence.
 
+## Test the first call
+
+In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **Split the angles** change the entrance and watch the defenders exchange jobs. **Rehearse this call** tests the same disclosed entrance twice with different wave clears. Then choose **Run a blind test**. Pick a Destiny timing and draw a concealed attack or a decoy. Give defenders the player brief and withhold every staff view. Use their footage to decide whether the first commitment had a visible cue. [Referee procedure](CONTACT.md)
+
 ## Prepare another team
 
 1. In **Series room → Match**, select an opponent. **Start fresh** uses a clean first game and the latest scouting window in the archive. **Copy this draft** retains the sequence and series locks for a counterfactual opponent. Or select a dated replay in either draft seat.
