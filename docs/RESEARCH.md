@@ -8,6 +8,7 @@ This register follows the decision through the studies. Results describe their o
 
 | Test | Result | Decision |
 | --- | --- | --- |
+| [Which ban comes back?](RELEASE.md) | The series ranker hit 58/182 against 45 from history alone. A prior-ban filter tied it, another got 59. The largest gain called KC’s Vi against Cloud9. The largest miss displaced FURIA's Ryze with Caitlyn. | Both promotion tests failed. Use the prior six as a rehearsal cue. Show both extremes and the narrower matched comparison. |
 | [Original synthetic comparison](../metis/decision.py) | Utility moves from 1 to 5 if the decision waits. A legal hedge restores 1. | Keep both as executable regressions. Look for the opponent who can kill both plans. |
 | [Turn 17 audit](../metis/audit.py) | 10 of 37 earlier Cloud9 first-seat replays admitted both routes. The two-route floor beat a fixed pair in five. It beat the best single tactic with adjustable champions in zero and lost in two. | Give the simpler alternative equal billing. A different route name alone has no demonstrated edge. |
 | [Two ban rounds](BOOK_AUDIT.md) | 13 of 43 openings could be solved at turn 12. Nine had a book under the job model. A post-ban commitment before seeing fourth pick covered five. Four needed the option to wait to outperform both individual tactics. | Identify the decision point explicitly. Abstain when either modeled pool is empty. |

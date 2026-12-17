@@ -96,3 +96,9 @@ December 17, 2026. We validated complete series, computed rolling
 organization and competition counts, and fitted three conditional ranking
 rules. Training ends before October 1, 2026. The [protocol](../../docs/RELEASE_PROTOCOL.md)
 explains the holdout. No endorsement is implied.
+
+`releases.json` adapts the same two 2026 files under CC BY 4.0. We
+reconstructed draft prefixes for DCGI and Worlds, filtered invalid series,
+ranked champions, joined the opening picks and summarized comparisons by
+event, seat and historical champion. See the [study and reproduction
+instructions](../../docs/RELEASE.md). These data contain no GRID material.
