@@ -8,7 +8,8 @@
 .ocHead button.plain{font:500 15px var(--ui)}
 .ocBody{display:grid;grid-template-columns:minmax(0,1fr) max(365px,31%);border-bottom:1px solid var(--line)}
 .ocFilm{position:relative;overflow:hidden;min-width:0;isolation:isolate;display:flex;align-items:center;justify-content:center}
-.ocCrop{position:absolute;inset:0;display:grid;place-content:center;grid-template-columns:minmax(0,1fr);z-index:-1}
+.ocCrop{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;z-index:-1}
+.ocCrop.ocSouth{align-items:flex-end}
 .ocSurvey{width:100%;max-height:100%;font:560 16px var(--ui);display:block}
 .ocSurvey image{filter:brightness(.8) saturate(.83)}
 .ocTime{position:absolute;top:0;left:0;padding:15px 27px 16px 0;color:var(--ink);background:var(--ground);border-right:1px solid #a78e63;border-bottom:1px solid #a78e63}
@@ -16,6 +17,7 @@
 .ocTime span,.ocNote,.ocBar span,.ocFoot>span,.ocLegend,.ocCommand.ocTitles>span:first-child{font:11px/1.55 var(--mono);letter-spacing:.075em;text-transform:uppercase}
 .ocTime span{color:var(--gold)}
 .ocNote{position:absolute;bottom:0;left:0;background:var(--ground);padding:7px 12px 7px 0;color:var(--muted)}
+.ocFilm:has(.ocSouth) .ocNote{top:0;bottom:auto;right:0;left:auto;padding-inline:10px}
 .ocBar{display:grid;grid-template-columns:repeat(7,1fr);min-height:97px;align-items:start}
 .ocBar button.plain{position:relative;flex-direction:column;gap:4px;min-width:0;align-items:center;padding-top:21px}
 .ocBar button:before{content:'';position:absolute;left:calc(50% - 4px);top:-4px;width:8px;height:8px;background:#8293a0;transform:rotate(45deg);box-shadow:0 0 0 3px var(--ground)}
@@ -67,7 +69,7 @@
  .ocBar{min-height:83px}
  .ocBar button.plain{padding-top:16px}
  .ocTime{padding:11px 20px 10px 0}
- .ocFilm{min-height:min(41vw,62vh)}
+ .ocFilm{min-height:clamp(min(31vw,546px),62vh,41vw)}
 }
 @media screen and (min-width:1000px) and (min-height:921px){.ocFilm{min-height:min(42vw,690px)}}
 @media screen and (min-width:1000px) and (max-width:1180px){
@@ -130,15 +132,11 @@
 }
 
 .ocSurvey.ocPit{max-height:none}
-.ocCrop:has(.ocPit){align-content:center}
 .ocFilm:has(.ocPit){background:#0f2231}
 .ocPreset button.plain{border-radius:0}
 .ocPreset button.plain:hover{text-decoration:underline;text-underline-offset:3px}
 @media screen and (min-width:1000px) and (max-width:1179px){
  .ocFilm:has(.ocPit){background:var(--ground)}
-}
-@media screen and (min-width:1520px) and (max-height:814px){
- .ocFilm{min-height:559px}
 }
 @media screen and (max-width:999px){
  .ocWatch{display:flex;flex-direction:column}

@@ -155,6 +155,41 @@ def exercise_wave(page, action, close, capture):
     for i in range(7):
         click("Frame", i)
         expect(action("wvFrame", i)).to_have_attribute("aria-pressed", "true")
+        for w, h in (
+            (320, 640),
+            (390, 844),
+            (999, 750),
+            (1103, 664),
+            (1366, 768),
+            (1500, 800),
+            (1512, 700),
+            (1920, 740),
+            (1920, 1080),
+        ):
+            page.set_viewport_size(dict(width=w, height=h))
+            # Catch partial markers and labels under the clock or observer note.
+            obscured = page.evaluate("""() => {
+              const area=e=>e.getBoundingClientRect()
+              const boundary=area(document.querySelector('.ocFilm'))
+              const previous=[...document.querySelectorAll('.ocTime,.ocNote')].map(area)
+              const trouble=[]
+              for(const el of document.querySelectorAll('.ocSurvey rect')){
+                const name=el.nextElementSibling.textContent
+                const label=area(el)
+                const dot=area(el.parentNode.parentNode.querySelector('circle'))
+                for(const box of [label,dot]){
+                  if(box.left<boundary.left||box.right>boundary.right||
+                    box.top<boundary.top||box.bottom>boundary.bottom) trouble.push([name,'crop'])
+                  if(previous.some(a=>box.top<a.bottom&&box.bottom>a.top&&
+                    box.left<a.right&&box.right>a.left))trouble.push([name,'overlap'])
+                }
+                if(area(el.nextElementSibling).width>label.width+0.5)trouble.push([name,'width'])
+                previous.push(label,dot)
+              }
+              return trouble
+            }""")
+            assert not obscured, (i, w, h, obscured)
+        page.set_viewport_size(dict(width=1366, height=768))
     expect(main).to_contain_text("Liquid took Ocean Drake at 13:19.")
     click("Footage")
     expect(dialog.locator(".ocRefs a")).to_have_count(7)

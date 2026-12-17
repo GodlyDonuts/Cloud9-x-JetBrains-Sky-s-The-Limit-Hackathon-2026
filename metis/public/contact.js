@@ -68,7 +68,7 @@ const frames=[
    copy:'APA’s Twisted Fate and Quid’s Viktor are at the minions. The dragon timer reads 46 seconds.',
    prompt:'Which champion can leave first? The next shot does not establish where APA went.',
    wide:true,marks:[['C9　APA',79,79,175,-54],['TL　Quid',71,71,-160,95]]},
-  {game:747,v:1138,label:'Bot lane',heading:'Yunara <em>is bot.</em>',
+  {game:747,v:1138,south:true,label:'Bot lane',heading:'Yunara <em>is bot.</em>',
    copy:'With 20 seconds to spawn, Zven and Vulcan are on the bottom side. CoreJJ’s Neeko is visible at a jungle entrance.',
    prompt:'Giving Yunara the next mid wave would require a different setup. Measure the cost of getting her there.',
    marks:[['C9　Zven + Vulcan',132,34,-202,-45],['TL　CoreJJ',112,30,-212,-113]]},
@@ -83,11 +83,11 @@ const frames=[
   {game:787,v:1178,label:'Pit',heading:'Quid joins <em>the pit.</em>',
    copy:'Josedeodo is on the dragon. Quid is now at the pit mouth. Ten seconds separate the two camera observations.',
    prompt:'The mid laner who is visibly helping the take is Liquid’s. Test the timing of Cloud9’s response.',
-   marks:[['TL　Josedeodo',98.6,44.1,-187,90],['TL　Quid',101,51,-180,-112]]},
+   marks:[['TL　Josedeodo',98.6,44.1,-185,42],['TL　Quid',101,51,-180,-112]]},
   {game:797,v:1188,label:'Two labels',heading:'Two <em>Yeons.</em>',
    copy:'One nameplate in river. Another inside the jungle. Both read “TLAW Yeon”. Liquid drafted Neeko.',
    prompt:'A spectator sees both labels. Cloud9’s vision is unknown. Could the four assign peel before identifying the threat?',
-   marks:[['TLAW Yeon',110,46,-100,-183],['TLAW Yeon',115,56,177,-105],['TL　Josedeodo',98.6,44.1,-173,111],['C9　Vulcan',132,48,-169,100]]},
+   marks:[['TLAW Yeon',110,46,-100,-183],['TLAW Yeon',115,56,177,-105],['TL　Josedeodo',98.6,44.1,-175,35],['C9　Vulcan',132,48,-150,84]]},
   {game:800,v:1191,label:'Trade',heading:'Dragon. <em>Top pressure.</em>',
    copy:'Liquid took Ocean Drake at 13:19. At 13:20 the broadcast shows Thanatos on Ambessa at Liquid’s top tower.',
    prompt:'The observed draft ends with Sejuani and Ambessa into Naafiri and Shen. This sequence cannot settle the alternate draft.',
@@ -108,8 +108,8 @@ function frameMap(frame){
       const path=`M${u} ${v} L${u+.54*a} ${v+b} H${u+a}`
       return `<g fill="none" stroke="${color}" stroke-width="2">
         <path d="${path}" stroke="#08131d" stroke-width="8"/><path d="${path}"/>
-        <circle cx="${u}" cy="${v}" r="${twins?28:17}" fill="#05111c"/>
-        <circle cx="${u}" cy="${v}" r="${twins?14:8}" stroke="none" fill="${color}"/>
+        <circle cx="${u}" cy="${v}" r="${twins?28:frame.wide?14:17}" fill="#05111c"/>
+        <circle cx="${u}" cy="${v}" r="${twins?14:frame.wide?7:8}" stroke="none" fill="${color}"/>
         ${twins?`<circle cx="${u}" cy="${v}" r="42" opacity=".72"/>`:''}
         <g transform="translate(${u+a} ${v+b})">
           <rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="2" fill="#06121e" stroke-width="1.5"/>
@@ -129,7 +129,7 @@ export function playedFilm(ctx,s){
       ${button('wvExitLens',icon('back',15)+' Back to '+(s.phase===4?'practice':'draft'),'plain')}</header>
     <div class="ocBody">
       <section class="ocFilm">
-        <div class="ocCrop">${frameMap(f)}</div>
+        <div class="ocCrop${f.south?' ocSouth':''}">${frameMap(f)}</div>
         <div class="ocTime"><b>${time(f.game)}</b><span>Game clock<br>Ocean Drake</span></div>
         <div class="ocNote">Approximate zones　/　Observer view</div>
       </section>
