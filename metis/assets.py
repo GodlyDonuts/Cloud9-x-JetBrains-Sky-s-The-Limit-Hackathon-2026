@@ -141,6 +141,8 @@ PUBLIC = {
     "wave.js",
     "last.js",
     "last.css",
+    "partners.js",
+    "partners.css",
     "wave-notebook.js",
     "wave-challenge.js",
     "wave.css",

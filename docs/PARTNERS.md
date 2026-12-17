@@ -2,6 +2,10 @@
 
 Open [The fourth partner](http://127.0.0.1:8765/#last). Choose a portrait to inspect a missing partner. Use **See the evidence** to compare starts, read the two similar openings and check all four games in the prior series. Make a call and lock it. The recorded result comes from a separate request. **Ban Shen** tests the swap without changing turns 17–19. Try Gragas or any other legal swap. **Reset** clears the call.
 
+At turn 16, [Draft partners](http://127.0.0.1:8765/#partners) takes the actual bans, lets both teams change their final picks and leads with the witnessed two-partner denial if available. Every mark in the strip selects a legal pair. The dots indicate co-starts in at least one assignment. The blue marks indicate that some assignment works. Use **Pass with prior pair** to require both in the same assignment. **Require same seat** changes which Liquid partners qualify. It changes neither prior Cloud9 starts nor tactical credits.
+
+You can also enter from a ban switch using **Examine fourth picks**, after testing a fourth pick in [Match study](WAVE.md) or at actions 16–17 in [Series room](SERIES.md). Those paths retain their own choices. Try the [pair preparation search](HINGE.md) for a different question. Can an earlier ban keep an entire book of previously played answers?
+
 ## A question about the last pick
 
 Freeze Team Liquid’s LCS evidence before [June 13, game three](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=302s). Read only actions 1–19. Liquid just showed Naafiri and Cloud9 locked Sejuani and Ambessa. Who goes top with Naafiri?

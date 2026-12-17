@@ -282,12 +282,13 @@ function pivots(ctx, s) {
   return `<div class="lpNotes"><p class="lpMeta">Counterfactual　/　C9 bans ${d.prefix[15]}</p>
  <h3>Liquid can switch</h3>
  <p>Each row leaves a complete assignment for both sides. The counts use the same player pools as the replay. A partner is an earlier teammate champion played together by these players in these roles, still available now.</p>
- <div class="lpTurnLog lpPivots">${d.alternatives.map((c) => `<div><span>${plate(c.fourth)}</span><span>${c.partners.length} prior</span><span>${c.lasts} open</span></div>`).join('')}</div>
+ ${d.alternatives.some((c) => c.shown) ? button('lpFork', 'Can we take both their partners? ' + icon('arrow', 15), 'primary', d.alternatives.find((c) => c.shown).fourth) : ''}
+ <div class="lpTurnLog lpPivots">${d.alternatives.map((c) => button('lpFork', `<span>${plate(c.fourth)}</span><span>${c.partners.length} prior</span><span>${c.lasts} open ${icon('arrow', 13)}</span>`, 'plain', c.fourth)).join('')}</div>
  ${button('lpDraft', 'Review the original board ' + icon('arrow', 15), 'textlink')}
  </div>`
 }
 
-export function lastDesk({ api, active, render, show, close, focus, ctx, fail }) {
+export function lastDesk({ api, active, render, show, close, focus, ctx, fail, partners }) {
   let s = { d: null, thin: null, depth: 1, choice: '', reveal: '', swap: null },
     token = 0,
     loading = false,
@@ -389,6 +390,10 @@ export function lastDesk({ api, active, render, show, close, focus, ctx, fail })
       paint(key !== 'lpBan')
       return
     }
+    if (key === 'lpFork')
+      return partners({
+        branch: { id: d.id, first: s.swap.prefix[14], second: s.swap.prefix[15], fourth: value },
+      })
     if (key === 'lpBranch') return show('Alternative fourth picks', pivots(ctx, s), true)
     if (key === 'lpBack') {
       s.swap = null

@@ -76,7 +76,9 @@ def holding_routes(s, mapping, opponent, fourth, replies):
                 for k in ("start", "reset", "anchor", "side")
             }
             lost = threats(route, enemy, s.get("duel", False))
-            checks.append(dict(last=name, starts=enemy["start"], miss=lost))
+            checks.append(
+                dict(last=name, starts=enemy["start"], enemy=enemy, miss=lost)
+            )
         yield dict(
             **action,
             tools=tools,
@@ -254,6 +256,7 @@ class Closing:
                 still=sorted(known - set(pair)),
                 seats=results,
                 shown=any(a["earlier"] for a in results),
+                witnessed=any(a["earlier"] and a["passes"] for a in results),
                 holds=any(a["passes"] for a in results),
             )
 
@@ -282,8 +285,13 @@ class Closing:
             cutoff=self.s["before"],
             locked=self.s["locked"],
             lineup=[self.us["lineup"], self.them["lineup"]],
+            public=[self.own, self.opponent],
+            starts=self.us["played"],
+            patch=self.s["patch"],
             games=[len(self.us["games"]), len(self.them["games"])],
-            pools=[self.s["minimum"], self.s["opponentMinimum"]],
+            pools=[
+                self.s["minimum" if c == "F" else "opponentMinimum"] for c in self.seats
+            ],
             seated=[
                 sum(g["seat"] == seat for g in sc["games"])
                 for seat, sc in zip("FS", (self.us, self.them))
@@ -309,6 +317,7 @@ class Closing:
         games = [g for g in self.them["games"] if x in g["picks"]]
         out.update(
             partners=self.partner_list(x),
+            enemyLineups=self.lasts[x],
             strict=self.row(x, True),
             pairs=pairs,
             opposing=[evidence(g, (x,)) for g in games],
@@ -330,12 +339,49 @@ def from_wave(query):
     games = snapshot(DEFAULT)
     games[-1] = source.prefix + bans
     validate(games)
-    state = context(dict(id=DEFAULT, games=games, **settings(key)))
+    config = settings(key)
+    extras = query.get("extra", [])
+    if not isinstance(extras, list) or any(x not in ("Ambessa", "Jax") for x in extras):
+        raise ValueError("Choose an eligible top engage challenge.")
+    if extras:
+        from .catalog import TAGS
+
+        for name in extras:
+            config["traits"][name] = sorted(set(TAGS[name]) | {"start"})
+    state = context(dict(id=DEFAULT, games=games, **config))
     state["duel"] = key == "duelist_veto"
     return Closing(state).report(x)
 
 
+def branch(query):
+    """Rewind only the two last bans, allowing literal champions in either slot."""
+    if not isinstance(query, dict) or set(query) - {
+        "first",
+        "second",
+        "fourth",
+        "variant",
+        "id",
+    }:
+        raise ValueError("Choose a first-selection replay and the closing actions.")
+    ident = query.get("id", DEFAULT)
+    if type(ident) is not int or ident not in {x["id"] for x in first_seat()}:
+        raise ValueError("Use a Cloud9 first-selection replay.")
+    key = query.get("variant", "sequential")
+    games = snapshot(ident)
+    prefix = games[-1]
+    games[-1] = prefix[:14] + [
+        query.get("first", prefix[14]),
+        query.get("second", prefix[15]),
+    ]
+    validate(games)
+    state = context(dict(id=ident, games=games, **settings(key)))
+    state["duel"] = key == "duelist_veto"
+    return Closing(state).report(query.get("fourth"))
+
+
 def api(payload):
+    if "branch" in payload:
+        return branch(payload["branch"])
     if "wave" in payload:
         return from_wave(payload["wave"])
     return Closing(context(payload["config"])).report(payload.get("fourth"))

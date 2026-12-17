@@ -177,3 +177,70 @@ class PartnerStudy(TestCase):
         for n in (2, 15, 18, 19, 20):
             with self.assertRaises(ValueError):
                 Closing({**state, "games": [REPLAYS[DEFAULT]["actions"][:n]]})
+
+    def test_literal_ban_branches_and_coupled_co_starts(self):
+        for variant in (
+            "sequential",
+            "gragas_no_start",
+            "jax_start",
+            "duelist_veto",
+            "ambessa_start",
+            "yunara_clear",
+        ):
+            query = dict(
+                first="Annie", second="Gragas", fourth="Wukong", variant=variant
+            )
+            literal = api("/api/partners", {"branch": query})
+            self.assertEqual(literal, api("/api/partners", {"wave": query}))
+            h = api("/api/hinge", query)
+            matching = {tuple(r["pair"]) for r in h["line"]["answers"] if r["works"]}
+            self.assertEqual(
+                matching, {r["names"] for r in literal["pairs"] if r["holds"]}
+            )
+            self.assertEqual(literal["public"][1], ["Neeko", "Viktor", "Ezreal"])
+            self.assertEqual(literal["duel"], variant == "duelist_veto")
+        for extra, n in [([], 3), (["Ambessa"], 1), (["Jax"], 0)]:
+            result = api(
+                "/api/partners",
+                {
+                    "wave": dict(
+                        first="Annie",
+                        second="Gragas",
+                        fourth="Wukong",
+                        variant="yunara_clear",
+                        extra=extra,
+                    )
+                },
+            )
+            self.assertEqual(sum(p["holds"] for p in result["pairs"]), n)
+            self.assertEqual(result["starts"]["Top"]["Twisted Fate"], 1)
+            self.assertFalse(result["staged"])
+            for p in result["pairs"]:
+                for c in p["replies"]:
+                    self.assertTrue(result["enemyLineups"][c])
+        for a in ("Jax", "Shen", "Xin Zhao", "Ahri"):
+            menu = api(
+                "/api/partners",
+                {"branch": dict(first="Jayce", second=a, fourth="Wukong")},
+            )
+            self.assertEqual(menu["prefix"][-1], a)
+            for p in menu["pairs"]:
+                self.assertEqual(
+                    p["witnessed"],
+                    any(t["passes"] and t["earlier"] for t in p["seats"]),
+                )
+                for m in p["seats"]:
+                    for r in m["table"]:
+                        for trial in r["checks"]:
+                            self.assertEqual(trial["enemy"]["start"], trial["starts"])
+        for bad in [
+            dict(id=True),
+            dict(id=-1),
+            dict(variant="none"),
+            dict(first="Gnar"),
+            dict(fourth="Lulu"),
+            dict(second="Jayce"),
+            dict(unknown=1),
+        ]:
+            with self.assertRaises(ValueError):
+                api("/api/partners", {"branch": bad})

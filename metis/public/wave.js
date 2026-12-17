@@ -592,7 +592,7 @@ export function matchStudy(host){
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
         ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
-        <a href="#last">Call the last pick ${icon('arrow',15)}</a>
+        ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):'<a href="#last">Call the last pick '+icon('arrow',15)+'</a>'}
         <a href="#returns" class="rtPortal">Worlds · Read the bans ${icon('arrow',15)}</a>
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
@@ -675,6 +675,7 @@ export function matchStudy(host){
           display('A different rule',variation(ctx,{d:response,first,second,fourth}))
           break
         }
+        case 'wvPartners':host.partners({wave:{variant:s.method,first:s.first,second:s.second,fourth:s.fourth,extra:s.ruling?.changed||[]}});break
         case 'wvReset':close();s={...initial(),studies:s.studies,layer:s.layer};paint(true);break
         case 'wvBack':
           if(s.phase===4){s.phase=3;paint(true)}

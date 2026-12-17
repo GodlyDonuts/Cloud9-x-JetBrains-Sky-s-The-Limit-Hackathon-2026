@@ -39,6 +39,10 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/hinge":
+        from .hinge import api as hinge
+
+        return hinge(config)
     if route == "/api/last":
         from .last_pick import api as last
 
