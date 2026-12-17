@@ -127,6 +127,8 @@ PUBLIC = {
     "returns-audit.js",
     "returns.css",
     "wave.js",
+    "last.js",
+    "last.css",
     "wave-notebook.js",
     "wave-challenge.js",
     "wave.css",

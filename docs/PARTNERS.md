@@ -1,5 +1,7 @@
 # The fourth partner
 
+Open [The fourth partner](http://127.0.0.1:8765/#last). Choose a portrait to inspect a missing partner. Use **See the evidence** to compare starts, read the two similar openings and check all four games in the prior series. Make a call and lock it. The recorded result comes from a separate request. **Ban Shen** tests the swap without changing turns 17–19. Try Gragas or any other legal swap. **Reset** clears the call.
+
 ## A question about the last pick
 
 Freeze Team Liquid’s LCS evidence before [June 13, game three](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=302s). Read only actions 1–19. Liquid just showed Naafiri and Cloud9 locked Sejuani and Ambessa. Who goes top with Naafiri?

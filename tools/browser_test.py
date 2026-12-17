@@ -674,6 +674,85 @@ def change_matchup(page, action, navigate, close, capture):
     expect(main).to_contain_text("Malphite + Wukong")
 
 
+def check_last(page, action, close, capture):
+    """The sixth action stays out until the coach requests the reveal."""
+    main = page.locator("main")
+    dialog = page.locator("dialog")
+    calls = []
+
+    def watch(request):
+        if request.url.endswith("/api/last-record"):
+            calls.append(json.loads(request.post_data))
+
+    page.on("request", watch)
+
+    def press(key, value=None, root=""):
+        action("lp" + key, value, root).click()
+
+    page.locator('main [href="#last"]').first.click()
+    expect(main.locator("h1")).to_contain_text("The fourth")
+    expect(main.locator(".lpChoice")).to_have_count(6)
+    capture("fourth-partner")
+    press("Draft")
+    expect(dialog).to_contain_text("Withheld")
+    close()
+    press("Missing", "Sion")
+    expect(dialog).to_contain_text("Turn 18")
+    close()
+    press("Choose", "Camille")
+    press("Depth", "2")
+    expect(main.locator(".lpChoice")).to_have_count(2)
+    expect(main.locator("[data-do=lpReveal]")).to_have_count(0)
+    press("Scout")
+    press("Scout", "Shen", "dialog")
+    expect(dialog).to_contain_text("Lee Sin")
+    expect(dialog).to_contain_text("Nocturne")
+    press("History", root="dialog")
+    expect(dialog).to_contain_text("Shen · Dr. Mundo")
+    press("Scout", root="dialog")
+    press("Scout", "Shen", "dialog")
+    press("Choose", "Shen", "dialog")
+    expect(main.locator("[data-do=lpReveal]")).to_contain_text("Lock Shen")
+    assert not calls
+    press("Reveal")
+    expect(main.locator("h1")).to_contain_text("It was Shen")
+    assert calls == [{"id": 153}]
+    expect(main).to_contain_text("Match")
+    expect(main.locator(".lpChain>div")).to_have_count(3)
+    capture("turn-twenty")
+    press("Swap", "Shen")
+    expect(main.locator("h1")).to_contain_text("Jax is open")
+    expect(main.locator("#lpBan option")).to_have_count(135)
+    expect(main).to_contain_text("Opens Jax. Removes Shen.")
+    capture("ban-shen")
+    page.locator("#lpBan").select_option(label="Gragas")
+    expect(main).to_contain_text("Removes Gragas.")
+    press("Branch")
+    expect(dialog).to_contain_text("Wukong")
+    close()
+    press("Back")
+    press("Reset")
+    viewport = page.viewport_size
+    try:
+        for width in (320, 390, 768, 900, 1100, 1440):
+            page.set_viewport_size(dict(width=width, height=844))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+                width
+            )
+        page.set_viewport_size(dict(width=390, height=844))
+        press("Choose", "Gragas")
+        press("Reveal")
+        expect(main.locator(".lpCaption")).to_contain_text("Miss")
+        capture("fourth-mobile")
+        press("Swap", "Shen")
+        expect(main.locator("h1")).to_contain_text("Jax")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        press("Reset")
+    finally:
+        page.set_viewport_size(viewport)
+        page.remove_listener("request", watch)
+
+
 def check_infernal(page, action, close, capture):
     """The result stays hidden until a call or an explicit skip."""
     main, drawer = page.locator("main"), page.locator("dialog")
@@ -974,6 +1053,7 @@ def exercise(page, origin, screenshots):
     main = page.locator("main")
     dialog = page.locator("dialog")
     exercise_wave(page, action, close, capture)
+    check_last(page, action, close, capture)
     navigate("lab")
     expect(main).to_contain_text("Team Liquid")
     expect(main).to_contain_text("Malphite + Wukong")

@@ -592,6 +592,7 @@ export function matchStudy(host){
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
         ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
+        <a href="#last">Call the last pick ${icon('arrow',15)}</a>
         <a href="#returns" class="rtPortal">Worlds · Read the bans ${icon('arrow',15)}</a>
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
