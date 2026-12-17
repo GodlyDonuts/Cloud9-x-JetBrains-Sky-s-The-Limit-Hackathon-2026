@@ -2,7 +2,7 @@ import {at,matches,outcome,packet} from './motion-model.js'
 import {motionRoom,redraw,browserList,library,method,limits,rehearsal,comparison,drillText,results} from './motion-view.js'
 
 export function motionDesk({show,close,render,save,active,context,focus}){
-  const s={data:null,id:0,second:0,focus:null,paths:true,riot:true,play:null,radius:3000,
+  const s={data:null,id:0,second:0,focus:null,paths:true,riot:false,play:null,radius:3000,
     answer:null,error:false,loading:false,quiz:null,saved:null,filters:{}}
   let seed=91725
   const exposed=new Set()

@@ -3,8 +3,8 @@
 PUBLIC = {
     "index.html",
     "mark.svg",
-    "terrain.webp",
-    "relief.png",
+    "board.webp",
+    "survey.webp",
     "atelier.css",
     "riot/map11.png",
     "riot/index.js",
@@ -61,7 +61,6 @@ PUBLIC = {
     "motion-map.js",
     "motion.css",
     "movement.json",
-    "river-map.webp",
     "clips.json",
     "film.css",
     "resource-view.css",

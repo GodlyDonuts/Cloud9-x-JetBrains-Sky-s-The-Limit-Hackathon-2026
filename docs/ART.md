@@ -4,7 +4,7 @@ The field guide uses three distinct sources of spatial information. Always read 
 
 - **Riot map.** Unmodified [Map 11](https://ddragon.leagueoflegends.com/cdn/16.11.1/img/map/map11.png) from Riot Games [Data Dragon](https://developer.riotgames.com/docs/lol#minimaps). The official minimap is a simplified 512 × 512 image. The replay layer registers it using [community map bounds](https://hextechdocs.dev/map-data/) of (−120, −120) to (14,870, 14,980). Background landmarks can differ across patches. Distance checks run entirely in game coordinates.
 - **Terrain survey.** The topographic reference uses [Gao et al.](MOVEMENT.md) navigation cells, building sites and fixed objective locations. It illustrates gaps in sampled positions. Its elevation is artistic. MĒTIS never calls these samples a collision map or uses the shape to resolve a replay.
-- **Illustrated relief.** A concept illustration of the two draft instructions, also used to locate approximate observed groups in the manually annotated LCS film. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
+- **Illustrated relief.** [Angled](../metis/public/board.webp) and [overhead](../metis/public/survey.webp) orthographic views of the same model, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
 
 ## Identity
 
@@ -20,9 +20,22 @@ python3 tools/riot_assets.py /tmp/metis-riot-cache --fetch --check
 
 An existing cache also works offline without `--fetch`. The script verifies file digests before use. If an unversioned file changes, the check fails and a new review is needed. The app can still use the pinned copy. Riot assets remain the property of Riot Games and are separate from the public data adaptations and code license. [Full credit](../metis/open/NOTICE.md)
 
-## Generated illustration
+## Rebuild the field
 
-The built-in image generation tool produced [relief.png](../metis/public/relief.png) from the following prompt. The only input was text.
+The scene is a procedural Blender rendering. The XY plane uses 100 game units per scene unit. The survey contains 12,944 occupied navigation cells. Pillars use building coordinates in the public manifest. Each pair of Nexus towers there is summarized by one position. Roads, water, Nexus centers, pit architecture, vegetation and relief are drawn for legibility. This is an original interpretation of published coordinates. Reuse is subject to the [data adaptation license](../metis/open/NOTICE.md). The browser layers run entirely from the two bundled WebP files.
+
+After following the [movement download](MOVEMENT.md), the following isolated Python 3.11 environment reproduces the scene. The pinned render was made with Blender 4.3 Cycles on Apple Silicon. Pixel-level results may vary between processors and denoisers.
+
+```sh
+python3.11 -m venv /tmp/metis-model
+/tmp/metis-model/bin/python -m pip install bpy==4.3.0 numpy==1.26.4 scipy==1.14.1
+/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/board.webp --width 2400 --grid 600 --samples 28
+/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/survey.webp --width 1500 --grid 600 --samples 20 --overhead --threads 2
+```
+
+## Earlier concept study
+
+The built-in image generation tool produced a concept study saved privately as `artifacts/relief-concept.png`. It informed the material and lighting design. The final product uses the Blender geometry above. The concept is excluded from the judge package. The only input to that study was the following text.
 
 ```text
 Use case: stylized-concept

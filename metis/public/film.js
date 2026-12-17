@@ -4,11 +4,11 @@ import {link,video} from './proof.js'
 // The notes are observations at discrete frames. Pins encode named zones only.
 // The observer camera can see both teams and never recovers player vision.
 const pins={
-  pit:[270,205,66,114],lip:[295,226,55,317],river:[338,214,567,154],mid:[380,244,567,325],
-  mouth:[250,241,77,274],upper:[311,177,531,80],
+  pit:[251,206,38,80],lip:[275,223,32,315],river:[315,202,591,103],mid:[369,224,583,319],
+  mouth:[257,237,40,274],upper:[296,177,532,80],
   topWest:[165,167,48,101],topEast:[190,150,460,104],
   middleWest:[305,239,70,295],middleEast:[347,202,535,128],
-  lowerWest:[371,208,81,150],dragon:[455,228,492,340],lowerEast:[456,207,558,125]
+  lowerWest:[371,208,81,150],dragon:[479,221,492,340],lowerEast:[456,207,558,125]
 }
 const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 const lead=f=>f.g[0]-f.g[1]
@@ -29,7 +29,7 @@ function mapAt(m,f){
     </g>`
   }).join('')
   return `<svg class="riverStill" viewBox="0 0 730 430" role="img" aria-label="Observed groups. ${f.groups.map(([zone,t,...players])=>t+' '+players.join(' and ')).join('. ')}. Schematic, partial view.">
-    <image x="35" y="-8" href="relief.png" width="660" height="440" opacity=".84"/>
+    <image x="35" y="-8" href="board.webp" width="660" height="440" opacity=".72"/>
     ${pinsText}
   </svg>`
 }
@@ -103,7 +103,7 @@ export function filmRoom({button,icon,D},room){
     <div class="filmOpen">${Object.entries(m.lineup).map(([name,players])=>`<div><strong>${name==='Cloud9'?'C9':'TL'}</strong>${players.map(([who,c],i)=>`<span class="filmpick" title="${who} · ${m.seats[i]}">${portrait(c)}${c}</span>`).join('')}</div>`).join('')}</div>
     <div class="filmStage">${tape(m,s,frame,chosen,button)}${callPanel(m,s,frame,choice,button,icon)}</div>
    </div>
-   <div class="filmCaveat"><p>Observer view · Selected after the scouting test. Pins show approximate groups in view. Player vision, comms and intent are unknown. The forecast covered only the player, role and champion.</p>
+   <div class="filmCaveat"><p>Observer view · Selected after the scouting test. Pins show approximate groups in view. Buildings give context and may have fallen. Player vision, comms and intent are unknown. The forecast covered only the player, role and champion.</p>
    <div class="row">${D.id===room.replay.id&&D.historical?button('lab','Back to your draft'):button('filmReplay','Reopen turn 17')}${button('resources','Check Jax’s farm','','film')}${button('motion','Worlds setups')}${button('forecast','Scout report →','textlink')}</div></div>`
 }
 

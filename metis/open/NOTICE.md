@@ -56,7 +56,7 @@ Each bundled font has a copy of its SIL Open Font License in `../public/fonts/`.
 
 ## Fourth-player data and map
 
-`../public/movement.json` and `../public/river-map.webp` are separate
+`../public/movement.json`, `../public/board.webp` and `../public/survey.webp` are separate
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptations
 of [Allocation Before the Clock](https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data),
 © 2026 Zheng Gao, Zhenyu Liu, Yifan Yang and Xiaoyu Li. Game manifests

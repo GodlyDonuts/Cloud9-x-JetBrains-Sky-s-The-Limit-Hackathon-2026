@@ -51,7 +51,7 @@ function ring(site,radius){
   const center=pos(site),r=radius/25
   const cross=Array.from({length:48},(_,i)=>`<path transform="rotate(${7.5*i})" d="M${r+3} 0h${i%6===0?7:2.5}" opacity="${i%6===0?.9:.47}"/>`).join('')
   return `<g transform="translate(${center})" stroke="var(--accent)" fill="none">
-    <circle r="${r}" fill="var(--accent)" fill-opacity=".075" stroke-width="1.65"/>
+    <circle r="${r}" stroke="#041220" opacity=".66" stroke-width="5"/><circle r="${r}" fill="var(--accent)" fill-opacity=".09" stroke-width="2.1"/>
     <circle r="${r-5}" stroke-dasharray="1 6" opacity=".45"/>${cross}
     <path d="M-7 0H7M0-7V7" stroke-width="2"/>
     <circle r="13" stroke-dasharray="3 3"/></g>`
@@ -67,7 +67,7 @@ export function tacticalMap(r,s){
   return `<svg viewBox="0 0 600 600" class="motionPlot ${anchor?'observed':'estimate'}" role="img" aria-label="Observer positions at ${clock(60*r.minute+second)}. ${sides[0].count} blue and ${sides[1].count} red inside ${number(radius)} units. Full distances alongside.">
     ${s.riot?
       '<image href="riot/map11.png" x="-4.8" y=".8" width="599.6" height="604" opacity=".68" preserveAspectRatio="none"/>':
-      '<image width="600" height="600" href="river-map.webp"/>'}
+      '<image width="600" height="600" href="survey.webp" opacity=".76"/>'}
     ${ring(r.site,radius)}
     ${s.paths&&second?trail(r,second,focus,s.data.replay.step):''}
     ${points.map(({p,label,id,offset})=>offset?pin(p,id,focus!==null&&focus!==id?'muted':'',`<path stroke="currentColor" stroke-width="1.65" d="M0 0 l${label[0]-p[0]} ${label[1]-p[1]}"/><circle r="3.8" fill="currentColor" stroke="#10181b"/>`):'').join('')}

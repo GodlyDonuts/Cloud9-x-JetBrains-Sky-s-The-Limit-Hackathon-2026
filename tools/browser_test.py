@@ -57,7 +57,10 @@ def exercise(page, origin, screenshots):
     capture("riot-rift")
     action("view", 1).click()
     action("map", 0).click()
-    expect(page.locator(".rift image")).to_have_attribute("href", "relief.png")
+    expect(page.locator(".rift image")).to_have_attribute("href", "board.webp")
+    action("map", 2).click()
+    expect(page.locator(".rift image")).to_have_attribute("href", "survey.webp")
+    action("map", 0).click()
     action("resources", "wukong-pantheon").click()
     expect(dialog).to_contain_text("0.91 pp")
     expect(dialog).to_contain_text("5 series")
@@ -740,11 +743,11 @@ def exercise(page, origin, screenshots):
             "nodes => nodes.map(node => node.getAttribute('transform'))"
         )
     coordinates = marker_layout()
-    expect(page.locator("#mtMap image")).to_have_attribute("href", "riot/map11.png")
-    action("mtMap", 1).click()
-    expect(page.locator("#mtMap image")).to_have_attribute("href", "river-map.webp")
-    assert len(coordinates) == 10 and marker_layout() == coordinates
+    expect(page.locator("#mtMap image")).to_have_attribute("href", "survey.webp")
     action("mtMap", 0).click()
+    expect(page.locator("#mtMap image")).to_have_attribute("href", "riot/map11.png")
+    assert len(coordinates) == 10 and marker_layout() == coordinates
+    action("mtMap", 1).click()
     page.locator(".mtBar").nth(1).click()
     expect(page.locator(".mtBar").nth(1)).to_have_attribute("aria-pressed", "true")
     action("mtClear").click()

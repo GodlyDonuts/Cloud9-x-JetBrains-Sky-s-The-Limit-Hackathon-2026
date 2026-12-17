@@ -439,3 +439,15 @@ h2,h3,h1 .match,.dialoghead h2{font-weight:400;letter-spacing:-.04em}
 @media(max-width:1120px){.boardroom .picker{padding:22px 20px}.picker .champions button{gap:7px;font-size:13px}.picker .champions .portrait{width:27px;height:27px}}
 @media(max-width:920px){.picker .champions{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.boardroom>div:first-child{padding:15px 0}.boardroom .picker{padding:19px 15px}.boardroom .lineup .portrait{width:24px;height:24px}.boardroom .lineup .slot{font-size:14px;line-height:1.12}.picker .champions{gap:0 10px}}
+
+.rift .pin{pointer-events:all;cursor:pointer}
+.rift .pin:hover{opacity:1;filter:drop-shadow(0 1px 6px var(--tone))}
+.plate:has(.pin.river:hover) :is(.rift .side,.plan.side),.plate:has(.pin.side:hover) :is(.rift .river,.plan.river){opacity:.18}
+@media(max-width:540px){
+ .switchMap{gap:9px}.switchMap button.plain{font-size:12px}
+ .plateTitle{font-size:13px}.plate .plateTitle i{display:none}
+}
+@media(max-width:353px){
+ .plate .plateTitle{display:none}
+ .switchMap{right:0;left:0;justify-content:center;gap:22px}
+}

@@ -60,7 +60,7 @@ let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas,portrait} from './map.js'
-let overheadMap=false
+let mapLayer=0
 import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
 const $ = s=>document.querySelector(s)
@@ -321,14 +321,14 @@ function lab(ctx) {
   const p=R.plans[view]
   const status=p?view===0?'Enter together. Hold the choke for the second engage.':jobsLine(p):'Two finishes share this opening. Select one to isolate its route.'
   return `<section class="plateWrap">
-    <div class="atlasPage ${overheadMap?'plane':''}">
+    <div class="atlasPage ${mapLayer?'plane':''}">
       <div class="plate">
-       ${atlas(view,D.side,R.plans,overheadMap)}
+       ${atlas(view,D.side,R.plans,mapLayer)}
        <div class="routeLabels">${R.plans.map(planCaption).join('')}</div>
-       <div class="switchMap"><button class="plain" data-do="map" data-val="0" aria-pressed="${!overheadMap}">Relief</button><button class="plain" data-do="map" data-val="1" aria-pressed="${overheadMap}">Riot map</button></div>
+       <div class="switchMap" role="group" aria-label="Map view">${[['Relief',0],['Overhead',2],['Riot map',1]].map(([label,i])=>`<button class="plain" data-do="map" data-val="${i}" aria-pressed="${mapLayer===i}">${label}</button>`).join('')}</div>
        <div class="plateTitle"><i>Fig. 01</i> Summoner’s Rift</div>
       </div>
-      <div class="plateNote"><span>${overheadMap?'Data Dragon · Map 11':'Artist’s relief'}　 /　Illustrative routes</span> <span>${status}</span></div>
+      <div class="plateNote"><span>${['Terrain model','Data Dragon · Map 11','Terrain model'][mapLayer]}　 /　Illustrative routes</span> <span>${status}</span></div>
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
   </section>
@@ -595,7 +595,7 @@ async function action(key,value) {
       await update(prev.settings,'lab');break
     }
     case 'blind':blind=!blind;render();focusHeading($(blind?'.blind h2':'.controls h2'),true);break
-    case 'map':overheadMap=value==='1';render();break
+    case 'map':mapLayer=+value;render();break
     case 'view':fixedMemo=null;answer=null;view=view===+value&&!reply?null:+value;render();break
     case 'choose':{
       fixedMemo=null;blind=false;answer=null;reply=R.responses.find(r=>r.name===value)
