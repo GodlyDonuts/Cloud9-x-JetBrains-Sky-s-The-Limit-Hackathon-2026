@@ -34,6 +34,20 @@ The 2026 official gallery was unpublished when checked. The individual entry pag
 | DraftLab and Skyline | DraftLab advertises play-by-play legality, pool fallbacks, games 3–5 sample counts and a Leaguepedia-based evaluation. Skyline describes a 20-action Fearless board with a tendency-driven opponent and live odds. State-aware replays and an automated opponent have precedent. [DraftLab](https://devpost.com/software/draftlab) · [Skyline](https://devpost.com/software/skyline-fearless-draft-room) |
 | C9 Fearless Command | Reports very little incremental predictive signal over pre-draft Elo in its holdout, using separately licensed local evaluation and a synthetic public demo. It also documents concrete fixes from PyCharm inspections. This is a public example of reporting a weak result and evidencing IDE work. [C9 Fearless Command](https://devpost.com/software/c9-fearless-command) |
 
+### Follow-up review on 17 December
+
+Additional public project pages changed our presentation priorities. These are entrants' accounts of their own work. We did not reproduce their metrics. The targets and samples differ across projects.
+
+| Comparator | Reason to take it seriously | Response in MĒTIS |
+| --- | --- | --- |
+| [SkyDraft](https://devpost.com/software/skydraft) | Connects macro fit, role ambiguity and multi-game draft search. | Show the concrete sequence through the opponent's last pick, then demonstrate a staff ruling that breaks it. |
+| [Fearless Board](https://github.com/UBayouski/fearless-board) | Reports 62.6% top-five coverage over 2,460 later-game picks versus 50.1% with play counts. | Report the misses from our [own fourth-pick ranking task](REPLIES.md). Search all replies inside the pool even when the ranking is poor. |
+| [DraftDesk](https://devpost.com/software/draftdesk-2u5j78) and [Haebom's DraftRoom](https://devpost.com/software/draftroom-fearless-draft-war-room) | DraftDesk reports log loss .668 for form and .664 after adding draft in 504 later games. DraftRoom reports .447 AUC from its draft features and .738 from team season win rate on 738 games. | A win estimate would need to earn its place against strong controls. Use the screen time to challenge the ability assumptions instead. |
+| [RiftGraph](https://devpost.com/software/riftgraph-lol-video-to-ontology-scouting-fearless-draft) and [RiftLedger](https://devpost.com/software/riftledger) | Video-linked evidence and polished in-browser scouting have competition. | Give staff two links to the same play, explain the observer's uncertainty, then send an unresolved communication problem to practice. |
+| [Draft Reserve](https://devpost.com/software/draft-reserve) | Compares a real series to a changed pick and tracks what that reopens later. | Preserve **both** teams’ whole-series resource conflicts. Show the minimum approval needed and the exact reply a shorter practice block loses. |
+
+The most damaging objection remains that an experienced coach can reject one champion label and make the example disappear. The [match study](WAVE.md) puts that veto on screen. A second objection is that the player pools are incomplete. The [Ornn example](VISIBLE.md) preserves the unexpected Poppy last pick and the missing fourth picks in another game. A third is that the play could fail even when every draft check passes. The [contact study](CONTACT.md) tests one explicit reason.
+
 ## Existing tools and research
 
 - **DraftBook** advertises branching at any pick, side-by-side plan comparison, scouting and champion pools. **Ward Master** offers a two-sided tournament-order Fearless simulator, draft sharing and a team workspace for scrims. Branching and offering control of either side are familiar interactions. The MĒTIS interaction has a specific information boundary and a measurable consequence at that boundary. [DraftBook](https://draftbook.lol/) · [Ward Master](https://wardmaster.gg/tools/draft-simulator)

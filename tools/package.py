@@ -19,6 +19,8 @@ ROOT_FILES = {
     "metis/open/playoffs.json",
     "metis/open/players.json",
     "metis/open/NOTICE.md",
+    "docs/figures/decision.png",
+    "docs/figures/ocean.png",
     "tools/demo.json",
     "tools/narrate.mjs",
 }

@@ -1,0 +1,42 @@
+# The coach’s desk
+
+## First minute
+
+Open MĒTIS with `python3 run.py`. The **Match Study** is a worked case. It always opens the same real game. The **Draft lab**, **Series room**, **Evidence** and **Practice** share a separate working draft so the featured game remains available for comparison. The **Scout** and **Film room** studies have their own historical cutoffs.
+
+- **Observed** means a recorded action, reported role, timestamp or measurement. Hovering on a historical example does not reveal the other team's private intent.
+- **Model** and **what-if** mean a result under the displayed pools, rules and permissions. A minimum of 3/5 means three checks. It is not a win rate.
+- **Proposed** means a staff decision or test that has yet to be run. Manual entries belong to the user.
+- **Synthetic** means an invented fixture used for testing. The GRID demonstration stays separate from the open historical records.
+- **Unknown** means the model cannot establish the answer. An empty pool is a prompt to review evidence.
+
+## Prepare another team
+
+1. In **Series room → Match**, select an opponent. **Start fresh** uses a clean first game and the latest scouting window in the archive. **Copy this draft** retains the sequence and series locks for a counterfactual opponent. Or select a dated replay in either draft seat.
+2. Set first selection and Cloud9's map side independently. Open **Edit pools**. Review the UTC evidence boundary and reference patch, then confirm starters, allowed champions by role and kit tags. Defaults use earlier reported lineups. Check for roster and patch changes before using the result in a new event.
+3. Type a champion and press Enter to accept an exact or unique match. Type another. The search explains unavailable names. A manual pick can be legal even if it is outside the inferred role pools. Decide explicitly whether to allow additional roles.
+4. With Cloud9 first, test the second bans after action 12. After action 16, **Analyze this opening**. In first selection, play the opponent and look for the fourth pick that punishes a commitment. In second selection, choose Cloud9's fourth and test the opponent's two-pick reply. [How the information sets differ](DEFENSE.md)
+5. After action 20, choose **Test reserves**. A shared champion can fill only one slot across the remaining games. The shortage calculation identifies simultaneous conflicts. It omits future bans. **Next game** keeps both teams’ picks locked and releases ordinary bans.
+6. **Save series** exports the draft, player labels and assumptions. **Load series** restores that file locally. Save separately before replacing a working draft. Practice logs and local evidence reports are separate.
+
+## Find the cost of losing 15 minutes
+
+Start from the June 13 game three replay in Draft lab. **Rewind bans → Test their one-offs → Rehearse Renekton**. Open the rehearsal at 60 minutes, then switch to 45. Losing Annie + Vi creates a line that ends with Pantheon taken fourth. **Replay gap** shows the full legal sequence. Review exactly which players must be ready for the remaining cards. Print the staff sheet or download the notes. [Full handoff](REHEARSAL.md)
+
+A three-check floor can still leave the four without an exit. Compare the [opposed check](EXIT.md) and then the [river exchange](EXCHANGE.md). These tests prevent a coverage count from standing in for execution.
+
+## Check for false surprise
+
+In **Evidence**, compare the two routes on the default June 13 replay. The proposed closes both look new from the exact names. Earlier fives could supply all the river jobs in 14 of 45 games against Liquid and the side jobs in one. Select **Side pressure**. Follow the only earlier assignment to the bot wave. Release a job and see which prior lineups qualify again. [How the assignments are matched](REPERTOIRE.md)
+
+## Scout an unfamiliar reserve
+
+In **Scout** choose Team Liquid, then Morgan on Camille. Test in the September 27 game two draft. The visible roles and the unshown Camille approval are separate interventions. The UI lets staff change their minds before seeing the actual game. The [September holdout](PLAYOFFS.md) is a historical simulation. A second study in Korea and China [missed the transfer criterion](REPLICATION.md).
+
+## Read the objective without choosing a convenient radius
+
+Open **Film room**, make the fourth-player call and reveal the next minute. Read the five distance ranks and change the radius. At 24:00 in Top Esports vs G2, game one at Worlds 2025, every G2 rank is closer. At 25:00 every Top Esports rank is closer. The actual Baron kill comes later. Missing samples and straight-line distances limit what can be inferred. [Distance test and replay](ORDER.md)
+
+## Safeguard the session
+
+The server listens on loopback. The main workflows need no outbound requests. Source links open on demand. Use **Escape** to close a drawer, Tab to move between controls and browser zoom to enlarge the type. Printing uses A4. Download notes and save the draft before reloading. Local player edits, trial logs and imported private reports should stay off public machines.

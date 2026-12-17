@@ -1,0 +1,58 @@
+# MĒTIS research log
+
+**Working question.** Which response would a coach miss by looking only at the names on the draft board?
+
+This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
+
+## 17 December 2026 · What survived
+
+| Test | Result | Decision |
+| --- | --- | --- |
+| [Original synthetic comparison](../metis/decision.py) | Utility moves from 1 to 5 if the decision waits. A legal hedge restores 1. | Keep both as executable regressions. Look for the opponent who can kill both plans. |
+| [Turn 17 audit](../metis/audit.py) | 10 of 37 earlier Cloud9 first-seat replays admitted both routes. The two-route floor beat a fixed pair in five. It beat the best single tactic with adjustable champions in zero and lost in two. | Give the simpler alternative equal billing. A different route name alone has no demonstrated edge. |
+| [Two ban rounds](BOOK_AUDIT.md) | 13 of 43 openings could be solved at turn 12. Nine had a book under the job model. A post-ban commitment before seeing fourth pick covered five. Four needed the option to wait to outperform both individual tactics. | Identify the decision point explicitly. Abstain when either modeled pool is empty. |
+| [Structural failure](EXIT.md) | Three assigned side jobs could earn three checks without confronting the other team. Requiring both opposed checks killed all nine default books. Only one full default inventory survived. | Retain the counterexample. Require the four to have an exit when testing the featured plan. |
+| [Turn 14 wave search](WAVE.md) | Baseline coverage 8/43, with 28 insufficient. Either wave repair gives 9/43. June 13 is the only change. Two implementations agree on the uncovered fourth picks for 9,397 final-ban rows over 13 variants. | Spend time on the one disputed wave. Jax as reliable engage destroys the repair. This is a selected retrospective example. |
+| [Entry information](CONTACT.md) | Of 64 possible six-switch settings, 15 allow an early assignment, two require identification, and 47 fail on some approach. | Change the entrance. Challenge the knockback. Grading the information available at the moment of the call is a separate field test. |
+| [Apparent novelty](REPERTOIRE.md) | Two unseen closing pairs against Liquid. Fourteen of 45 earlier fives could do the proposed river work on paper. Only one could do all the side work. | Give the historical counterexample to an analyst. Check who was bound to bot wave before calling the idea novel. |
+| [Hidden roles](VISIBLE.md) | In the Ornn game, 20 modeled top closes and 28 jungle closes had no pair in common. Seven of 13 fourth picks kept both assignments possible. The actual Poppy last pick was outside the model. | Preserve roles through the last pick. Invite staff to amend the pools. |
+| [Hard Fearless](SERIES.md) | Feasible picks for one role can collide with requirements for other roles or teams over later games. [Seat changes](CARRY.md) alter the immediate preparation cost. | Show the exact competing slots and legal reserve options before asking for a new approval. |
+| [Practice allocation](REHEARSAL.md) | In the repaired June book, reducing 60 minutes to 45 cuts exhaustive terminal coverage from 26,539 to 23,755 states. | Show the missing card and one legal reproduction. These states have no assigned play probabilities. |
+
+## Prediction attempts and negative results
+
+| Question | Evaluation and disposition |
+| --- | --- |
+| [Predict a new pairing](FORESIGHT.md) | The August LCS regional rule sent zero alerts and missed Lucian + Milio, the sole qualifying adoption. The no-alert baseline tied it. Keep the miss visible. |
+| [Transfer a role](ROLE_TRANSFER.md) | One recurring role in 18 checks, tied with both active baselines. A transfer claim is unsupported. |
+| [Identify a reserve](RESERVE_FORECAST.md) | The September queue found 13 later appearances in 32 checks, compared with 10 under each predeclared active baseline. Eleven false alarms and eight unresolved. The post-reveal one-off restriction is a sensitivity check. |
+| [Replicate the reserve queue](REPLICATION.md) | Korea and China, 400 checks. The queue scored 228 against 226 for domestic priority and 228 for foreign-only. It missed the transport rule. Use as a review queue only. |
+| [Infer fourth-pick preference](REPLIES.md) | 42 of 66 held-out fourth picks were available under the fitted gates. The conditional ranker put 13 of those 42 in its first three. Its interval versus league rank included zero. Exhaust all replies for the minimum. |
+| [Spend three approvals](REVIEW_BUDGET.md) | The role shortlist recovered 20 of 30 recoverable closes in the main cohort. Domestic meta recovered 22 with fewer new branches. The review policy missed the stated cost target in both cohorts. |
+| [Characterize resource cost](RESOURCES.md) | Earlier gold and CS shares show differences between role assignments. Some focal estimates are based on three series. Inspect the underlying starts before treating two champions as substitutes. |
+| [Predict first dragon](TACTICS.md) | An improvement of 0.000079 nats per game over team performance and side on 512 games is too small and uncertain for the proposed product claim. Use the checks to identify jobs. |
+| [Predict four nearby players](MOVEMENT.md) | On Worlds after fitting at MSI, formation Brier loss was .134093 versus .129793 for simple counts. Keep the simpler baseline. |
+| [Change the distance measure](ORDER.md) | One team was closer at all five ranks in 130 Worlds cues. Of 64 complete a minute later, 19 reversed all five ranks. A separate MSI check saw 18 of 82. Missing endpoints can materially change the proportions. |
+
+## Reproduce and challenge
+
+The [brief](BRIEF.md) records the original ambition. Individual study pages link to the relevant protocols, input manifests, commands, negative controls and exclusions. The two historical scouting queues have separate [forecast](RESERVE_LOCK.md) and [replication](REPLICATION_LOCK.md) locks. The [August adoption study](PROTOCOL.md) and [visible role study](VISIBLE_PROTOCOL.md) answer different questions. The density of apparent counterexamples motivated the [exit protocol](EXIT_PROTOCOL.md), [wave protocol](WAVE_PROTOCOL.md) and exploratory [contact protocol](CONTACT_PROTOCOL.md).
+
+On this Apple Silicon development machine, `python3 -m metis.audit --timing 3` on Python 3.11 produced 111 in-process replay timings with median 1.64 ms and p95 14.90 ms. This measures the turn-17 audit after its first pass. It excludes browser startup, the full turn-12 solver, independent verification and film rendering. Rerun it locally for comparisons.
+
+```sh
+python3 -m unittest discover -s tests -q
+python3 -m metis
+python3 -m metis.audit --timing 3
+python3 -m metis.wave
+python3 -m tools.verify_wave --matrix
+```
+
+For licensed inputs, see the [separate local adapter](EVIDENCE.md). Compressed-file schema tests use original fixtures. Acceptance and telemetry completeness on the official starter remain unmeasured. Do not infer either from the public studies.
+
+## Outstanding tests
+
+- Obtain independent staff rulings on Jax, Viktor, TF top and whether the assumed exits can be executed with actual vision, cooldowns and distances.
+- Check the full departure and protection of the last member to move. A repeated hidden entrance can leak into the second rep. A correct guess without an observable cue has weak evidentiary value.
+- Run actual team sessions, preserve failed reps and measure whether the proposed play buys enough side pressure to justify the objective concession. There is no completed practice or coach endorsement in this build.
+- For another adoption study, reserve an untouched competition window and freeze the candidate list, exclusions, baseline, metric and decision threshold before scoring. Do not retune the published holdouts.

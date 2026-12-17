@@ -1,26 +1,66 @@
 # MĒTIS
 
-**What have they never had to defend against?**
+**What is one mid wave worth in draft?**
 
-Cloud9 × JetBrains · Sky’s The Limit 2026 · League of Legends
+A pre-match coaching tool for Cloud9 in League of Legends. Take the opponent’s seat in a real Fearless draft, try to force an impossible choice, then change a single assumption and see what Cloud9 should rehearse. Built for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics).
 
-MĒTIS asks whether Cloud9 can show one opening, invite a commitment, then choose between two genuinely different ways to play. The coach should be able to see what breaks the plan and which scrim would teach the team the most.
+![The match study asks Team Liquid to break two Cloud9 plans with one ban.](docs/figures/decision.png)
 
-## Run the first experiment
+## Run it
 
-With Python 3.10+ from the repository root, run
+Extract the complete folder. From the folder containing `run.py`, use Python 3.10 or newer and a modern browser.
 
 ```sh
-python3 -m unittest discover -s tests -v
-python3 -m metis
+python3 run.py
 ```
 
-This small **synthetic** example compares a commitment made in advance with a plan chosen after seeing the opponent’s reply. The scores are invented utility units. It assumes both continuations remain legal unless marked unavailable. It contains no game data, learned estimates or win predictions.
+On Windows use `py -3 run.py`. The script binds only to this computer, chooses a free port and opens the default browser. If the browser stays closed, open the address printed in the terminal. Stop with **Ctrl+C**. No installation, subscription, login, network connection, GPU or API key is required for the application.
 
-[Product and research brief](docs/BRIEF.md) · [Agent instructions](AGENTS.md) · [Submission checklist](docs/SUBMISSION.md)
+For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#wave). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
 
-## Local data
+## Try it in 90 seconds
 
-The example runs offline with no credentials. For research, read the [official starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE) first. Keep the starter checkout **outside** this repository. Set `GRID_ROOT` to its absolute path for future ingestion. Leave Riot credentials unset unless an integration needs them. See [.env.example](.env.example).
+1. **Play Team Liquid.** In the June 13 LCS lower final, 20 champions are locked out. Cloud9 has shown Lulu, Yunara and Twisted Fate. Ban Wukong. Cloud9 has an answer. Choose **Find the forcing ban** or restart and try Annie.
+2. **Follow the nine lines.** Click a finish to inspect who can play it and what breaks it. Let Twisted Fate clear mid before rotating. Which last ban now covers all 18 supported fourth picks?
+3. **Try to disprove the answer.** Test Wukong fourth. Choose **Can their top force a fight?** Count Ambessa as engage, then Jax. With both credited the proposed escape fails. Keep Jax on if that is your ruling.
+4. **Prepare one experiment.** If Jax cannot reach the four, switch Jax off. Choose the remaining Ambessa pair. Review the actual river setup, test the peel call and switch Neeko’s entrance. Rehearse the call or remove a defender’s coverage and see when to leave.
 
-Keep feeds, indexes, extracted records, local caches and secrets out of Git. Use original synthetic examples in public builds. Match data is provided by GRID. This project is not endorsed by Riot Games.
+[Operator guide](docs/DEMO.md) · [Other coaching workflows](docs/PLAYBOOK.md) · [Research log](docs/RESEARCH.md) · [Method and limits](docs/WAVE.md)
+
+## Why the nameplates matter
+
+![At 13:17 the observer shows the same player label at two entrances. The markers are approximate reconstructions.](docs/figures/ocean.png)
+
+Two seconds before Liquid takes Ocean Drake, the [spectator feed](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=1188s) shows two labels reading “TLAW Yeon”. We cannot know what Cloud9 saw. In a hypothetical Wukong draft, Lulu and Xin Zhao might each be able to cover one approach. If their jobs must switch, a late identification can break a plan that passed the draft test. [Film log and assignment test](docs/CONTACT.md)
+
+The draft record through turn 14 is observed. Later branches are conditional searches over role evidence, legal choices and disputed spell credits. **The played game had Naafiri and Shen against Sejuani and Ambessa.** The artwork shows approximate zones and proposed jobs. We selected this example after inspection. Fifteen of 43 Cloud9 first-selection drafts have both lineups under the baseline gates. Only this one changed coverage under the timing rule. The proposed scrim has no recorded results.
+
+## Beyond the match study
+
+| Question | Open | Evidence |
+| --- | --- | --- |
+| Which opponent should we prepare for? | Series room → Match → Start fresh, or choose a recorded game | [Hard Fearless](docs/SERIES.md) · [Later games](docs/CARRY.md) |
+| What can the other team infer before the last picks? | Draft lab → Match → Study the Ornn flex | [Unrevealed roles](docs/VISIBLE.md) · [Second selection](docs/DEFENSE.md) |
+| What breaks if practice loses 15 minutes? | Draft lab → Rewind bans → Test their one-offs | [Minimum book](docs/BOOK_AUDIT.md) · [Rehearsal](docs/REHEARSAL.md) |
+| Have they seen the same work under different names? | Evidence → Side pressure | [Job assignments](docs/REPERTOIRE.md) · [Early resources](docs/RESOURCES.md) |
+| Which reserve picks merit film time? | Scout → Team Liquid → Morgan → Test in draft | [September replay](docs/PLAYOFFS.md) · [Failed replication](docs/REPLICATION.md) |
+| Can an objective lead reverse at every radius? | Film room → make the call before revealing the next minute | [Distance ranks](docs/ORDER.md) · [Movement model](docs/MOVEMENT.md) |
+
+## Verify
+
+```sh
+python3 -m unittest discover -s tests -q
+python3 -m metis.audit --timing 3
+python3 -m metis.wave
+python3 -m tools.verify_wave --matrix
+```
+
+The last command runs a slower independent comparison on the featured game. The original synthetic decision regression is available with `python3 -m metis`. Tests that need optional source snapshots or codecs report skips. The [research log](docs/RESEARCH.md) links the reproduction protocols. [Browser and packaging checks](docs/SUBMISSION.md) are optional for development.
+
+## Data and rights
+
+The product bundles open LCS draft facts, role and resource records, public research aggregates, manual viewing notes and a separate fictional input for testing the GRID reader. See [attribution and licenses](metis/open/NOTICE.md) and [the art process](docs/ART.md). The screenshots show these same materials. Rights in third-party data, artwork, fonts and trademarks remain with their owners.
+
+No GRID archive, derived GRID data or credentials are bundled. Use the [local evidence guide](docs/EVIDENCE.md) only with authorized access and after reading the [starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md). Match data for that optional integration is provided by GRID. The included tests of this integration use synthetic inputs.
+
+MĒTIS is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
