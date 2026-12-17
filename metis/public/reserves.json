@@ -1,0 +1,3029 @@
+{
+  "cutoff": "2026-09-01",
+  "evidence": "Historical forecast from observed drafts",
+  "forecast_sha256": "b88179d554add90c96d419186151cfe5cd7112b99f3f506ffeb6f717b2ac2f15",
+  "headline_cases": {
+    "false_alarm": {
+      "before": {
+        "champion": "Skarner",
+        "local_organizations": 3,
+        "local_priority_series": 9,
+        "local_series": 5,
+        "own_last_date": "2026-05-30",
+        "player": "gryffinn",
+        "player_role_games": 1,
+        "regional_examples": [
+          {
+            "date": "2026-08-30",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "Fnatic"
+          },
+          {
+            "date": "2026-08-30",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "Movistar KOI"
+          },
+          {
+            "date": "2026-08-30",
+            "league": "LCK",
+            "patch": "16.16",
+            "team": "KT Rolster"
+          }
+        ],
+        "regional_leagues": {
+          "LCK": 8,
+          "LEC": 9,
+          "LPL": 10
+        },
+        "regional_organizations": 27,
+        "regional_organizations_on_prior_patches": 22,
+        "regional_patches": [
+          "16.14",
+          "16.15",
+          "16.16",
+          "16.17"
+        ],
+        "regional_series": 47,
+        "role": "jng",
+        "team_games": 1
+      },
+      "regional_rank": 1,
+      "reveal": {
+        "examples": [],
+        "excluded_maps": {},
+        "opportunity_maps": 13,
+        "opportunity_patches": {
+          "16.17": 13
+        },
+        "opportunity_series": 4,
+        "pick_maps": 0,
+        "pick_series": 0,
+        "same_patch_opportunity_series": 4,
+        "status": "false_alarm"
+      },
+      "team": "FlyQuest"
+    },
+    "hit": {
+      "before": {
+        "champion": "Jayce",
+        "local_organizations": 5,
+        "local_priority_series": 22,
+        "local_series": 9,
+        "own_last_date": "2026-08-16",
+        "player": "thanatos",
+        "player_role_games": 1,
+        "regional_examples": [
+          {
+            "date": "2026-08-30",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "Fnatic"
+          },
+          {
+            "date": "2026-08-30",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "Shifters"
+          },
+          {
+            "date": "2026-08-30",
+            "league": "LCK",
+            "patch": "16.16",
+            "team": "Dplus Kia"
+          }
+        ],
+        "regional_leagues": {
+          "LCK": 10,
+          "LEC": 9,
+          "LPL": 10
+        },
+        "regional_organizations": 29,
+        "regional_organizations_on_prior_patches": 20,
+        "regional_patches": [
+          "16.14",
+          "16.15",
+          "16.16",
+          "16.17"
+        ],
+        "regional_series": 72,
+        "role": "top",
+        "team_games": 1
+      },
+      "regional_rank": 1,
+      "reveal": {
+        "examples": [
+          {
+            "date": "2026-10-03",
+            "game": 3,
+            "opponent": "LYON",
+            "patch": "16.17"
+          }
+        ],
+        "excluded_maps": {
+          "banned": 2,
+          "fearless_lock": 2
+        },
+        "opportunity_maps": 13,
+        "opportunity_patches": {
+          "16.17": 13
+        },
+        "opportunity_series": 5,
+        "pick_maps": 1,
+        "pick_series": 1,
+        "same_patch_opportunity_series": 5,
+        "status": "hit"
+      },
+      "team": "Cloud9"
+    },
+    "miss": {
+      "before": {
+        "champion": "Xayah",
+        "local_organizations": 1,
+        "local_priority_series": 3,
+        "local_series": 1,
+        "own_last_date": "2026-02-27",
+        "player": "berserker",
+        "player_role_games": 1,
+        "regional_examples": [
+          {
+            "date": "2026-08-30",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "Fnatic"
+          },
+          {
+            "date": "2026-08-30",
+            "league": "LPL",
+            "patch": "16.17",
+            "team": "JD Gaming"
+          },
+          {
+            "date": "2026-08-29",
+            "league": "LEC",
+            "patch": "16.17",
+            "team": "GiantX"
+          }
+        ],
+        "regional_leagues": {
+          "LCK": 6,
+          "LEC": 7,
+          "LPL": 6
+        },
+        "regional_organizations": 19,
+        "regional_organizations_on_prior_patches": 11,
+        "regional_patches": [
+          "16.14",
+          "16.15",
+          "16.16",
+          "16.17"
+        ],
+        "regional_series": 31,
+        "role": "bot",
+        "team_games": 1
+      },
+      "regional_rank": 5,
+      "reveal": {
+        "examples": [
+          {
+            "date": "2026-10-04",
+            "game": 4,
+            "opponent": "Team Liquid",
+            "patch": "16.17"
+          }
+        ],
+        "excluded_maps": {
+          "fearless_lock": 2
+        },
+        "opportunity_maps": 16,
+        "opportunity_patches": {
+          "16.17": 16
+        },
+        "opportunity_series": 5,
+        "pick_maps": 1,
+        "pick_series": 1,
+        "same_patch_opportunity_series": 5,
+        "status": "miss"
+      },
+      "team": "LYON"
+    }
+  },
+  "holdout_audit": {
+    "patch_games": {
+      "16.17": 47
+    },
+    "previous_pick_conflicts": 0
+  },
+  "holdout_coverage": {
+    "LCS": {
+      "boundary_groups": 0,
+      "indexed_games": 47,
+      "invalid_draft_groups": 0,
+      "invalid_groups": 0,
+      "valid_games": 47,
+      "valid_series": 14
+    }
+  },
+  "holdout_end_exclusive": "2026-11-01",
+  "outside_prior_universe": [
+    {
+      "champion": "Garen",
+      "examples": [
+        {
+          "date": "2026-10-03",
+          "game": 4,
+          "opponent": "Cloud9",
+          "patch": "16.17"
+        }
+      ],
+      "player": "dhokla",
+      "role": "top",
+      "team": "LYON"
+    }
+  ],
+  "primary": {
+    "methods": {
+      "domestic_priority": {
+        "blank_slots": 0,
+        "correct_rejection": 981,
+        "distinct_hit_series": 8,
+        "false_alarm": 14,
+        "hit": 10,
+        "miss": 77,
+        "queued": 32,
+        "queued_unresolved": 8,
+        "repeat_hits": 2,
+        "shared_hit_series": 3,
+        "unresolved": 397
+      },
+      "no_checks": {
+        "blank_slots": 32,
+        "correct_rejection": 995,
+        "distinct_hit_series": 0,
+        "false_alarm": 0,
+        "hit": 0,
+        "miss": 87,
+        "queued": 0,
+        "queued_unresolved": 0,
+        "repeat_hits": 0,
+        "shared_hit_series": 0,
+        "unresolved": 397
+      },
+      "one_off_recency": {
+        "blank_slots": 0,
+        "correct_rejection": 979,
+        "distinct_hit_series": 9,
+        "false_alarm": 16,
+        "hit": 10,
+        "miss": 77,
+        "queued": 32,
+        "queued_unresolved": 6,
+        "repeat_hits": 1,
+        "shared_hit_series": 2,
+        "unresolved": 397
+      },
+      "regional_player": {
+        "blank_slots": 0,
+        "correct_rejection": 984,
+        "distinct_hit_series": 10,
+        "false_alarm": 11,
+        "hit": 13,
+        "miss": 74,
+        "queued": 32,
+        "queued_unresolved": 8,
+        "repeat_hits": 4,
+        "shared_hit_series": 6,
+        "unresolved": 397
+      }
+    },
+    "positive_candidates": 87,
+    "repeat_positive_candidates": 23,
+    "teams": [
+      {
+        "evaluated": 192,
+        "games": 17,
+        "hits": {
+          "domestic_priority": 3,
+          "no_checks": 0,
+          "one_off_recency": 1,
+          "regional_player": 2
+        },
+        "positive": 19,
+        "registered": 192,
+        "series": 5,
+        "team": "Cloud9"
+      },
+      {
+        "evaluated": 2,
+        "games": 2,
+        "hits": {
+          "domestic_priority": 0,
+          "no_checks": 0,
+          "one_off_recency": 1,
+          "regional_player": 0
+        },
+        "positive": 2,
+        "registered": 200,
+        "series": 1,
+        "team": "Dignitas"
+      },
+      {
+        "evaluated": 4,
+        "games": 2,
+        "hits": {
+          "domestic_priority": 1,
+          "no_checks": 0,
+          "one_off_recency": 1,
+          "regional_player": 1
+        },
+        "positive": 4,
+        "registered": 191,
+        "series": 1,
+        "team": "Disguised"
+      },
+      {
+        "evaluated": 173,
+        "games": 13,
+        "hits": {
+          "domestic_priority": 0,
+          "no_checks": 0,
+          "one_off_recency": 1,
+          "regional_player": 0
+        },
+        "positive": 8,
+        "registered": 175,
+        "series": 4,
+        "team": "FlyQuest"
+      },
+      {
+        "evaluated": 165,
+        "games": 18,
+        "hits": {
+          "domestic_priority": 2,
+          "no_checks": 0,
+          "one_off_recency": 2,
+          "regional_player": 4
+        },
+        "positive": 14,
+        "registered": 167,
+        "series": 5,
+        "team": "LYON"
+      },
+      {
+        "evaluated": 179,
+        "games": 10,
+        "hits": {
+          "domestic_priority": 1,
+          "no_checks": 0,
+          "one_off_recency": 0,
+          "regional_player": 2
+        },
+        "positive": 12,
+        "registered": 181,
+        "series": 3,
+        "team": "Sentinels"
+      },
+      {
+        "evaluated": 192,
+        "games": 19,
+        "hits": {
+          "domestic_priority": 2,
+          "no_checks": 0,
+          "one_off_recency": 3,
+          "regional_player": 2
+        },
+        "positive": 20,
+        "registered": 195,
+        "series": 5,
+        "team": "Shopify Rebellion"
+      },
+      {
+        "evaluated": 175,
+        "games": 13,
+        "hits": {
+          "domestic_priority": 1,
+          "no_checks": 0,
+          "one_off_recency": 1,
+          "regional_player": 2
+        },
+        "positive": 8,
+        "registered": 178,
+        "series": 4,
+        "team": "Team Liquid"
+      }
+    ]
+  },
+  "prior_coverage": {
+    "LCK": {
+      "boundary_groups": 0,
+      "indexed_games": 469,
+      "invalid_draft_groups": 0,
+      "invalid_groups": 1,
+      "valid_games": 468,
+      "valid_series": 179
+    },
+    "LCS": {
+      "boundary_groups": 0,
+      "indexed_games": 213,
+      "invalid_draft_groups": 0,
+      "invalid_groups": 0,
+      "valid_games": 213,
+      "valid_series": 81
+    },
+    "LEC": {
+      "boundary_groups": 0,
+      "indexed_games": 352,
+      "invalid_draft_groups": 0,
+      "invalid_groups": 0,
+      "valid_games": 352,
+      "valid_series": 178
+    },
+    "LPL": {
+      "boundary_groups": 0,
+      "indexed_games": 634,
+      "invalid_draft_groups": 0,
+      "invalid_groups": 0,
+      "valid_games": 634,
+      "valid_series": 236
+    }
+  },
+  "promotion": {
+    "ahead_of_both": [
+      "LYON",
+      "Sentinels",
+      "Team Liquid"
+    ],
+    "hit_difference": {
+      "domestic_priority": 3,
+      "one_off_recency": 3
+    },
+    "leave_one_team_out_difference": {
+      "domestic_priority": [
+        1,
+        4
+      ],
+      "one_off_recency": [
+        1,
+        4
+      ]
+    },
+    "promoted": true
+  },
+  "provenance": {
+    "adaptation": "MĒTIS joins drafts to roles, validates series and computes scouting aggregates.",
+    "inputs": {
+      "players": {
+        "sha256": "2f676860a732cab83c3fced536bfa8e6ae25d2da06cbfd5e0a6531828561887d",
+        "url": "https://chaincc.lol/data/chaincc-players-2026.csv.gz"
+      },
+      "teams": {
+        "sha256": "8890fff677c1e7d657d137906bc156da407bb192059b770af4ddf168ff2f3823",
+        "url": "https://chaincc.lol/data/chaincc-teams-2026.csv.gz"
+      }
+    },
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "protocol_sha256": "1997c2188cb15c7158a9d9cbed0a8310a41749525b0431ce2c8d43454872074c",
+    "source": "ChainCC League of Legends esports match dataset, accessed December 17, 2026",
+    "source_page": "https://chaincc.lol/free/data"
+  },
+  "queue_overlap": {
+    "domestic_priority": {
+      "shared_checks": 12,
+      "shared_hits": 4
+    },
+    "one_off_recency": {
+      "shared_checks": 13,
+      "shared_hits": 6
+    }
+  },
+  "registered_candidates": 1479,
+  "schema": 1,
+  "scout_cards": [
+    {
+      "last_date": "2026-08-30",
+      "prior_patches": [
+        "16.17",
+        "16.16"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Jayce",
+            "local_organizations": 5,
+            "local_priority_series": 22,
+            "local_series": 9,
+            "own_last_date": "2026-08-16",
+            "player": "thanatos",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Shifters"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Dplus Kia"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 29,
+            "regional_organizations_on_prior_patches": 20,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 72,
+            "role": "top",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-10-03",
+                "game": 3,
+                "opponent": "LYON",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 2,
+              "fearless_lock": 2
+            },
+            "opportunity_maps": 13,
+            "opportunity_patches": {
+              "16.17": 13
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Naafiri",
+            "local_organizations": 5,
+            "local_priority_series": 14,
+            "local_series": 9,
+            "own_last_date": "2026-05-23",
+            "player": "blaber",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Dplus Kia"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "T1"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 9,
+              "LEC": 7,
+              "LPL": 12
+            },
+            "regional_organizations": 28,
+            "regional_organizations_on_prior_patches": 19,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 91,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-27",
+                "game": 3,
+                "opponent": "Team Liquid",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-10-03",
+                "game": 1,
+                "opponent": "LYON",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 1,
+              "fearless_lock": 6
+            },
+            "opportunity_maps": 10,
+            "opportunity_patches": {
+              "16.17": 10
+            },
+            "opportunity_series": 5,
+            "pick_maps": 2,
+            "pick_series": 2,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Milio",
+            "local_organizations": 7,
+            "local_priority_series": 16,
+            "local_series": 16,
+            "own_last_date": "2026-08-30",
+            "player": "vulcan",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Natus Vincere"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "LGD Gaming"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "BNK FEARX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 8,
+              "LPL": 11
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 18,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 70,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 3
+            },
+            "opportunity_maps": 14,
+            "opportunity_patches": {
+              "16.17": 14
+            },
+            "opportunity_series": 5,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 5,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Ahri",
+            "local_organizations": 5,
+            "local_priority_series": 7,
+            "local_series": 7,
+            "own_last_date": "2026-08-30",
+            "player": "loki",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Vitality"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Natus Vincere"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 7,
+              "LEC": 3,
+              "LPL": 10
+            },
+            "regional_organizations": 20,
+            "regional_organizations_on_prior_patches": 13,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 45,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 16,
+            "opportunity_patches": {
+              "16.17": 16
+            },
+            "opportunity_series": 5,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 5,
+            "status": "false_alarm"
+          }
+        }
+      ],
+      "team": "Cloud9"
+    },
+    {
+      "last_date": "2026-08-23",
+      "prior_patches": [
+        "16.16",
+        "16.15"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Bard",
+            "local_organizations": 5,
+            "local_priority_series": 19,
+            "local_series": 11,
+            "own_last_date": "2026-04-19",
+            "player": "ignar",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Dplus Kia"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 9,
+              "LEC": 8,
+              "LPL": 12
+            },
+            "regional_organizations": 29,
+            "regional_organizations_on_prior_patches": 25,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 74,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 2,
+            "opportunity_patches": {
+              "16.17": 2
+            },
+            "opportunity_series": 1,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 1,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Syndra",
+            "local_organizations": 5,
+            "local_priority_series": 17,
+            "local_series": 10,
+            "own_last_date": "2026-07-25",
+            "player": "palafox",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Heretics"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 7,
+              "LPL": 10
+            },
+            "regional_organizations": 25,
+            "regional_organizations_on_prior_patches": 25,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 93,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 1,
+            "opportunity_patches": {
+              "16.17": 1
+            },
+            "opportunity_series": 1,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 1,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Cassiopeia",
+            "local_organizations": 5,
+            "local_priority_series": 24,
+            "local_series": 5,
+            "own_last_date": "2026-08-15",
+            "player": "palafox",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "SK Gaming"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "ThunderTalk Gaming"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 29,
+            "regional_organizations_on_prior_patches": 23,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 68,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 2
+            },
+            "opportunity_maps": 0,
+            "opportunity_patches": {},
+            "opportunity_series": 0,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 0,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Ziggs",
+            "local_organizations": 5,
+            "local_priority_series": 12,
+            "local_series": 10,
+            "own_last_date": "2026-07-25",
+            "player": "fbi",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Shifters"
+              },
+              {
+                "date": "2026-08-24",
+                "league": "LEC",
+                "patch": "16.16",
+                "team": "G2 Esports"
+              },
+              {
+                "date": "2026-08-20",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Hanwha Life Esports"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 7,
+              "LEC": 8,
+              "LPL": 8
+            },
+            "regional_organizations": 23,
+            "regional_organizations_on_prior_patches": 20,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 47,
+            "role": "bot",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 2,
+            "opportunity_patches": {
+              "16.17": 2
+            },
+            "opportunity_series": 1,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 1,
+            "status": "unresolved"
+          }
+        }
+      ],
+      "team": "Dignitas"
+    },
+    {
+      "last_date": "2026-08-23",
+      "prior_patches": [
+        "16.16",
+        "16.15"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Lee Sin",
+            "local_organizations": 6,
+            "local_priority_series": 22,
+            "local_series": 11,
+            "own_last_date": "2026-08-02",
+            "player": "kryra",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Movistar KOI"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Karmine Corp"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 9,
+              "LPL": 11
+            },
+            "regional_organizations": 30,
+            "regional_organizations_on_prior_patches": 29,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 101,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 2,
+            "opportunity_patches": {
+              "16.17": 2
+            },
+            "opportunity_series": 1,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 1,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Jhin",
+            "local_organizations": 7,
+            "local_priority_series": 13,
+            "local_series": 11,
+            "own_last_date": "2026-08-22",
+            "player": "sajed",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 8,
+              "LPL": 10
+            },
+            "regional_organizations": 28,
+            "regional_organizations_on_prior_patches": 27,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 96,
+            "role": "bot",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-06",
+                "game": 1,
+                "opponent": "LYON",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 1,
+            "opportunity_patches": {
+              "16.17": 1
+            },
+            "opportunity_series": 1,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 1,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Syndra",
+            "local_organizations": 5,
+            "local_priority_series": 17,
+            "local_series": 10,
+            "own_last_date": "2026-08-02",
+            "player": "callme",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Heretics"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 7,
+              "LPL": 10
+            },
+            "regional_organizations": 25,
+            "regional_organizations_on_prior_patches": 25,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 93,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 2
+            },
+            "opportunity_maps": 0,
+            "opportunity_patches": {},
+            "opportunity_series": 0,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 0,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Seraphine",
+            "local_organizations": 1,
+            "local_priority_series": 5,
+            "local_series": 2,
+            "own_last_date": "2026-05-16",
+            "player": "lyonz",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Movistar KOI"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 7,
+              "LEC": 9,
+              "LPL": 11
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 24,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 66,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 2,
+            "opportunity_patches": {
+              "16.17": 2
+            },
+            "opportunity_series": 1,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 1,
+            "status": "unresolved"
+          }
+        }
+      ],
+      "team": "Disguised"
+    },
+    {
+      "last_date": "2026-08-23",
+      "prior_patches": [
+        "16.16",
+        "16.15"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Skarner",
+            "local_organizations": 3,
+            "local_priority_series": 9,
+            "local_series": 5,
+            "own_last_date": "2026-05-30",
+            "player": "gryffinn",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Movistar KOI"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 22,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 47,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 13,
+            "opportunity_patches": {
+              "16.17": 13
+            },
+            "opportunity_series": 4,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 4,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Leona",
+            "local_organizations": 7,
+            "local_priority_series": 12,
+            "local_series": 12,
+            "own_last_date": "2026-07-25",
+            "player": "cryogen",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Karmine Corp"
+              },
+              {
+                "date": "2026-08-23",
+                "league": "LEC",
+                "patch": "16.16",
+                "team": "Team Heretics"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 5,
+              "LEC": 9,
+              "LPL": 7
+            },
+            "regional_organizations": 21,
+            "regional_organizations_on_prior_patches": 17,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 44,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {},
+            "opportunity_maps": 13,
+            "opportunity_patches": {
+              "16.17": 13
+            },
+            "opportunity_series": 4,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 4,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Renekton",
+            "local_organizations": 4,
+            "local_priority_series": 9,
+            "local_series": 5,
+            "own_last_date": "2026-06-06",
+            "player": "gakgos",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Natus Vincere"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Top Esports"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 5,
+              "LEC": 7,
+              "LPL": 9
+            },
+            "regional_organizations": 21,
+            "regional_organizations_on_prior_patches": 16,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 39,
+            "role": "top",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 2
+            },
+            "opportunity_maps": 11,
+            "opportunity_patches": {
+              "16.17": 11
+            },
+            "opportunity_series": 4,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 4,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Yorick",
+            "local_organizations": 0,
+            "local_priority_series": 2,
+            "local_series": 0,
+            "own_last_date": "2026-04-12",
+            "player": "gakgos",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-29",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "BNK FEARX"
+              },
+              {
+                "date": "2026-08-26",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              },
+              {
+                "date": "2026-08-22",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "Invictus Gaming"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 7,
+              "LEC": 3,
+              "LPL": 10
+            },
+            "regional_organizations": 20,
+            "regional_organizations_on_prior_patches": 16,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16"
+            ],
+            "regional_series": 37,
+            "role": "top",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 12,
+            "opportunity_patches": {
+              "16.17": 12
+            },
+            "opportunity_series": 4,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 0,
+            "status": "false_alarm"
+          }
+        }
+      ],
+      "team": "FlyQuest"
+    },
+    {
+      "last_date": "2026-08-30",
+      "prior_patches": [
+        "16.17",
+        "16.16"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Lee Sin",
+            "local_organizations": 6,
+            "local_priority_series": 22,
+            "local_series": 11,
+            "own_last_date": "2026-08-29",
+            "player": "inspired",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Movistar KOI"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Karmine Corp"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 9,
+              "LPL": 11
+            },
+            "regional_organizations": 30,
+            "regional_organizations_on_prior_patches": 22,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 101,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-26",
+                "game": 3,
+                "opponent": "Shopify Rebellion",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 7,
+              "fearless_lock": 4
+            },
+            "opportunity_maps": 7,
+            "opportunity_patches": {
+              "16.17": 7
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Naafiri",
+            "local_organizations": 5,
+            "local_priority_series": 14,
+            "local_series": 9,
+            "own_last_date": "2026-06-07",
+            "player": "inspired",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Dplus Kia"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "T1"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 9,
+              "LEC": 7,
+              "LPL": 12
+            },
+            "regional_organizations": 28,
+            "regional_organizations_on_prior_patches": 19,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 91,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-19",
+                "game": 3,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 1,
+              "fearless_lock": 6
+            },
+            "opportunity_maps": 11,
+            "opportunity_patches": {
+              "16.17": 11
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Renata Glasc",
+            "local_organizations": 3,
+            "local_priority_series": 5,
+            "local_series": 5,
+            "own_last_date": "2026-01-31",
+            "player": "isles",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "JD Gaming"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 6,
+              "LEC": 5,
+              "LPL": 7
+            },
+            "regional_organizations": 18,
+            "regional_organizations_on_prior_patches": 14,
+            "regional_patches": [
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 23,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-19",
+                "game": 2,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-09-26",
+                "game": 2,
+                "opponent": "Shopify Rebellion",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-10-03",
+                "game": 3,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "fearless_lock": 8
+            },
+            "opportunity_maps": 10,
+            "opportunity_patches": {
+              "16.17": 10
+            },
+            "opportunity_series": 5,
+            "pick_maps": 3,
+            "pick_series": 3,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Locke",
+            "local_organizations": 4,
+            "local_priority_series": 14,
+            "local_series": 4,
+            "own_last_date": "2026-08-29",
+            "player": "saint",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-28",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Vitality"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "Ninjas in Pyjamas"
+              },
+              {
+                "date": "2026-08-27",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Nongshim RedForce"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 6,
+              "LEC": 6,
+              "LPL": 11
+            },
+            "regional_organizations": 23,
+            "regional_organizations_on_prior_patches": 12,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 47,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-19",
+                "game": 1,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 2,
+              "fearless_lock": 4
+            },
+            "opportunity_maps": 12,
+            "opportunity_patches": {
+              "16.17": 12
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        }
+      ],
+      "team": "LYON"
+    },
+    {
+      "last_date": "2026-08-23",
+      "prior_patches": [
+        "16.16",
+        "16.15"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Olaf",
+            "local_organizations": 5,
+            "local_priority_series": 19,
+            "local_series": 10,
+            "own_last_date": "2026-08-08",
+            "player": "impact",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Shifters"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "JD Gaming"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 6,
+              "LPL": 11
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 26,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 82,
+            "role": "top",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 6,
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 3,
+            "opportunity_patches": {
+              "16.17": 3
+            },
+            "opportunity_series": 2,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 2,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Syndra",
+            "local_organizations": 5,
+            "local_priority_series": 17,
+            "local_series": 10,
+            "own_last_date": "2026-02-28",
+            "player": "darkwings",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Heretics"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 7,
+              "LPL": 10
+            },
+            "regional_organizations": 25,
+            "regional_organizations_on_prior_patches": 25,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 93,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-13",
+                "game": 3,
+                "opponent": "FlyQuest",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-09-18",
+                "game": 1,
+                "opponent": "Shopify Rebellion",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 1,
+              "fearless_lock": 5
+            },
+            "opportunity_maps": 4,
+            "opportunity_patches": {
+              "16.17": 4
+            },
+            "opportunity_series": 3,
+            "pick_maps": 2,
+            "pick_series": 2,
+            "same_patch_opportunity_series": 3,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Milio",
+            "local_organizations": 7,
+            "local_priority_series": 16,
+            "local_series": 16,
+            "own_last_date": "2026-08-09",
+            "player": "huhi",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Natus Vincere"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "LGD Gaming"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "BNK FEARX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 8,
+              "LPL": 11
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 23,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 70,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 9,
+            "opportunity_patches": {
+              "16.17": 9
+            },
+            "opportunity_series": 3,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 3,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Ahri",
+            "local_organizations": 5,
+            "local_priority_series": 7,
+            "local_series": 7,
+            "own_last_date": "2026-04-04",
+            "player": "darkwings",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Vitality"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Natus Vincere"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 7,
+              "LEC": 3,
+              "LPL": 10
+            },
+            "regional_organizations": 20,
+            "regional_organizations_on_prior_patches": 19,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 45,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-05",
+                "game": 2,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {},
+            "opportunity_maps": 10,
+            "opportunity_patches": {
+              "16.17": 10
+            },
+            "opportunity_series": 3,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 3,
+            "status": "hit"
+          }
+        }
+      ],
+      "team": "Sentinels"
+    },
+    {
+      "last_date": "2026-08-30",
+      "prior_patches": [
+        "16.17",
+        "16.16"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Jhin",
+            "local_organizations": 7,
+            "local_priority_series": 13,
+            "local_series": 11,
+            "own_last_date": "2026-08-15",
+            "player": "bvoy",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 8,
+              "LPL": 10
+            },
+            "regional_organizations": 28,
+            "regional_organizations_on_prior_patches": 23,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 96,
+            "role": "bot",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 18,
+            "opportunity_patches": {
+              "16.17": 18
+            },
+            "opportunity_series": 5,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 5,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Nocturne",
+            "local_organizations": 5,
+            "local_priority_series": 24,
+            "local_series": 7,
+            "own_last_date": "2026-05-03",
+            "player": "contractz",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Heretics"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "JD Gaming"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 14,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 68,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 11,
+              "fearless_lock": 5
+            },
+            "opportunity_maps": 3,
+            "opportunity_patches": {
+              "16.17": 3
+            },
+            "opportunity_series": 3,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 3,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Kalista",
+            "local_organizations": 3,
+            "local_priority_series": 5,
+            "local_series": 5,
+            "own_last_date": "2026-08-15",
+            "player": "bvoy",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "JD Gaming"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 5,
+              "LEC": 6,
+              "LPL": 7
+            },
+            "regional_organizations": 18,
+            "regional_organizations_on_prior_patches": 14,
+            "regional_patches": [
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 25,
+            "role": "bot",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-18",
+                "game": 1,
+                "opponent": "Sentinels",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 1,
+              "fearless_lock": 11
+            },
+            "opportunity_maps": 7,
+            "opportunity_patches": {
+              "16.17": 7
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Renata Glasc",
+            "local_organizations": 3,
+            "local_priority_series": 5,
+            "local_series": 5,
+            "own_last_date": "2026-08-15",
+            "player": "zeyzal",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "JD Gaming"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 6,
+              "LEC": 5,
+              "LPL": 7
+            },
+            "regional_organizations": 18,
+            "regional_organizations_on_prior_patches": 14,
+            "regional_patches": [
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 23,
+            "role": "sup",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-18",
+                "game": 1,
+                "opponent": "Sentinels",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "fearless_lock": 11
+            },
+            "opportunity_maps": 8,
+            "opportunity_patches": {
+              "16.17": 8
+            },
+            "opportunity_series": 5,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 5,
+            "status": "hit"
+          }
+        }
+      ],
+      "team": "Shopify Rebellion"
+    },
+    {
+      "last_date": "2026-08-30",
+      "prior_patches": [
+        "16.17",
+        "16.16"
+      ],
+      "queue": [
+        {
+          "before": {
+            "champion": "Cassiopeia",
+            "local_organizations": 5,
+            "local_priority_series": 24,
+            "local_series": 5,
+            "own_last_date": "2026-06-14",
+            "player": "quid",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-29",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "SK Gaming"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "ThunderTalk Gaming"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 10,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 29,
+            "regional_organizations_on_prior_patches": 12,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 68,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "banned": 13
+            },
+            "opportunity_maps": 0,
+            "opportunity_patches": {},
+            "opportunity_series": 0,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 0,
+            "status": "unresolved"
+          }
+        },
+        {
+          "before": {
+            "champion": "Skarner",
+            "local_organizations": 3,
+            "local_priority_series": 9,
+            "local_series": 5,
+            "own_last_date": "2026-05-10",
+            "player": "josedeodo",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Fnatic"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Movistar KOI"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "KT Rolster"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 8,
+              "LEC": 9,
+              "LPL": 10
+            },
+            "regional_organizations": 27,
+            "regional_organizations_on_prior_patches": 12,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 47,
+            "role": "jng",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [],
+            "excluded_maps": {
+              "fearless_lock": 2
+            },
+            "opportunity_maps": 11,
+            "opportunity_patches": {
+              "16.17": 11
+            },
+            "opportunity_series": 4,
+            "pick_maps": 0,
+            "pick_series": 0,
+            "same_patch_opportunity_series": 4,
+            "status": "false_alarm"
+          }
+        },
+        {
+          "before": {
+            "champion": "Locke",
+            "local_organizations": 4,
+            "local_priority_series": 14,
+            "local_series": 4,
+            "own_last_date": "2026-07-26",
+            "player": "quid",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-28",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "Team Vitality"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "Ninjas in Pyjamas"
+              },
+              {
+                "date": "2026-08-27",
+                "league": "LCK",
+                "patch": "16.16",
+                "team": "Nongshim RedForce"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 6,
+              "LEC": 6,
+              "LPL": 11
+            },
+            "regional_organizations": 23,
+            "regional_organizations_on_prior_patches": 12,
+            "regional_patches": [
+              "16.14",
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 47,
+            "role": "mid",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-20",
+                "game": 2,
+                "opponent": "FlyQuest",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 2,
+              "fearless_lock": 1
+            },
+            "opportunity_maps": 10,
+            "opportunity_patches": {
+              "16.17": 10
+            },
+            "opportunity_series": 4,
+            "pick_maps": 1,
+            "pick_series": 1,
+            "same_patch_opportunity_series": 4,
+            "status": "hit"
+          }
+        },
+        {
+          "before": {
+            "champion": "Camille",
+            "local_organizations": 1,
+            "local_priority_series": 13,
+            "local_series": 2,
+            "own_last_date": "2026-02-27",
+            "player": "morgan",
+            "player_role_games": 1,
+            "regional_examples": [
+              {
+                "date": "2026-08-30",
+                "league": "LEC",
+                "patch": "16.17",
+                "team": "GiantX"
+              },
+              {
+                "date": "2026-08-30",
+                "league": "LPL",
+                "patch": "16.17",
+                "team": "Team WE"
+              },
+              {
+                "date": "2026-08-28",
+                "league": "LPL",
+                "patch": "16.16",
+                "team": "Invictus Gaming"
+              }
+            ],
+            "regional_leagues": {
+              "LCK": 4,
+              "LEC": 2,
+              "LPL": 5
+            },
+            "regional_organizations": 11,
+            "regional_organizations_on_prior_patches": 11,
+            "regional_patches": [
+              "16.15",
+              "16.16",
+              "16.17"
+            ],
+            "regional_series": 14,
+            "role": "top",
+            "team_games": 1
+          },
+          "reveal": {
+            "examples": [
+              {
+                "date": "2026-09-20",
+                "game": 2,
+                "opponent": "FlyQuest",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-09-27",
+                "game": 2,
+                "opponent": "Cloud9",
+                "patch": "16.17"
+              },
+              {
+                "date": "2026-10-04",
+                "game": 2,
+                "opponent": "LYON",
+                "patch": "16.17"
+              }
+            ],
+            "excluded_maps": {
+              "banned": 1,
+              "fearless_lock": 5
+            },
+            "opportunity_maps": 7,
+            "opportunity_patches": {
+              "16.17": 7
+            },
+            "opportunity_series": 4,
+            "pick_maps": 3,
+            "pick_series": 3,
+            "same_patch_opportunity_series": 4,
+            "status": "hit"
+          }
+        }
+      ],
+      "team": "Team Liquid"
+    }
+  ],
+  "sensitivity": {
+    "exact_lineup": {
+      "methods": {
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 981,
+          "distinct_hit_series": 8,
+          "false_alarm": 14,
+          "hit": 10,
+          "miss": 77,
+          "queued": 32,
+          "queued_unresolved": 8,
+          "repeat_hits": 2,
+          "shared_hit_series": 3,
+          "unresolved": 397
+        },
+        "no_checks": {
+          "blank_slots": 32,
+          "correct_rejection": 995,
+          "distinct_hit_series": 0,
+          "false_alarm": 0,
+          "hit": 0,
+          "miss": 87,
+          "queued": 0,
+          "queued_unresolved": 0,
+          "repeat_hits": 0,
+          "shared_hit_series": 0,
+          "unresolved": 397
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 979,
+          "distinct_hit_series": 9,
+          "false_alarm": 16,
+          "hit": 10,
+          "miss": 77,
+          "queued": 32,
+          "queued_unresolved": 6,
+          "repeat_hits": 1,
+          "shared_hit_series": 2,
+          "unresolved": 397
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 984,
+          "distinct_hit_series": 10,
+          "false_alarm": 11,
+          "hit": 13,
+          "miss": 74,
+          "queued": 32,
+          "queued_unresolved": 8,
+          "repeat_hits": 4,
+          "shared_hit_series": 6,
+          "unresolved": 397
+        }
+      },
+      "positive_candidates": 87,
+      "repeat_positive_candidates": 23,
+      "teams": [
+        {
+          "evaluated": 192,
+          "games": 17,
+          "hits": {
+            "domestic_priority": 3,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 2
+          },
+          "positive": 19,
+          "registered": 192,
+          "series": 5,
+          "team": "Cloud9"
+        },
+        {
+          "evaluated": 2,
+          "games": 2,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 0
+          },
+          "positive": 2,
+          "registered": 200,
+          "series": 1,
+          "team": "Dignitas"
+        },
+        {
+          "evaluated": 4,
+          "games": 2,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 1
+          },
+          "positive": 4,
+          "registered": 191,
+          "series": 1,
+          "team": "Disguised"
+        },
+        {
+          "evaluated": 173,
+          "games": 13,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 0
+          },
+          "positive": 8,
+          "registered": 175,
+          "series": 4,
+          "team": "FlyQuest"
+        },
+        {
+          "evaluated": 165,
+          "games": 18,
+          "hits": {
+            "domestic_priority": 2,
+            "no_checks": 0,
+            "one_off_recency": 2,
+            "regional_player": 4
+          },
+          "positive": 14,
+          "registered": 167,
+          "series": 5,
+          "team": "LYON"
+        },
+        {
+          "evaluated": 179,
+          "games": 10,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 2
+          },
+          "positive": 12,
+          "registered": 181,
+          "series": 3,
+          "team": "Sentinels"
+        },
+        {
+          "evaluated": 192,
+          "games": 19,
+          "hits": {
+            "domestic_priority": 2,
+            "no_checks": 0,
+            "one_off_recency": 3,
+            "regional_player": 2
+          },
+          "positive": 20,
+          "registered": 195,
+          "series": 5,
+          "team": "Shopify Rebellion"
+        },
+        {
+          "evaluated": 175,
+          "games": 13,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 2
+          },
+          "positive": 8,
+          "registered": 178,
+          "series": 4,
+          "team": "Team Liquid"
+        }
+      ]
+    },
+    "game_one": {
+      "methods": {
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 1025,
+          "distinct_hit_series": 3,
+          "false_alarm": 20,
+          "hit": 3,
+          "miss": 16,
+          "queued": 32,
+          "queued_unresolved": 9,
+          "repeat_hits": 0,
+          "shared_hit_series": 0,
+          "unresolved": 415
+        },
+        "no_checks": {
+          "blank_slots": 32,
+          "correct_rejection": 1045,
+          "distinct_hit_series": 0,
+          "false_alarm": 0,
+          "hit": 0,
+          "miss": 19,
+          "queued": 0,
+          "queued_unresolved": 0,
+          "repeat_hits": 0,
+          "shared_hit_series": 0,
+          "unresolved": 415
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 1026,
+          "distinct_hit_series": 4,
+          "false_alarm": 19,
+          "hit": 5,
+          "miss": 14,
+          "queued": 32,
+          "queued_unresolved": 8,
+          "repeat_hits": 0,
+          "shared_hit_series": 1,
+          "unresolved": 415
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 1029,
+          "distinct_hit_series": 4,
+          "false_alarm": 16,
+          "hit": 6,
+          "miss": 13,
+          "queued": 32,
+          "queued_unresolved": 10,
+          "repeat_hits": 0,
+          "shared_hit_series": 1,
+          "unresolved": 415
+        }
+      },
+      "positive_candidates": 19,
+      "repeat_positive_candidates": 4,
+      "teams": [
+        {
+          "evaluated": 190,
+          "games": 17,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 1
+          },
+          "positive": 4,
+          "registered": 192,
+          "series": 5,
+          "team": "Cloud9"
+        },
+        {
+          "evaluated": 0,
+          "games": 2,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 0
+          },
+          "positive": 0,
+          "registered": 200,
+          "series": 1,
+          "team": "Dignitas"
+        },
+        {
+          "evaluated": 1,
+          "games": 2,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 1
+          },
+          "positive": 1,
+          "registered": 191,
+          "series": 1,
+          "team": "Disguised"
+        },
+        {
+          "evaluated": 172,
+          "games": 13,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 0
+          },
+          "positive": 1,
+          "registered": 175,
+          "series": 4,
+          "team": "FlyQuest"
+        },
+        {
+          "evaluated": 162,
+          "games": 18,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 1,
+            "regional_player": 1
+          },
+          "positive": 3,
+          "registered": 167,
+          "series": 5,
+          "team": "LYON"
+        },
+        {
+          "evaluated": 175,
+          "games": 10,
+          "hits": {
+            "domestic_priority": 1,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 1
+          },
+          "positive": 2,
+          "registered": 181,
+          "series": 3,
+          "team": "Sentinels"
+        },
+        {
+          "evaluated": 190,
+          "games": 19,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 3,
+            "regional_player": 2
+          },
+          "positive": 7,
+          "registered": 195,
+          "series": 5,
+          "team": "Shopify Rebellion"
+        },
+        {
+          "evaluated": 174,
+          "games": 13,
+          "hits": {
+            "domestic_priority": 0,
+            "no_checks": 0,
+            "one_off_recency": 0,
+            "regional_player": 0
+          },
+          "positive": 1,
+          "registered": 178,
+          "series": 4,
+          "team": "Team Liquid"
+        }
+      ]
+    }
+  },
+  "slots_per_team": 4
+}

@@ -1,0 +1,103 @@
+{
+  "expected": 7.470258980785297,
+  "forecast": "b88179d554add90c96d419186151cfe5cd7112b99f3f506ffeb6f717b2ac2f15",
+  "matched": 11,
+  "probabilities": [
+    3.990741385762762e-05,
+    0.000599388625017485,
+    0.0040987930491422995,
+    0.017016888755502012,
+    0.04824446142360031,
+    0.0995714026316932,
+    0.15567633626671434,
+    0.1893551651055171,
+    0.18253300356170088,
+    0.14127897330588307,
+    0.0885954603896263,
+    0.04528068439314176,
+    0.018924275068825023,
+    0.006473730041397915,
+    0.0018103840262506587,
+    0.0004123962080970305,
+    7.60530590623715e-05,
+    1.1250528337778743e-05,
+    1.3175567501697517e-06,
+    1.199051904646471e-07,
+    8.256815375125916e-09,
+    4.1345754691599593e-10,
+    1.412385314974937e-11,
+    2.9267586564211897e-13,
+    2.7601630980058374e-15,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "regional": 13,
+  "slots": 4,
+  "source": "ChainCC 2026 \u00b7 CC BY 4.0 \u00b7 https://chaincc.lol/free/data",
+  "status": "Post-reveal diagnostic with targets fixed. No inference to future series.",
+  "tail": 0.0087852600097786,
+  "teams": [
+    {
+      "domestic": 3,
+      "eligible": 18,
+      "positive": 6,
+      "regional": 2,
+      "team": "Cloud9"
+    },
+    {
+      "domestic": 0,
+      "eligible": 15,
+      "positive": 1,
+      "regional": 0,
+      "team": "Dignitas"
+    },
+    {
+      "domestic": 1,
+      "eligible": 19,
+      "positive": 2,
+      "regional": 1,
+      "team": "Disguised"
+    },
+    {
+      "domestic": 0,
+      "eligible": 20,
+      "positive": 3,
+      "regional": 0,
+      "team": "FlyQuest"
+    },
+    {
+      "domestic": 3,
+      "eligible": 21,
+      "positive": 10,
+      "regional": 4,
+      "team": "LYON"
+    },
+    {
+      "domestic": 2,
+      "eligible": 27,
+      "positive": 6,
+      "regional": 2,
+      "team": "Sentinels"
+    },
+    {
+      "domestic": 1,
+      "eligible": 18,
+      "positive": 7,
+      "regional": 2,
+      "team": "Shopify Rebellion"
+    },
+    {
+      "domestic": 1,
+      "eligible": 16,
+      "positive": 2,
+      "regional": 2,
+      "team": "Team Liquid"
+    }
+  ]
+}
