@@ -109,7 +109,7 @@ export function filmRoom({button,icon,D},room){
     <div class="filmStage">${tape(m,s,frame,chosen,button)}${callPanel(m,s,frame,choice,button,icon)}</div>
    </div>
    <div class="filmCaveat"><p>Observer view · Selected after the scouting test. Pins show approximate groups in view. Player vision, comms and intent are unknown. The forecast covered only the player, role and champion.</p>
-   <div class="row">${D.id===room.replay.id&&D.historical?button('lab','Back to your draft'):button('filmReplay','Reopen turn 17')}${button('resources','Check Jax’s farm','','film')}${button('forecast','Scout report →','textlink')}</div></div>`
+   <div class="row">${D.id===room.replay.id&&D.historical?button('lab','Back to your draft'):button('filmReplay','Reopen turn 17')}${button('resources','Check Jax’s farm','','film')}${button('motion','Worlds setups')}${button('forecast','Scout report →','textlink')}</div></div>`
 }
 
 export function filmSources(room){

@@ -670,9 +670,85 @@ def exercise(page, origin, screenshots):
     assert prospective["settings"]["prospective"] and prospective["settings"]["games"] == [[]]
     action("restore").click()
     expect(main).to_contain_text("Malphite + Wukong")
+    # Retrospective drill. Test without allowing estimates to settle a verdict.
+    navigate("motion")
+    expect(main).to_contain_text("Fnatic")
+    expect(main).to_contain_text("Who gets four to Baron?")
+    expect(page.locator("#mtScrub")).to_have_count(0)
+    expect(page.locator(".mtBar")).to_have_count(10)
+    capture("fourth-player")
+    page.locator(".mtBar").nth(1).click()
+    expect(page.locator(".mtBar").nth(1)).to_have_attribute("aria-pressed", "true")
+    action("mtClear").click()
+    action("mtCall", "blue").click()
+    expect(main).to_contain_text("Matched your call")
+    expect(page.locator(".mtAtEnd .cool")).to_contain_text("5 / 5")
+    expect(page.locator(".mtAtEnd .warm")).to_contain_text("0 / 5")
+    action("mtScrub", "0").click()
+    expect(page.locator("#mtTime")).to_have_text("24:00")
+    page.locator("#mtScrub").press("ArrowRight")
+    expect(page.locator("#mtTime")).to_have_text("24:02")
+    expect(page.locator("#mtSource")).to_contain_text("Detector estimates")
+    action("mtPlay").click()
+    expect(page.locator("#mtTime")).not_to_have_text("24:02")
+    action("mtPlay").click()
+    action("mtScrub", "60").click()
+    expect(page.locator("#mtSource")).to_contain_text("Minute anchors")
+    expect(page.locator(".mtTheatre .sample").first).to_be_visible()
+    action("mtTrail").click()
+    expect(page.locator(".mtTheatre .sample")).to_have_count(0)
+    action("mtTrail").click()
+    action("mtRadius", "2500").click()
+    expect(main).to_contain_text("Radius changed")
+    expect(page.locator(".mtAtEnd .cool")).to_contain_text("4 / 5")
+    action("mtRadius", "3000").click()
+    capture("fourth-player-reveal")
+    action("mtPractice").click()
+    expect(dialog).to_contain_text("delayed release")
+    with page.expect_download() as sheet:
+        action("mtSave").click()
+    text = sheet.value.path().read_text()
+    assert "5 – 0" in text and "CC BY-SA" in text and "Your call" in text
+    close()
+    action("mtCompare").click()
+    expect(dialog).to_contain_text("Bilibili Gaming")
+    expect(dialog).to_contain_text("3 – 0")
+    page.locator('[data-do="mtInspect"]').nth(1).click()
+    expect(main).to_contain_text("Vivo Keyd Stars")
+    action("mtStudy").click()
+    expect(dialog).to_contain_text("0.1298")
+    action("mtSources", root="dialog").click()
+    expect(dialog).to_contain_text("detector estimates")
+    close()
+    action("mtBrowse").click()
+    expect(page.locator(".mtArchive button")).to_have_count(321)
+    page.select_option("#mtFilter-group", "split")
+    expect(page.locator(".mtArchive button")).to_have_count(11)
+    page.select_option("#mtFilter-group", "flip")
+    expect(page.locator(".mtArchive button")).to_have_count(31)
+    page.select_option("#mtFilter-group", "lost")
+    action("mtPick").click()
+    action("mtCall", "both").click()
+    expect(page.locator("#mtVerdict")).to_contain_text("Unresolved")
+    action("mtStart").click()
+    action("mtBegin").click()
+    for i in range(5):
+        expect(main).to_contain_text(f"Call {i+1} of 5")
+        expect(page.locator("#mtVerdict")).to_have_count(0)
+        action("mtCall", "neither").click()
+        expect(page.locator("#mtVerdict")).not_to_contain_text("Unresolved")
+        if i < 4:
+            action("mtNext").click()
+    action("mtResults").click()
+    expect(dialog).to_contain_text("5 of 5 answered")
+    expect(page.locator('[data-do="mtReview"]')).to_have_count(5)
+    action("mtReview").click()
+    action("mtResults").click()
+    action("mtLeave").click()
+    navigate("lab")
     for w, h in [(1440, 960), (1280, 720), (1024, 768), (850, 900), (390, 844), (320, 744)]:
         page.set_viewport_size(dict(width=w, height=h))
-        for room in ["lab", "series", "practice", "evidence", "forecast"]:
+        for room in ["lab", "series", "practice", "evidence", "forecast", "motion"]:
             navigate(room)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 w,
@@ -684,7 +760,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

@@ -1,3 +1,4 @@
+import {motionDesk} from './motion.js'
 import {playbook} from './book-controls.js'
 import {filmRoom,filmSources,filmDrill,filmText,recordTrial,undoTrial} from './film.js'
 const film={data:null,scene:0,frame:0,choice:null,trials:{},loading:false}
@@ -63,7 +64,7 @@ import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from '
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>['series','practice','evidence','forecast','film','book'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>['series','practice','evidence','forecast','film','book','motion'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -151,6 +152,8 @@ function mast() {
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
+const movement=motionDesk({show,close:()=>dialog.close(),render,save:downloadText,active:()=>page()==='motion',
+  focus:()=>focusHeading(main.querySelector('h1'),true),context:()=>({button,icon,esc,date})})
 const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices}),render,show,
   close:()=>dialog.close(),commit:update,save:downloadText,focus:()=>focusHeading($('.bkPanel h2,.bkEmpty h2'),true)})
 function rosterButton(){
@@ -328,9 +331,13 @@ function render(){
 }
 function buildRoom(){
   const key=page()
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'forecast':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  if(key==='motion'){
+    main.innerHTML=movement.room({...ctx,date})
+    return
+  }
   if(key==='book'){
     main.innerHTML=bookDesk.room({...ctx,date})
     return
@@ -447,9 +454,11 @@ function downloadText(name,content){
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
+  if(key.startsWith('mt'))return movement.action(key,value)
   if(key.startsWith('bk'))return bookDesk.action(key,value)
   switch(key){
     case 'book':dialog.close();location.hash='book';break
+    case 'motion':dialog.close();location.hash='motion';break
     case 'film':dialog.close();location.hash='film';break
     case 'filmReplay':{
       watch=null
@@ -866,6 +875,7 @@ async function action(key,value) {
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
     <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. The 17 later Cloud9 drafts, earlier regional scouting counts and study aggregates are separate ChainCC adaptations. Later roles never enter the forecast. Only prior whole series inform the pools.</p>
+    <h4>Fourth-player replays</h4><p>Worlds 2025 minute positions and broadcast detector estimates adapted from <a href="https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data" target="_blank" rel="noreferrer">Gao, Liu, Yang and Li</a> and Leaguepedia contributors. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. No Riot Games endorsement. ${button('motion','Open film room','textlink')}</p>
     <h4>Model</h4><p>Routes, kit tags and map paths are tactical hypotheses. Scores are five binary checks. No opponent intent, win probability or pro adoption is assumed.</p><h4>Local feeds</h4><p>Macro examples are synthetic unless you load a report. Official match data is provided by GRID. No GRID records are bundled. MĒTIS is not endorsed by Riot Games.</p>${button('reset','Reset demo')}`);break
     case 'lock':{
       const actions=[...match(),reply.name,...R.plans[view].pair,(answer||reply.details[view]).last]
@@ -895,6 +905,7 @@ function changeRead(){
   $('#beliefPlot').innerHTML=beliefPlot(R,q/100,l/100)
 }
 document.addEventListener('input',e=>{
+  if(e.target.id==='mtScrub')return movement.action('mtScrub',e.target.value)
   if(['leak','share'].includes(e.target.id))changeRead()
   if(e.target.id==='filter'){
     poolFilter=e.target.value
@@ -907,6 +918,7 @@ document.addEventListener('input',e=>{
   }
 })
 async function change(t) {
+  if(movement.filter(t))return
   let config=structuredClone(C)
   if(t.id==='scoutTeam'){study.team=t.value;study.index=0;render();$('#scoutTeam').focus({preventScroll:true});return}
   if(t.id==='carryChoice'){
