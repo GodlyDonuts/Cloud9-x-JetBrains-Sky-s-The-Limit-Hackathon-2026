@@ -37,10 +37,18 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/forecast":
+        from .bridge import slate
+
+        return slate()
     if route == "/api/openings":
         return supported_openings()
     if route == "/api/rank-benchmark":
         return rank_benchmark()
+    if route == "/api/continuity":
+        from .carry import continuity
+
+        return continuity(config)
     if route == "/api/answer":
         from .defense import answer
 

@@ -13,6 +13,30 @@ PICKS = (6, 7, 8, 9, 10, 11, 16, 17, 18, 19)
 ARCHIVE = json.loads((Path(__file__).parent / "open/lcs.json").read_text(encoding="utf-8"))
 
 
+# This track never becomes evidence. Only replay a public prefix and earlier
+# locks. The proof and scouting features continue to read ARCHIVE alone.
+PLAYOFFS = json.loads((Path(__file__).parent / "open/playoffs.json").read_text(encoding="utf-8"))[
+    "games"
+]
+REPLAYS = ARCHIVE + PLAYOFFS
+
+
+def holdout_cases():
+    return [
+        dict(
+            id=i + len(ARCHIVE),
+            opponent=g["second"] if g["first"] == "Cloud9" else g["first"],
+            at=g["at"],
+            patch=g["patch"],
+            game=g["game"],
+            side=team_side(g),
+            first=g["first"],
+            series=g["series"],
+        )
+        for i, g in enumerate(PLAYOFFS)
+    ]
+
+
 def picks(actions, seat=None):
     return [c for i, c in enumerate(actions) if i in PICKS and (not seat or SEATS[i] == seat)]
 
@@ -160,15 +184,15 @@ def second_cases():
 
 
 def prior_seats(index):
-    g = ARCHIVE[index]
+    g = REPLAYS[index]
     return [
         dict(first=x["first"], side=team_side(x))
-        for x in ARCHIVE
+        for x in REPLAYS
         if x["series"] == g["series"] and x["game"] < g["game"]
     ]
 
 
 def snapshot(index):
-    g = ARCHIVE[index]
-    prior = [x["actions"] for x in ARCHIVE if x["series"] == g["series"] and x["game"] < g["game"]]
+    g = REPLAYS[index]
+    prior = [x["actions"] for x in REPLAYS if x["series"] == g["series"] and x["game"] < g["game"]]
     return prior + [g["actions"][:16]]

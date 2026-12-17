@@ -7,6 +7,8 @@ from itertools import combinations
 from .catalog import CHAMPIONS, LANES, ROLES, TAGS
 from .draft import (
     ARCHIVE,
+    REPLAYS,
+    holdout_cases,
     PICKS,
     SEATS,
     cases,
@@ -38,6 +40,7 @@ LAST_CUTOFF = (LAST_START + timedelta(hours=6, days=1)).date().isoformat()
 def metadata():
     return dict(
         cases=cases()[::-1],
+        playoffs=holdout_cases(),
         defenseCases=second_cases()[::-1],
         default=DEFAULT,
         lastCutoff=LAST_CUTOFF,
@@ -55,9 +58,12 @@ def metadata():
 
 def context(config):
     index = config.get("id", DEFAULT)
-    if type(index) is not int or index not in {x["id"] for x in cases() + second_cases()}:
+    if type(index) is not int or index not in {
+        x["id"] for x in cases() + second_cases() + holdout_cases()
+    }:
         raise ValueError("Choose a Cloud9 replay.")
-    case = ARCHIVE[index]
+    case = REPLAYS[index]
+    holdout = index >= len(ARCHIVE)
     prospective = config.get("prospective", False)
     games = config.get("games", [[]] if prospective else snapshot(index))
     locked = validate(games)
@@ -68,7 +74,7 @@ def context(config):
     # Freeze the entire series on its first UTC date, including games after midnight.
     maximum = (
         LAST_CUTOFF
-        if prospective
+        if prospective or holdout
         else min(g["at"][:10] for g in ARCHIVE if g["series"] == case["series"])
     )
     before = config.get("before", maximum)
@@ -152,6 +158,7 @@ def context(config):
         tags=tags,
         locked=sorted(locked),
         historical=historical,
+        holdout=holdout and not prospective,
         before=before,
         prospective=prospective,
         maximum=maximum,
@@ -205,6 +212,9 @@ def decision(config, with_rank=False):
     state = context(config)
     if len(state["games"][-1]) != 16:
         return state
+    from .bridge import opening_approvals
+
+    state["approvals"] = opening_approvals(state, config)
     if state["first"] != "Cloud9":
         from .coverage import practice_menu
         from .defense import defense
@@ -313,7 +323,7 @@ def reveal(config):
     state = context(config)
     if not state["historical"]:
         raise ValueError("Reopen the original case to see its historical finish.")
-    return dict(actions=ARCHIVE[state["id"]]["actions"][16:])
+    return dict(actions=REPLAYS[state["id"]]["actions"][16:])
 
 
 @lru_cache(maxsize=1)
