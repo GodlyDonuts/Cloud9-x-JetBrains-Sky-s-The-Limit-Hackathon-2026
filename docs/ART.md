@@ -22,7 +22,7 @@ An existing cache also works offline without `--fetch`. The script verifies file
 
 ## Rebuild the field
 
-The scene is a procedural Blender rendering. The XY plane uses 100 game units per scene unit. The survey contains 12,944 occupied navigation cells. Pillars use building coordinates in the public manifest. Each pair of Nexus towers there is summarized by one position. Roads, water, Nexus centers, pit architecture, vegetation and relief are drawn for legibility. This is an original interpretation of published coordinates. Reuse is subject to the [data adaptation license](../metis/open/NOTICE.md). The browser layers run entirely from the two bundled WebP files.
+The scene is a procedural Blender rendering. The XY plane uses 100 game units per scene unit. The survey contains 12,944 occupied navigation cells. Pillars use building coordinates in the public manifest. Each pair of Nexus towers there is summarized by one position. Roads, water, Nexus centers, pit architecture, vegetation and relief are drawn for legibility. This is an original interpretation of published coordinates. Reuse is subject to the [data adaptation license](../metis/open/NOTICE.md). The browser layers run entirely from the three bundled WebP files.
 
 After following the [movement download](MOVEMENT.md), the following isolated Python 3.11 environment reproduces the scene. The pinned render was made with Blender 4.3 Cycles on Apple Silicon. Pixel-level results may vary between processors and denoisers.
 

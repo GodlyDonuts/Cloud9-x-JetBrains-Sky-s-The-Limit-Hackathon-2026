@@ -50,4 +50,4 @@ python3 tools/coach_pdf.py output/pdf/metis-coach-sheet.pdf
 python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
 ```
 
-The default is a 45-minute repaired-book sheet. The second command renders Chromium print mode for all 40 supported scenario and duration combinations. It fails if a reference schedule overflows a single A4 page. Very long custom names and staff settings may wrap differently, so check print preview before sharing. The code uses no outside service. Only the bundled public and synthetic cases enter the test.
+The default is a 45-minute repaired-book sheet. The second command renders Chromium print mode for all 42 supported scenario and duration combinations. It fails if a reference schedule overflows a single A4 page. Very long custom names and staff settings may wrap differently, so check print preview before sharing. The code uses no outside service. Only the bundled public and synthetic cases enter the test.

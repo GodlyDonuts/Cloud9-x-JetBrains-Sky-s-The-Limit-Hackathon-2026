@@ -1,6 +1,6 @@
 # Local evidence
 
-The offline demo uses an original fictional archive. The same reader can process a participant’s local LoL starter checkout. Implementation and tests used schema documentation and invented envelopes, including a compressed fixture. Acceptance rates and telemetry coverage on licensed files are unmeasured.
+The optional GRID demonstration in the Evidence room uses an original fictional archive. The main product uses the [open match sources](../metis/open/NOTICE.md). The GRID reader can process a participant’s local LoL starter checkout. Implementation and tests used schema documentation and invented envelopes, including a compressed fixture. Acceptance rates and telemetry coverage on licensed files are unmeasured.
 
 ## Run the fictional example
 
