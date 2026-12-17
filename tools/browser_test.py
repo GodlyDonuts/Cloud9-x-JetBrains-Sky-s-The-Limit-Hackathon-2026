@@ -394,6 +394,68 @@ def exercise_wave(page, action, close, capture):
     click("Reset")
 
 
+def change_matchup(page, action, navigate, close, capture):
+    """Keep user-entered actions and copied drafts distinct from history."""
+    main = page.locator("main")
+    dialog = page.locator("dialog")
+    action("cases").click()
+    page.select_option("#opponent", "FlyQuest")
+    expect(dialog).to_be_visible()
+    action("prepare").click()
+    expect(main).to_contain_text("Turn 1 of 20")
+    expect(page.locator("#newOpponent")).to_have_value("FlyQuest")
+    action("pools").click()
+    page.fill("#before", "2026-05-01")
+    page.dispatch_event("#before", "change")
+    expect(main).to_contain_text("before 1 May 2026 UTC")
+    page.fill("#before", "2026-09-01")
+    page.dispatch_event("#before", "change")
+    expect(main).to_contain_text("through 30 Aug 2026")
+    close()
+    page.select_option("#first", "FlyQuest")
+    expect(main).to_contain_text("FlyQuest to ban")
+
+    def enter(name, number):
+        page.fill("#draftSearch", name)
+        page.press("#draftSearch", "Enter")
+        expect(main).to_contain_text(f"Turn {number + 1} of 20")
+        expect(page.locator("#draftSearch")).to_be_focused()
+
+    names = "Akali Ahri Anivia Ashe Bard Corki Ezreal Yunara Lulu Neeko Viktor".split()
+    names += ["Twisted Fate", "Azir", "Gnar", "Lucian", "Maokai"]
+    for i, name in enumerate(names, 1):
+        enter(name, i)
+    expect(main).to_contain_text("Hypothetical picks")
+    expect(main).not_to_contain_text("Observed picks")
+    capture("fresh-actions")
+    page.select_option("#newOpponent", "Dignitas")
+    expect(dialog).to_contain_text("16 actions")
+    close()
+    expect(page.locator("#newOpponent")).to_have_value("FlyQuest")
+    page.select_option("#first", "Cloud9")
+    expect(dialog).to_contain_text("Change first selection")
+    close()
+    expect(page.locator("#first")).to_have_value("FlyQuest")
+    page.select_option("#newOpponent", "Dignitas")
+    action("reuseDraft").click()
+    expect(main).to_contain_text("Copied from the FlyQuest matchup")
+    navigate("series")
+    action("history").click()
+    expect(dialog).to_contain_text("Hypothetical sequence copied from the FlyQuest draft")
+    close()
+    page.select_option("#first", "Cloud9")
+    action("copySeat").click()
+    expect(main).to_contain_text("Draft actions have been reassigned")
+    page.select_option("#first", "Dignitas")
+    action("newSeat").click()
+    expect(main).to_contain_text("Turn 1 of 20")
+    expect(page.locator("#first")).to_have_value("Dignitas")
+    expect(main).not_to_contain_text("Copied from the FlyQuest matchup")
+    expect(main).not_to_contain_text("Draft actions have been reassigned")
+    action("restore").click()
+    expect(main).to_contain_text("Malphite + Wukong")
+
+
 def exercise(page, origin, screenshots):
     errors, external = [], []
     page.set_default_timeout(6000)
@@ -1384,6 +1446,7 @@ def exercise(page, origin, screenshots):
     assert prospective["settings"]["prospective"] and prospective["settings"]["games"] == [[]]
     action("restore").click()
     expect(main).to_contain_text("Malphite + Wukong")
+    change_matchup(page, action, navigate, close, capture)
     # Retrospective drill. Test without allowing estimates to settle a verdict.
     navigate("motion")
     expect(main).to_contain_text("Top Esports")
