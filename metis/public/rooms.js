@@ -1,3 +1,5 @@
+import {protocol,verdict,drillSetup} from './timing.js'
+import {escapeRoute} from './scout.js'
 const grid=(head,rows)=>`<div class="tablewrap"><table><thead><tr>${head.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 const title=(eyebrow,headline,copy)=>`<div class="eyebrow">${eyebrow}</div><h2>${headline}</h2><p>${copy}</p>`
 const interval=arr=>arr?arr.map(x=>Math.round(x*100)+'%').join('–'):'unavailable'
@@ -127,7 +129,7 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
   R.plans.forEach((p,i)=>{
     const response=reply&&!reply.details[i].denied&&view===i?reply:
       R.responses.filter(r=>!r.details[i].denied).sort((a,b)=>
-        Number(b.details[1-i].denied)-Number(a.details[1-i].denied)||a.details[i].score-b.details[i].score||b.count-a.count)[0]
+        Number(b.details[i].score>b.details[1-i].score)-Number(a.details[i].score>a.details[1-i].score)||b.count-a.count||a.details[i].score-b.details[i].score)[0]
     if(!response)return
     if(matching!==-1&&matching!==i&&drillPriority==='balance'&&view!==i)return
     const d=answer&&view===i&&response===reply?answer:response.details[i],critical=R.responses.filter(r=>r.details[i].score>r.details[1-i].score)
@@ -139,16 +141,28 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
       'Push mid, enter lower river as five and name the first engage target. Keep the second entry tool for the flank.'
     const fail=i?'Fail if the four lose a player before the top wave reaches tower, or the solo laner has no exit.':'Fail if fewer than four reach river ten seconds before the objective or both entry tools hit the same frontliner.'
     drills.push({name:i?'Hold four, push one':'Chain the river entry',cost:30,risks:[route],setup:opener,test,fail,
-      reason:`Removing this route costs ${loss} guaranteed checks. ${critical.length} replies strictly favor it. ${response.name} was S4 in ${response.count} of ${response.available} earlier games when open.`})
+      reason:`Removing this route costs ${loss} guaranteed checks. ${critical.length} replies strictly favor it. ${response.available?response.name+' was S4 in '+response.count+' of '+response.available+' earlier games when open.':'No earlier opportunities for '+response.name+' at S4.'}`})
   })
-  const side=R.plans[1]
-  if(side.holder||side.mover){
+  const trial=protocol({D,R,view,reply,answer})
+  if(trial){
     weights.sequence=D.sequential?5:2
     drills.push({name:'Race the wave',cost:15,risks:['sequence'],
-      setup:`Put ${side.holder||'a nominated wave holder'} on mid clear. Compare an immediate rotation by ${side.mover||'a teammate'} with sending the same player after clearing.`,
-      test:'Repeat from the same wave twice. Time wave death, departure, first river contact and arrival. Record both runs.',
+      setup:drillSetup(trial),
+      test:'Measure wave death, departure, arrival and first enemy commitment from the same cue. Record both runs.',
       fail:'Reject the shortcut if the wave survives until contact or the rotator arrives after the enemy commits.',
       reason:'The timing determines whether one player can cover both jobs.'})
+  }
+  const rescue=escapeRoute(R,reply)||escapeRoute(R)
+  if(rescue&&matching===-1){
+    const {r,rescue:alt,role,champion}=rescue
+    const player=D.scouts.F.lineup[role]||role
+    const n=D.scouts.F.played[role][champion]||0
+    weights.escape=reply?.name===r.name?4:2
+    drills.push({name:'Verify the substitute',cost:15,risks:['escape'],
+      setup:`Take ${r.name} on S4. Try ${alt.pair.join(' + ')} into ${alt.last}. Move ${champion} to ${role.toLowerCase()}.`,
+      test:`Review ${player}’s ${n} earlier start(s) in this role on ${champion}. Ask the player to call the lane matchup, first two waves and first recall.`,
+      fail:'Veto the flex if the player declines or cannot name an exit from lane. Re-run the search without it.',
+      reason:`All ${alt.count} substitutes that match the target depend on this assignment.`})
   }
   const h=R.hinge
   if(h){
@@ -187,11 +201,17 @@ export function practiceText(ctx){
   const {D,match,budget}=ctx
   return [`MĒTIS • Cloud9 vs ${D.scouts.S.team} • Game ${D.games.length} • Patch ${D.patch}`,
     `Model exercise • ${plan.minutes} / ${budget} minutes • Prior games before ${D.before} UTC • Minimum ${D.minimum} prior picks before edits`,
+    D.playerMinimum?`Earlier player appearances required in role — ${D.playerMinimum}, subject to staff overrides`:'Catalog roles include unplayed assignments',
+    ...(protocol(ctx)?[verdict(protocol(ctx))]:[]),
     `Wave and rotation — ${D.sequential?'may be staggered':'must be simultaneous'}`,
     `Timing assumption — ${D.rejoin?'solo rejoins before contact':'only four can disengage'}`,
     ...ctx.R.certificate.flatMap((c,i)=>c.gaps.length?[]:[`Single-tactic alternative — ${i?'side':'river'} with ${c.replacements.map(p=>p.join(' + ')).join(' / ')}`]),
     ...(ctx.R.hinge?[`Review before committing — ${ctx.R.hinge.champion} ${ctx.R.hinge.role} is required for the pivot, with ${ctx.R.hinge.counts.forced||0} forced assignments in ${ctx.R.hinge.records.length} earlier lineups under the lane model.`]:[]),
-    ...ctx.R.plans.map(p=>p.mode+' — '+Object.entries(p.mapping).map(([role,c])=>(ctx.customRoster?.[Object.keys(D.pools.F).indexOf(role)]||role)+' '+c).join(' / ')),
+    ...ctx.R.plans.map(p=>p.mode+' — '+Object.keys(D.pools.F).map((role,i)=>{
+       const custom=ctx.customRoster?.[i]
+       const name=custom&&custom!==role?custom:D.scouts.F.lineup[role]||role
+       return name+' · '+p.mapping[role]
+    }).join(' / ')),
     'First 16 turns — '+match.join(' / '),'Earlier locks — '+(D.locked.join(', ')||'none'),
     ...plan.selected.map((d,i)=>[i+1+'. '+d.name+' · '+d.cost+' min',d.setup,d.test,d.fail,d.reason,'Coach verdict ___________________'].join('\n')),
     'Shorter block — '+(schedule(ctx,budget-15).selected.map(d=>d.name).join(', ')||'No drill fits.'),
@@ -211,8 +231,9 @@ export function practiceRoom(ctx){
     ${ctx.R.certificate.map((c,i)=>c.replacements.length?`<p><strong>${ctx.routes[i]} only</strong> · ${c.replacements.map(p=>p.join(' + ')).join(' / ')}</p>`:'').join('')}
     <div class="drillstrip">${plan.selected.map(d=>`<span style="flex:${d.cost}">${d.cost} min</span>`).join('')}${budget>plan.minutes?`<span style="flex:${budget-plan.minutes}">Free</span>`:''}</div>
     ${plan.selected.map((d,i)=>`<section class="drill"><div><div class="eyebrow">0${i+1} · ${d.cost} min</div><h3>${d.name}</h3><p>${d.reason}</p></div><div><p><strong>${d.setup}</strong></p><p>${d.test}</p><p class="failure">${d.fail}</p></div></section>`).join('')}
+    ${protocol(ctx)?`<div class="timingLink"><div><div class="eyebrow">Paired scrim · ${protocol(ctx).runner}</div><p>${verdict(protocol(ctx))}</p></div>${button('waves','Rotation notebook '+icon('arrow',15))}</div>`:''}
     <div class="roomtop"><div><h3>If you lose 15 minutes</h3><p>${shorter.selected.map(d=>d.name).join(' · ')||'No full drill fits. Review the legal draft offline.'}</p></div>${button('save','Download brief '+icon('arrow'),'primary')}</div>
-    <details><summary>How the block is selected</summary><p>Test all ${2**plan.drills.length} subsets, maximize covered priority points and prefer shorter blocks on ties. Route priority is one plus the drop in guaranteed checks if the route is removed, multiplied by the chosen emphasis. Add three for the selected live route, three for a flex review, two for timing (five if staggered), two for a ban-denial drill and one for a blind call. Counts treat modeled replies equally. Scrim times are planning estimates.</p>
+    <details><summary>How the block is selected</summary><p>Test all ${2**plan.drills.length} subsets, maximize covered priority points and prefer shorter blocks on ties. Route priority is one plus the drop in guaranteed checks if the route is removed, multiplied by the chosen emphasis. Add three for the selected live route, three for a flex review, two for timing (five if staggered), two for a ban-denial drill, two for a substitute review (four for the selected reply) and one for a blind call. Counts treat modeled replies equally. Scrim times are planning estimates.</p>
     ${grid(['Drill','Minutes','Priority','In block'],plan.drills.map(d=>[d.name,d.cost,plan.weights[d.risks[0]],plan.selected.includes(d)?'Yes':'No']))}</details>
     </article>`
 }

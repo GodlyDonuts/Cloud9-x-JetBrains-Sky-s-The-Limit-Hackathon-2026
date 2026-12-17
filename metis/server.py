@@ -83,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
         if not item.is_relative_to(ROOT) or not item.is_file() or item.relative_to(ROOT).as_posix() not in {
-                "index.html","app.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
+                "index.html","app.js","timing.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
                 "fonts/geist.ttf","fonts/medium.ttf","fonts/italic.ttf","fonts/serif.ttf","fonts/mono.ttf",
                 "fonts/geist-OFL.txt","fonts/ibmplexmono-OFL.txt","fonts/instrumentserif-OFL.txt"}:
             return self.respond({}, 404)

@@ -1,3 +1,4 @@
+import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas} from './map.js'
 import {seriesRoom, evidenceRoom, practiceRoom, practiceText} from './rooms.js'
@@ -60,7 +61,7 @@ function mast() {
     <h1>${button('cases',`Cloud9 <em>vs</em> ${D.scouts.S.team} ${icon('down',24)}`,'match plain')}</h1></div>
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
-const scoutContext=()=>({M,D,R,button,routes})
+const scoutContext=()=>({M,D,R,button,routes,view,reply,answer})
 function rosterButton(){
   return button('roster',roleLabel(D),'plain')
 }
@@ -383,6 +384,26 @@ async function action(key,value) {
       notify('Removed '+champ+' · '+tag)
       break
     }
+    case 'waves':show('Rotation notebook',wavePanel(scoutContext(),button),true);break
+    case 'addRep':{
+      const fields=Array.from({length:7},(_,i)=>$('#time'+i))
+      try{
+        if(fields.some(f=>!f.checkValidity()))throw Error('Enter all seven timestamps in seconds from 0 to 600, to the nearest tenth.')
+        addRep(protocol(scoutContext()),fields.map(f=>f.valueAsNumber))
+        render();await action('waves')
+      }catch(e){$('#timingError').textContent=e.message}
+      break
+    }
+    case 'removeRep':{
+      removeRep(protocol(scoutContext()),+value)
+      render();await action('waves');break
+    }
+    case 'exportReps':{
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([exportLog(protocol(scoutContext()))],{type:'application/json'}))
+      a.download='metis-wave.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
+    }
+    case 'importReps':$('#repFile').click();break
     case 'roster':roster();break
     case 'catalog':await update({...C,playerMinimum:0,roleRule:false});break
     case 'observations':show('Player record',observations(scoutContext(),value));break
@@ -599,6 +620,15 @@ async function roomAction(key,value){
   }
 }
 async function roomChange(t){
+  if(t.id==='repFile'&&t.files[0]){
+    try{
+      if(t.files[0].size>65536)throw Error('Load a smaller timing log.')
+      const trial=protocol(scoutContext())
+      importLog(trial,JSON.parse(await t.files[0].text()))
+      render();await action('waves')
+    }catch(e){if($('#timingError'))$('#timingError').textContent=e.name==='SyntaxError'?'Expected a saved MĒTIS timing log.':e.message}
+    return
+  }
   if(t.id==='loadCase'&&t.files[0]){
     if(t.files[0].size>65536)throw Error('This is too large for a draft file.')
     const file=JSON.parse(await t.files[0].text())

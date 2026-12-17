@@ -364,3 +364,23 @@ button.statline svg{color:var(--muted)}
 .nominee .hit .eyebrow{color:var(--accent)}
 .nominee .false_alarm .eyebrow{color:var(--side)}
 @media(max-width:580px){.nominee{grid-template-columns:1fr;gap:20px}}
+.timingLink{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#182420;padding:18px 24px;border-block:1px solid #344e45}
+.timingLink p{margin:5px 0 0;font-size:14px}
+.timingLink button{flex-shrink:0}
+.timingLink .eyebrow,.trial .pass{color:var(--accent)}
+.repHint{font-size:14px;background:#1c2b25;color:var(--accent);padding:12px 15px;margin-bottom:20px;border-left:2px solid}
+.trialFields{display:grid;grid-template-columns:1fr repeat(4,minmax(0,1fr));gap:8px;align-items:center}
+.trialFields b{color:var(--ink);font-weight:500;font-size:13px}
+.trialFields label{font-size:11px}
+.trial{display:grid;grid-template-columns:.4fr 1.25fr 1.25fr .6fr .6fr;align-items:center;gap:6px;padding:10px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.trial:first-child{font:11px var(--mono);color:var(--muted)}
+.trial .miss,#timingError{color:var(--side)}
+.trial button.plain{font-size:12px;color:var(--muted)}
+#timingError:not(:empty){margin-bottom:16px;font-size:13px}
+@media(max-width:600px){
+ .timingLink{align-items:flex-start;flex-direction:column;padding:15px}
+ .trialFields{grid-template-columns:1fr 1fr}
+ .trialFields span{display:none}.trialFields b{grid-column:span 2}
+ .trialFields label{margin:0 0 8px}
+ .trial{font-size:11px}.trial button.plain{font-size:10px}
+}

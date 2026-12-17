@@ -83,6 +83,39 @@ def exercise(page, origin, screenshots):
     action("choose","Xin Zhao","dialog").click()
     expect(page.locator(".controls")).to_contain_text("Side pressure")
     action("retry").click()
+    navigate("practice")
+    action("waves").click()
+    expect(dialog).to_contain_text("No practice timings")
+    action("addRep").click()
+    expect(dialog).to_contain_text("Enter all seven")
+    for i,t in enumerate([8,9,11,8,7,13,11]):
+        page.fill(f'#time{i}',str(t))
+    action("addRep").click()
+    expect(dialog).to_contain_text("wave must die")
+    page.fill("#time4","9")
+    action("addRep").click()
+    expect(dialog).to_contain_text("Keep separate jobs")
+    expect(dialog).to_contain_text("Miss -2.0s")
+    with page.expect_download() as export:
+        action("exportReps").click()
+    rep=export.value.path().read_bytes()
+    assert json.loads(rep)["pairs"]==[[8,9,11,8,9,13,11]]
+    action("removeRep").click()
+    expect(dialog).to_contain_text("No practice timings")
+    bad_log=json.loads(rep)
+    bad_log["trial"]["patch"]="other"
+    page.set_input_files('#repFile',{"name":"timing.json","mimeType":"application/json",
+                                     "buffer":json.dumps(bad_log).encode()})
+    expect(dialog).to_contain_text("Load a timing log made for this lineup")
+    page.set_input_files('#repFile',{"name":"timing.json","mimeType":"application/json","buffer":rep})
+    expect(dialog).to_contain_text("Miss -2.0s")
+    capture("notebook-test-only")
+    close()
+    with page.expect_download() as d:
+        action("save").click()
+    memo=d.value.path().read_text()
+    assert "Keep separate jobs" in memo and "Thanatos" in memo
+    navigate("lab")
     action("case","151").click()
     expect(main).to_contain_text("17 replies")
     action("pools").click()
