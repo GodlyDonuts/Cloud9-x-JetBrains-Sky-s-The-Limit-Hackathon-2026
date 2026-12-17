@@ -39,10 +39,20 @@ def check_allocations(page):
             for size in range(n + 1):
                 for items in combinations(range(n), size):
                     minutes = sum(drills[i]["cost"] for i in items)
-                    if minutes > span or span and drills[0]["pinned"] and 0 not in items:
+                    if (
+                        minutes > span
+                        or span
+                        and drills[0]["pinned"]
+                        and 0 not in items
+                    ):
                         continue
-                    points = sum(weights[t] for t in {t for i in items for t in drills[i]["risks"]})
-                    sets.append((points, -minutes, -sum(2**i for i in items), list(items)))
+                    points = sum(
+                        weights[t]
+                        for t in {t for i in items for t in drills[i]["risks"]}
+                    )
+                    sets.append(
+                        (points, -minutes, -sum(2**i for i in items), list(items))
+                    )
             for j in range(-1, n):
                 forced = [entry for entry in sets if j in entry[3]]
                 points, negative, _, indices = max(forced or sets)
@@ -87,7 +97,9 @@ def check_contact(page):
     for mask, result in enumerate(answers):
         left, right = (options(mask, j) for j in (1, 2))
         early = fixed(mask)
-        assert result["kind"] == ("early" if early else "react" if left and right else "stop")
+        assert result["kind"] == (
+            "early" if early else "react" if left and right else "stop"
+        )
         assert early == set(result["fixed"])
         assert [set(entry["valid"]) for entry in result["entries"]] == [left, right]
         if result["kind"] != "stop":
@@ -118,7 +130,11 @@ def check_contact(page):
     )
     for r, status in zip(runs, results):
         lag = min(
-            [r["contact"] - r[k] for k in ("wave", "arrive", "set", "confirm") if r[k] is not None]
+            [
+                r["contact"] - r[k]
+                for k in ("wave", "arrive", "set", "confirm")
+                if r[k] is not None
+            ]
         )
         if r["exit"] == "caught" or lag < 0 or r["confirm"] is None:
             assert status == "Failed"
@@ -167,11 +183,15 @@ def check_probes(page):
                     expected.append("False alarm")
                 else:
                     expected.append(
-                        dict(clear="Held", caught="Failed", uncertain="Review")[exit_type]
+                        dict(clear="Held", caught="Failed", uncertain="Review")[
+                            exit_type
+                        ]
                     )
             continue
         correct = decision == ("river", "jungle")[mask]
-        for cue, ready in product((None, 6, 7, 8), (None, 10, 11, 12) if commit else (None,)):
+        for cue, ready in product(
+            (None, 6, 7, 8), (None, 10, 11, 12) if commit else (None,)
+        ):
             rows.append(
                 [
                     mask,
@@ -188,7 +208,9 @@ def check_probes(page):
             )
             if not commit:
                 expected.append(
-                    dict(clear="Stood down", caught="Failed", uncertain="Review")[exit_type]
+                    dict(clear="Stood down", caught="Failed", uncertain="Review")[
+                        exit_type
+                    ]
                 )
             elif not correct or exit_type == "caught" or ready in {None, 12}:
                 expected.append("Failed")
@@ -327,7 +349,11 @@ def exercise_wave(page, action, close, capture):
 
     player1 = download("LogPlayer")
     staff = download("LogSave")
-    assert "Jungle entry" in player1 and "River entry" in player1 and "Staff only" not in player1
+    assert (
+        "Jungle entry" in player1
+        and "River entry" in player1
+        and "Staff only" not in player1
+    )
     assert "Jungle entry" in staff and "River entry" not in staff
     assert player1.count("\n") > 8
     click("LogProbe")
@@ -383,7 +409,9 @@ def exercise_wave(page, action, close, capture):
     else:
         dialog.locator("[name=seen]").fill("3.1")
     click("LogProbeUpdate")
-    expect(main.locator(".rdLevel")).to_contain_text("False alarm" if clone else "Unverified")
+    expect(main.locator(".rdLevel")).to_contain_text(
+        "False alarm" if clone else "Unverified"
+    )
     click("LogProbeReview")
     expect(dialog).to_contain_text("Superseded")
     close()
@@ -436,7 +464,9 @@ def exercise_wave(page, action, close, capture):
     click("Reset")
     check_layout("match")
     click("Map", 1)
-    expect(page.locator(".wvMap .rift>image")).to_have_attribute("href", "riot/map11.png")
+    expect(page.locator(".wvMap .rift>image")).to_have_attribute(
+        "href", "riot/map11.png"
+    )
     click("Map", 2)
     expect(page.locator(".wvMap .rift>image")).to_have_attribute("href", "survey.webp")
     click("Map", 0)
@@ -532,7 +562,9 @@ def exercise_wave(page, action, close, capture):
     click("LogAdd")
     expect(dialog).to_contain_text("Enter all five times")
     for i in range(2):
-        for key, v in zip(("wave", "leave", "arrive", "set", "contact"), (7, 5, 10, 10, 10 + i)):
+        for key, v in zip(
+            ("wave", "leave", "arrive", "set", "contact"), (7, 5, 10, 10, 10 + i)
+        ):
             dialog.locator(f'input[name="{key}{i}"]').fill(str(v))
         dialog.locator(f'select[name="exit{i}"]').select_option("clear")
     click("LogAdd")
@@ -625,7 +657,9 @@ def change_matchup(page, action, navigate, close, capture):
     expect(main).to_contain_text("Copied from the FlyQuest matchup")
     navigate("series")
     action("history").click()
-    expect(dialog).to_contain_text("Hypothetical sequence copied from the FlyQuest draft")
+    expect(dialog).to_contain_text(
+        "Hypothetical sequence copied from the FlyQuest draft"
+    )
     close()
     page.select_option("#first", "Cloud9")
     action("copySeat").click()
@@ -640,11 +674,114 @@ def change_matchup(page, action, navigate, close, capture):
     expect(main).to_contain_text("Malphite + Wukong")
 
 
+def check_returns(page, action, close, capture):
+    """Only one chosen name, a result-free prefix and a separate scenario test."""
+    main, drawer = page.locator("main"), page.locator("dialog")
+
+    def pick(key, value=None):
+        action("rt" + key, value, "dialog" if drawer.is_visible() else "main").click()
+
+    def fits():
+        saved = page.viewport_size
+        for w in (320, 390, 620, 621, 768, 900, 980, 1024, 1280, 1366, 1920):
+            page.set_viewport_size(dict(width=w, height=800))
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+              [...document.querySelectorAll('.rtBanRow,.rtPlays,.rtMemory,.rtType,.rtBar,.rtEnd,.rtMenu,.rtTitle')].every(el=>el.scrollWidth<=el.clientWidth+2)"""), (
+                page.url,
+                w,
+            )
+        page.set_viewport_size(saved)
+
+    page.locator("main .rtPortal").first.click()
+    expect(main.locator(".rtHero")).to_contain_text("Choose Vi")
+    expect(main).to_contain_text("Ashe")
+    expect(main).not_to_contain_text("KC took Vi")
+    expect(main.locator(".rtBanRow .rtFree")).to_have_count(2)
+    expect(page.locator("nav [aria-current]")).to_have_text("Scout")
+    fits()
+    capture("return")
+    pick("Locks")
+    expect(drawer).to_contain_text("Miss Fortune")
+    close()
+    pick("Mask", "Vi")
+    expect(main.locator(".rtExperiment")).to_contain_text("Skarner replaces Vi")
+    capture("return-mask")
+    pick("Mask", "Skarner")
+    expect(main.locator(".rtExperiment")).to_contain_text("Ashe replaces Vi")
+    pick("All")
+    expect(main.locator(".rtSwitch[aria-pressed=false]")).to_have_count(0)
+    pick("All")
+    expect(main.locator(".rtSwitch[aria-pressed=false]")).to_have_count(6)
+    pick("Detail")
+    expect(drawer).to_contain_text("17 and 10")
+    close()
+    pick("All")
+    expect(main.locator(".rtSwitch[aria-pressed=false]")).to_have_count(0)
+    pick("Study")
+    expect(drawer).to_contain_text("The simple rule tied")
+    expect(drawer).not_to_contain_text("Largest correction")
+    with page.expect_download() as event:
+        pick("Export")
+    result = json.loads(event.value.path().read_text())
+    assert (
+        not result["verdict"]["primary"]
+        and result["counts"]["all"]["hits"]["series"] == 58
+    )
+    assert "decisions" not in result
+    close()
+    pick("Call", "Vi")
+    expect(main).to_contain_text("KC took Vi")
+    expect(main).to_contain_text("Cassiopeia")
+    expect(main.locator(".rtMine")).to_have_text("Vi")
+    fits()
+    capture("return-vi")
+    pick("Go")
+    expect(main.locator(".rtTitle")).to_contain_text("FURIA")
+    expect(main).not_to_contain_text("Largest new miss")
+    pick("Call", "Caitlyn")
+    expect(main).to_contain_text("Caitlyn missed")
+    expect(main.locator(".rtActual").first).to_contain_text("Ryze")
+    capture("return-caitlyn")
+    pick("Study")
+    expect(drawer).to_contain_text("FURIA")
+    capture("return-score")
+    pick("Menu")
+    expect(drawer.locator(".rtMenu button")).to_have_count(182)
+    field = drawer.locator(".rtSearch")
+    field.fill("Cloud9 KC")
+    expect(drawer.locator(".rtMenu button:visible")).to_have_count(8)
+    field.fill("invalid")
+    expect(drawer).to_contain_text("No matching drafts.")
+    field.fill("")
+    pick("Go", 1)
+    expect(main.locator(".rtHero")).to_contain_text("Both models agree")
+    fits()
+    capture("return-agree")
+    pick("Own")
+    field.fill("invalid")
+    expect(drawer.locator(".rtNoMatches")).to_be_visible()
+    field.fill("")
+    pick("Call")
+    expect(main.locator(".rtResult")).to_contain_text("Your call")
+    pick("Menu")
+    pick("Go", 27)
+    expect(main.locator(".rtHero")).to_contain_text("Renata Glasc")
+    fits()
+    pick("Reveal")
+    expect(main).to_contain_text("The opening six.")
+    pick("Go")
+    expect(main).to_contain_text("KC took Vi.")
+    page.locator("nav a[href='#forecast']").click()
+    expect(page.locator("#scoutTeam")).to_have_value("LYON")
+
+
 def exercise(page, origin, screenshots):
     errors, external = [], []
     page.set_default_timeout(6000)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on(
+        "console", lambda msg: errors.append(msg.text) if msg.type == "error" else None
+    )
     page.on(
         "request",
         lambda request: (
@@ -664,7 +801,9 @@ def exercise(page, origin, screenshots):
 
     def navigate(name):
         page.locator(f'nav [href="#{name}"]').click()
-        expect(page.locator('nav [aria-current="page"]')).to_have_attribute("href", "#" + name)
+        expect(page.locator('nav [aria-current="page"]')).to_have_attribute(
+            "href", "#" + name
+        )
 
     def close():
         page.keyboard.press("Escape")
@@ -713,7 +852,11 @@ def exercise(page, origin, screenshots):
         expected = (
             "Top"
             if fourth in ("Skarner", "Wukong")
-            else ("Jungle" if fourth in ("Ambessa", "Renekton", "Gnar", "Sion") else "Both roles")
+            else (
+                "Jungle"
+                if fourth in ("Ambessa", "Renekton", "Gnar", "Sion")
+                else "Both roles"
+            )
         )
         action("vsAnswer", expected, "dialog").click()
         expect(dialog).to_contain_text("Correct.")
@@ -798,7 +941,9 @@ def exercise(page, origin, screenshots):
     expect(page.locator(".rpStory")).to_contain_text("1 of 45")
     expect(page.locator(".rpView")).to_contain_text("Dignitas")
     expect(page.locator(".rpView")).to_contain_text("6 of 6 tests")
-    expect(page.locator(".rpTasks b")).to_have_text(["Press side", "Rotate", "Rotate", "Disengage"])
+    expect(page.locator(".rpTasks b")).to_have_text(
+        ["Press side", "Rotate", "Rotate", "Disengage"]
+    )
     expect(page.locator(".rpWires path")).to_have_count(8)
     capture("equivalent")
     page.select_option("#rpFilter", "other")
@@ -820,7 +965,9 @@ def exercise(page, origin, screenshots):
     expect(dialog).to_contain_text("Dignitas")
     action("rpFrame", 1).click()
     expect(dialog).to_contain_text("under the bottom outer turret")
-    expect(dialog.locator("a").first).to_have_attribute("href", re.compile("watch.*964s"))
+    expect(dialog.locator("a").first).to_have_attribute(
+        "href", re.compile("watch.*964s")
+    )
     capture("liquid-clip")
     action("rpDelay").click()
     expect(page.locator(".rpStory")).to_contain_text("8 of 45")
@@ -852,7 +999,9 @@ def exercise(page, origin, screenshots):
     action("runJudge").click()
     page.fill("#runNote", "Review the wave <bottom> & trade.")
     action("runStamp", "Revise").click()
-    expect(page.locator(".runSign")).to_contain_text("Review the wave <bottom> & trade.")
+    expect(page.locator(".runSign")).to_contain_text(
+        "Review the wave <bottom> & trade."
+    )
     expect(page.locator("bottom")).to_have_count(0)
     page.emulate_media(media="print")
     expect(page.locator("#coachSheet")).to_contain_text("Staff · Revise")
@@ -861,7 +1010,9 @@ def exercise(page, origin, screenshots):
         action("save").click()
     assert "Revise\nReview the wave <bottom> & trade." in brief.value.path().read_text()
     action("runSwap").click()
-    expect(dialog).to_contain_text("Drop Hold four, push one. Also add Verify the substitute.")
+    expect(dialog).to_contain_text(
+        "Drop Hold four, push one. Also add Verify the substitute."
+    )
     capture("run-options")
     action("runForce", "sequence").click()
     expect(page.locator(".runRows")).to_contain_text("Verify the substitute")
@@ -1011,7 +1162,10 @@ def exercise(page, origin, screenshots):
     with page.expect_download() as scheduled:
         action("save").click()
     decision = scheduled.value.path().read_text()
-    assert "23755 of 26539" in decision and "Repeat first contact before committing." in decision
+    assert (
+        "23755 of 26539" in decision
+        and "Repeat first contact before committing." in decision
+    )
     assert "Galio / Ambessa / Gnar / Xin Zhao" in decision and "Vi or Neeko" in decision
     page.emulate_media(media="print")
     expect(page.locator("#coachSheet")).to_contain_text("23,755 / 26,539")
@@ -1261,6 +1415,7 @@ def exercise(page, origin, screenshots):
     expect(main).to_contain_text("4 hits")
     action("openReserve").click()
     expect(main).not_to_contain_text("False alarm")
+    check_returns(page, action, close, capture)
     action("about").click()
     action("reset").click()
     expect(main).to_contain_text("595 route pairs")
@@ -1404,7 +1559,9 @@ def exercise(page, origin, screenshots):
     expect(page.locator(".runStep").first).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".runStep").first).to_contain_text("Malphite")
     page.emulate_media(media="print")
-    expect(page.locator("#coachSheet .sheetDrill").first).to_contain_text("Lock Ambessa + Ryze.")
+    expect(page.locator("#coachSheet .sheetDrill").first).to_contain_text(
+        "Lock Ambessa + Ryze."
+    )
     expect(page.locator("#coachSheet .sheetFive").first).to_contain_text("vs Malphite")
     expect(page.locator("#coachSheet .sheetFive").first).to_contain_text("Ambessa")
     expect(page.locator("#coachSheet .sheetFive").nth(1)).to_contain_text("vs Ryze")
@@ -1696,7 +1853,9 @@ def exercise(page, origin, screenshots):
     with page.expect_download() as saved:
         action("exportCase").click()
     prospective = json.loads(saved.value.path().read_bytes())
-    assert prospective["settings"]["prospective"] and prospective["settings"]["games"] == [[]]
+    assert prospective["settings"]["prospective"] and prospective["settings"][
+        "games"
+    ] == [[]]
     action("restore").click()
     expect(main).to_contain_text("Malphite + Wukong")
     change_matchup(page, action, navigate, close, capture)
@@ -1905,7 +2064,9 @@ if __name__ == "__main__":
         browser = (p.webkit if args.webkit else p.chromium).launch(downloads_path=temp)
         try:
             exercise(
-                browser.new_page(viewport=dict(width=1366, height=768), reduced_motion="reduce"),
+                browser.new_page(
+                    viewport=dict(width=1366, height=768), reduced_motion="reduce"
+                ),
                 f"http://127.0.0.1:{server.server_port}",
                 args.screenshots,
             )

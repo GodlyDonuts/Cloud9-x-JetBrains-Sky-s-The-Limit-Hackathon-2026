@@ -72,7 +72,7 @@ export function forecastRoom(ctx,study){
   const n=results?.primary.teams.find(t=>t.team===team)
   return `<div class="mast forecastMast">
     <div><div class="eyebrow"><span class="dot"></span>Historical test　/　1 Sep 2026　/　LCS</div><h1>Four picks to <em>review.</em></h1></div>
-    <div class="row"><label>Scout team<select id="scoutTeam">${choices(a.cards.map(t=>t.team),team)}</select></label>
+    <div class="row"><a class="rtPortal" href="#returns">Worlds · Read the bans ${icon('arrow',15)}</a><label>Scout team<select id="scoutTeam">${choices(a.cards.map(t=>t.team),team)}</select></label>
     ${button('reserveMethods','Study design '+icon('book',15))}</div></div>
    <section class="board scoutBoard"><aside class="nominees"><div class="eyebrow">${team} · Frozen list</div>
     <p>One earlier team pick each. Check the player’s history before adding a reply.</p>

@@ -1,6 +1,7 @@
 import {matchStudy} from './wave.js'
 import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
+import {returnDesk} from './returns.js'
 import {playbook} from './book-controls.js'
 import {filmRoom,filmSources,filmDrill,filmText,recordTrial,undoTrial} from './film.js'
 const film={data:null,scene:0,frame:0,choice:null,trials:{},loading:false}
@@ -73,7 +74,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>!location.hash?'wave':['wave','series','practice','evidence','forecast','film','book','motion'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash?'wave':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -197,6 +198,8 @@ const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,contex
     return D?.id===id&&R?.plans
   }
 })
+const banReplay=returnDesk({api,show,close:()=>dialog.close(),render,save:downloadText,active:()=>page()==='returns',
+  focus:(selector,scroll)=>focusHeading(main.querySelector(selector),scroll),ctx:{button,icon,esc,date}})
 const movement=motionDesk({show,close:()=>dialog.close(),render,save:downloadText,active:()=>page()==='motion',
   focus:()=>focusHeading(main.querySelector('h1'),true),context:()=>({button,icon,esc,date})})
 const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices,customRoster}),render,show,
@@ -398,11 +401,15 @@ function buildRoom(){
   const key=page()
   document.body.dataset.room=key
   document.body.classList.toggle('atRift',!!(key==='lab'&&(R?.plans||D.visible)&&!D.defense&&!blind))
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='returns'?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='wave'){
     main.innerHTML=matchDesk.view()
+    return
+  }
+  if(key==='returns'){
+    main.innerHTML=banReplay.view()
     return
   }
   if(key==='motion'){
@@ -538,6 +545,7 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
+  if(/^rt[A-Z]/.test(key))return banReplay.act(key,value)
   if(/^wv[A-Z]/.test(key))return matchDesk.act(key,value)
   if(/^vs[A-Z]/.test(key))return roleDesk.act(key,value)
   if(key.startsWith('rp'))return comparison.action(key,value)
@@ -1049,6 +1057,7 @@ function changeRead(){
   $('#beliefPlot').innerHTML=beliefPlot(R,q/100,l/100)
 }
 document.addEventListener('input',e=>{
+  if(e.target.matches('.rtSearch'))return banReplay.search(e.target)
   if(e.target.id==='mtSweep')return movement.action('mtSweep',e.target.value)
   if(e.target.id==='mtScrub')return movement.action('mtScrub',e.target.value)
   if(['leak','share'].includes(e.target.id))changeRead()

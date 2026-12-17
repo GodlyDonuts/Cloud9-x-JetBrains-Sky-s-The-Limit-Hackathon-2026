@@ -170,6 +170,9 @@ def api(payload):
         "id": key,
         "choice": choice,
         "correct": None if choice is None else choice in r["picks"],
+        "totals": {
+            key: a["counts"]["all"]["hits"][key] for key in ("series", "ban_history")
+        },
         "example": next((k for k, v in special.items() if v == key), None),
         **fields(r, ("picks", "opposing", "hits", "top3", "missing")),
     }

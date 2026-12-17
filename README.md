@@ -43,6 +43,7 @@ The draft record through turn 14 is observed. Later branches are conditional sea
 | What can the other team infer before the last picks? | Draft lab → Match → Study the Ornn flex | [Unrevealed roles](docs/VISIBLE.md) · [Second selection](docs/DEFENSE.md) |
 | What breaks if practice loses 15 minutes? | Draft lab → Rewind bans → Test their one-offs | [Minimum book](docs/BOOK_AUDIT.md) · [Rehearsal](docs/REHEARSAL.md) |
 | Have they seen the same work under different names? | Evidence → Side pressure | [Job assignments](docs/REPERTOIRE.md) · [Early resources](docs/RESOURCES.md) |
+| Could last game’s ban be their next pick? | [Worlds · Read the bans](http://127.0.0.1:8765/#returns) → name a pick → test the opposite result | [All 182 decisions](docs/RELEASE.md) · [Frozen predictions](docs/RELEASE_LOCK.md) |
 | Which reserve picks merit film time? | Scout → Team Liquid → Morgan → Test in draft | [September replay](docs/PLAYOFFS.md) · [Failed replication](docs/REPLICATION.md) |
 | Can an objective lead reverse at every radius? | Film room → make the call before revealing the next minute | [Distance ranks](docs/ORDER.md) · [Movement model](docs/MOVEMENT.md) |
 
