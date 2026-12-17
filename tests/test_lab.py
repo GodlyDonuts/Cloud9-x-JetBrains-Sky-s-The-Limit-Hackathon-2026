@@ -142,8 +142,8 @@ class SolverTests(unittest.TestCase):
         r=s['result']
         self.assertEqual(len(s['locked']),20)
         self.assertEqual([r['bestFixed']['value'],r['same']['value'],r['floor']],[2,3,3])
-        self.assertEqual(r['switches'],[4,2])
-        self.assertEqual(r['certificate'][0]['gaps'][0], dict(name='Wukong',target=3,best=1))
+        self.assertEqual(r['switches'],[4,3])
+        self.assertEqual(r['certificate'][0]['gaps'][0], dict(name='Xin Zhao',target=4,best=3))
         self.assertEqual(r['plans'][1]['mover'],'Pantheon')
         self.assertEqual(r['plans'][1]['holder'],'Twisted Fate')
         self.assertEqual([x['eligible'] for x in r['unseen']],[10,5])
@@ -159,14 +159,14 @@ class SolverTests(unittest.TestCase):
     def test_timing_crosscheck(self):
         self.assertEqual(short_result(dict(sequential=True))['same'],4)
         self.assertEqual(short_result(dict(sequential=True))['delayed'],3)
-        self.assertEqual(short_result(dict(id=151))['delayed'],3)
-        self.assertEqual(short_result(dict(id=151,rejoin=True))['delayed'],4)
-        r=decision(dict(id=151))['result']
+        self.assertEqual(short_result(dict(id=151,playerMinimum=0))['delayed'],3)
+        self.assertEqual(short_result(dict(id=151,playerMinimum=0,rejoin=True))['delayed'],4)
+        r=decision(dict(id=151,playerMinimum=0))['result']
         hinge=next(d for d in r['dependencies'] if d['champion']=='Ryze' and d['role']=='Top')
         self.assertEqual(hinge['counts'],{'excluded':8,'possible':1})
         self.assertIn('Galio',hinge['replies'])
         self.assertEqual(len(hinge['replies']),7)
-        s=short_result(dict(id=151,edits={'S':{'Top':{'Ryze':False}}}))
+        s=short_result(dict(id=151,playerMinimum=0,edits={'S':{'Top':{'Ryze':False}}}))
         self.assertEqual(s['replies'],19)
         self.assertEqual(s['fixed']['value'],5)
 
@@ -208,9 +208,12 @@ class SolverTests(unittest.TestCase):
 
     def test_audit_reports_negative_results(self):
         r=audit()
-        self.assertEqual((r['cases'],r['supported'],r['irreducible']),(37,23,2))
+        self.assertEqual((r['cases'],r['supported'],r['irreducible']),(37,10,1))
         self.assertEqual(r['gains']['same'],0)
-        self.assertEqual(r['coverage'],20)
+        self.assertEqual(r['coverage'],10)
+        legacy = audit(player_minimum=0)
+        self.assertEqual((legacy['supported'],legacy['irreducible'],legacy['coverage']),(23,3,20))
+        self.assertEqual(legacy['gains']['same'],1)
 
     def test_assumption_sweep_does_not_mutate_catalog(self):
         before=deepcopy(TAGS)

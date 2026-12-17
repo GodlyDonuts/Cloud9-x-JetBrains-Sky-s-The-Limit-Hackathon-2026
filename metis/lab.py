@@ -6,6 +6,7 @@ from itertools import combinations
 from .catalog import CHAMPIONS, LANES, ROLES, TAGS
 from .draft import (ARCHIVE, PICKS, SEATS, cases, completions, history, picks, pool,
                     scout, snapshot, validate)
+from .players import enrich, played_pool
 from .search import CHECKS, solve, role_evidence
 
 DEFAULT = next(x["id"] for x in cases() if x["opponent"] == "Team Liquid"
@@ -20,7 +21,7 @@ def metadata():
 
 def context(config):
     index = config.get("id", DEFAULT)
-    if index not in {x["id"] for x in cases()}:
+    if type(index) is not int or index not in {x["id"] for x in cases()}:
         raise ValueError("Choose a Cloud9 first-seat case.")
     case = ARCHIVE[index]
     games = config.get("games", snapshot(index))
@@ -33,17 +34,29 @@ def context(config):
         raise ValueError("The cutoff cannot extend beyond the case date.")
     past = history(before, case["patch"] if config.get("patchOnly") else None)
     minimum = config.get("minimum", 2)
-    if minimum not in (1, 2, 3, 4, 5):
+    if type(minimum) is not int or minimum not in (1, 2, 3, 4, 5):
         raise ValueError("Use a threshold of one to five picks.")
     first = config.get("first", "Cloud9")
     if first not in {"Cloud9",opponent}:
         raise ValueError("Select a valid first team.")
+    coverage = config.get("playerMinimum",1)
+    if type(coverage) is not int or coverage not in (0,1,2,3):
+        raise ValueError("Select the lane catalog or a supported player threshold.")
+    for k in ("patchOnly","roleRule","sequential","rejoin"):
+        if type(config.get(k,False)) is not bool:
+            raise ValueError("Use a true or false assumption.")
+    for key in ("edits","rosters"):
+        if not isinstance(config.get(key,{}),dict) or set(config.get(key,{}))-{"F","S"}:
+            raise ValueError("Use a recognized draft team.")
     scouts, pools = {}, {}
     for seat, team in zip("FS", ("Cloud9", opponent)):
-        scouts[seat] = scout(team, past)
-        pools[seat] = pool(scouts[seat], picks(games[-1][:16], "F" if team==first else "S"), minimum,
-                           config.get("edits", {}).get(seat))
-        if config.get("roleRule"):
+        scouts[seat] = enrich(scout(team, past), config.get("rosters",{}).get(seat))
+        opened = picks(games[-1][:16], "F" if team==first else "S")
+        edits = config.get("edits", {}).get(seat)
+        pools[seat] = pool(scouts[seat],opened,minimum,edits)
+        if coverage:
+            pools[seat] = played_pool(scouts[seat],opened,minimum,coverage,edits)
+        elif config.get("roleRule"):
             for role in ROLES:
                 changes = config.get("edits", {}).get(seat, {}).get(role, {})
                 pools[seat][role] = [c for c in pools[seat][role] if changes.get(c)
@@ -56,7 +69,7 @@ def context(config):
         tags[name] = values
     if config.get("side",case["side"]) not in ("blue","red"):
         raise ValueError("Choose blue or red side.")
-    return dict(games=games, first=first, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
+    return dict(games=games, first=first, playerMinimum=coverage, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
                 historical=first=="Cloud9" and games == snapshot(index) and opponent == case["second"] and config.get("side", case["side"])==case["side"], before=before,
                 patch=case["patch"], side=config.get("side",case["side"]), minimum=minimum, id=index)
 

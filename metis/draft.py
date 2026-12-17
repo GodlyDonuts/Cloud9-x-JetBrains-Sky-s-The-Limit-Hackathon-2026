@@ -2,6 +2,7 @@
 import json
 from collections import Counter, defaultdict
 from itertools import product
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from .catalog import CHAMPIONS, LANES, ROLES
@@ -33,8 +34,10 @@ def validate(games):
 
 
 def history(before, patch=None, archive=ARCHIVE):
-    # UTC calendar days, strictly before the boundary. Series are indivisible.
-    excluded = {g["series"] for g in archive if g["at"][:10] >= before
+    # A late start can carry over midnight. Freeze all rows of the series
+    # together, with a six-hour buffer for duration and data availability.
+    boundary = datetime.fromisoformat(before) - timedelta(hours=6)
+    excluded = {g["series"] for g in archive if datetime.fromisoformat(g["at"]) > boundary
                 or (patch and g["patch"] != patch)}
     return [g for g in archive if g["series"] not in excluded]
 

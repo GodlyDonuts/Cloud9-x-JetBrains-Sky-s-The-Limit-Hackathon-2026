@@ -263,24 +263,44 @@ def solve(games, pools, scouts, tags=TAGS, rejoin=False, sequential=False):
     chosen = [a, b]
     for plan in chosen:
         plan["exposure"] = _exposure(plan, scouts["S"])
+    def describe(p, c):
+        if c in p["pair"]:
+            return dict(denied=True, score=0)
+        available = [z for z in replies[c] if z not in p["pair"]]
+        def checks(z):
+            return evaluate(p["mode"], p["features"], stats[c, z], clear=p["clear"])
+        worst = min(available, key=lambda z: (sum(checks(z)), -scouts["S"]["counts"][z], z))
+        return dict(denied=False, score=p["values"][c], last=worst, tests=checks(worst),
+                    answers=len(available),
+                    alternatives=[dict(last=z, tests=checks(z), score=sum(checks(z)),
+                                       enemy=their_ends[tuple(sorted((c, z)))][0])
+                                  for z in available],
+                    enemy=their_ends[tuple(sorted((c, worst)))][0])
+
     responses = []
     for c in replies:
-        details = []
-        for p in chosen:
-            if c in p["pair"]:
-                details.append(dict(denied=True, score=0))
+        details = [describe(p,c) for p in chosen]
+        target = max(d["score"] for d in details)
+        # A ban or fourth pick can deny one exact pair without denying the tactic.
+        # Keep the strongest *different* reply, including every forced role edge
+        # across all assignments that can equal the local target.
+        for i,group in enumerate((rivers,sides)):
+            detail = details[i]
+            if not detail["denied"] and detail["score"] >= target:
                 continue
-            available = [z for z in replies[c] if z not in p["pair"]]
-            def checks(z):
-                return evaluate(p["mode"], p["features"], stats[c, z], clear=p["clear"])
-            worst = min(available, key=lambda z: (sum(checks(z)), -scouts["S"]["counts"][z], z))
-            details.append(dict(denied=False, score=p["values"][c], last=worst, tests=checks(worst),
-                                answers=len(available),
-                                alternatives=[dict(last=z, tests=checks(z), score=sum(checks(z)),
-                                                   enemy=their_ends[tuple(sorted((c, z)))][0])
-                                              for z in available], enemy=their_ends[tuple(sorted((c, worst)))][0]))
-        scores = [d["score"] for d in details]
-        responses.append(dict(name=c, details=details, floor=max(scores),
+            alternate = [p for p in group if c not in p["pair"] and p["pair"]!=chosen[i]["pair"]]
+            if not alternate:
+                continue
+            winner = max(alternate, key=lambda p:(p["values"][c],p["support"],p["total"]))
+            survivors = [p for p in alternate if p["values"][c]>=target]
+            required = set.intersection(*(set(m.items()) for p in survivors
+                                          for m in my_ends[p["pair"]])) if survivors else set()
+            shifted = sorted((r,name) for r,name in required if name in ours and chosen[i]["mapping"][r]!=name)
+            strongest=describe(winner,c)
+            detail["rescue"]=dict(pair=winner["pair"],mapping=winner["mapping"],
+                 score=strongest["score"],last=strongest["last"],tests=strongest["tests"],
+                 count=len(survivors),shifted=shifted,options=[p["pair"] for p in survivors[:12]])
+        responses.append(dict(name=c, details=details, floor=target,
                               count=scouts["S"]["fourth"][c], available=scouts["S"]["opportunities"][c],
                               picks=scouts["S"]["counts"][c]))
     responses.sort(key=lambda r: (r["floor"], -r["count"], -r["picks"], r["name"]))

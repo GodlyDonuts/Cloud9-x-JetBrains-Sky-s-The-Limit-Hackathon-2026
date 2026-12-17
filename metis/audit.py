@@ -9,8 +9,8 @@ from .draft import ARCHIVE, cases
 from .lab import decision
 
 
-def replay(case, minimum=2, rejoin=False):
-    result = decision(dict(id=case["id"], minimum=minimum,rejoin=rejoin))["result"]
+def replay(case, minimum=2, rejoin=False, player_minimum=1):
+    result = decision(dict(id=case["id"], minimum=minimum,rejoin=rejoin,playerMinimum=player_minimum))["result"]
     item = dict(case, supported="plans" in result)
     if not item["supported"]:
         return dict(item, reason=result["reason"])
@@ -28,10 +28,10 @@ def replay(case, minimum=2, rejoin=False):
 
 
 @lru_cache(maxsize=5)
-def audit(minimum=2, rejoin=False):
-    records = [replay(case, minimum, rejoin) for case in cases()]
+def audit(minimum=2, rejoin=False, player_minimum=1):
+    records = [replay(case, minimum, rejoin, player_minimum) for case in cases()]
     valid = [r for r in records if r["supported"]]
-    return dict(threshold=minimum,rejoin=rejoin, cases=len(records), supported=len(valid),
+    return dict(threshold=minimum,rejoin=rejoin,playerMinimum=player_minimum, cases=len(records), supported=len(valid),
                 series=len({r["series"] for r in records}),
                 gains={k: sum(r["delayed"] > r[k] for r in valid)
                        for k in ("fixed", "same", "tactic")},
@@ -59,11 +59,12 @@ def benchmark(repeat):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--minimum", type=int, choices=range(1, 6), default=2)
+    parser.add_argument("--player-minimum", type=int, choices=range(4), default=1, help="0 for the earlier catalog model")
     parser.add_argument("--timing", type=int, default=0, help="Repeat the two-pick threshold audit N times")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--rejoin", action="store_true")
     opts = parser.parse_args()
-    report = audit(opts.minimum,opts.rejoin).copy()
+    report = audit(opts.minimum,opts.rejoin,opts.player_minimum).copy()
     if not opts.full:
         report.pop("records")
     if opts.timing > 0:
