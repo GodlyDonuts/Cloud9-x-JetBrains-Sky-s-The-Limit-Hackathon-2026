@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101519">
+  <title>MĒTIS · Draft lab</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/serif.ttf" as="font" crossorigin>
+  <link rel="preload" href="terrain.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a href="#main" class="skip">Skip navigation</a>
+<header>
+  <div class="shell bar">
+    <a class="brand" href="#lab" aria-label="Mētis draft lab"><img src="mark.svg" alt="">MĒTIS</a>
+    <nav aria-label="Workspace">
+      <a href="#lab">Draft lab</a><a href="#series">Series room</a><a href="#evidence">Evidence</a><a href="#practice">Practice</a>
+    </nav>
+    <button class="plain about" data-do="about"><i></i> Local archive <span>ⓘ</span></button>
+  </div>
+</header>
+<main class="shell" id="main" tabindex="-1"><p class="load">Opening the draft archive…</p></main>
+<div role="status" aria-live="polite" id="status"></div>
+<dialog id="drawer" aria-labelledby="dialogTitle"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
