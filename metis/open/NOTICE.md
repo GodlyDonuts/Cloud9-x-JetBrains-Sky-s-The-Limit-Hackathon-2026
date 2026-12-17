@@ -49,7 +49,7 @@ match dataset (accessed 2026-12-17)** under [CC BY 4.0](https://creativecommons.
 video time references and authored drills. The footage remains with its publisher.
 See [sources and limitations](../../docs/PLAYOFFS.md). No footage from the broadcast or private telemetry is included.
 The illustrated relief is a separate editorial interpretation of the map.
-The unmodified champion loading art, icon sheets and Map 11 PNG in `../public/riot/` are
+The unmodified champion splash and loading art, icon sheets and Map 11 PNG in `../public/riot/` are
 Riot Games assets from [Data Dragon](https://developer.riotgames.com/docs/lol).
 They remain subject to [Riot's policies](https://developer.riotgames.com/policies/general)
 and are excluded from the software and data licenses. See [art provenance](../../docs/ART.md).
