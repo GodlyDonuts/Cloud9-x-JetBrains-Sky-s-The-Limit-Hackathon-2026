@@ -60,6 +60,14 @@ def render(path, scenario, budget):
             click("case", "150")
             expect(page.locator("main")).to_contain_text("Gnar on fourth pick")
             click("practice")
+        elif scenario == "roles":
+            click("cases")
+            click("vsInspect", "209")
+            expect(page.locator(".vsInstrument")).to_be_visible()
+            click("vsPick", "Ambessa")
+            click("vsApply", "both")
+            click("practiceFixed")
+            expect(page.locator(".runAgenda")).to_contain_text("Sejuani + Sylas")
         elif scenario == "fork":
             page.locator("nav a[href='#practice']").click()
         else:
@@ -96,13 +104,13 @@ if __name__ == "__main__":
     cli.add_argument("path", type=Path)
     cli.add_argument(
         "--scenario",
-        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "all"],
+        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "roles", "all"],
         default="repair",
     )
     cli.add_argument("--minutes", type=int, choices=range(15, 91, 15), default=45)
     opts = cli.parse_args()
     if opts.scenario == "all":
-        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence"):
+        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence", "roles"):
             render(opts.path / "sheet.pdf", scenario, None)
     else:
         render(opts.path, opts.scenario, opts.minutes)

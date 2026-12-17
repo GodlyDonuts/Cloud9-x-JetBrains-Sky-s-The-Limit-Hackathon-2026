@@ -1,3 +1,4 @@
+import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
 import {playbook} from './book-controls.js'
 import {filmRoom,filmSources,filmDrill,filmText,recordTrial,undoTrial} from './film.js'
@@ -134,7 +135,7 @@ async function update(config,go=null,keep=false,challenge=null){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset();resetPlan();bookMemo=null
+    D=data; C=config; R=D.result;bookDesk.reset(challenge);roleDesk.reset();comparison.reset();resetPlan();bookMemo=null
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -157,7 +158,7 @@ function mast() {
   if(document.body.classList.contains('atRift')){
     const origin=D.prospective?'Practice':D.historical?D.holdout?'Holdout':'LCS':'What-if'
     const team=(seat,name)=>`<div class="inkSide">
-      <button class="plain inkName" data-do="cases" aria-label="Change matchup, ${name}">${name}${seat==='S'?icon('down',19):''}</button>
+      <button class="plain inkName ${name.length>12?'longTeam':''}" data-do="cases" aria-label="Change matchup, ${name}">${name}${seat==='S'?icon('down',19):''}</button>
       <div class="inkPicks">${firstSix(seat).map(c=>`<span>${portrait(c)}${c}</span>`).join('')}</div>
       </div>`
     return `<div class="folio">
@@ -173,6 +174,7 @@ function mast() {
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
+const roleDesk=roleStudy({api,show,close:()=>dialog.close(),render,update,action,context:()=>({...scoutContext(),C,date,game:selected()})})
 const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,context:()=>({...scoutContext(),C,date}),
   open:()=>{dialog.close();tab='archive';if(page()==='evidence')render();else location.hash='evidence'},
   practice:()=>{bookMemo=null;resetPlan();fixedMemo=null;location.hash='practice'},
@@ -341,6 +343,7 @@ function lab(ctx) {
     <div class="eyebrow">Draft lab · ${match().length} of 20 actions</div>
     <h2>Revisit the decision.</h2><p>Open the first 16 actions to evaluate all fourth picks, or keep working in Series room.</p>
     <div class="row">${button('rewind','Rewind to turn 17','primary')}${D.first==='Cloud9'?button('book','Rehearse bans'):''}${button('series','Series room')}${button('reset','Restore example')}</div></section>`
+  if(D.visible)return roleDesk.room(ctx)
   if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Either team can draft first.'}</p><div class="row">${button('series','Series room','primary')}${D.first==='Cloud9'&&match().length>=12?button('book','Rehearse bans'):''}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${D.historical?button('reveal','Reveal actual finish'):''}${button('reset','Restore example')}</div></section>`
   if(blind)return `<section class="board">${opening().replace(rosterButton(),'')}
     <div class="blind">${button('blind','Exit blind test','quiet')}<div class="eyebrow">Public information only · Turn 17</div>
@@ -382,7 +385,7 @@ function render(){
 function buildRoom(){
   const key=page()
   document.body.dataset.room=key
-  document.body.classList.toggle('atRift',!!(key==='lab'&&R?.plans&&!D.defense&&!blind))
+  document.body.classList.toggle('atRift',!!(key==='lab'&&(R?.plans||D.visible)&&!D.defense&&!blind))
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
@@ -410,7 +413,7 @@ function buildRoom(){
     return
   }
   const projected=carried&&carried.games===JSON.stringify(D.games)
-  main.innerHTML=mast()+(['lab','series'].includes(key)?approvalBanner(ctx,watch):'')+(projected?`<div class="projection">Hypothetical next game · ${carried.note} ${button('returnCarry','Return to the prior decision','textlink')}</div>`:'')+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
+  main.innerHTML=mast()+(key==='lab'?roleDesk.banner(ctx):'')+(['lab','series'].includes(key)?approvalBanner(ctx,watch,key==='lab'&&!!D.visible):'')+(projected?`<div class="projection">Hypothetical next game · ${carried.note} ${button('returnCarry','Return to the prior decision','textlink')}</div>`:'')+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
 function historyTable(actions){
@@ -429,7 +432,7 @@ function why() {
       ['Wait until S4',R.floor,'The better route after seeing turn 17.']
     ].map(([l,v,n])=>`<div><strong>${l}</strong><b>${v} / 5</b><p>${n}</p></div>`).join('')}</div>
     <h3>When does it matter?</h3><p>A is strictly better for ${R.switches[0]} replies. B is better for ${R.switches[1]}. They tie on ${R.responses.length-R.switches[0]-R.switches[1]} of ${R.responses.length}. A tie need not imply equal execution difficulty. Opening role icons show catalog defaults or a flex symbol.</p>
-    <div class="row">${button('belief','Test a read','primary')}${button('sensitivity','Vary pool depth')}${button('stress','Challenge kit tags')}${button('roster','Check roles')}</div>
+    <div class="row">${R.bestFixed.value?button('practiceFixed','Rehearse '+R.bestFixed.pair.join(' + '),'primary'):''}${button('belief','Test a read')}${button('sensitivity','Vary pool depth')}${button('stress','Challenge kit tags')}${button('roster','Check roles')}</div>
     <div class="researchLink">${button('tacticStudy','River checks missed their first-dragon target. See the test →','textlink')}</div>
     <h3>Where is the solo laner?</h3><p>${D.rejoin?'Optimistic. Credit the solo laner’s disengage after a timely return.':'Conservative. Only the four near river can disengage. The solo laner cannot clear their wave for them.'} This toggle changes the reset test only. It assumes the side wave was already pushed.</p>
     ${button('timing',D.rejoin?'Keep solo laner away':'Assume an on-time return')}
@@ -473,7 +476,8 @@ function chooseCases(){
     ${button('prepare','New series · latest archive','',D.scouts.S.team)}</div>
     <p class="mininote">Start from an empty draft against ${D.scouts.S.team} with evidence through ${date(M.lastStart)}. Change teams in Series room.</p>
     <div class="row tabs">${button('caseSeat','C9 first · '+M.cases.length,caseSeat==='F'?'active':'','F')}${button('caseSeat','C9 second · '+M.defenseCases.length,caseSeat==='S'?'active':'','S')}</div>
-    <p>${button('forecast','September holdout · Scout the reserves →','textlink')}</p>
+    <div class="vsExamples">${button('vsInspect',portrait('Ornn')+' Study the Ornn flex →','plain',209)}${button('vsInspect',portrait('Aurora')+' Try Aurora →','plain',92)}
+    ${button('forecast','September holdout →','textlink')}</div>
     <div class="caseKey">${button('supportedOnly',supportedOnly?'Show all replays':'Show '+count+' supported','textlink')}<span><i></i>Default pools support ${caseSeat==='F'?'two plans':'a defense'}</span></div>
     <div class="caseList">${choicesBySeat.filter(g=>!supportedOnly||supported.includes(g.id)).map(g=>button('case',`<span>${date(g.at)}</span><strong>${g.opponent}${supported.includes(g.id)?'<i class="supported" role="img" aria-label="supported"></i>':''}</strong><span>G${g.game} · ${g.patch}</span>`,g.id===D.id&&D.historical?'active':'',g.id)).join('')}</div>`)
 }
@@ -512,6 +516,7 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
+  if(/^vs[A-Z]/.test(key))return roleDesk.act(key,value)
   if(key.startsWith('rp'))return comparison.action(key,value)
   if(key.startsWith('mt'))return movement.action(key,value)
   if(/^ex[A-Z]/.test(key))return bookDesk.exchange(key,value)
@@ -790,6 +795,17 @@ async function action(key,value) {
       edit.edits??={};edit.edits.F??={};edit.edits.F[role]??={};edit.edits.F[role][champion]=false
       await update(edit,'lab');break
     }
+    case 'practiceFixed':{
+      const original=structuredClone(C),token=revision
+      const drill=await api('fixed-rehearsal',{...C,focusFourth:reply?.name})
+      if(token!==revision)return
+      resetPlan()
+      fixedMemo={...drill,original,visible:roleDesk.approved(),probe:roleDesk.probe()}
+      bookMemo=null
+      dialog.close()
+      location.hash='practice'
+      break
+    }
     case 'rehearseCut':case 'applyCut':{
       const row=(cutWide?cutReport.wider.solutions:cutReport.rows).find(r=>r.ban===value)
       const original=structuredClone(C)
@@ -806,7 +822,10 @@ async function action(key,value) {
       }
       break
     }
-    case 'restoreCut':await update(fixedMemo.original,'lab');break
+    case 'restoreCut':
+      if(fixedMemo.visible){fixedMemo=null;resetPlan();location.hash='lab'}
+      else await update(fixedMemo.original,'lab')
+      break
     case 'clearMemo':fixedMemo=null;render();break
     case 'roster':roster();break
     case 'catalog':await update({...C,playerMinimum:0,roleRule:false});break
@@ -960,8 +979,16 @@ document.addEventListener('click',e=>{
   if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()
 })
 $('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()})
+function incomingReplay(){
+  const fragment=location.hash.match(/^#replay\/(\d+)$/)
+  if(!fragment||!M)return
+  history.replaceState(null,'','#lab')
+  return allCases().find(g=>g.id===Number(fragment[1]))
+}
 window.addEventListener('hashchange',event=>{
   dialog.close()
+  const replay=incomingReplay()
+  if(replay){action('case',String(replay.id)).catch(fail);return}
   const prior=new URL(event.oldURL).hash
   if(page()==='practice'&&prior==='#book'){
     bookMemo=bookDesk.rehearsal()
@@ -1038,7 +1065,8 @@ async function change(t) {
 document.addEventListener('change',e=>change(e.target).catch(fail))
 async function boot(){
   M=await api('meta')
-  await update({})
+  const replay=incomingReplay()
+  await update(replay?{id:replay.id}:{})
 }
 boot().catch(err=>{main.textContent='Could not load the local archive. '+err.message})
 

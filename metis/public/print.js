@@ -13,7 +13,9 @@ function finding(ctx){
     const x=f.row
     const call=x.mode==='river'?'Group for lower river.':`${x.solo} pressures top.`
     let evidence
-    if(f.spell){
+    if(f.visible){
+      evidence=`Assumed roles · ${f.visible}. ${x.challenge?'Test '+pair(x.challenge.pair)+' against the fixed plan.':''} Verify the opposing assignments in the draft.`
+    }else if(f.spell){
       const {baseline,alternate}=f.test
       const closest=alternate.closest
       evidence=`${f.spell} · ${f.credit} ${f.available?'available':'unavailable'}. Bans that protect one finish change from ${baseline.successes} to ${alternate.successes} of ${alternate.eligible}. ${closest?`Closest earlier five against ${closest.vs} on ${closest.at.slice(0,10)}, G${closest.game}. Same players on ${closest.matched.map(x=>x[1]).join(', ')}.`:''}`

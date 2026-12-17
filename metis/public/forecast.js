@@ -152,9 +152,9 @@ export function scoutGames({M,button},study){
     <p>These are later games selected by matchup. The forecast did not predict an exact series, turn or teammate.</p>`
 }
 
-export function approvalBanner(ctx,watch){
+export function approvalBanner(ctx,watch,showingRoles=false){
   const {D,button,R}=ctx,suggestions=D.approvals||[]
-  const hint=suggestions.length?`<div class="watchBanner"><div><div class="eyebrow">Observed picks · Inferred roles</div>
+  const hint=suggestions.length&&!showingRoles?`<div class="watchBanner"><div><div class="eyebrow">Observed picks · Inferred roles</div>
     <h3>The opening exceeds the player record.</h3>
     <p>${suggestions.map(x=>x.player||D.scouts[x.seat].team).map((n,i)=>n+' on '+suggestions[i].champion+' '+suggestions[i].role.toLowerCase()).join(' · ')}.</p>
     <p>Allow these roles only for champions already shown. Keep ties open. No final lineup is used.</p></div>

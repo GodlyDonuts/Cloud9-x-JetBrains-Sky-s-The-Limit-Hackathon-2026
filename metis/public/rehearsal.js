@@ -132,7 +132,7 @@ function staffDecision({esc,button},drill,entry){
 
 function method(ctx,plan){
   const {fixedMemo:f,R}=ctx
-  const legend=f?'Staff approval gets six points, timing four, execution three and denial one.':
+  const legend=f?'Staff approval gets six points, timing four, execution three, a blind role call two and denial one.':
   'Each map drill gets one point plus the checks lost by relying on the other finish. Multiply that by the chosen emphasis. Add three for a live route you selected. Reviewing a flex gets three points. Timing gets two, or five for staggered jobs. Testing denial gets two. A substitute earns two, or four for the current reply. Blind calls get one.'
   return `<details class="runMethod"><summary>What determines priority?</summary>
      ${f?'':`<p>Two finishes for ${R.same.mode==='river'?'river collapse':'side pressure'} protect ${R.same.value}/5 checks. Two routes protect ${R.floor}/5. ${R.certificate.some(c=>c.replacements.length)?'One tactic can match these replies. Check the substitute pairs before rehearsing both routes.':'Each tactic falls short on at least one individual reply. The worst case can still tie.'}</p>
@@ -152,7 +152,7 @@ export function runSheet(ctx,plan,shorter){
    <section class="runAgenda">
     <div class="eyebrow">Practice　 /　 ${ctx.play?'Second bans · Model':f?'Turn 16 · Staff review':'Model · Staff review'}</div>
     <h2>${ctx.play?'Test the <em>finish.</em>':f?'One pair to rehearse.':'One block <em>left.</em>'}</h2>
-    ${f?`<p><strong>Ban ${f.row.ban}${f.current===f.row.ban?'':' instead of '+f.current}. Lock ${f.row.pair.join(' + ')}.</strong> At least ${f.row.value} of five checks across ${f.row.opposingPairs} modeled finishes. ${f.spell?`${f.spell} · ${f.credit} ${f.available?'available':'unavailable'}.`:''}</p>`:''}
+    ${f?`<p><strong>Ban ${f.row.ban}${f.current===f.row.ban?'':' instead of '+f.current}. Lock ${f.row.pair.join(' + ')}.</strong> At least ${f.row.value} of five checks across ${f.row.opposingPairs} modeled finishes. ${f.visible?'Role assumption · '+f.visible+'. ':''}${f.spell?`${f.spell} · ${f.credit} ${f.available?'available':'unavailable'}.`:''}</p>`:''}
     ${ctx.play?ctx.bookSettings(ctx,plan):settings(ctx,plan)}
     <div class="runRows">${plan.selected.map(d=>{const result=actions(ctx,plan,d,minutes);minutes+=d.cost;return result}).join('')}</div>
     ${assignment&&!f?`<div class="runPin"><span>15 min reserved from Evidence</span>${button('rpClear','Release the slot','textlink')}</div>`:''}
@@ -166,7 +166,7 @@ export function runSheet(ctx,plan,shorter){
    ${rehearsal(ctx,plan,drill)}
    </article>
    ${trial?`<div class="runFoot"><div><div class="eyebrow">Paired scrim　/　${trial.runner}</div><p>${verdict(trial)}</p></div>${button('waves','Rotation notebook '+icon('arrow',15),'textlink')}</div>`:''}
-   ${f?`<div class="row studyBack">${button('restoreCut','Restore original setup')}${button('clearMemo','Prepare the new fork instead')}</div>`:''}
+   ${f?`<div class="row studyBack">${button('restoreCut',f.visible?'Return to the role test':'Restore original setup')}${button('clearMemo','Prepare the new fork instead')}</div>`:''}
    ${ctx.play?ctx.bookMethod(ctx,plan):method(ctx,plan)}`
 }
 

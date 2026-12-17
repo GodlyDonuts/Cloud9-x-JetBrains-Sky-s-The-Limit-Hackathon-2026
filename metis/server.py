@@ -71,6 +71,10 @@ def api(route, config):
         return audit(player_minimum=config.get("playerMinimum", 1))
     if route == "/api/meta":
         return metadata()
+    if route == "/api/visible-audit":
+        from .visible import audit as visible_audit
+
+        return visible_audit()
     if route == "/api/repertoire-audit":
         from .repertoire import audit as compare_openings
 
@@ -97,17 +101,28 @@ def api(route, config):
                     "eligible": cut["eligible"],
                 }
             return {**state, "repertoire": compare(state), "lastBan": alternative}
+        search = state.get("result", {}).get("search", {})
+        if search and not (search["ourPairs"] and search["theirPairs"]):
+            from .visible import previews
+
+            return {**state, "visible": previews(config, state)}
         return state
     if route == "/api/ability":
         from .intervention import ability_test
 
         return ability_test(config)
+    if route == "/api/fixed-rehearsal":
+        from .intervention import fixed_rehearsal
+
+        return fixed_rehearsal(config)
     if route == "/api/intervention":
         from .intervention import intervention
 
         return intervention(config)
     if route == "/api/reveal":
-        return reveal(config)
+        from .visible import revealed_roles
+
+        return {**reveal(config), "roles": revealed_roles(config)}
     if route == "/api/sensitivity":
         return [short_result({**config, "minimum": n, "opponentMinimum": n}) for n in (1, 2, 3, 4, 5)]
     if route == "/api/stress":

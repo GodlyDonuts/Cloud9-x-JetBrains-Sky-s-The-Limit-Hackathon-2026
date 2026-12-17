@@ -40,9 +40,10 @@ for i, digest in enumerate(
     FILES[f"champion{i}.png"] = (f"{ART}/img/sprite/champion{i}.png", digest)
 
 
-# Static champion loading portraits for the frozen September scouting queue.
+# Unmodified loading portraits for scouting and the tied-role studies.
 STUDIES = {
     "Ahri": ("Ahri_0.jpg", "e5934d486f45e7a0cdefdd16aec31ff52ba6172996b3d316229986b0c7c4595a"),
+    "Aurora": ("Aurora_0.jpg", "a478223220be861aa1ea72824bb62740863c07ec751ddaeb6fdf401d62c69064"),
     "Bard": ("Bard_0.jpg", "7d3250e1d5bf1408ad35a137dbff14baef0ea8ba446f6280828988f3145052f2"),
     "Camille": ("Camille_0.jpg", "ec9f2926fa2c18edcfe303c7eac625f8467134d19ede7868c56adaa6808b0bce"),
     "Cassiopeia": (
@@ -59,6 +60,7 @@ STUDIES = {
     "Naafiri": ("Naafiri_0.jpg", "13efd338e6ef49ee85b6810d19abfac8a5f011887997bd29774d564ff770bbea"),
     "Nocturne": ("Nocturne_0.jpg", "79d5a37b4957162329f71936d3d2ab211ec23c6529313f4a0febde0065cba233"),
     "Olaf": ("Olaf_0.jpg", "e8a56828ecbdd08c26fe5a30a2caaabd47bcdab1d5d4a60fe22b3296836aacb6"),
+    "Ornn": ("Ornn_0.jpg", "99614ba0b62f61e10d0b1ad92fec36d995a2e3e0846283cf8d8f061c1afb0921"),
     "Renata Glasc": ("Renata_0.jpg", "ed870d9a3e3f599cc4d1c6f5130b047b459742176036770ebef9961d011866d4"),
     "Renekton": ("Renekton_0.jpg", "31fcd4865735bc1cba5cb840ff834a7893898198bc932767da88fa71216d7b0d"),
     "Seraphine": ("Seraphine_0.jpg", "e8e70ab8305f8dda6de97df3e36b9dbfc6f8d40a38f4c2720a1c503b9344e3a5"),
@@ -121,7 +123,7 @@ def build(cache, fetch, check):
                 raise ValueError(f"Changed file {name}")
         else:
             (output / name).write_bytes(data)
-    print(f"Verified {len(CHAMPIONS)} portraits, {len(STUDIES)} scouting illustrations and map 11")
+    print(f"Verified {len(CHAMPIONS)} portraits, {len(STUDIES)} loading portraits and map 11")
 
 
 if __name__ == "__main__":

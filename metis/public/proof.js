@@ -6,6 +6,7 @@ const sources={
  '2026-05-23 21:50':{g:3,id:'TsVtvUHDtZg',log:78678,note:'11:28 · APA takes Cloud Drake. Vulcan dies seven seconds later. Check where Twisted Fate was.'},
  '2026-06-06 21:56':{g:3,id:'Onr7deBw-jQ',log:79159,note:'11:05 · Josedeodo takes dragon. Check whether K’Sante could join.'},
  '2026-06-13 21:59':{g:3,id:'SO-B2H9Pko4'},
+ '2026-08-30 23:43':{g:3,id:'8EGlVB9HA6s'},
  '2026-09-27 21:01':{g:2,id:'T_xCmDG0huA',log:83244,offset:197}
 }
 export const link=(url,label)=>`<a href="${url}" target="_blank" rel="noreferrer">${label} ↗</a>`

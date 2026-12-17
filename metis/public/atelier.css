@@ -502,3 +502,19 @@ h2,h3,h1 .match,.dialoghead h2{font-weight:400;letter-spacing:-.04em}
  .spent .bench{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
  .spent .bench .portrait{width:100%;height:auto;aspect-ratio:1}
 }
+
+/* Keep six visible picks clear of the centre marker in long matchups. */
+.inkFixture .longTeam.plain{font-size:min(5.05vw,52px)}
+@media(min-width:1000px){
+ .inkFixture .longTeam.plain{font-size:clamp(27px,5vw - 27px,57px)}
+ .inkPicks>span{white-space:normal;text-align:center}
+ .inkPicks{min-width:0}
+}
+@media(max-width:999px){
+ .inkSide .inkPicks{max-width:100%;flex-wrap:wrap}
+ .inkSide:last-child .inkPicks{justify-content:flex-end}
+}
+@media(max-width:670px){
+ .inkSide .longTeam.plain{font-size:4.85vw}
+ .inkSide .longTeam.plain svg{display:none}
+}

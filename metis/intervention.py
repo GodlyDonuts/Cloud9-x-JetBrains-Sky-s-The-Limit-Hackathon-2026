@@ -23,7 +23,7 @@ def encode(pairs):
     return members, (1 << len(pairs)) - 1
 
 
-def summary(state, target):
+def summary(state, target, fixed=None, fourth=None):
     games, pools, scouts, tags = (state[k] for k in ("games", "pools", "scouts", "tags"))
     if len(games[-1]) != 16 or state["first"] != "Cloud9":
         raise ValueError("Use the first-selection, turn-16 decision.")
@@ -58,6 +58,8 @@ def summary(state, target):
         return evaluate(p["mode"], p["features"], resources[idx], clear=p["clear"])
 
     for plan in _plans(mine, own, counts, tags, state["rejoin"], state["sequential"]):
+        if fixed and (plan["mode"], plan["pair"]) != fixed:
+            continue
         n += 1
         failed = [0] * 5
         for j in range(len(pairs)):
@@ -130,6 +132,7 @@ def summary(state, target):
         bad = []
         danger = None
         liberated = None
+        challenge = None
         for j, pair in enumerate(pairs):
             score = sum(quality(p, j) or ())
             if score < target:
@@ -137,6 +140,8 @@ def summary(state, target):
             if c in pair:
                 continue
             order = threat_order(j, score)
+            if fourth in pair and (challenge is None or order < challenge):
+                challenge = order
             if danger is None or order < danger:
                 danger = order
             if c != incumbent and incumbent in pair and (liberated is None or order < liberated):
@@ -144,6 +149,9 @@ def summary(state, target):
         data["weak"] = len(bad)
         data["breakers"] = [explain(p, i) for i in bad[:4]]
         data["worst"] = explain(p, danger[-1])
+        if challenge is not None:
+            data["challenge"] = explain(p, challenge[-1])
+            data["challenge"]["pair"] = (fourth, next(x for x in pairs[challenge[-1]] if x != fourth))
         data["released"] = explain(p, liberated[-1]) if liberated else None
         return data
 
@@ -173,6 +181,28 @@ def summary(state, target):
             )
         ],
     )
+
+
+def fixed_rehearsal(config):
+    """Keep the exact best fixed pair on the board, including tie breaks.
+
+    Recheck its floor by enumerating unordered enemy pairs. A selected
+    fourth pick focuses the scrim but never changes the global guarantee.
+    """
+    from .lab import decision
+
+    state = decision(config)
+    best = state.get("result", {}).get("bestFixed")
+    if not best or not best["value"]:
+        raise ValueError("No positive fixed finish to rehearse under these pools.")
+    fourth = config.get("focusFourth")
+    report = summary(state, best["value"], (best["mode"], best["pair"]), fourth)
+    row = report.get("previous")
+    if not row or row.get("value") != best["value"]:
+        raise ValueError("Could not verify the fixed finish under the current last ban.")
+    if fourth is not None and "challenge" not in row:
+        raise ValueError("Choose a fourth pick inside the current role pools.")
+    return dict(row=row, current=row["ban"], target=best["value"])
 
 
 def intervention(config):

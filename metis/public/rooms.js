@@ -136,7 +136,7 @@ export function evidenceRoom(ctx){
     if(!a)return base+'<p class="load">Solving all first-seat openings…</p>'
     return base+`<article class="study">
     ${title('Retrospective · All LCS patches','Is a second plan worth it?',`Across ${a.cases} Cloud9 first-seat games from ${a.series} series, ${a.supported} openings allowed two distinct routes. Only ${a.strict} had replies favoring both directions. Each search freezes team pools before the replay date, requiring two earlier team picks outside the opening. ${a.playerMinimum?'Every assignment requires '+a.playerMinimum+' prior player game(s) in role.':'The catalog permits unobserved roles.'} Current edits do not affect this comparison.`)}
-    <div class="row">${button('defenseAudit','Compare C9 second →','textlink',a.playerMinimum)}</div>
+    <div class="row">${button('defenseAudit','Compare C9 second →','textlink',a.playerMinimum)}${button('vsAudit','Test visible roles →','textlink')}</div>
     <div class="row tabs">${['Catalog','1+ game in role','2+ games in role'].map((label,i)=>button('auditDepth',label,i===a.playerMinimum?'active':'',i)).join('')}</div>
     <div class="studygrid"><div><h3>${a.gains.fixed} / ${a.supported} beat a fixed pair</h3><p>Give the same map plan two interchangeable finishes and only ${a.gains.same} still beat it. In ${a.losses.same} openings one map plan actually scores higher. These are model comparisons.</p></div>
     <div><h3>${a.coverage} / ${a.supported} covered their actual S4</h3><p>Among those games, ${a.observed_switch} observed fourth picks favored one route strictly. An exact proposed pair appeared in ${a.pair_seen} supported game(s). These counts do not measure wins.</p></div></div>
@@ -235,6 +235,7 @@ function fixedSchedule(ctx,budget=ctx.budget){
   const weights={approval:6,execution:3}
   if(drills.some(d=>d.risks.includes('denial')))weights.denial=1
   if(drills.some(d=>d.risks.includes('sequence')))weights.sequence=4
+  if(drills.some(d=>d.risks.includes('read')))weights.read=2
   return allocate(drills,weights,budget,requiredDrill())
 }
 export function practiceText(ctx){
@@ -244,6 +245,7 @@ export function practiceText(ctx){
     `Model exercise • ${plan.minutes} / ${budget} minutes • Prior games before ${D.before} UTC • Team thresholds ${D.minimum} C9 and ${D.opponentMinimum} opponent before edits`,
     D.playerMinimum?`Earlier player appearances required in role — ${D.playerMinimum}, subject to staff overrides`:'Catalog roles include unplayed assignments',
     ...(ctx.fixedMemo?[`Ban ${ctx.fixedMemo.row.ban} on turn 16, then lock ${ctx.fixedMemo.row.pair.join(' + ')}. Guaranteed ${ctx.fixedMemo.row.value} checks across ${ctx.fixedMemo.row.opposingPairs} modeled enemy finishes.`]:[]),
+    ...(ctx.fixedMemo?.visible?['Role assumption · '+ctx.fixedMemo.visible]:[]),
     ...(ctx.fixedMemo?.spell?[ctx.fixedMemo.spell+' · '+ctx.fixedMemo.credit+' '+(ctx.fixedMemo.available?'available':'unavailable')]:[]),
     ...(protocol(ctx)?[verdict(protocol(ctx))]:[]),
     `Wave and rotation — ${D.sequential?'may be staggered':'must be simultaneous'}`,

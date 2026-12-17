@@ -81,7 +81,7 @@ export function cutSheet(ctx,report,expanded,selected){
 }
 export function fixedDrills(cut,s){
   const {row,current}=cut
-  const opponent=row.released||row.worst
+  const opponent=row.challenge||row.released||row.worst
   const [fourth,last]=opponent.pair
   const caster=Object.keys(row.mapping).find(r=>row.mapping[r]===cut.spell)
   const assignment=Object.keys(s.lineup).map(role=>(s.lineup[role]||role)+' on '+row.mapping[role]).join(' · ')
@@ -91,11 +91,19 @@ export function fixedDrills(cut,s){
     setup:assignment+'.',test:caster?`Ask ${s.lineup[caster]||caster} when ${cut.spell} can commit the spell and how to recover if the setup fails.`:`Ask ${s.lineup[role]||role} to review the lane and name the reset or exit before the first objective.`,
     fail:'Veto the finish if a player declines. Revisit the original two routes.',
     reason:`${s.played[role][c]||0} previous games with ${c} in ${role.toLowerCase()} on this player.`},
-    {name:row.released?'Test the released pick':'Test the hardest reply',cost:30,risks:['execution'],
-      setup:`Ban ${row.ban} on turn 16. Give them ${fourth} on S4, lock ${joined(row.pair)}, then give them ${last}.`,
+    {name:row.challenge?'Answer '+fourth+' on fourth pick':row.released?'Test the released pick':'Test the hardest reply',cost:30,risks:['execution'],
+      setup:`Ban ${row.ban} on turn 16. Give them ${fourth} on S4, lock ${joined(row.pair)}, then give them ${last}.${cut.visible?' Opposing roles · '+Object.entries(opponent.enemy).map(([r,c])=>c+' '+r.toLowerCase()).join(', ')+'.':''}`,
       test:row.mode==='river'?'Push mid and group before dragon. Save the second entry spell to stop a flank.':`Send ${row.solo} top while four delay. Call a retreat if they can force a fight before the wave arrives.`,
       fail:row.mode==='river'?'Fail if four cannot enter lower river ten seconds before spawn or both starts hit the same frontliner.':'Fail if the solo has no exit or the four lose a player before the wave connects.',
-      reason:`${opponent.seen?'Previously seen together against '+opponent.lastSeen.at(-1).vs+'. ':''}${row.released?'Freeing '+current+' changes the answer set. ':''}Test a legal ${opponent.score}-check case against the fixed five.`}]
+      reason:`${opponent.seen?fourth+' and '+last+' previously played together against '+opponent.lastSeen.at(-1).vs+'. ':''}${row.released?'Freeing '+current+' changes the answer set. ':''}Test a legal ${opponent.score}-check case against the fixed five.`}]
+  if(cut.probe){
+    const p=cut.probe
+    drills.splice(1,0,{name:'Call the flex blind',cost:15,risks:['read'],
+      setup:`Hide the chart. Randomize ${p.fourth} and ${p.shared} as fourth picks. Keep the opening frozen.`,
+      test:`Give the drafter ten seconds to call every remaining ${p.champion} role and name a safe Cloud9 finish. Verify the partners in Draft lab.`,
+      fail:`Fail on ${p.shared} if either role is ruled out. On ${p.fourth}, require ${p.champion} ${p.role.toLowerCase()} and reject ${p.denied}.`,
+      reason:'The opening admits two placements under staff assumptions. These calls test the selected pool only.'})
+  }
   if(row.breakers.length)drills.push({name:'Restore the threat',cost:15,risks:['denial'],
     setup:`Reset to turn 15. Leave ${joined(row.breakers[0].pair)} open and let the opponent take both.`,
     test:'Ask the drafter to name a different finish and the new map assignment. Verify it in Draft lab.',

@@ -10,13 +10,40 @@ from .draft import ARCHIVE, completions, picks, scout
 from .players import enrich
 
 
-def opening_approvals(state, config):
-    """Minimum inferred role exceptions restricted to champions already visible.
+def minimal_repairs(opened, pool, blocked, overrides, allowed):
+    """All least-permissive ways to seat public picks and still finish a five.
 
-    An explicit coach veto takes priority. Preserve the unshown pools. Offer the
-    union of all minimum-size repairs so a visible flex remains a flex.
-    The final match assignment is never a feature.
+    The set of new edges is the unit of comparison. Two placements that
+    require the same permission yield just one candidate. An empty tuple
+    inside the result means no permission is needed. No results means the
+    public picks alone cannot solve the problem.
     """
+    if completions(opened, pool, blocked):
+        return ((),)
+    options = set()
+    for mapping in permutations(ROLES, len(opened)):
+        needed = tuple(sorted((r, c) for r, c in zip(mapping, opened) if c not in pool[r]))
+        if (
+            not needed
+            or needed in options
+            or any(
+                r not in allowed.get(c, ()) or overrides.get(r, {}).get(c) is False for r, c in needed
+            )
+        ):
+            continue
+        # This particular assignment must leave two different available
+        # champions for the two free roles. No unshown edge may be added.
+        left, right = (r for r in ROLES if r not in mapping)
+        a = set(pool[left]) - blocked
+        b = set(pool[right]) - blocked
+        if a and b and len(a | b) >= 2:
+            options.add(needed)
+    minimum = min(map(len, options), default=None)
+    return tuple(sorted(x for x in options if len(x) == minimum))
+
+
+def opening_approvals(state, config):
+    """Union of minimum catalog repairs, limited to the visible champions."""
     prefix = state["games"][-1]
     if len(prefix) != 16:
         return []
@@ -25,32 +52,9 @@ def opening_approvals(state, config):
     for team in "FS":
         group = state["scouts"][team]
         opened = picks(prefix, "F" if group["team"] == state["first"] else "S")
-        pool = state["pools"][team]
-        if completions(opened, pool, blocked):
-            continue
-        overrides = config.get("edits", {}).get(team, {})
-        options = {}
-        for mapping in permutations(ROLES, len(opened)):
-            required = tuple((role, c) for role, c in zip(mapping, opened) if c not in pool[role])
-            if (
-                not required
-                or required in options
-                or any(
-                    role not in LANES[c] or overrides.get(role, {}).get(c) is False
-                    for role, c in required
-                )
-            ):
-                continue
-            proposed = {r: cs.copy() for r, cs in pool.items()}
-            for r, c in required:
-                proposed[r].append(c)
-            n = len(completions(opened, proposed, blocked))
-            if n:
-                options[required] = n
-        if not options:
-            continue
-        size = min(map(len, options))
-        chosen = sorted(set().union(*(x for x in options if len(x) == size)))
+        options = minimal_repairs(
+            opened, state["pools"][team], blocked, config.get("edits", {}).get(team, {}), LANES
+        )
         suggestions.extend(
             dict(
                 seat=team,
@@ -58,9 +62,9 @@ def opening_approvals(state, config):
                 champion=c,
                 player=group["lineup"][role],
                 games=group["played"][role][c],
-                choices=sum(len(x) == size for x in options),
+                choices=len(options),
             )
-            for role, c in chosen
+            for role, c in sorted(set().union(*options))
         )
     return suggestions
 

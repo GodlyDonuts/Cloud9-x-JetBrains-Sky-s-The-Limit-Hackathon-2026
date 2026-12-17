@@ -41,6 +41,8 @@ The browser check requires Playwright and Chromium. It compares the interactive 
 
 [Solver](../metis/pressure.py) · [Practice UI](../metis/public/rehearsal.js) · [Second-ban handoff](../metis/public/book-rehearsal.js) · [Draft sources and adaptation licenses](../metis/open/NOTICE.md)
 
+[Fixed-pair flex rehearsal](VISIBLE.md) carries a coach-approved role hypothesis into the same scheduler. The handoff records which roles were assumed. The blind role call has weight two.
+
 ### Print test
 
 ```sh
@@ -48,4 +50,4 @@ python3 tools/coach_pdf.py output/pdf/metis-coach-sheet.pdf
 python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
 ```
 
-The default is a 45-minute repaired-book sheet. The second command renders Chromium print mode for all 34 supported scenario and duration combinations. It fails if a reference schedule overflows a single A4 page. Very long custom names and staff settings may wrap differently, so check print preview before sharing. The code uses no outside service. Only the bundled public and synthetic cases enter the test.
+The default is a 45-minute repaired-book sheet. The second command renders Chromium print mode for all 40 supported scenario and duration combinations. It fails if a reference schedule overflows a single A4 page. Very long custom names and staff settings may wrap differently, so check print preview before sharing. The code uses no outside service. Only the bundled public and synthetic cases enter the test.

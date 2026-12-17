@@ -12,7 +12,7 @@ The mark is a hand-coded geometric owl in [mark.svg](../metis/public/mark.svg). 
 
 ## Riot Games static assets
 
-The six champion sheets use Data Dragon 16.24.1. The [base loading portraits](https://developer.riotgames.com/docs/lol#champion-loading-screen-assets) are unversioned, captured for just the 21 unique champions on the eight frozen scouting lists. Images are display-only and never enter a historical score. The local judge build needs no Riot key and requests no external assets. Recheck the licenses and [registration requirements](https://developer.riotgames.com/policies/general) before any public use.
+The six champion sheets use Data Dragon 16.24.1. The [base loading portraits](https://developer.riotgames.com/docs/lol#champion-loading-screen-assets) are unversioned, captured for 21 unique champions on the eight frozen scouting lists, plus Ornn and Aurora from two visible-role studies. Images are display-only and never enter a historical score. The local judge build needs no Riot key and requests no external assets. Recheck the licenses and [registration requirements](https://developer.riotgames.com/policies/general) before any public use.
 
 ```sh
 python3 tools/riot_assets.py /tmp/metis-riot-cache --fetch --check
