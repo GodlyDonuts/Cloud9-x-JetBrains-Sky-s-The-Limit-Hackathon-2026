@@ -1,14 +1,20 @@
 // Measured practice records are local to the tab, keyed by actual lineups.
 // Changing either lineup or the opposing response requires a fresh experiment.
 const attempts = new Map()
-export function protocol({D,R,reply,answer,view}){
-  if(!R?.plans)return null
-  const side=R.plans[1]
+export function protocol({D,R,reply,answer,view,fixedMemo}){
+  if(fixedMemo?fixedMemo.row.mode!=='side':!R?.plans)return null
+  const side=fixedMemo?.row||R.plans[1]
   const group=Object.values(side.mapping).filter(c=>c!==side.solo)
   const runner=group.find(c=>D.tags[c].includes('clear')&&D.tags[c].includes('move'))
   if(!runner)return null
   const helper=group.find(c=>c!==runner&&D.tags[c].includes('move'))
   const wave=group.find(c=>c!==runner&&D.tags[c].includes('clear'))
+  if(fixedMemo){
+    const opponent=side.released||side.worst
+    return {opponent:D.scouts.S.team,side:D.side,patch:D.patch,ours:side.mapping,
+      enemy:opponent.enemy,roster:D.scouts.F.lineup,fourth:opponent.pair[0],last:opponent.pair[1],
+      runner,solo:side.solo,holder:side.holder||wave||runner,rotator:side.mover||helper}
+  }
   const row=reply&&!reply.details[1].denied?reply:R.responses.filter(r=>!r.details[1].denied)
     .sort((a,b)=>Number(b.details[1].score>b.details[0].score)-Number(a.details[1].score>a.details[0].score)||b.count-a.count)[0]
   if(!row)return null
@@ -88,7 +94,7 @@ export function wavePanel(ctx,button){
   <div id="timingError" role="alert"></div>
   <div class="row">${button('addRep','Record pair','primary')}${rows.length?button('exportReps','Save log'):button('importReps','Load log')}<input type="file" id="repFile" accept=".json,application/json" hidden></div>
   <p>Timing logs stay in this tab unless you save them. A draft file excludes them. The downloaded practice brief includes the summary.</p>
-  <h4>What would change?</h4>
+  ${ctx.fixedMemo?'<p>Keep this log with the fixed five. Return to the original setup to compare alternatives.</p>':`<h4>What would change?</h4>
   <p>Currently ${ctx.D.sequential?'one player may do both jobs':'two players are required'}. Try the other assumption across all eligible finishes. This can change the players, so the new matchup may need its own test.</p>
-  ${button('sequence',ctx.D.sequential?'Test separate jobs':'Test staggered jobs')}`
+  ${button('sequence',ctx.D.sequential?'Test separate jobs':'Test staggered jobs')}`}`
 }

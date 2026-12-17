@@ -5,7 +5,8 @@ a target. An overlap can be taken on S4 and denies the fixed finish. A ban
 protects the target exactly when it hits every such pair, does not remove
 our finish, and leaves at least one modeled opposing completion.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
+from itertools import combinations
 from .catalog import ROLES
 from .draft import completions, picks, validate
 from .lab import context
@@ -78,6 +79,14 @@ def summary(state, target):
             if ranking[ban] is None or rank>ranking[ban][0]:
                 ranking[ban]=(rank,plan)
 
+    together=Counter(pair for game in scouts["S"]["games"]
+                     for pair in combinations(sorted(game["picks"]),2))
+    def threat_order(idx,score):
+        # Only break utility ties. Prefer a pair actually observed together,
+        # then require as much prior use of both champions as possible.
+        x,y=pairs[idx]
+        return (score,-together[x,y],-min(scouts["S"]["counts"][x],scouts["S"]["counts"][y]),idx)
+
     def explain(plan,idx):
         checks=quality(plan,idx)
         pair=pairs[idx]
@@ -108,14 +117,15 @@ def summary(state, target):
                 bad.append(j)
             if c in pair:
                 continue
-            if danger is None or score<danger[0]:
-                danger=(score,j)
-            if c!=incumbent and incumbent in pair and (liberated is None or score<liberated[0]):
-                liberated=(score,j)
+            order=threat_order(j,score)
+            if danger is None or order<danger:
+                danger=order
+            if c!=incumbent and incumbent in pair and (liberated is None or order<liberated):
+                liberated=order
         data["weak"]=len(bad)
         data["breakers"]=[explain(p,i) for i in bad[:4]]
-        data["worst"]=explain(p,danger[1])
-        data["released"]=explain(p,liberated[1]) if liberated else None
+        data["worst"]=explain(p,danger[-1])
+        data["released"]=explain(p,liberated[-1]) if liberated else None
         return data
 
     rows=sorted([describe(c) for c in bans], key=lambda r:(-r.get("value",-1),
@@ -152,3 +162,38 @@ def intervention(config):
           mandatory=varied.get("mandatory",[]),
           reason=varied.get("reason"))
     return result
+
+def closest_five(scout,mapping):
+    """Prior starts by the same player on the same champion in the same role."""
+    evidence=[]
+    for g in scout["games"]:
+        same=[(r,c) for r,c in mapping.items()
+              if g.get("players",{}).get(r,[])[:2]==[scout["lineup"][r],c]]
+        if same:
+            evidence.append(dict(at=g["at"],vs=g["vs"],game=g["game"],matched=sorted(same),
+                                 patch=g["patch"],ref=g["reference"]))
+    return max(evidence,key=lambda g:(len(g["matched"]),g["at"]),default=None)
+
+
+def ability_test(config):
+    """Change exactly one tag. Do not import the realized finish into either run."""
+    state=context(config)
+    champion=config["champion"]
+    tag=config["tag"]
+    if champion not in state["tags"] or tag not in {"start","zone","anchor","side","move","clear","reset","reach"}:
+        raise ValueError("Unknown kit assumption.")
+    target=config["target"]
+    tags=state["tags"][champion]
+    enabled=tag in tags
+    changed=[t for t in tags if t!=tag] if enabled else [*tags,tag]
+    current=summary(state,target)
+    edited=summary({**state,"tags":{**state["tags"],champion:changed}},target)
+    if "rows" not in current or "rows" not in edited:
+        return dict(reason="The comparison needs role-complete pools.")
+    def result(r):
+        choice=r["previous"]
+        available=r["successes"]
+        return dict(successes=available,eligible=r["eligible"],row=choice,
+                    closest=closest_five(state["scouts"]["F"],choice["mapping"]) if "mapping" in choice else None)
+    return dict(tag=tag,champion=champion,before=enabled,after=changed,
+                baseline=result(current),alternate=result(edited))

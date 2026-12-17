@@ -1,9 +1,9 @@
-import {cutSheet} from './cuts.js'
-let cutReport,cutWide=false,cutBan='',fixedMemo=null
+import {cutSheet,abilitySheet} from './cuts.js'
+let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas} from './map.js'
-import {seriesRoom, evidenceRoom, practiceRoom, practiceText} from './rooms.js'
+import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
@@ -63,7 +63,7 @@ function mast() {
     <h1>${button('cases',`Cloud9 <em>vs</em> ${D.scouts.S.team} ${icon('down',24)}`,'match plain')}</h1></div>
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
-const scoutContext=()=>({M,D,R,button,routes,view,reply,answer})
+const scoutContext=()=>({M,D,R,button,routes,view,reply,answer,fixedMemo})
 function rosterButton(){
   return button('roster',roleLabel(D),'plain')
 }
@@ -230,7 +230,7 @@ function render(){
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+$('nav [aria-current]').textContent
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,rolePage,flexReveal,flexStudy}
-  main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:practiceRoom}[key])(ctx)+
+  main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:practiceRoom}[key])(ctx)+(key==='practice'?coachSheet(ctx):'')+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
 function historyTable(actions){
@@ -308,9 +308,9 @@ async function action(key,value) {
   if(busy)return
   switch(key){
     case 'blind':blind=!blind;render();break
-    case 'view':answer=null;view=view===+value&&!reply?null:+value;render();break
+    case 'view':fixedMemo=null;answer=null;view=view===+value&&!reply?null:+value;render();break
     case 'choose':{
-      blind=false;answer=null;reply=R.responses.find(r=>r.name===value)
+      fixedMemo=null;blind=false;answer=null;reply=R.responses.find(r=>r.name===value)
       const [a,b]=reply.details
       view=a.score===b.score?(view??0):a.score>b.score?0:1
       dialog.close();render()
@@ -406,6 +406,25 @@ async function action(key,value) {
       a.download='metis-wave.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
     }
     case 'importReps':$('#repFile').click();break
+    case 'ability':{
+      const [champion,tag]=value.split('|')
+      const config={...C,target:cutReport.target,champion,tag}
+      if(cutWide)config.opponentMinimum=1
+      ability=await api('ability',config)
+      if(dialog.open)show('Challenge a spell',abilitySheet({...scoutContext(),D:{...D,opponentMinimum:config.opponentMinimum||D.opponentMinimum},cutWide},ability),true)
+      break
+    }
+    case 'abilityUse':case 'abilityRehearse':{
+      const original=structuredClone(C)
+      const config={...C,traits:{...C.traits,[ability.champion]:ability.after}}
+      if(cutWide)config.opponentMinimum=1
+      const memo={row:ability.alternate.row,current:cutReport.current,target:cutReport.target,original,
+          spell:ability.champion,credit:ability.tag,available:!ability.before,test:ability}
+      await update(config,'lab')
+      if(key==='abilityRehearse'){fixedMemo=memo;location.hash='practice';render()}
+      else notify('Changed '+ability.champion+' · '+ability.tag)
+      break
+    }
     case 'cut':{
       const token=revision
       show('One ban or two plans?','<p>Replaying the first 15 turns and testing every pool ban…</p>',true)
@@ -665,6 +684,7 @@ async function roomAction(key,value){
       <h4>Cloud9 familiarity · ${prior.length} / ${D.scouts.F.games.length}</h4><p>${prior.map(g=>g.at.slice(0,10)+' vs '+g.vs+' · Game '+g.game).join('<br>')||'No earlier drafts with both picks. Check execution before approving.'}</p><h4>Eligible games · actual closing picks</h4>${u.games.map(g=>`<p>${esc(g.at)} · G${g.game} vs ${g.team} · S4 ${g.fourth}<br><strong>${g.pair.join(' + ')}</strong></p>`).join('')||'<p>No qualified opportunities.</p>'}`)
       break
     }
+    case 'print':await document.fonts.ready;window.print();break
     case 'save':{
       const content=practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))

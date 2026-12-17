@@ -57,10 +57,11 @@ export function cutSheet(ctx,report,expanded,selected){
       return `<button class="${x.ban===row.ban?'picked':''} ${safe?'':'failed'}" data-do="cutPick" data-val="${x.ban}" ${!safe?'disabled':''}><span>Ban ${x.ban}</span><strong>${expanded&&val!==x.value?x.value+' → ':''}${val??'—'} / 5</strong></button>`
     }).join('')}</div>`}
     ${candidates>6||options.some(x=>!report.rows.slice(0,6).find(r=>r.ban===x.ban))?`<label>Inspect any qualifying ban<select id="cutPick">${options.map(x=>`<option ${x.ban===row.ban?'selected':''}>${x.ban}</option>`).join('')}</select></label>`:''}
-    ${!candidates?`<p>Within the declared roles, no tested ban can protect a single finish at this level. Check the assignments or return to the draft.</p>${button('close','Back to draft') }`:
+    ${!candidates?`${experiments(ctx,row)}<p>Within the declared roles, no tested ban can protect a single finish at this level. Check the assignments or return to the draft.</p>${button('close','Back to draft') }`:
     `<div class="cutChoice"><span>${row.mode==='river'?'River collapse':'Side pressure'}</span><strong>${joined(row.pair)}</strong><span>${row.opposingPairs} enemy pairs remain</span></div>
     ${proof(ctx,row)}
     ${row.released?`<p><strong>${report.current} is back in play.</strong> Even ${joined(row.released.pair)} leaves ${row.released.score} / 5. Check the lane matchup separately.</p>`:''}
+    ${experiments(ctx,row)}
     ${dependency(ctx,expanded?sensitivity:report)}
     <div class="row">${button('rehearseCut','Rehearse this finish','primary',row.ban)}${button('applyCut','Re-solve the draft','',row.ban)}</div>
     <h4>Proposed five · earlier player records</h4>${lineup(ctx,row.mapping)}
@@ -74,22 +75,75 @@ export function fixedDrills(cut,s){
   const {row,current}=cut
   const opponent=row.released||row.worst
   const [fourth,last]=opponent.pair
-  const assignment=Object.entries(row.mapping).map(([role,c])=>(s.lineup[role]||role)+' on '+c).join(' · ')
+  const caster=Object.keys(row.mapping).find(r=>row.mapping[r]===cut.spell)
+  const assignment=Object.keys(s.lineup).map(role=>(s.lineup[role]||role)+' on '+row.mapping[role]).join(' · ')
   const uncommon=Object.entries(row.mapping).sort(([a,x],[b,y])=>(s.played[a][x]||0)-(s.played[b][y]||0))[0]
   const [role,c]=uncommon
   const drills=[{name:'Check the assignment',cost:15,risks:['approval'],
-    setup:assignment+'.',test:`Ask ${s.lineup[role]||role} to review the lane and name the reset or exit before the first objective.`,
-    fail:'Veto the finish if a player declines. Restore the original ban and prepare both routes.',
+    setup:assignment+'.',test:caster?`Ask ${s.lineup[caster]||caster} when ${cut.spell} can commit the spell and how to recover if the setup fails.`:`Ask ${s.lineup[role]||role} to review the lane and name the reset or exit before the first objective.`,
+    fail:'Veto the finish if a player declines. Revisit the original two routes.',
     reason:`${s.played[role][c]||0} previous games with ${c} in ${role.toLowerCase()} on this player.`},
-    {name:'Test the released pick',cost:30,risks:['execution'],
+    {name:row.released?'Test the released pick':'Test the hardest reply',cost:30,risks:['execution'],
       setup:`Ban ${row.ban} on turn 16. Give them ${fourth} on S4, lock ${joined(row.pair)}, then give them ${last}.`,
       test:row.mode==='river'?'Push mid and group before dragon. Save the second entry spell to stop a flank.':`Send ${row.solo} top while four delay. Call a retreat if they can force a fight before the wave arrives.`,
       fail:row.mode==='river'?'Fail if four cannot enter lower river ten seconds before spawn or both starts hit the same frontliner.':'Fail if the solo has no exit or the four lose a player before the wave connects.',
-      reason:`Freeing ${current} changes the answer set. Test a legal ${opponent.score}-check case against the fixed five.`}]
+      reason:`${opponent.seen?'Previously seen together against '+opponent.lastSeen.at(-1).vs+'. ':''}${row.released?'Freeing '+current+' changes the answer set. ':''}Test a legal ${opponent.score}-check case against the fixed five.`}]
   if(row.breakers.length)drills.push({name:'Restore the threat',cost:15,risks:['denial'],
     setup:`Reset to turn 15. Leave ${joined(row.breakers[0].pair)} open and let the opponent take both.`,
     test:'Ask the drafter to name a different finish and the new map assignment. Verify it in Draft lab.',
     fail:'Fail if they repeat a denied pick or cannot call the change in ten seconds.',
     reason:`A ban protects this finish only when it removes all ${row.weak} failing pairs.`})
+  if(cut.spell&&cut.credit==='clear'&&row.mode==='side'&&row.mover&&row.holder){
+    drills.push({name:'Race the wave',cost:15,risks:['sequence'],
+      setup:`Have ${row.holder} clear while ${row.mover} moves. Reset, then make ${row.mover} do both jobs.`,
+      test:'Match the wave and first enemy commitment. Record both timings. Check whether spending the wave-clear spell weakens the fight.',
+      fail:'Drop the shortcut if the wave survives to first contact or the rotator arrives late.',
+      reason:cut.spell+' wave-clear credit changed the draft comparison. Verify the assumption on the map.'})
+  }
   return drills
+}
+
+// These hypotheses are deliberately editable. A spell description alone cannot
+// show it is ready, aimed correctly or available at the moment of contact.
+const questions=[
+  ['Yunara','clear','Cultivation of Spirit','clear mid','Empowered attacks spread. Test whether the stacks, wave size and time to river allow this without losing the next fight.'],
+  ['Xin Zhao','reset','Crescent Guard','disengage','A challenged target can stay in the fight. Remove credit when the knockback cannot separate the entry threats.'],
+  ["K'Sante",'reset','Path Maker','peel','Test whether the displacement is available in the intended form and position at first contact.'],
+  ['Gragas','reset','Explosive Cask','disengage','Test the case where the cask has already been used to start the fight.'],
+  ['Twisted Fate','move','Destiny','rotate','Check range, vision, cooldown and whether the channel can be interrupted.'],
+  ['Pantheon','move','Grand Starfall','rotate','Check whether his landing exposes him after teammates have already given ground.'],
+  ['Shen','move','Stand United','join','Check channel safety and whether a viable ally can survive until arrival.'],
+  ['Galio','move','Hero’s Entrance','rotate','An ally needs to be in position. Check follow-up range and first contact.'],
+]
+export function experiments(ctx,row){
+  const {D,button}=ctx
+  const involved=new Set([...ctx.R.plans.flatMap(p=>Object.values(p.mapping)),
+      ...(row.breakers||[]).flatMap(b=>Object.values(b.enemy)),...Object.values(row.mapping||{})])
+  const options=questions.filter(([name])=>involved.has(name))
+  if(!options.length)return ''
+  return `<div class="kitReview"><h4>Which spell could change the call?</h4>
+    <div class="row">${options.map(([champion,tag,,job])=>button('ability',
+        (D.tags[champion].includes(tag)?'− ':'+ ')+champion+' · '+job,'',champion+'|'+tag)).join('')}</div></div>`
+}
+const recommendation=(result,enabled)=>`<div><small>${enabled?'Credit available':'No credit'}</small>
+  <b>${result.successes} / ${result.eligible}</b><span>qualifying bans</span>
+  <p>Keep ${result.row.ban}<br><strong>${result.row.value??'—'} / 5</strong> · ${joined(result.row.pair)}</p></div>`
+export function abilitySheet(ctx,x){
+  if(x.reason)return `<p>${x.reason}</p>`
+  const {button}=ctx
+  const [champion,tag,spell,job,hint]=questions.find(([name,t])=>name===x.champion&&t===x.tag)
+  const row=x.alternate.row,prior=x.alternate.closest
+  const threshold=ctx.D.opponentMinimum
+  return `<div class="eyebrow">Single change · ${spell}</div>
+  <h3>Can ${champion} ${job}?</h3>
+  <p>${hint} We change only the <strong>${tag}</strong> credit. ${ctx.D.scouts.S.team}’s team minimum is ${threshold}. <a href="https://wiki.leagueoflegends.com/en-us/${encodeURIComponent(champion.replaceAll(' ','_'))}" target="_blank" rel="noreferrer">Kit reference ↗</a></p>
+  <div class="kitComparison">${recommendation(x.baseline,x.before)}${recommendation(x.alternate,!x.before)}</div>
+  <p>${x.alternate.successes===x.baseline.successes?'The number of ways to preserve the target stays the same.':'A qualifying ban protects one fixed finish at the original target. Different bans can protect different pairs.'}</p>
+  ${row.value?`<h4>With the edit · keep the ${row.ban} ban</h4>
+  <p>Lock <strong>${joined(row.pair)}</strong> against ${row.opposingPairs} enemy pairs. ${row.mode==='side'?`${row.solo} pressures top. ${row.holder||'No credited player'} holds mid. ${row.mover||'No credited player'} rotates.`:'Group five for the lower river.'}</p>
+  ${prior?`<div class="cutDependency"><strong>Closest earlier five · ${prior.matched.length} / 5 roles</strong>
+  <p>${prior.at.slice(0,10)} · Game ${prior.game} against ${prior.vs} · ${prior.patch}<br>${prior.matched.map(([r,c])=>ctx.D.scouts.F.lineup[r]+' on '+c).join(' · ')}</p>
+  <p>Same players on those picks. The scoreboard cannot confirm their movement.</p></div>`:''}`:''}
+  <div class="row">${row.value&&row.qualifying?button('abilityRehearse','Test this five in practice','primary'):''}${button('abilityUse','Apply and re-solve')}${button('cutDepth','Back to bans','quiet',ctx.cutWide?'wide':'base')}</div>
+  <p class="note">Neither branch is a claim about spell state in the recorded match. Changing the assumption reruns the full fixed-finish search over the same enemy and Cloud9 pools.</p>`
 }

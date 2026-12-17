@@ -409,3 +409,14 @@ button.statline svg{color:var(--muted)}
  .cutTabs button{padding:6px 7px;font-size:12px}
  .cutAll{font-size:12px}
 }
+.kitReview{margin-bottom:18px}
+.kitReview button{min-height:32px;font-size:12px;padding:7px 9px}
+.kitReview button:first-child{color:var(--accent);border-color:#619572}
+.kitComparison{display:grid;grid-template-columns:1fr 1fr;margin:20px 0;border-block:1px solid var(--line)}
+.kitComparison>div{padding:20px 10px 15px 0;display:grid;gap:4px}
+.kitComparison>div+div{border-left:1px solid var(--line);padding-left:22px}
+.kitComparison small{color:var(--muted);font:11px var(--mono);text-transform:uppercase}
+.kitComparison span{color:var(--muted);font-size:13px}
+.kitComparison b{font:42px var(--display)}
+.kitComparison>div+div b{color:var(--accent)}
+.dialogbody .kitComparison p{margin:7px 0 0}

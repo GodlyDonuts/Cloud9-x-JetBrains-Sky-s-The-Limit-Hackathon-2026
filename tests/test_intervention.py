@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 from metis.draft import picks, validate
-from metis.intervention import encode, intervention, summary
+from metis.intervention import ability_test, encode, intervention, summary
 from metis.lab import context, decision
 from metis.search import solve
 
@@ -83,3 +83,23 @@ class InterventionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intervention(config)
         self.assertIn("reason",intervention(dict(target=3,before="2026-01-01")))
+
+
+    def test_yunara_is_a_real_counterexample_to_the_ban_claim(self):
+        probe=dict(champion="Yunara",tag="clear",target=3,opponentMinimum=1)
+        r=ability_test(probe)
+        self.assertFalse(r["before"])
+        self.assertEqual(r["baseline"]["successes"],1)
+        self.assertEqual(r["alternate"]["successes"],41)
+        row=r["alternate"]["row"]
+        self.assertEqual(row["value"],3)
+        self.assertEqual(row["holder"],"Yunara")
+        self.assertEqual(row["mover"],"Twisted Fate")
+        self.assertEqual(row["pair"],("Gwen","Malphite"))
+        g=r["alternate"]["closest"]
+        self.assertEqual((g["vs"],g["game"],len(g["matched"])),("Sentinels",3,3))
+        self.assertLess(g["at"],"2026-06-13")
+        rev=ability_test(dict(probe,traits={"Yunara":["clear"]}))
+        self.assertEqual(r["baseline"],rev["alternate"])
+        self.assertEqual(r["alternate"],rev["baseline"])
+        self.assertEqual(ability_test(probe),r)

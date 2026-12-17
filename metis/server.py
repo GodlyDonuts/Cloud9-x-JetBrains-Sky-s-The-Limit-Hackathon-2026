@@ -31,6 +31,9 @@ def api(route, config):
         return metadata()
     if route == "/api/solve":
         return decision(config, with_rank=True) if config else opening()
+    if route == "/api/ability":
+        from .intervention import ability_test
+        return ability_test(config)
     if route == "/api/intervention":
         from .intervention import intervention
         return intervention(config)
@@ -86,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
         if not item.is_relative_to(ROOT) or not item.is_file() or item.relative_to(ROOT).as_posix() not in {
-                "index.html","app.js","cuts.js","timing.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
+                "index.html","app.js","print.js","print.css","cuts.js","timing.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
                 "fonts/geist.ttf","fonts/medium.ttf","fonts/italic.ttf","fonts/serif.ttf","fonts/mono.ttf",
                 "fonts/geist-OFL.txt","fonts/ibmplexmono-OFL.txt","fonts/instrumentserif-OFL.txt"}:
             return self.respond({}, 404)

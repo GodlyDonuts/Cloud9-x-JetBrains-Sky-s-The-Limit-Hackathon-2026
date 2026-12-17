@@ -33,7 +33,7 @@ class LocalBuildTests(unittest.TestCase):
 
     def test_bundle(self):
         for path in ("/","/app.js","/rooms.js","/map.js","/style.css","/mark.svg",
-                     "/fonts/serif.ttf","/terrain.webp","/transfer.json"):
+                     "/fonts/serif.ttf","/terrain.webp","/transfer.json","/flex.json","/timing.js","/cuts.js","/scout.js","/print.js","/print.css"):
             status,body=self.request(path)
             self.assertEqual(status,200,path)
             self.assertTrue(body)
