@@ -161,6 +161,10 @@ GALLERY = {
         "splash-Caitlyn_0.jpg",
         "3e164b540b074edd792f4444ab1efe6d887143260a24fd99681e95a982e659cc",
     ),
+    "Camille": (
+        "splash-Camille_0.jpg",
+        "f6e1f6bb9698066bcafa532632f0a1a77cbf86ee6c1dc0bb9fa027514cda424c",
+    ),
     "Cassiopeia": (
         "splash-Cassiopeia_0.jpg",
         "3ecd23a8db20e87bcdfe3faf4e9b6baedd1663073a1121bb34d2ca799060daef",
@@ -169,9 +173,17 @@ GALLERY = {
         "splash-Ezreal_0.jpg",
         "447e6acac61e08312324c4c07c59cb9352bfe9637af60807697d62ee6fe9d33c",
     ),
+    "Gragas": (
+        "splash-Gragas_0.jpg",
+        "0c35caed01c2b995656c4db5bffa34aeca9b8f304b48819a6d4808967587e043",
+    ),
     "Jarvan IV": (
         "splash-JarvanIV_0.jpg",
         "cf490471a52a53a78e8dc9ff438cdcd24ce418a7c30d58c785a908de8b49ce3e",
+    ),
+    "Jax": (
+        "splash-Jax_0.jpg",
+        "914a2f28d170d9c7329bffa466b548388871723386beb5e49bc366ad3742bb96",
     ),
     "Jayce": (
         "splash-Jayce_0.jpg",
@@ -213,6 +225,10 @@ GALLERY = {
         "splash-Milio_0.jpg",
         "4258e7a13a4219dbaaa68456c5c97d9dff87743b364cb5edb9a4ab0d1616e541",
     ),
+    "Naafiri": (
+        "splash-Naafiri_0.jpg",
+        "524c388c92e6b1b6339e92c5c66da6e85d6c2e73a64c83c75535e9b32f6a44e1",
+    ),
     "Nautilus": (
         "splash-Nautilus_0.jpg",
         "c8389da01975174a6fc486d6930ef7291a16942d6bae55ad24f9bb185d78db9b",
@@ -228,6 +244,10 @@ GALLERY = {
     "Orianna": (
         "splash-Orianna_0.jpg",
         "349b57723acbe0a4eb9dc4f4dc6706c62a2e994bf31bfa3a4d77ee2507162840",
+    ),
+    "Ornn": (
+        "splash-Ornn_0.jpg",
+        "2334b3ac4f3e464dd32ed98de265ac3bd568a8628af484832689c0d07852b1c7",
     ),
     "Pantheon": (
         "splash-Pantheon_0.jpg",
@@ -245,6 +265,10 @@ GALLERY = {
         "splash-Renata_0.jpg",
         "15fd9858de9591664e31772617c870ebba7594a84b17be4d22bf648610b53e1d",
     ),
+    "Renekton": (
+        "splash-Renekton_0.jpg",
+        "9293da39c0a0988e6d76d33a27168bebe99cd28f4efca484bcb62e70d0e7dc24",
+    ),
     "Rumble": (
         "splash-Rumble_0.jpg",
         "fe79363bd21cae59ffa42827191ef89f2500b9602d4a45782d9e9ca1c270c764",
@@ -253,9 +277,21 @@ GALLERY = {
         "splash-Ryze_0.jpg",
         "b21432f41a8f642269295fe90d34b036acbd6c063f3a5d9b4a95cebe40799dc7",
     ),
+    "Sejuani": (
+        "splash-Sejuani_0.jpg",
+        "dd657f38314f6e6004cd0ece26f9961faf0c73d7a2790f84bb007fd4c3adaaac",
+    ),
     "Seraphine": (
         "splash-Seraphine_0.jpg",
         "e0acdd9acb0b769b82ccb23bb1f40576b18b0b60099a491f2bd3640bf74e1c23",
+    ),
+    "Shen": (
+        "splash-Shen_0.jpg",
+        "b44e003444afbf8164f8c0497d650cf67bd12bca4e365ea233c0a71582bd013e",
+    ),
+    "Sion": (
+        "splash-Sion_0.jpg",
+        "a776ccf331f6d2071dc58e1415c387f57f41a08a5ed554b8535ffbd07fc662f1",
     ),
     "Sylas": (
         "splash-Sylas_0.jpg",
@@ -264,6 +300,10 @@ GALLERY = {
     "Syndra": (
         "splash-Syndra_0.jpg",
         "fc2b498ebf6be1cb5598a0babcda9019de5da51033c3788f38a9c82798f650bd",
+    ),
+    "Twisted Fate": (
+        "splash-TwistedFate_0.jpg",
+        "dc9c9d677e2058f1cb1a2f6b57ed2084a8c338ff397f40a63d14a61c8f27869f",
     ),
     "Vi": (
         "splash-Vi_0.jpg",
@@ -280,6 +320,10 @@ GALLERY = {
     "Xin Zhao": (
         "splash-XinZhao_0.jpg",
         "a71a3c1f429e2e0dba3ecf500bfedf69f5ff7199aef61de6cf0a3e1a0de14e37",
+    ),
+    "Yorick": (
+        "splash-Yorick_0.jpg",
+        "89f5ff5dcbfd2122c3614d0d097d0b52a22f354e843f5eb9480a16c4e734947a",
     ),
     "Yunara": (
         "splash-Yunara_0.jpg",

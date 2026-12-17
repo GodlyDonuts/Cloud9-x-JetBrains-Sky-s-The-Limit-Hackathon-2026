@@ -88,7 +88,21 @@ class ScoutingReplay(unittest.TestCase):
         files = json.loads(
             gallery.read_text(encoding="utf-8").split("export const gallery = ")[1]
         )
-        self.assertEqual(warnings, set(files))
+        self.assertEqual(len(warnings), 37)
+        final_study = {
+            "Camille",
+            "Gragas",
+            "Jax",
+            "Naafiri",
+            "Ornn",
+            "Renekton",
+            "Sejuani",
+            "Shen",
+            "Sion",
+            "Twisted Fate",
+            "Yorick",
+        }
+        self.assertEqual(warnings | final_study, set(files))
         for path in files.values():
             self.assertTrue((gallery.parent / path).is_file())
 
