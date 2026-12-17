@@ -137,6 +137,10 @@ STUDIES = {
 }
 
 GALLERY = {
+    "Aatrox": (
+        "splash-Aatrox_0.jpg",
+        "069063d4b8c378dd7fdb44a1a83e21a6c5c84e4ad45e47ee08e8cfd438a1c3c5",
+    ),
     "Akali": (
         "splash-Akali_0.jpg",
         "b527633cee673efb2c873511f3621f4e6049668556bcc8430585827c3feb775e",
@@ -149,9 +153,21 @@ GALLERY = {
         "splash-Ambessa_0.jpg",
         "f02479cd7fbb8849164437098dfd1db3a6f26d070b6f3e1f943b2580cf6bbccf",
     ),
+    "Annie": (
+        "splash-Annie_0.jpg",
+        "edad0269013114402d1d829b42ec052b9f9b8171dea19b1f1624c3ebab9a45f2",
+    ),
     "Ashe": (
         "splash-Ashe_0.jpg",
         "2c8ca3fcf121d7c8fe88bfe88f07062ee3a7bbc44674e95e0105d9bacdc09035",
+    ),
+    "Aurora": (
+        "splash-Aurora_0.jpg",
+        "ad37e7844a2ac2870eab94007b9dfda4fffe8d9b48d2bfe529a836c779d11004",
+    ),
+    "Azir": (
+        "splash-Azir_0.jpg",
+        "a8ef52d149b22eeeb0286da547de643387b724c8d5564b9d7c816cda1dc8500a",
     ),
     "Bard": (
         "splash-Bard_0.jpg",
@@ -169,13 +185,25 @@ GALLERY = {
         "splash-Cassiopeia_0.jpg",
         "3ecd23a8db20e87bcdfe3faf4e9b6baedd1663073a1121bb34d2ca799060daef",
     ),
+    "Dr. Mundo": (
+        "splash-DrMundo_0.jpg",
+        "2f3e387eb8c4594063289bfa15a603bdbcd53f54b16ede68f269d2e0a2b1040a",
+    ),
     "Ezreal": (
         "splash-Ezreal_0.jpg",
         "447e6acac61e08312324c4c07c59cb9352bfe9637af60807697d62ee6fe9d33c",
     ),
+    "Galio": (
+        "splash-Galio_0.jpg",
+        "3c1e6e34de3789c5757c2f2e4b9d7a4b6685cfbb5e9c85aebcf9f7d77bb8c940",
+    ),
     "Gragas": (
         "splash-Gragas_0.jpg",
         "0c35caed01c2b995656c4db5bffa34aeca9b8f304b48819a6d4808967587e043",
+    ),
+    "Gwen": (
+        "splash-Gwen_0.jpg",
+        "7abdd112d3af8f760cf85a14fbbb9a8507a3094716f96726184b50351b687701",
     ),
     "Jarvan IV": (
         "splash-JarvanIV_0.jpg",
@@ -217,6 +245,10 @@ GALLERY = {
         "splash-Lulu_0.jpg",
         "0fa34d37da9d6a97a2f9c095716dfa1b4c8b98ecdb9369c3bebe1e1847000a1d",
     ),
+    "Malphite": (
+        "splash-Malphite_0.jpg",
+        "5448c1abac884e1ebb19dc01495524ebd7fcaa14f6dfb09c81deea6c2f942c6c",
+    ),
     "Maokai": (
         "splash-Maokai_0.jpg",
         "4376e85285dd399350401437c804d34d6402c24d3460ba2eee4a145c17746c2f",
@@ -232,6 +264,10 @@ GALLERY = {
     "Nautilus": (
         "splash-Nautilus_0.jpg",
         "c8389da01975174a6fc486d6930ef7291a16942d6bae55ad24f9bb185d78db9b",
+    ),
+    "Nidalee": (
+        "splash-Nidalee_0.jpg",
+        "cfc98ea3da659640fafc624c1fb74ecf91390712675659c8a78aed0466177812",
     ),
     "Nocturne": (
         "splash-Nocturne_0.jpg",
@@ -260,6 +296,10 @@ GALLERY = {
     "Rakan": (
         "splash-Rakan_0.jpg",
         "b0e7ea0bb02dc9605d04301c1d737a63d2797e9f74cfff45cb4661c914eea3ee",
+    ),
+    "Rek'Sai": (
+        "splash-RekSai_0.jpg",
+        "d88721d61671de4405cef8f7128e707dec2dde0f2e841680d3c1416041197869",
     ),
     "Renata Glasc": (
         "splash-Renata_0.jpg",
@@ -293,6 +333,10 @@ GALLERY = {
         "splash-Sion_0.jpg",
         "a776ccf331f6d2071dc58e1415c387f57f41a08a5ed554b8535ffbd07fc662f1",
     ),
+    "Skarner": (
+        "splash-Skarner_0.jpg",
+        "7979985f1496dcf39233e96852626b39f87888d8f892e4f1d68ac61696eacd8d",
+    ),
     "Sylas": (
         "splash-Sylas_0.jpg",
         "e6dc6f5db2e8126d38470421bf98b4a46351825e055544266b457a4444b5418a",
@@ -300,6 +344,10 @@ GALLERY = {
     "Syndra": (
         "splash-Syndra_0.jpg",
         "fc2b498ebf6be1cb5598a0babcda9019de5da51033c3788f38a9c82798f650bd",
+    ),
+    "Taliyah": (
+        "splash-Taliyah_0.jpg",
+        "463641a0e9ce32b0363d80345a18e950c93493af63cb9c2a070e60cc74d9f0e8",
     ),
     "Twisted Fate": (
         "splash-TwistedFate_0.jpg",
