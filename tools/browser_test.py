@@ -751,12 +751,42 @@ def exercise(page, origin, screenshots):
     action("tab", "feed").click()
     expect(main).to_contain_text("2 / 5 converged")
     action("window", "0").click()
-    expect(dialog.locator(".movement")).to_be_visible()
+    expect(dialog.locator(".movement")).to_have_count(2)
+    expect(dialog.locator(".movement").first).to_be_visible()
+    expect(dialog.locator(".sampleDot")).to_have_count(10)
+    expect(dialog.locator('.samplePair image[href="survey.webp"]')).to_have_count(2)
+    dialog.locator('.sampleRow[data-val="2"]').click()
+    expect(dialog.locator(".sampleRow[aria-pressed=true]")).to_contain_text("Ahri")
+    expect(dialog.locator(".sampleDot.quietDot")).to_have_count(8)
+    action("sampleMap").click()
+    expect(dialog.locator('.samplePair image[href="riot/map11.png"]')).to_have_count(2)
+    expect(dialog.locator(".sampleDot.quietDot")).to_have_count(8)
     capture("movement")
     close()
     page.select_option("#fixtureDate", "2026-10-13")
     expect(main).to_contain_text("4 games")
     sample = page.request.post(origin + "/api/fixture", data={}).json()
+    page.evaluate(
+        """async report=>{
+      const {validateWindows}=await import('/feed-view.js')
+      validateWindows(report)
+      for(const mutate of [
+         w=>w.lower_river_after++,
+         w=>w.positions[0].after.second-=6,
+         w=>w.positions[0].after.second++,
+         w=>w.positions[1].after.x=1.5,
+         w=>w.positions.pop(),
+         w=>w.supports=!w.supports
+      ]){
+         const changed=JSON.parse(JSON.stringify(report))
+         mutate(changed.macro.dragon_setup.examples[0])
+         let accepted=true
+         try{validateWindows(changed)}catch{accepted=false}
+         if(accepted)throw Error('inconsistent sample accepted')
+      }
+    }""",
+        sample,
+    )
     page.set_input_files(
         "#report",
         {"name": "fixture.json", "mimeType": "application/json", "buffer": json.dumps(sample).encode()},

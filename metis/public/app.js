@@ -60,6 +60,8 @@ let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas,portrait} from './map.js'
+import {openWindow,validateWindows} from './feed-view.js'
+const sample={index:0,focus:null,riot:false}
 import {runAction,resetPlan} from './rehearsal.js'
 import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
@@ -1057,18 +1059,8 @@ async function roomAction(key,value){
     case 'unseal':unseal=!unseal;render();break
     case 'import':$('#report').click();break
     case 'fixture':report=await api('fixture');privateReport=false;render();break
-    case 'window':{
-      const w=report.macro.dragon_setup, x=[...w.examples,...w.counterexamples][+value]
-      const pos=a=>[30+320*a.x,350-320*a.y]
-      show('Position samples',`<div class="eyebrow">${esc(report.source)} · ${esc(x.series_id)} · Game ${Number(x.game_number)}</div>
-      <h3>${x.lower_river_before} → ${x.lower_river_after} near the pit</h3>
-      <p>Open circles mark the earlier sample. Numbered points mark the later sample. Lines join observations and do not reconstruct the intervening movement.</p>
-      <svg class="movement" viewBox="0 0 380 380" role="img" aria-label="Lower river position samples"><rect x="30" y="30" width="320" height="320" fill="#101619" stroke="#506066"/>
-      <path d="M30 30L350 350M30 350L350 30" stroke="#3b5158"/><circle cx="234.8" cy="257.2" r="44.8" fill="#76def21a" stroke="#76def2" stroke-dasharray="4 5"/>
-      ${x.positions.map((p,i)=>`<g fill="none" stroke="#aab7b6"><path d="M${pos(p.before)}L${pos(p.after)}"/><circle cx="${pos(p.before)[0]}" cy="${pos(p.before)[1]}" r="5"/><text x="${pos(p.after)[0]}" y="${pos(p.after)[1]}" stroke="none" fill="#c1efba" font-size="12">${i+1}</text></g>`).join('')}</svg>
-      ${x.positions.map((p,i)=>`<p>${i+1} · ${esc(p.champion_name)} · ${Number(p.before.second)}s → ${Number(p.after.second)}s · ${esc(p.after.zone)}</p>`).join('')}`)
-      break
-    }
+    case 'window':case 'sampleMap':case 'samplePick':
+      return openWindow({button,show,esc},report,key,value,sample)
     case 'exposure':{
       const u=R.unseen[+value],p=R.plans[+value]
       const prior=D.scouts.F.games.filter(g=>p.pair.every(c=>g.picks.includes(c)))
@@ -1121,8 +1113,7 @@ async function roomChange(t){
       const original=JSON.stringify(x)
       if(/[<>]/.test(original))throw Error()
       evidenceRoom({D,report:x,privateReport:true,tab:'feed',button,esc,choices})
-      for(const w of [...x.macro.dragon_setup.examples,...x.macro.dragon_setup.counterexamples])
-        if(!w.positions.every(p=>[p.before,p.after].every(z=>[z.x,z.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1))))throw Error()
+      validateWindows(x)
       report=x;privateReport=true;render()
     }catch{throw Error('Expected a version 1 MĒTIS evidence report with valid coordinates.')}
   }

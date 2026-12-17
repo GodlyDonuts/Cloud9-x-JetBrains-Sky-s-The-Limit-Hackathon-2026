@@ -186,3 +186,36 @@
 .warm .mtTeamHead span:before,.mtAtEnd .warm span:before{border-radius:1px;transform:rotate(45deg)}
 .mtTape.revealed{padding-block:5px}
 @media(max-width:360px){.mtTape{gap:6px}.mtRail .plain{font-size:9px}.mtSource{max-width:74px}.mtTransport #mtPlay{width:32px;height:32px}}
+
+/* Local evidence uses two dated samples. Never interpolate between them. */
+dialog.wide:has(.sampleWindow){width:min(738px,100%)}
+.sampleWindow .eyebrow{overflow-wrap:anywhere}
+.sampleHeader,.samplePair,.samplePair figcaption{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.sampleHeader h3{font-size:clamp(30px,4vw,41px);margin:12px 0 7px}
+.sampleHeader button{flex-shrink:0}
+.sampleWindow p{font-size:15px;margin:4px 0 16px}
+.samplePair figure{margin:0;flex:1;min-width:0}
+.samplePair figcaption,.sampleKeys{font:12px var(--mono);color:var(--muted);letter-spacing:.04em}
+.samplePair figcaption{padding:10px 0}
+.samplePair figcaption b,.sampleRow .entered{color:var(--river)}
+.movement{display:block;width:100%;background:#06101b}
+.sampleDot{cursor:pointer}
+.sampleDot text{fill:#0a1520;font:700 31px var(--ui)}
+.sampleDot:hover circle{stroke-width:6;stroke:var(--accent)}
+.quietDot{opacity:.38}
+.sampleKeys,.sampleRow.plain{display:grid;width:100%;grid-template-columns:minmax(0,1.15fr) 1fr 1fr;gap:12px;text-align:left;align-items:center;border-bottom:1px solid var(--line);padding-block:12px}
+.sampleKeys{margin-top:8px}
+.sampleRow[aria-pressed=true] span:first-child{color:var(--accent)}
+.sampleRow span{font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;overflow-wrap:anywhere;min-width:0}
+.sampleRow b{color:var(--gold);font:14px var(--mono)}
+.sampleRow small{font-size:13px}
+.sampleRow+p{margin-top:24px}
+@media(max-width:565px){
+ .samplePair{gap:7px}
+ .samplePair figcaption,.sampleKeys{font-size:10px;line-height:1.25;letter-spacing:0;gap:4px}
+ .samplePair figcaption{flex-wrap:wrap}
+ .sampleRow.plain{gap:7px}
+ .sampleRow span{font-size:14px;gap:4px}
+ .sampleRow span:not(:first-child){align-items:flex-start;flex-direction:column}
+ .sampleHeader{flex-wrap:wrap;gap:2px;margin-bottom:10px}
+}

@@ -58,6 +58,8 @@ The reader uses the documented envelope, full-state, game-index and clock fields
 
 The JSON uses `schema_version` 1. Top-level `source` is `synthetic` for the generated archive or `observed` for the local GRID adapter. `query` records the selected cohort. `pools[].picks[]` exposes player and champion sample support, and `macro.first_dragon` and `macro.dragon_setup` carry denominators, missingness, intervals and examples. An empty interval is `null`. With explicit reveal, `reveal.games[]` contains later observed champions, game result, consistent draft actions when available, and picks already used in earlier games of that series. The prior picks are input for checking a chosen Fearless policy.
 
+In **Evidence → Macro evidence**, open a setup window for paired overhead views with a Riot map option. Select a champion to follow the same slot. The two targets use capture time minus 30 and 10 seconds. The ledger shows the actual sampled clocks, each up to five seconds earlier than its target. The client checks that samples, zones, counts and classifications agree before drawing imported windows. It allows a 0.00071 radius tolerance for rounding two coordinates to three decimals. Small leader lines only displace a label from its observed point. The illustration approximates the normalized map bounds. No movement between samples is inferred. The bundled example is synthetic. Local reports stay in the browser tab until unloaded or refreshed.
+
 The scout report contains descriptive measurements. The coach’s draft utility model and candidate discovery evaluation are separate.
 
 Match data is provided by GRID. This project is not endorsed by Riot Games.

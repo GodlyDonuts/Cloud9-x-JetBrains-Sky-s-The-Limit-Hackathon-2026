@@ -6,10 +6,10 @@ const pin=(p,id,classes,content)=>`<g transform="translate(${p})" class="${team(
 
 // At actual coordinates glyphs can overlap in a fight. Keep a precise dot
 // and a leader whenever the label moves. Resolve crowded marker groups first.
-function marks(points,pit){
+export function marks(points,pit,spacing=31){
   const live=points.flatMap((p,id)=>p?[{id,p:pos(p)}]:[])
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
-  const neighbors=a=>live.filter(b=>distance(a.p,b.p)<40).length
+  const neighbors=a=>live.filter(b=>distance(a.p,b.p)<spacing+9).length
   live.sort((a,b)=>neighbors(b)-neighbors(a)||a.id-b.id)
   const occupied=[pit]
   return live.map(({p,id})=>{
@@ -21,9 +21,10 @@ function marks(points,pit){
       for(let k=0;k<steps;k++){
         const theta=2*Math.PI*k/steps+Math.atan2(p[1]-300,p[0]-300)
         const q=[p[0]+Math.cos(theta)*r,p[1]+Math.sin(theta)*r]
-        if(q.some(v=>v<17||v>583))continue
-        if(occupied.some(pt=>distance(q,pt)<31))continue
-        if(live.some(other=>other.id!==id&&distance(other.p,q)<17))continue
+        const margin=Math.ceil(spacing/2)+1
+        if(q.some(v=>v<margin||v>600-margin))continue
+        if(occupied.some(pt=>distance(q,pt)<spacing))continue
+        if(live.some(other=>other.id!==id&&distance(other.p,q)<margin))continue
         label=q
         break
       }
@@ -61,14 +62,17 @@ function ring(site,radius,inspect){
 // The Data Dragon underlay uses the published community bounds
 // (-120,-120) to (14870,14980). Position, radius and score use only the
 // game coordinates above. Map art can differ from the historical patch.
+export function terrainLayer(riot){
+  return riot?
+    '<image href="riot/map11.png" x="-4.8" y=".8" width="599.6" height="604" opacity=".68" preserveAspectRatio="none"/>':
+    '<image width="600" height="600" href="survey.webp" opacity=".76"/>'
+}
 export function tacticalMap(r,s){
   const {second,focus,radius}=s
   const frame=frameAt(r,second),points=marks(frame,pos(r.site))
   const sides=at(r,frame,radius),anchor=second===0||second===60
   return `<svg viewBox="0 0 600 600" class="motionPlot ${anchor?'observed':'estimate'}" role="img" aria-label="Observer positions at ${clock(60*r.minute+second)}. ${sides[0].count} blue and ${sides[1].count} red inside ${number(radius)} units. Full distances alongside.">
-    ${s.riot?
-      '<image href="riot/map11.png" x="-4.8" y=".8" width="599.6" height="604" opacity=".68" preserveAspectRatio="none"/>':
-      '<image width="600" height="600" href="survey.webp" opacity=".76"/>'}
+    ${terrainLayer(s.riot)}
     ${ring(r.site,radius,s.inspect)}
     ${s.paths&&second?trail(r,second,focus,s.data.replay.step):''}
     ${points.map(({p,label,id,offset})=>offset?pin(p,id,focus!==null&&focus!==id?'muted':'',`<path stroke="currentColor" stroke-width="1.65" d="M0 0 l${label[0]-p[0]} ${label[1]-p[1]}"/><circle r="3.8" fill="currentColor" stroke="#10181b"/>`):'').join('')}

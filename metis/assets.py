@@ -59,6 +59,7 @@ PUBLIC = {
     "motion-view.js",
     "motion-model.js",
     "motion-map.js",
+    "feed-view.js",
     "motion.css",
     "order-view.css",
     "repertoire.js",
