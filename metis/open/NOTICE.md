@@ -48,3 +48,22 @@ Each bundled font has a copy of its SIL Open Font License in `../public/fonts/`.
 
 - `../public/book-audit.json` is a separate [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptation of LoL-Draft v2026.08 and Leaguepedia with the ChainCC 2026 CC BY 4.0 player-role and playoff records credited above. It selects first-seat Cloud9 drafts, freezes earlier player pools and compares modeled responses and observed actions.
 - `../public/review-budget.json` aggregates and transforms the ChainCC 2026 team and player files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It includes a count of ordering disagreements with the earlier archive. No source match rows are copied into the summary.
+
+## Fourth-player data and map
+
+`../public/movement.json` and `../public/river-map.webp` are separate
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptations
+of [Allocation Before the Clock](https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data),
+© 2026 Zheng Gao, Zhenyu Liu, Yifan Yang and Xiaoyu Li. Game manifests
+are adapted from [Leaguepedia](https://lol.fandom.com/) contributors'
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) data.
+MĒTIS selects and joins scheduled objectives, aggregates anchor observations
+and model comparisons, samples detector coordinates, estimates broadcast
+offsets and illustrates navigation cells and buildings. See
+[the study](../../docs/MOVEMENT.md). The data authors request noncommercial
+use. No individual identification or evaluation is intended.
+
+MĒTIS is not endorsed by Riot Games and does not reflect the views or opinions
+of Riot Games or anyone officially involved in producing or managing Riot Games
+properties. Riot Games and all associated properties are trademarks or
+registered trademarks of Riot Games, Inc.
