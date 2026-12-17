@@ -364,7 +364,7 @@ def _synthetic_teams(variant: int, winner: str) -> list[dict]:
         for name, role, champions in players:
             champion = champions[variant % len(champions)]
             roster.append({
-                "id": name.lower(), "name": name, "role": role,
+                "id": name.lower(), "name": name, "roles": [{"name": role}], "participationStatus": "active",
                 "character": {"id": "synthetic-" + champion.lower().replace(" ", "-"), "name": champion},
             })
         blue = (team_id == SYNTHETIC_TEAM) == (variant % 2 == 0)
@@ -421,7 +421,8 @@ def _synthetic_envelopes(
         teams = _synthetic_teams((index + number - 1) % 3, winner)
         draft = _synthetic_draft(teams)
         game = {
-            "id": game_id, "sequenceNumber": number, "patch": patch, "startedAt": _utc(game_start),
+            "id": game_id, "sequenceNumber": number, "titleVersion": {"value": patch},
+            "startedAt": _utc(game_start),
             "map": {"bounds": {"min": {"x": 0, "y": 0}, "max": {"x": 15000, "y": 15000}}},
             "draftActions": draft,
         }
@@ -447,8 +448,13 @@ def _synthetic_envelopes(
                     players.append({"id": player["id"], "position": {"x": x, "y": y}})
                 sampled.append({"id": team["id"], "players": players})
             second = capture_second - lead
-            update = {"id": game_id, "clock": {"currentSeconds": second}, "teams": sampled}
-            yield wrap(game_start + timedelta(seconds=second), "game-sampled-players", {"games": [update]})
+            update = {
+                "id": game_id, "clock": {"type": "gameClock", "currentSeconds": second}, "teams": sampled,
+            }
+            yield wrap(
+                game_start + timedelta(seconds=second), "game-sampled-players", {"games": [update]},
+                seriesStateDelta={"games": [{"id": game_id, "teams": sampled}]},
+            )
         yield wrap(
             game_start + timedelta(seconds=capture_second), "player-completed-slayDragon",
             {"games": [{"id": game_id, "clock": {"currentSeconds": capture_second}}]},

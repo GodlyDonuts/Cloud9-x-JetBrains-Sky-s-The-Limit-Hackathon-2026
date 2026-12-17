@@ -46,6 +46,18 @@ class FeedAdmissionTests(unittest.TestCase):
         self.assertIsNone(result.series)
         self.assertEqual(result.issues[-1].reason, "ambiguous_valid_sessions")
 
+    def test_terminal_partial_does_not_replace_last_full_state_but_can_invalidate_it(self):
+        envelopes = fixture()
+        terminal = envelopes[-1]["events"]
+        full = terminal[0]
+        full["type"] = "series-completed-result"
+        terminal.append({"type": "grid-ended-feed", "seriesState": {"id": "501"}})
+        self.assertEqual(len(parse(envelopes).series.games), 2)
+        terminal[-1]["seriesState"]["valid"] = False
+        rejected = parse(envelopes)
+        self.assertIsNone(rejected.series)
+        self.assertEqual(rejected.issues[-1].reason, "invalid_session")
+
     def test_missing_feed_end_and_missing_sequence_are_excluded(self):
         envelopes = fixture()
         self.assertEqual(parse(envelopes[:-1]).issues[0].reason, "missing_feed_end")
@@ -121,11 +133,87 @@ class FeedAdmissionTests(unittest.TestCase):
         self.assertEqual(len(result.series.games[0].teams[0].players), 5)
         self.assertEqual(len(result.series.games[1].draft), 20)
 
+    def test_draft_slots_allow_zero_and_resolve_an_explicit_player_drafter(self):
+        envelopes = fixture()
+        game = final_state(envelopes)["games"][0]
+        draft = game["draftActions"]
+        for action in draft:
+            action["sequenceNumber"] = str(int(action["sequenceNumber"]) - 1)
+        player = game["teams"][0]["players"][0]
+        pick = next(action for action in draft if action["draftable"]["id"] == player["character"]["id"])
+        pick["drafter"] = {"id": player["id"], "type": "player"}
+        recorded = parse(envelopes).series.games[0].draft
+        self.assertEqual([action.order for action in recorded], list(range(20)))
+        self.assertEqual(recorded[int(pick["sequenceNumber"])].team_id, game["teams"][0]["id"])
+
+    def test_documented_pick_and_ban_events_can_recover_a_missing_snapshot_draft(self):
+        envelopes = fixture()
+        game = final_state(envelopes)["games"][0]
+        actions = game.pop("draftActions")
+        draft_events = []
+        for action in actions:
+            kind = "picked" if action["type"] == "pick" else "banned"
+            draft_events.append({
+                "type": f"team-{kind}-character",
+                "actor": {**action["drafter"], "type": "team"},
+                "target": {**action["draftable"], "type": "character"},
+                "seriesState": {"games": [{"id": game["id"]}]},
+            })
+        envelopes[0]["events"].extend(draft_events)
+        recorded = parse(envelopes).series.games[0].draft
+        self.assertEqual([action.champion_id for action in recorded], [action["draftable"]["id"] for action in actions])
+        reversal = {**draft_events[-1], "type": "team-!picked-character"}
+        envelopes[0]["events"].append(reversal)
+        self.assertEqual(parse(envelopes).series.games[0].draft, ())
+
+    def test_coordinates_require_an_explicit_movement_or_position_delta(self):
+        envelopes = fixture()
+        update = envelopes[3]["events"][0]
+        del update["seriesStateDelta"]
+        report = evidence.build_report([parse(envelopes).series], cutoff="2026-10-03", team_id="meridian")
+        self.assertEqual(report["macro"]["dragon_setup"]["missing"], {"incomplete_fresh_positions": 1})
+        update["seriesStateDelta"] = {"games": update["seriesState"]["games"]}
+        update["seriesState"]["games"] = [*update["seriesState"]["games"], {"id": "unrelated"}]
+        report = evidence.build_report([parse(envelopes).series], cutoff="2026-10-03", team_id="meridian")
+        self.assertEqual(report["macro"]["dragon_setup"]["observed_series"], 1)
+
+    def test_integer_game_clock_seconds_are_distinct_from_wall_clock_milliseconds(self):
+        self.assertEqual(cutoff_at("2026-10-02T14:32:03.456-04:00").isoformat(), "2026-10-02T18:32:03.456000+00:00")
+        envelopes = fixture()
+        clock = envelopes[4]["events"][0]["seriesState"]["games"][0]["clock"]
+        for invalid_seconds in (390_000, "390", 390.0):
+            with self.subTest(value=invalid_seconds):
+                clock["currentSeconds"] = invalid_seconds
+                self.assertIsNone(parse(envelopes).series.games[0].objectives[0].second)
+        clock["currentSeconds"] = 390
+        self.assertEqual(parse(envelopes).series.games[0].objectives[0].second, 390)
+
+    def test_explicit_inactive_players_and_conflicting_roles(self):
+        envelopes = fixture()
+        players = final_state(envelopes)["games"][0]["teams"][0]["players"]
+        players[0]["roles"] = [{"name": "TOP"}, {"name": "Mid"}]
+        players.append({
+            "id": "inactive-reserve", "participationStatus": "inactive",
+            "character": {"id": "unused-champion", "name": "Unused"},
+        })
+        result = parse(envelopes)
+        roster = next(team.players for team in result.series.games[0].teams if team.id == "meridian")
+        self.assertEqual(len(roster), 5)
+        self.assertIsNone(next(player.role for player in roster if player.id == "aster"))
+
     def test_index_agreement_and_patch_fallback(self):
         result = parse(fixture(), indexed_sessions={1: {"501-1": "archived", "501-2": None}})
         self.assertEqual([game.patch for game in result.series.games], ["archived", "26.20"])
         result = parse(fixture(), indexed_sessions={1: {"501-1": "archived"}})
         self.assertEqual(result.issues[-1].reason, "game_index_mismatch")
+
+    def test_model_version_is_not_a_patch(self):
+        envelopes = fixture()
+        game = final_state(envelopes)["games"][0]
+        self.assertEqual(parse(envelopes).series.games[0].patch, "26.20")
+        del game["titleVersion"]
+        game["version"] = "3.50"
+        self.assertIsNone(parse(envelopes).series.games[0].patch)
 
     def test_malformed_envelope_cannot_leave_a_partial_result(self):
         result = parse_feed(io.StringIO(pack(fixture()) + "{bad}\n"), series_id="501")
@@ -214,11 +302,20 @@ class CompressedEvidenceTests(unittest.TestCase):
             )
             with (root / "meta" / "games.csv").open("w", encoding="utf-8", newline="") as stream:
                 writer = csv.writer(stream)
-                writer.writerow(("title", "series_id", "game_id", "team1_id", "team2_id", "session", "session_valid", "patch"))
-                writer.writerow(("lol", "501", "501-1", "meridian", "halcyon", "1", "True", "26.20"))
-                writer.writerow(("lol", "501", "501-2", "meridian", "halcyon", "1", "True", "26.20"))
+                writer.writerow((
+                    "title", "series_id", "game_id", "team1_id", "team2_id", "session", "session_valid",
+                    "patch", "game_number",
+                ))
+                writer.writerow(("lol", "501", "501-1", "meridian", "halcyon", "1", "True", "26.20", "1"))
+                writer.writerow(("lol", "501", "501-2", "meridian", "halcyon", "1", "True", "26.20", "2"))
+                writer.writerow(("val", "501", "501-1", "meridian", "halcyon", "1", "True", "wrong-title", "5"))
+                writer.writerow(("lol", "100", "100-1", "other", "unrelated", "1", "True", "26.20", "1"))
+                writer.writerow(("lol", "100", "100-1", "other", "unrelated", "1", "True", "26.20", "1"))
+            envelopes = fixture()
+            for game in final_state(envelopes)["games"]:
+                game["sequenceNumber"] += 50
             compressed = subprocess.run(
-                ["zstd", "-q", "-c"], input=pack(fixture()).encode(), capture_output=True, check=True,
+                ["zstd", "-q", "-c"], input=pack(envelopes).encode(), capture_output=True, check=True,
             ).stdout
             feed_path = root / "lol" / "events_501_grid.jsonl.zst"
             feed_path.write_bytes(compressed)
