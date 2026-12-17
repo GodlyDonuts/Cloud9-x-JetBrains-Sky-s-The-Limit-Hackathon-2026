@@ -14,7 +14,7 @@ const button=(action,label,cls='',value='')=>`<button class="${cls}" data-do="${
 const pick=(c,seat)=>`<span class="champ">${icon(M.lanes[c].length===1?M.lanes[c][0]:'swap',17)}${c}</span>`
 const choices=(values,selected)=>values.map(x=>`<option ${x===selected?'selected':''}>${esc(x)}</option>`).join('')
 const signs=['A','B']
-let blind=false, answer=null, M,D,audit,C={},R,reply=null,view=null,busy=false,revision=0,report,transfer,tipTimer
+let seatHistory=[],blind=false, answer=null, M,D,audit,C={},R,reply=null,view=null,busy=false,revision=0,report,transfer,tipTimer
 let tab='archive',budget=60,drillPriority='balance',draftQuery='',horizon=1,customRoster=['Top','Jungle','Mid','Bot','Support']
 let poolSeat='F',poolRole='Top',poolFilter='',traitName='',pending,privateReport=false
 function notify(message) {
@@ -50,7 +50,8 @@ async function update(config,go=null,keep=false){
 }
 const selected=()=>M.cases.find(g=>g.id===D.id)
 const match=()=>D.games.at(-1)
-const firstSix=seat=>match().slice(0,12).filter((_,i)=>M.picks.includes(i)&&M.seats[i]===seat)
+const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
+const firstSix=seat=>match().slice(0,12).filter((_,i)=>M.picks.includes(i)&&actor(M.seats[i])===D.scouts[seat].team)
 function mast() {
   const siblings=M.cases.filter(g=>g.series===selected().series).reverse()
   const games=D.historical&&siblings.length>1?`<div class="toggles" aria-label="Recorded games with Cloud9 first">${siblings.map(g=>button('case','G'+g.game,g.id===D.id?'here':'',g.id)).join('')}</div>`:''
@@ -193,7 +194,7 @@ function lab() {
   return `<section class="board">${opening()}<div class="stage">
     <div class="chart">
       <div class="plothead"><div class="eyebrow">${p?'Plan '+signs[view]:'One opening · Two routes'}</div>${button('why','Model '+icon('book',14),'plain')}</div>
-      <div class="mapbox">${atlas(view,D.side)}</div>
+      <div class="mapbox">${atlas(view,D.side,R.plans)}</div>
       <div class="legend">${R.plans.map(planCaption).join('')}</div>
       <div class="caption">${p?view===0?'Group five at lower river. Chain the entry and hold the choke.':jobsLine(p):'Select a route to isolate it · Illustrative paths'}</div>
     </div>
@@ -217,7 +218,7 @@ function render(){
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
 function historyTable(actions){
-  return `<div class="timeline">${Array.from({length:20},(_,i)=>`<div class="${i===actions.length?'now':''} ${M.picks.includes(i)?'':'ban'}"><small>${String(i+1).padStart(2,'0')}</small><span>${M.seats[i]==='F'?'C9':D.scouts.S.team} · ${M.picks.includes(i)?'pick':'ban'}</span><strong>${actions[i]||'—'}</strong></div>`).join('')}</div>`
+  return `<div class="timeline">${Array.from({length:20},(_,i)=>`<div class="${i===actions.length?'now':''} ${M.picks.includes(i)?'':'ban'}"><small>${String(i+1).padStart(2,'0')}</small><span>${actor(M.seats[i])} · ${M.picks.includes(i)?'pick':'ban'}</span><strong>${actions[i]||'—'}</strong></div>`).join('')}</div>`
 }
 function why() {
   const b=R.bestFixed
@@ -380,10 +381,10 @@ async function action(key,value) {
     }
     case 'threshold':await update({...C,minimum:+value});break
     case 'cases':chooseCases();break
-    case 'case':await update({id:+value},'lab');break
-    case 'restore':await update({id:D.id},'lab');break
-    case 'reset':await update({},'lab');break
-    case 'history':show('Draft sequence',`<p>First selection · Cloud9 on ${D.side} side. F and S refer to draft order. Picks by either team are unavailable for the rest of this series. Bans reset after each game.</p>
+    case 'case':seatHistory=[];await update({id:+value},'lab');break
+    case 'restore':seatHistory=[];await update({id:D.id},'lab');break
+    case 'reset':seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
+    case 'history':show('Draft sequence',`<p>First selection · ${D.first}. Cloud9 on ${D.side} side. F and S refer to draft order. Picks by either team are unavailable for the rest of this series. Bans reset after each game.</p>
       <h4>Series locks · ${D.locked.length}</h4><p>${D.locked.join(' · ')||'None yet'}</p>${historyTable(match())}${button('series','Open Series room','primary')}`);break
     case 'reveal':{
       const result=await api('reveal',C)
@@ -399,7 +400,7 @@ async function action(key,value) {
     case 'pools':traitName=R?.plans?.[0].pair[0]||M.champions[0];poolFilter='';pools();break
     case 'poolSeat':poolSeat=value;pools();break
     case 'role':poolRole=value;pools();break
-    case 'resetPools':customRoster=[...M.roles];await update({id:D.id,games:D.games,opponent:D.scouts.S.team});break
+    case 'resetPools':customRoster=[...M.roles];await update({id:D.id,games:D.games,opponent:D.scouts.S.team,side:D.side,first:D.first});break
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
     <h4>Model</h4><p>Routes, kit tags and map paths are tactical hypotheses. Scores are five binary checks. No opponent intent, win probability or pro adoption is assumed.</p><h4>Local feeds</h4><p>Macro examples are synthetic unless you load a report. Official match data is provided by GRID. No GRID records are bundled. MĒTIS is not endorsed by Riot Games.</p>${button('reset','Reset demo')}`);break
@@ -431,7 +432,8 @@ document.addEventListener('input',e=>{
 })
 async function change(t) {
   let config=structuredClone(C)
-  if(t.id==='opponent')return update({...C,opponent:t.value,edits:{F:C.edits?.F||{}}},'lab')
+  if(t.id==='first')return update({...C,first:t.value})
+  if(t.id==='opponent')return update({...C,first:D.first==='Cloud9'?'Cloud9':t.value,opponent:t.value,edits:{F:C.edits?.F||{}}},'lab')
   if(t.id==='traitName'){traitName=t.value;pools();return}
   if(t.id==='before')config.before=t.value
   else if(t.id==='minimum')config.minimum=+t.value
@@ -466,10 +468,22 @@ async function roomAction(key,value){
   switch(key){
     case 'draft':games.at(-1).push(value);return changes()
     case 'clear':show('New series',`<p>Clear all picks, bans and locks in this working series. Keep the current teams and pool edits.</p>${button('confirmClear','Start empty','primary')} ${button('close','Cancel')}`);break
-    case 'confirmClear':await update({...C,games:[[]]},'series');break
-    case 'undo':if(!games.at(-1).length)games.pop();else games.at(-1).pop();return changes()
-    case 'advance':games.push([]);return changes()
-    case 'rewind':games[games.length-1]=games.at(-1).slice(0,16);return update({...C,games},'lab')
+    case 'confirmClear':seatHistory=[];await update({...C,games:[[]]},'series');break
+    case 'undo':
+      if(!games.at(-1).length){
+        games.pop()
+        const item=seatHistory.pop()||{side:D.side,first:D.first}
+        return update({...C,games,side:item.side,first:item.first==='Cloud9'?'Cloud9':D.scouts.S.team},'series')
+      }
+      games.at(-1).pop();return changes()
+    case 'advance':seatHistory.push({side:D.side,first:D.first});games.push([]);return changes()
+    case 'rewind':games[games.length-1]=games.at(-1).slice(0,16);return update({...C,games},D.first==='Cloud9'?'lab':'series')
+    case 'exportCase':{
+      const payload={format:'metis-draft-1',settings:{...C,id:D.id,games:D.games},roster:customRoster,seatHistory,budget,drillPriority}
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
+      const a=document.createElement('a');a.href=url;a.download='metis-series.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);break
+    }
+    case 'loadCase':$('#loadCase').click();break
     case 'reserve':{
       const r=await api('reserve',{...C,games,horizon})
       const f=r.shortfall
@@ -478,7 +492,8 @@ async function roomAction(key,value){
       ${f?`<h4>First shortage in Game ${r.earliest_failure+D.games.length}</h4><p>${f.slots.length} slots share ${f.champions.length} champions. The shortage is ${f.deficit}.</p>
         <p>${[...new Set(f.slots.map(s=>(s.side==='ours'?'Cloud9':D.scouts.S.team)+' '+s.role))].join(', ')}<br>${f.champions.join(', ')||'Empty pool'}</p>
         <h4>Repair options</h4><p>${r.repairs.add_to_pool.slice(0,6).map(s=>(s.side==='ours'?'Cloud9':D.scouts.S.team)+' · '+s.role+' → '+s.champion).join('<br>')||'No one-role addition from known pools solves this.'}</p>${button('pools','Review pools')}`:
-        `<h4>${r.critical.length} single losses break the reserve</h4><p>${r.critical.map(x=>x.champion).join(' · ')||'No single champion loss removes all assignments.'}</p>${r.assignments.map(g=>`<h4>Game ${g.game+D.games.length}</h4><p>${M.roles.map(role=>role+' · '+g.ours[role]+' vs '+g.theirs[role]).join('<br>')}</p>`).join('')}`}`)
+        `<h4>${r.critical.length} single losses break the reserve</h4><p>${r.critical.length?'Expand a loss to inspect the shortage.':'No single champion loss removes all assignments.'}</p>
+        ${r.critical.map(x=>`<details><summary>${x.champion} · Game ${D.games.length+x.first_failure}</summary><p>${x.shortfall.slots.length} role slots share ${x.shortfall.champions.length} remaining champions. Deficit · ${x.shortfall.deficit}.</p><p>${[...new Set(x.shortfall.slots.map(s=>(s.side==='ours'?'Cloud9':D.scouts.S.team)+' '+s.role))].join(' / ')}<br>${x.shortfall.champions.join(' · ')||'Empty pool'}</p><p>Possible expansions · ${x.repairs.add_to_pool.slice(0,4).map(s=>(s.side==='ours'?'Cloud9':D.scouts.S.team)+' '+s.role+' → '+s.champion).join(' / ')||'Add an unused option to the affected roles.'}</p></details>`).join('')}${r.assignments.map(g=>`<h4>Game ${g.game+D.games.length}</h4><p>${M.roles.map(role=>role+' · '+g.ours[role]+' vs '+g.theirs[role]).join('<br>')}</p>`).join('')}`}`)
       break
     }
     case 'tab':
@@ -519,6 +534,19 @@ async function roomAction(key,value){
   }
 }
 async function roomChange(t){
+  if(t.id==='loadCase'&&t.files[0]){
+    if(t.files[0].size>65536)throw Error('This is too large for a draft file.')
+    const file=JSON.parse(await t.files[0].text())
+    if(file.format!=='metis-draft-1'||file.roster?.length!==5||!file.roster.every(n=>typeof n==='string'&&n.length<=24)||
+        !Array.isArray(file.seatHistory)||file.seatHistory.length>4||
+        !file.seatHistory.every(s=>['blue','red'].includes(s.side)&&M.teams.concat('Cloud9').includes(s.first))||
+        ![15,30,45,60,75,90].includes(file.budget)||!['side','river','balance'].includes(file.drillPriority))
+      throw Error('Expected a MĒTIS series file.')
+    const cfg=Object.fromEntries(Object.entries(file.settings).filter(([k])=>['id','games','first','side','minimum','opponent','before','traits','roleRule','edits','patchOnly','rejoin','sequential'].includes(k)))
+    await update(cfg,'series')
+    customRoster=file.roster;budget=file.budget;drillPriority=file.drillPriority;seatHistory=file.seatHistory
+    render();notify('Draft and role pools restored.');return
+  }
   if(t.id==='mapSide')return update({...C,side:t.value})
   if(t.id==='horizon')horizon=+t.value
   if(t.id==='budget'){budget=+t.value;render()}

@@ -10,6 +10,8 @@ from urllib.request import urlopen
 
 BASE = "https://raw.githubusercontent.com/DeusExMachina1993/LoL-Draft/v2026.08/2026/"
 FILES = {
+    "champions.json": ("https://ddragon.leagueoflegends.com/cdn/16.17.1/data/en_US/champion.json",
+                       "056275dcddac3ecc81c497d269b10e7abe6a66ceaa0d6d965f1fc8d00943760b"),
     "games.csv": ("games.csv", "ef2c2cddf1219c8a34bc50042472da4bf9b74ff0f1ceb6653612e1421529d0fa"),
     "all.inter": ("all_patches/all_patches.inter", "1d88a9993ad1f280fcead0ae210adb8884f885adb4e1cef32f473fe349a2c6b4"),
 }
@@ -23,7 +25,7 @@ def acquire(directory):
     for filename, (path, digest) in FILES.items():
         target = directory / filename
         if not target.exists():
-            with urlopen(BASE + path, timeout=90) as response:
+            with urlopen(path if path.startswith('https://') else BASE + path, timeout=90) as response:
                 body = response.read()
             if hashlib.sha256(body).hexdigest() != digest:
                 raise ValueError("Unexpected upstream digest")

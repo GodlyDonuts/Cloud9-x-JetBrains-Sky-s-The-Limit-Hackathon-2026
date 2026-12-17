@@ -35,10 +35,13 @@ def context(config):
     minimum = config.get("minimum", 2)
     if minimum not in (1, 2, 3, 4, 5):
         raise ValueError("Use a threshold of one to five picks.")
+    first = config.get("first", "Cloud9")
+    if first not in {"Cloud9",opponent}:
+        raise ValueError("Select a valid first team.")
     scouts, pools = {}, {}
     for seat, team in zip("FS", ("Cloud9", opponent)):
         scouts[seat] = scout(team, past)
-        pools[seat] = pool(scouts[seat], picks(games[-1][:16], seat), minimum,
+        pools[seat] = pool(scouts[seat], picks(games[-1][:16], "F" if team==first else "S"), minimum,
                            config.get("edits", {}).get(seat))
         if config.get("roleRule"):
             for role in ROLES:
@@ -53,8 +56,8 @@ def context(config):
         tags[name] = values
     if config.get("side",case["side"]) not in ("blue","red"):
         raise ValueError("Choose blue or red side.")
-    return dict(games=games, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
-                historical=games == snapshot(index) and opponent == case["second"] and config.get("side", case["side"])==case["side"], before=before,
+    return dict(games=games, first=first, sequential=config.get("sequential") is True, rejoin=config.get("rejoin") is True, scouts=scouts, pools=pools, tags=tags, locked=sorted(locked),
+                historical=first=="Cloud9" and games == snapshot(index) and opponent == case["second"] and config.get("side", case["side"])==case["side"], before=before,
                 patch=case["patch"], side=config.get("side",case["side"]), minimum=minimum, id=index)
 
 
@@ -94,6 +97,9 @@ def break_plan(games, plans, pools):
 def decision(config):
     state = context(config)
     if len(state["games"][-1]) != 16:
+        return state
+    if state["first"] != "Cloud9":
+        state["result"] = {"reason":"Cloud9 drafts second here. The two-finish search requires first selection. Continue the manual draft or change the starting team."}
         return state
     result = solve(state["games"], state["pools"], state["scouts"], state["tags"], state["rejoin"],state["sequential"])
     if "plans" in result:

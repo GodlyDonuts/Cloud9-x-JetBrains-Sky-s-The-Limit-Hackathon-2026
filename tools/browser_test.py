@@ -154,6 +154,18 @@ def exercise(page, origin, screenshots):
     action("fixture").click()
     navigate("series")
     capture("series")
+    with page.expect_download() as saved:
+        action("exportCase").click()
+    series_data=saved.value.path().read_bytes()
+    assert b'macro' not in series_data
+    action("clear").click()
+    action("confirmClear").click()
+    expect(main).to_contain_text("Turn 1 of 20")
+    page.select_option("#first","Team Liquid")
+    expect(main).to_contain_text("Team Liquid to ban")
+    page.set_input_files("#loadCase",{"name":"series.json","mimeType":"application/json",
+                                     "buffer":series_data})
+    expect(main).to_contain_text("Turn 17 of 20")
     action("cases").click()
     action("case","190","dialog").click()
     expect(main).to_contain_text("FlyQuest")

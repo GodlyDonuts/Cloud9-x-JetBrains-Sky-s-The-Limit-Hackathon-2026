@@ -295,3 +295,11 @@ summary{padding:18px 0;color:var(--accent);cursor:pointer}
 @media(max-width:650px){.toggles button{font-size:11px;min-height:31px;padding:7px}.actions:has(.toggles) .matchbtn{display:none}.ribbon .textlink{margin-left:0}.ribbon .eyebrow{width:100%}.ribbon{justify-content:space-between}.strip{gap:2px}.tick:nth-child(-n+4) span{left:0}.tick:nth-last-child(-n+4) span{right:0}}
 button.statline.plain{display:flex;justify-content:flex-start;border-bottom:1px solid var(--line);width:100%;padding:15px 0;text-align:left}
 button.statline svg{color:var(--muted)}
+.atlas .labels text{font-size:16px}
+.atlas .labels .place{font:23px Geist;letter-spacing:0;text-transform:none;fill:#e2e7e1}
+.atlas .labels{transition:opacity .22s}
+.show-side .labels.river,.show-river .labels.side{opacity:.25}
+@media(max-width:650px){.atlas .labels text{font-size:20px}.atlas .labels .place{font-size:24px}}
+.savebar{margin-top:16px}
+.savebar p{font-size:13px}
+.roomtop .row label{min-width:86px}

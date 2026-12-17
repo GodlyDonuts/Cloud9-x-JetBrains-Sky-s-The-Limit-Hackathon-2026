@@ -72,10 +72,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({}, 403)
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
-        if not item.is_relative_to(ROOT) or not item.is_file() or item.suffix not in {
-                ".html", ".js", ".css", ".svg", ".ttf", ".txt", ".json", ".woff2", ".webp"}:
+        if not item.is_relative_to(ROOT) or not item.is_file() or item.relative_to(ROOT).as_posix() not in {
+                "index.html","app.js","map.js","rooms.js","transfer.json","mark.svg","terrain.webp","style.css",
+                "fonts/geist.ttf","fonts/medium.ttf","fonts/italic.ttf","fonts/serif.ttf","fonts/mono.ttf",
+                "fonts/geist-OFL.txt","fonts/ibmplexmono-OFL.txt","fonts/instrumentserif-OFL.txt"}:
             return self.respond({}, 404)
-        self.respond(item.read_bytes(), kind=mimetypes.guess_type(item.name)[0] or "application/octet-stream")
+        # Windows registry MIME mappings can label .js as text/plain.
+        kind = {".js":"text/javascript",".css":"text/css",".webp":"image/webp"}.get(item.suffix)
+        self.respond(item.read_bytes(), kind=kind or mimetypes.guess_type(item.name)[0] or "application/octet-stream")
 
     def do_POST(self):
         if not self.trusted() or self.headers.get_content_type() != "application/json":

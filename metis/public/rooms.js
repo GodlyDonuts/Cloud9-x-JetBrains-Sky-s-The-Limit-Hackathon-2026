@@ -8,10 +8,11 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
   const bans=match.filter((_,j)=>!M.picks.includes(j))
   const available=M.champions.filter(c=>!locked.has(c)&&!used.has(c))
   const turn=(j)=>`${M.seats[j]}${M.picks.filter(x=>x<=j&&M.seats[x]===M.seats[j]).length}`
-  const team=seat=>`<div class="lineup"><div class="eyebrow">${seat==='F'?'Cloud9 · First':D.scouts.S.team+' · Second'}</div>
+  const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
+  const team=seat=>`<div class="lineup"><div class="eyebrow">${actor(seat)+(seat==='F'?' · First':' · Second')}</div>
     ${M.picks.filter(j=>M.seats[j]===seat).map(j=>`<div class="slot ${i===j?'due':''}"><span>${turn(j)}</span>${match[j]?icon(M.lanes[match[j]][0])+match[j]:i===j?'Your turn':'—'}</div>`).join('')}</div>`
-  return `<section class="room"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${D.scouts[seat].team} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
-    <div class="row"><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore','Restore replay')}</div></div>
+  return `<section class="room"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${actor(seat)} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
+    <div class="row"><label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore','Restore replay')}</div></div>
     <div class="boardroom"><div><div class="lineups">${team('F')}${team('S')}</div>
     <div class="bans"><h4>Current bans · ${bans.length} / 10</h4><p>${bans.join(' · ')||'No bans yet'}</p>
     <h4>Shared series locks · ${locked.size}</h4><p>${D.locked.join(' · ')||'No earlier games'}</p>
@@ -25,7 +26,7 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
       <label for="draftSearch">${available.length} available · manual draft permits off-role picks</label>
       <input id="draftSearch" type="search" placeholder="Find a champion">
       <div class="champions">${available.map(c=>button('draft',c,'',c)).join('')}</div>`}
-    </div></div></section>`
+    </div></div><div class="row savebar">${button('exportCase','Save series')}${button('loadCase','Load series')}<input type="file" id="loadCase" hidden accept=".json,application/json"><p>Draft, player labels and assumptions only. Private reports stay out.</p></div></section>`
 }
 function transferStudy(t,button,unseal){
   if(!t)return '<p>Reading local study…</p>'
@@ -95,11 +96,13 @@ export function evidenceRoom(ctx){
 export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budget){
   if(!R?.plans)return null
   const drills=[], weights={}
+  const matching=R.certificate.findIndex(c=>c.replacements.length>0)
   R.plans.forEach((p,i)=>{
     const response=reply&&!reply.details[i].denied&&view===i?reply:
       R.responses.filter(r=>!r.details[i].denied).sort((a,b)=>
         Number(b.details[1-i].denied)-Number(a.details[1-i].denied)||a.details[i].score-b.details[i].score||b.count-a.count)[0]
     if(!response)return
+    if(matching!==-1&&matching!==i&&drillPriority==='balance'&&view!==i)return
     const d=answer&&view===i&&response===reply?answer:response.details[i],critical=R.responses.filter(r=>r.details[i].score>r.details[1-i].score)
     const route=i?'side':'river',loss=R.floor-R.plans[1-i].floor,expected=1+loss
     if(!loss&&!critical.length&&!(reply===response&&view===i)&&drillPriority!==route)return
@@ -137,7 +140,7 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D},limit=budg
       fail:'Fail if either player vetoes the assignment or the shotcaller cannot name the next objective.',reason:'This legal sequence removes both prepared endings.'})
   }
   const decisions=R.responses.filter(r=>r.details[0].score!==r.details[1].score)
-  if(decisions.length){
+  if(decisions.length&&matching===-1){
     weights.call=1
     drills.push({name:'Blind fourth-pick call',cost:15,risks:['call'],setup:`Shuffle these S4 calls: ${decisions.slice(0,5).map(r=>r.name).join(', ')}.`,
       test:'Hide the map plans. Have the drafter call the better-scoring pair for each reply within ten seconds. Verify each choice in Draft lab.',
