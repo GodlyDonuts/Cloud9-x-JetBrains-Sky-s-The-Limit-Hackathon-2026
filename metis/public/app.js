@@ -66,7 +66,7 @@ import {openWindow,validateWindows} from './feed-view.js'
 const sample={index:0,focus:null,riot:false}
 import {bookPractice,bookBrief} from './book-rehearsal.js'
 let bookMemo=null
-import {runAction,resetPlan} from './rehearsal.js'
+import {runAction,resetPlan,rehearseReply} from './rehearsal.js'
 import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
 import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
@@ -1034,9 +1034,9 @@ window.addEventListener('hashchange',event=>{
   if(page()==='practice'&&prior==='#book'){
     bookMemo=bookDesk.rehearsal()
     resetPlan()
-  }else if(page()==='practice'&&prior==='#lab'&&bookMemo){
+  }else if(page()==='practice'&&['lab',''].includes(prior.slice(1))){
     bookMemo=null
-    resetPlan()
+    if(!fixedMemo&&reply)rehearseReply(view,reply)
   }
   render()
   window.scrollTo(0,0)

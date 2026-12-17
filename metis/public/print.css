@@ -25,7 +25,7 @@
   .pageDecision p{margin-top:1.4mm!important}
   .sheetFive{display:flex;align-items:center;padding:3mm 2mm;background:#f2eee3;border-top:.6pt solid #a99a84;gap:2.2mm;break-inside:avoid}
   .sheetFive div{flex:1;overflow-wrap:anywhere}
-  .sheetFive em{font:17pt Atlas,serif;color:#79481c}
+  .sheetFive .sheetRoute{flex:1.25;color:#79481c;border-right:.5pt solid #b1a693;padding-right:1mm}
   .sheetFive small{font-size:6.2pt!important;display:block;letter-spacing:0!important}
   .sheetFive b{font-size:9pt}
   .sheetkey{margin-top:7mm;border-bottom:1pt solid #162332;padding-bottom:2mm}

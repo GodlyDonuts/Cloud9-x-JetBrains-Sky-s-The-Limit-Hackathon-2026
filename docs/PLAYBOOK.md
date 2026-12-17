@@ -23,6 +23,12 @@ In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **
 5. After action 20, choose **Test reserves**. A shared champion can fill only one slot across the remaining games. The shortage calculation identifies simultaneous conflicts. It omits future bans. **Next game** keeps both teams’ picks locked and releases ordinary bans.
 6. **Save series** exports the draft, player labels and assumptions. **Load series** restores that file locally. Save separately before replacing a working draft. Practice logs and local evidence reports are separate.
 
+## Carry a reply into practice
+
+Open [August 29 versus LYON](http://127.0.0.1:8765/#replay/203) and let LYON take Malphite fourth. The river pair loses a required pick. Select **Plan scrim**. The first map drill reserves 30 minutes for Ambessa and Ryze against Malphite and Akali. Ziggs must hold mid while Ryze rotates. Verify disengage and the side matchup. A second drill with a different fourth pick is a separate draft. Each lineup on the print and text briefs names its opponent pick.
+
+Cut the block to 15 minutes. The reservation stays visible but no longer fits. Restoring 30 minutes brings the drill back unless an Evidence reservation takes priority. Release or change the reservation to compare automatic allocation. Use `python3.13 tools/coach_pdf.py output/pdf/metis-reply.pdf --scenario reply --minutes 60` to generate this sheet.
+
 ## Find the cost of losing 15 minutes
 
 Start from the June 13 game three replay in Draft lab. **Rewind bans → Test their one-offs → Rehearse Renekton**. Open the rehearsal at 60 minutes, then switch to 45. Losing Annie + Vi creates a line that ends with Pantheon taken fourth. **Replay gap** shows the full legal sequence. Review exactly which players must be ready for the remaining cards. Print the staff sheet or download the notes. [Full handoff](REHEARSAL.md)

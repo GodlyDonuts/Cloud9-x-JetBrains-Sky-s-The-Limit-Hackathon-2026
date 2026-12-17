@@ -38,6 +38,12 @@ const title=['Lower river','Side pressure']
 let focus=null,request=null,current=null
 
 export const requiredDrill=()=>request
+// The Lab hands us a live reply. Reserve the corresponding map drill
+// when it fits, and keep the reservation visible and reversible.
+export function rehearseReply(view,reply){
+  resetPlan()
+  if(reply&&spreads[view]&&!reply.details[view].denied)request=focus=spreads[view]
+}
 export function resetPlan(all=false){
   focus=request=current=null
   if(all)records.clear()
@@ -48,6 +54,21 @@ const drillKey=(ctx,d)=>JSON.stringify([ctx.D.id,ctx.D.games,ctx.D.patch,ctx.D.s
   ctx.fixedMemo?[ctx.fixedMemo.row.mapping]:ctx.play?ctx.play.menu.map(p=>p.mapping):ctx.R?.plans?.map(p=>p.mapping),
   d.witness?[d.name,d.setup,d.test,d.fail,d.witness.bans,d.witness.enemy]:d])
 export const staffRecord=(ctx,d)=>records.get(drillKey(ctx,d))
+// Index the staff sheet by the actual opponent pick for each setup.
+// The two drills can belong to mutually exclusive drafts.
+export function practiceLineups(ctx,block){
+  if(ctx.fixedMemo)return [{p:ctx.fixedMemo.row,label:ctx.fixedMemo.row.mode}]
+  const {reply,view,R}=ctx
+  const items=R.plans.map((p,i)=>{
+    const drill=block.selected.find(d=>d.fourth&&id(d)===p.mode)
+    const position=drill?block.selected.indexOf(drill):Infinity
+    const primary=Boolean(reply&&i===view&&!reply.details[i].denied)
+    const fourth=drill?.fourth||(primary?reply.name:null)
+    const label=p.mode+(fourth?' · vs '+fourth:reply?' · alternate':'')
+    return {p,label,fourth,position,primary}
+  })
+  return items.sort((a,b)=>Number(b.primary)-Number(a.primary)||a.position-b.position)
+}
 export function recordText(ctx,d){
   const note=staffRecord(ctx,d)
   return note?['Staff decision — '+note.status,note.reason].filter(Boolean).join('\n'):'Coach verdict ___________________'
@@ -56,9 +77,10 @@ export function recordText(ctx,d){
 function actions(ctx,plan,d,minutes){
   const {icon}=ctx,record=staffRecord(ctx,d),active=d===current.drill
   const forced=d.pinned||plan.request===id(d)
+  const matchup=d.fourth?'　 /　 S4 '+d.fourth:''
   return `<button data-do="runPick" data-val="${id(d)}" class="runStep plain ${spreads[d.route]||id(d)}" aria-pressed="${active}" aria-controls="runTest">
     <span class="runTime">${num(minutes)}<small>—${num(minutes+d.cost)}</small></span>
-    <span class="runName"><strong>${d.name}</strong><small>${d.cost} min${forced?'　 /　Reserved':''}${record?'　 /　'+record.status:''}</small></span>
+    <span class="runName"><strong>${d.name}</strong><small>${d.cost} min${matchup}${forced?'　 /　Reserved':''}${record?'　 /　'+record.status:''}</small></span>
     ${icon('arrow',19)}</button>`
 }
 function assignments(ctx,d){
@@ -79,7 +101,7 @@ function rehearsal(ctx,plan,drill){
   const i=plan.selected.indexOf(drill),route=drill.route??spreads.indexOf(id(drill))
   const record=staffRecord(ctx,drill)
   return `<section class="runPaper" id="runTest" aria-live="polite">
-    <div class="runHead"><span>Rehearsal　 /　 ${num(i+1)} of ${num(plan.selected.length)}</span>
+    <div class="runHead"><span>${drill.fourth&&ctx.reply&&drill.fourth!==ctx.reply.name?'Alternate draft':'Rehearsal'}　 /　 ${num(i+1)} of ${num(plan.selected.length)}</span>
     <span>${title[route]||'Cloud9'}　·　${drill.cost} min</span></div>
     <h3>${drill.name}</h3>
     ${assignments(ctx,drill)}
@@ -156,7 +178,7 @@ export function runSheet(ctx,plan,shorter){
     ${ctx.play?ctx.bookSettings(ctx,plan):settings(ctx,plan)}
     <div class="runRows">${plan.selected.map(d=>{const result=actions(ctx,plan,d,minutes);minutes+=d.cost;return result}).join('')}</div>
     ${assignment&&!f?`<div class="runPin"><span>15 min reserved from Evidence</span>${button('rpClear','Release the slot','textlink')}</div>`:''}
-    ${request&&!ctx.play?`<div class="runPin">${plan.missed?`<span>${plan.missed.name} no longer fits.</span>`:`<span>Coach’s choice　/　${plan.base.score-plan.score} pts given up</span>`}${button('runRelease','Restore automatic','textlink')}</div>`:''}
+    ${(plan.request||plan.missed)&&!ctx.play?`<div class="runPin">${plan.missed?`<span>${plan.missed.name} no longer fits.</span>`:`<span>Coach’s choice　/　${plan.base.score-plan.score} pts given up</span>`}${button('runRelease','Restore automatic','textlink')}</div>`:''}
     <div class="runCut">
       <div class="eyebrow">If you lose 15 minutes</div><p>${list(shorter.selected)||'No full drill fits. Review the draft offline.'}</p>
       ${shorter.missed?`<small>${shorter.missed.name} would no longer fit.</small>`:''}
@@ -165,7 +187,7 @@ export function runSheet(ctx,plan,shorter){
    </section>
    ${rehearsal(ctx,plan,drill)}
    </article>
-   ${trial?`<div class="runFoot"><div><div class="eyebrow">Paired scrim　/　${trial.runner}</div><p>${verdict(trial)}</p></div>${button('waves','Rotation notebook '+icon('arrow',15),'textlink')}</div>`:''}
+   ${trial?`<div class="runFoot"><div><div class="eyebrow">Side timing　/　${trial.runner} rotates　·　vs ${trial.fourth} + ${trial.last}</div><p>${verdict(trial)}</p></div>${button('waves','Rotation notebook '+icon('arrow',15),'textlink')}</div>`:''}
    ${f?`<div class="row studyBack">${button('restoreCut',f.visible?'Return to the role test':'Restore original setup')}${button('clearMemo','Prepare the new fork instead')}</div>`:''}
    ${ctx.play?ctx.bookMethod(ctx,plan):method(ctx,plan)}`
 }

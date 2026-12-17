@@ -34,7 +34,8 @@ def render(path, scenario, budget):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(
-            server + ("#wave" if scenario in ("wave", "contact") else "#lab"), wait_until="networkidle"
+            server + ("#wave" if scenario in ("wave", "contact") else "#lab"),
+            wait_until="networkidle",
         )
 
         def click(key, v=None):
@@ -90,6 +91,13 @@ def render(path, scenario, budget):
             click("vsApply", "both")
             click("practiceFixed")
             expect(page.locator(".runAgenda")).to_contain_text("Sejuani + Sylas")
+        elif scenario == "reply":
+            click("cases")
+            click("case", "203")
+            expect(page.locator("dialog")).not_to_be_visible(timeout=20000)
+            click("choose", "Malphite")
+            click("practice")
+            expect(page.locator("#runTest")).to_contain_text("Lock Ambessa + Ryze.")
         elif scenario == "fork":
             page.locator("nav a[href='#practice']").click()
         else:
@@ -132,6 +140,7 @@ if __name__ == "__main__":
         choices=[
             "repair",
             "fork",
+            "reply",
             "ability",
             "ban",
             "defense",
@@ -149,6 +158,7 @@ if __name__ == "__main__":
         for scenario in (
             "repair",
             "fork",
+            "reply",
             "ability",
             "ban",
             "defense",

@@ -1,4 +1,4 @@
-import {allocate,requiredDrill,recordText,runSheet} from './rehearsal.js'
+import {allocate,requiredDrill,recordText,runSheet,practiceLineups} from './rehearsal.js'
 import {portrait} from './map.js'
 import {evidence} from './repertoire.js'
 import {defenseScout} from './defense.js'
@@ -162,6 +162,15 @@ export function evidenceRoom(ctx){
   </article>`
 }
 
+const risksByPlan=[
+  ['second engage','choke control','two frontliners','enemy resets','backline access'],
+  ['solo pressure','wave cover','arrival speed','disengage','duelist matchup']
+]
+function sideJobs(p){
+  if(p.holder&&p.holder===p.mover)return `${p.holder} clears then rotates.`
+  return [p.holder?p.holder+' clears mid.':'Check wave cover.',p.mover?p.mover+' rotates.':'Check arrival time.'].join(' ')
+}
+
 // Enumerate all subsets of the proposed drills. Credit each uncertainty only once.
 export function schedule({R,reply,answer,view,budget,drillPriority,D,assignment},limit=budget){
   if(!R?.plans)return null
@@ -178,11 +187,13 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D,assignment}
     if(!loss&&!critical.length&&!(reply===response&&view===i)&&drillPriority!==route)return
     weights[route]=expected*(drillPriority===route?3:1)+(reply===response&&view===i?3:0)
     const opener=`Give them ${response.name} on S4. Lock ${p.pair.join(' + ')}. Ask for ${d.last} on S5.`
-    const test=i?`Send ${p.solo} top before dragon. Hold four outside the lower choke. Call off the contest if their match arrives first.`:
+    const gaps=risksByPlan[i].filter((_,j)=>!d.tests[j])
+    const test=i?`${p.solo} pushes top. ${sideJobs(p)} The four wait outside the choke. Leave if their match arrives first.`:
       'Push mid, enter lower river as five and name the first engage target. Keep the second entry tool for the flank.'
     const fail=i?'Fail if the four lose a player before the top wave reaches tower, or the solo laner has no exit.':'Fail if fewer than four reach river ten seconds before the objective or both entry tools hit the same frontliner.'
-    drills.push({name:i?'Hold four, push one':'Chain the river entry',cost:30,risks:[route],setup:opener,test,fail,
-      reason:`Within the displayed two finishes, dropping ${p.pair.join(' + ')} costs ${loss} checks in the worst case. ${critical.length} replies strictly favor it. ${response.available?response.name+' was S4 in '+response.count+' of '+response.available+' earlier games when open.':'No earlier opportunities for '+response.name+' at S4.'}`})
+    const check=gaps.length?' Test '+gaps.join(' and ')+'.':''
+    drills.push({name:i?'Hold four, push one':'Chain the river entry',cost:30,risks:[route],fourth:response.name,setup:opener,test:test+check,fail,
+      reason:`Dropping ${p.pair.join(' + ')} costs ${loss} worst-case checks here. ${critical.length} replies strictly favor it. ${response.available?response.name+' was S4 in '+response.count+' of '+response.available+' earlier games when open.':'No earlier opportunities for '+response.name+' at S4.'}`})
   })
   const trial=protocol({D,R,view,reply,answer})
   if(trial){
@@ -228,7 +239,15 @@ export function schedule({R,reply,answer,view,budget,drillPriority,D,assignment}
       test:'Hide the map plans. Have the drafter call the better-scoring pair for each reply within ten seconds. Verify each choice in Draft lab.',
       fail:'Fail on a denied pick, a missed call or a lower score.',reason:'A delayed choice has value only if the team can recognize the switch.'})
   }
-  return allocate(drills,weights,limit,requiredDrill())
+  // Keep the requested route ahead of alternate drafts in every export.
+  // Sorting after allocation preserves the optimizer's tie break and budget.
+  const block=allocate(drills,weights,limit,requiredDrill())
+  if(reply&&!reply.details[view]?.denied){
+    const selected=view===1?'side':'river'
+    const priority=d=>d.pinned?0:d.risks.includes(selected)?1:2
+    block.selected=[...block.selected].sort((a,b)=>priority(a)-priority(b))
+  }
+  return block
 }
 function fixedSchedule(ctx,budget=ctx.budget){
   const drills=fixedDrills(ctx.fixedMemo,ctx.D.scouts.F)
@@ -247,12 +266,16 @@ export function practiceText(ctx){
     ...(ctx.fixedMemo?[`Ban ${ctx.fixedMemo.row.ban} on turn 16, then lock ${ctx.fixedMemo.row.pair.join(' + ')}. Guaranteed ${ctx.fixedMemo.row.value} checks across ${ctx.fixedMemo.row.opposingPairs} modeled enemy finishes.`]:[]),
     ...(ctx.fixedMemo?.visible?['Role assumption · '+ctx.fixedMemo.visible]:[]),
     ...(ctx.fixedMemo?.spell?[ctx.fixedMemo.spell+' · '+ctx.fixedMemo.credit+' '+(ctx.fixedMemo.available?'available':'unavailable')]:[]),
+    ...(!ctx.fixedMemo&&ctx.reply&&!ctx.reply.details[ctx.view]?.denied?[
+      `Draft lab · They take ${ctx.reply.name}. Test ${ctx.R.plans[ctx.view].pair.join(' + ')} into ${(ctx.answer||ctx.reply.details[ctx.view]).last}.`
+    ]:[]),
+    ...(plan.missed?[`${plan.missed.name} does not fit this budget.`]:[]),
     ...(protocol(ctx)?[verdict(protocol(ctx))]:[]),
     `Wave and rotation — ${D.sequential?'may be staggered':'must be simultaneous'}`,
     `Timing assumption — ${D.rejoin?'solo rejoins before contact':'only four can disengage'}`,
     ...(ctx.fixedMemo?[]:ctx.R.certificate).flatMap((c,i)=>c.gaps.length?[]:[`Single-tactic alternative — ${i?'side':'river'} with ${c.replacements.map(p=>p.join(' + ')).join(' / ')}`]),
     ...(!ctx.fixedMemo&&ctx.R.hinge?[`Review before committing — ${ctx.R.hinge.champion} ${ctx.R.hinge.role} is required for the pivot, with ${ctx.R.hinge.counts.forced||0} forced assignments in ${ctx.R.hinge.records.length} earlier lineups under the lane model.`]:[]),
-    ...(ctx.fixedMemo?[ctx.fixedMemo.row]:ctx.R.plans).map(p=>p.mode+' — '+Object.keys(D.pools.F).map((role,i)=>{
+    ...practiceLineups(ctx,plan).map(({p,label})=>label+' — '+Object.keys(D.pools.F).map((role,i)=>{
        const custom=ctx.customRoster?.[i]
        const name=custom&&custom!==role?custom:D.scouts.F.lineup[role]||role
        return name+' · '+p.mapping[role]
