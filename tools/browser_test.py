@@ -61,6 +61,63 @@ def check_allocations(page):
     assert actual == expected, next((row, a, b) for row, a, b in zip(rows, actual, expected) if a != b)
 
 
+def check_contact(page):
+    """Verify all assignments, retargeting and every minimal repair independently."""
+    from itertools import permutations, product
+    from collections import Counter
+
+    answers = page.evaluate("""async()=>{
+       const {contact}=await import('/contact.js')
+       return Array.from({length:64},(_,i)=>contact(i))
+    }""")
+    assert len(answers) == 64
+
+    def options(mask, j):
+        return {
+            u for u, v in permutations((0, 1)) if (mask >> (3 * u)) & 1 and (mask >> (3 * v + j)) & 1
+        }
+
+    def fixed(mask):
+        return options(mask, 1) & options(mask, 2)
+
+    for mask, result in enumerate(answers):
+        left, right = (options(mask, j) for j in (1, 2))
+        early = fixed(mask)
+        assert result["kind"] == ("early" if early else "react" if left and right else "stop")
+        assert early == set(result["fixed"])
+        assert [set(entry["valid"]) for entry in result["entries"]] == [left, right]
+        if result["kind"] != "stop":
+            a, b = result["calls"]
+            assert a in left and b in right and (a == b) == bool(early)
+        possible = [n for n in range(64) if n & mask == mask and fixed(n)]
+        size = min((n ^ mask).bit_count() for n in possible)
+        assert result["cost"] == size
+        expected = {n for n in possible if (n ^ mask).bit_count() == size and n != mask}
+        assert {x["next"] for x in result["repairs"]} == expected
+    assert Counter(r["kind"] for r in answers) == {"stop": 47, "early": 15, "react": 2}
+    runs = [
+        dict(wave=w, leave=9, arrive=12, contact=c, confirm=t, exit=e)
+        for w, c, t, e in product(
+            (6, 12, 14), (10, 12, 13), (None, 11, 12, 13, 14), ("caught", "clear", "uncertain")
+        )
+    ]
+    results = page.evaluate(
+        """async runs=>{
+      const {measureRun}=await import('/wave-notebook.js')
+      return runs.map(r=>measureRun(r,0).status)
+    }""",
+        runs,
+    )
+    for r, status in zip(runs, results):
+        lag = min([r["contact"] - r[k] for k in ("wave", "arrive", "confirm") if r[k] is not None])
+        if r["exit"] == "caught" or lag < 0 or r["confirm"] is None:
+            assert status == "Failed"
+        elif not lag or r["exit"] == "uncertain":
+            assert status == "Review"
+        else:
+            assert status == "Passed"
+
+
 def exercise_wave(page, action, close, capture):
     """Walk the study, including discarded branches, cue checks and scope."""
     main = page.locator("main")
@@ -87,6 +144,77 @@ def exercise_wave(page, action, close, capture):
     expect(main).to_contain_text("Which ban breaks Cloud9?")
     expect(main).to_contain_text("9 ways to finish")
     expect(page.locator("nav [aria-current=page]")).to_have_attribute("href", "#wave")
+    check_contact(page)
+    click("Ocean")
+    expect(main).to_contain_text("Two Yeons.")
+    expect(main.locator(".ocSurvey text").filter(has_text="TLAW Yeon")).to_have_count(2)
+    expect(main.locator(".ocFoot a").first).to_have_attribute(
+        "href", "https://www.youtube.com/watch?v=SO-B2H9Pko4&t=1188s"
+    )
+    check_layout("ocean")
+    for i in range(7):
+        click("Frame", i)
+        expect(action("wvFrame", i)).to_have_attribute("aria-pressed", "true")
+    expect(main).to_contain_text("Liquid took Ocean Drake at 13:19.")
+    click("Footage")
+    expect(dialog.locator(".ocRefs a")).to_have_count(7)
+    close()
+    click("SetLine")
+    expect(main).to_contain_text("Who calls Neeko?")
+    check_layout("coverage")
+    click("Permit", 8)
+    expect(main).to_contain_text("Leave river.")
+    expect(main.locator("[data-do=wvBind]")).to_have_count(0)
+    click("Case")
+    expect(dialog).to_contain_text("Smallest changes")
+    click("Repair")
+    expect(main).to_contain_text("One call holds.")
+    click("Posture", 43)
+    click("Angle", 1)
+    expect(main).to_contain_text("Jungle entry · Lulu covers Wukong")
+    click("Bind")
+    expect(main).to_contain_text("Staff only")
+    expect(main).to_contain_text("Jungle entry")
+    check_layout("pressure-practice")
+
+    def download(k):
+        with page.expect_download() as receipt:
+            click(k)
+        return receipt.value.path().read_text(encoding="utf-8")
+
+    player1 = download("LogPlayer")
+    staff = download("LogSave")
+    assert "Jungle entry" in player1 and "River entry" in player1 and "Staff only" not in player1
+    assert "Jungle entry" in staff and "River entry" not in staff
+    assert player1.count("\n") > 8
+    click("LogNew")
+    for i in range(2):
+        for key, v in zip(("wave", "leave", "arrive", "contact", "confirm"), (5, 7, 11, 13, 14)):
+            dialog.locator(f'input[name="{key}{i}"]').fill(str(v))
+        dialog.locator(f'select[name="exit{i}"]').select_option("clear")
+    dialog.locator("input[name=missed1]").check()
+    click("LogAdd")
+    expect(dialog).to_contain_text("Clear the call time")
+    dialog.locator("input[name=confirm1]").fill("")
+    click("LogAdd")
+    expect(main).to_contain_text("A passed 0/1 · B passed 0/1")
+    expect(main.locator(".wvBars")).to_contain_text("No call")
+    assert "No correct call" in download("LogSave")
+    assert player1 == download("LogPlayer")
+    click("Cover")
+    click("Angle", 0)
+    click("Bind")
+    expect(main).to_contain_text("No paired reps")
+    assert player1 == download("LogPlayer")
+    click("Cover")
+    click("Angle", 1)
+    click("Bind")
+    expect(main).to_contain_text("A passed 0/1")
+    click("LogRead")
+    click("LogUndo")
+    click("Unbind")
+    expect(main).not_to_contain_text("Staff only")
+    click("Reset")
     check_layout("match")
     click("Map", 1)
     expect(page.locator(".wvMap .rift>image")).to_have_attribute("href", "riot/map11.png")
@@ -1396,7 +1524,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed the paired scrim, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

@@ -4,7 +4,7 @@ The field guide uses three distinct sources of spatial information. Always read 
 
 - **Riot map.** Unmodified [Map 11](https://ddragon.leagueoflegends.com/cdn/16.11.1/img/map/map11.png) from Riot Games [Data Dragon](https://developer.riotgames.com/docs/lol#minimaps). The official minimap is a simplified 512 × 512 image. The replay layer registers it using [community map bounds](https://hextechdocs.dev/map-data/) of (−120, −120) to (14,870, 14,980). Background landmarks can differ across patches. Distance checks run entirely in game coordinates.
 - **Terrain survey.** The topographic reference uses [Gao et al.](MOVEMENT.md) navigation cells, building sites and fixed objective locations. It illustrates gaps in sampled positions. Its elevation is artistic. MĒTIS never calls these samples a collision map or uses the shape to resolve a replay.
-- **Illustrated relief.** [Angled](../metis/public/board.webp) and [overhead](../metis/public/survey.webp) orthographic views of the same model, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
+- **Illustrated relief.** [Angled](../metis/public/board.webp), [overhead](../metis/public/survey.webp) and [river detail](../metis/public/ocean.webp) orthographic views of the same model, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
 
 ## Identity
 
@@ -31,6 +31,7 @@ python3.11 -m venv /tmp/metis-model
 /tmp/metis-model/bin/python -m pip install bpy==4.3.0 numpy==1.26.4 scipy==1.14.1
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/board.webp --width 2400 --grid 600 --samples 28
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/survey.webp --width 1500 --grid 600 --samples 20 --overhead --threads 2
+/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/ocean.webp --width 1920 --grid 832 --samples 32 --pit
 ```
 
 ## Earlier concept study

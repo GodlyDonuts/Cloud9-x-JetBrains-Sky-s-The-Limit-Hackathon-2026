@@ -312,7 +312,53 @@ def plinth():
     board.finish()
 
 
-def details(land, buildings):
+def close_materials():
+    """Cast stone with a mottled enamel surface at the scale of the river."""
+    for name, mat in MATS.items():
+        tree = mat.node_tree
+        node = tree.nodes["Principled BSDF"]
+        water = name == "water"
+        ground = name.startswith("ground")
+        stone = name.startswith("basalt")
+        brass = name in ("trim", "dark brass")
+        if not (water or ground or stone or brass or name == "water light"):
+            continue
+        if name == "water light":
+            node.inputs["Base Color"].default_value = rgb("78b6b7")
+            node.inputs["Emission Strength"].default_value = 0.0
+            continue
+        if water:
+            node.inputs["Emission Strength"].default_value = 0.09
+            node.inputs["Metallic"].default_value = 0.32
+            node.inputs["Roughness"].default_value = 0.42
+            node.inputs["Specular IOR Level"].default_value = 0.28
+        xyz = tree.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+
+        def noise(f, d):
+            n = tree.nodes.new("ShaderNodeTexNoise")
+            tree.links.new(xyz, n.inputs["Vector"])
+            n.inputs["Scale"].default_value = f
+            n.inputs["Detail"].default_value = d
+            n.inputs["Roughness"].default_value = 0.62
+            return n.outputs[0]
+
+        if ground or water:
+            ramp = tree.nodes.new("ShaderNodeValToRGB")
+            lo, hi = ramp.color_ramp.elements
+            lo.position = 0.22
+            hi.position = 0.79
+            lo.color = rgb("092d44" if water else "18303e")
+            hi.color = rgb("31898c" if water else "6e8274")
+            tree.links.new(noise(0.27 if water else 0.46, 5.2), ramp.inputs[0])
+            tree.links.new(ramp.outputs[0], node.inputs["Base Color"])
+        bump = tree.nodes.new("ShaderNodeBump")
+        bump.inputs["Distance"].default_value = 0.048 if water or brass else 0.135
+        bump.inputs["Strength"].default_value = 0.26 if brass else 0.63
+        tree.links.new(noise(2.7 if water else 4.2, 3), bump.inputs["Height"])
+        tree.links.new(bump.outputs[0], node.inputs["Normal"])
+
+
+def details(land, buildings, close=False):
     _, _, z, _, density = land
     f = (len(z) - 1) / 150
 
@@ -352,7 +398,9 @@ def details(land, buildings):
         if level(*p) > -0.04:
             continue
         end = p + v * RNG.uniform(0.9, 6)
-        terrain.road([(*p, 0), (*end, 0)], RNG.uniform(0.028, 0.094), "water light")
+        terrain.road(
+            [(*p, 0), (*end, 0)], RNG.uniform(0.028, 0.094) * (0.4 if close else 1), "water light"
+        )
     # Groups of shallow inlays follow local banks; their positions carry
     # no movement information. Leave the pit entrance and all lanes clear.
     for r in [-4.4, -3.89, 4.35, 4.93]:
@@ -365,12 +413,56 @@ def details(land, buildings):
             y = location[1] + 7.7 * sin(a)
             h = RNG.uniform(2.3, 3.6)
             terrain.cylinder(x, y, -0.1, 1.08, h, "basalt3", 7, 0.82, a)
-            terrain.cylinder(x, y, h - 0.13, 0.85, 0.12, "trim", 7, 0.85, a)
+            if close:
+                terrain.cylinder(x, y, h - 0.18, 0.88, 0.25, "trim", 7, 0.86, a)
+                terrain.cylinder(x, y, h + 0.07, 0.80, 0.12, "slate", 7, 0.61, a)
+                terrain.cylinder(x, y, h + 0.19, 0.26, 0.07, "trim", 4, 0.23, pi / 4)
+                if j in (0, k - 1):
+                    terrain.cylinder(x, y, h + 0.26, 0.28, 1.1, "agate", 6, 0.01)
+            else:
+                terrain.cylinder(x, y, h - 0.13, 0.85, 0.12, "trim", 7, 0.85, a)
         for i in range(3):
             theta = [open_angle + 1.08 + s * (tau - 2.16) for s in np.linspace(0, 1, 80)]
             r = 4.85 + 0.61 * i
             terrain.road(
                 [(location[0] + r * cos(a), location[1] + r * sin(a), 0.03) for a in theta], 0.11, "trim"
+            )
+    if close:
+        x, y = LOWER
+        for j in range(36):
+            a = tau * j / 36
+            terrain.road(
+                [(x + r * cos(a), y + r * sin(a), 0.06) for r in (4.08 if j % 3 else 3.86, 4.52)],
+                0.072,
+                "trim",
+            )
+        for r in (3.51, 3.66):
+            terrain.road(
+                [(x + r * cos(a), y + r * sin(a), 0.04) for a in np.linspace(0, tau, 90)], 0.054, "trim"
+            )
+        # Tiny irregular boulders soften the cut edge of the navigation grid.
+        stone = random.Random(75)
+        _, _, levels, shade, _ = land
+        for _ in range(10400):
+            u = stone.uniform(79, 138)
+            v = stone.uniform(24, 74)
+            i, j = round(u * f), round(v * f)
+            h = levels[j, i]
+            if h < 0 or h > 2.26:
+                continue
+            if h > 0.45 and h < 0.69 and stone.random() < 0.945:
+                continue
+            r = stone.uniform(0.09, 0.23 if h < 1 else 0.53)
+            terrain.cylinder(
+                u,
+                v,
+                h - 0.6 * r,
+                r,
+                stone.uniform(0.7, 1.5) * r,
+                "basalt" + str(stone.randrange(1, 5)),
+                6,
+                0.61 * r,
+                stone.uniform(0, tau),
             )
     terrain.finish()
 
@@ -494,14 +586,19 @@ def details(land, buildings):
     sites.finish()
 
 
-def camera(scene, overhead):
+def camera(scene, overhead, pit=False):
     camera = bpy.data.cameras.new("Orthographic")
     camera.type = "ORTHO"
     camera.ortho_scale = 150.0 if overhead else 222.0
     camera.clip_end = 1000
     obj = bpy.data.objects.new("Camera", camera)
     bpy.context.collection.objects.link(obj)
-    if overhead:
+    if pit:
+        camera.ortho_scale = 56
+        target = Vector((108.6, 49.1, 0.2))
+        obj.location = target + Vector((0, -216, 288))
+        obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
+    elif overhead:
         obj.location = (75, 75, 300)
         obj.rotation_euler = (0, 0, 0)
     else:
@@ -544,15 +641,17 @@ def render(args):
     world.node_tree.nodes["Background"].inputs[0].default_value = rgb("8197b5")
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.77
     scene.world = world
-    camera(scene, args.overhead)
+    camera(scene, args.overhead, args.pit)
     sun("West light", 4.28, (-14, 5, 9), "ffdfaa", 9)
     sun("Cold reflection", 2.2, (10, -6, 7), "98cffa", 16)
     sun("Edge", 3.75, (7, 12, 4.55), "ffc375", 9)
     palette()
+    if args.pit:
+        close_materials()
     land = survey(load(args.directory, "navgraph/nav_nodes.csv"), args.grid)
     landscape(land)
     plinth()
-    details(land, load(args.directory, "manifests/building_positions.csv"))
+    details(land, load(args.directory, "manifests/building_positions.csv"), args.pit)
     scene.render.image_settings.file_format = "WEBP" if args.output.suffix == ".webp" else "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.quality = 96
@@ -565,7 +664,9 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--grid", type=int, default=525)
-    parser.add_argument("--overhead", action="store_true")
+    views = parser.add_mutually_exclusive_group()
+    views.add_argument("--overhead", action="store_true")
+    views.add_argument("--pit", action="store_true")
     parser.add_argument("--samples", type=int, default=20)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--width", type=int, default=2040)

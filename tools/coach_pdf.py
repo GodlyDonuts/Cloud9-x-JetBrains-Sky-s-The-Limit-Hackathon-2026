@@ -33,20 +33,34 @@ def render(path, scenario, budget):
         page.set_default_timeout(6000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(server + ("#wave" if scenario == "wave" else "#lab"), wait_until="networkidle")
+        page.goto(
+            server + ("#wave" if scenario in ("wave", "contact") else "#lab"), wait_until="networkidle"
+        )
 
         def click(key, v=None):
             where = "dialog" if page.locator("dialog[open]").count() else "main"
             field = "" if not v else f'[data-val="{v}"]'
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
-        if scenario == "wave":
+        if scenario in ("wave", "contact"):
             if budget and budget != 30:
                 raise ValueError("The paired wave test takes 30 minutes.")
             click("wvFirst", "Annie")
             click("wvTiming", "sequential")
             click("wvPlay")
-            click("wvDrill")
+            if scenario == "contact":
+                click("wvDuel")
+                expect(page.locator("dialog[open] .wvPressure")).to_be_visible(timeout=20000)
+                click("wvToggleTop", "0")
+                expect(page.locator(".wvPressure")).to_contain_text("One finish holds.")
+                click("wvAdopt")
+                expect(page.locator("dialog")).not_to_be_visible()
+                click("wvOcean")
+                click("wvCover")
+                click("wvBind")
+                expect(page.locator(".wvProtocol")).to_contain_text("Staff only")
+            else:
+                click("wvDrill")
             expect(page.locator(".wvNotebook")).to_contain_text("Who clears mid?")
         elif scenario == "repair":
             if budget and budget > 60:
@@ -87,12 +101,12 @@ def render(path, scenario, budget):
             else:
                 click("rehearseCut")
         numbers = [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
-        if scenario == "wave":
+        if scenario in ("wave", "contact"):
             numbers = [30]
         for number in numbers:
             destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
             page.emulate_media(media="screen")
-            if scenario != "wave":
+            if scenario not in ("wave", "contact"):
                 page.select_option("#budget", str(number))
             page.emulate_media(media="print")
             expect(page.locator("#coachSheet")).to_be_visible()
@@ -115,13 +129,38 @@ if __name__ == "__main__":
     cli.add_argument("path", type=Path)
     cli.add_argument(
         "--scenario",
-        choices=["repair", "fork", "ability", "ban", "defense", "evidence", "roles", "wave", "all"],
+        choices=[
+            "repair",
+            "fork",
+            "ability",
+            "ban",
+            "defense",
+            "evidence",
+            "roles",
+            "wave",
+            "contact",
+            "all",
+        ],
         default="repair",
     )
     cli.add_argument("--minutes", type=int, choices=range(15, 91, 15))
     opts = cli.parse_args()
     if opts.scenario == "all":
-        for scenario in ("repair", "fork", "ability", "ban", "defense", "evidence", "roles", "wave"):
+        for scenario in (
+            "repair",
+            "fork",
+            "ability",
+            "ban",
+            "defense",
+            "evidence",
+            "roles",
+            "wave",
+            "contact",
+        ):
             render(opts.path / "sheet.pdf", scenario, None)
     else:
-        render(opts.path, opts.scenario, opts.minutes or (30 if opts.scenario == "wave" else 45))
+        render(
+            opts.path,
+            opts.scenario,
+            opts.minutes or (30 if opts.scenario in ("wave", "contact") else 45),
+        )

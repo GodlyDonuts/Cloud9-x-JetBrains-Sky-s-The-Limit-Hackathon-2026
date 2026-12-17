@@ -63,7 +63,8 @@ Each bundled font has a copy of its SIL Open Font License in `../public/fonts/`.
 
 ## Fourth-player data and map
 
-`../public/movement.json`, `../public/board.webp` and `../public/survey.webp` are separate
+`../public/movement.json`, `../public/board.webp`, `../public/survey.webp` and
+`../public/ocean.webp` are separate
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) adaptations
 of [Allocation Before the Clock](https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data),
 © 2026 Zheng Gao, Zhenyu Liu, Yifan Yang and Xiaoyu Li. Game manifests
@@ -74,6 +75,12 @@ and model comparisons, samples detector coordinates, estimates broadcast
 offsets and illustrates navigation cells and buildings. See
 [the study](../../docs/MOVEMENT.md). The data authors request noncommercial
 use. No individual identification or evaluation is intended.
+
+The Ocean Drake timeline contains original observations from the
+[June 13, 2026 broadcast](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=1188s)
+and a cross-check against the [Games of Legends event log](https://gol.gg/game/stats/79297/page-timeline/).
+Times, approximate zones and limits are in [the contact study](../../docs/CONTACT.md).
+No footage, audio, frames or VOD downloads are included.
 
 MĒTIS is not endorsed by Riot Games and does not reflect the views or opinions
 of Riot Games or anyone officially involved in producing or managing Riot Games

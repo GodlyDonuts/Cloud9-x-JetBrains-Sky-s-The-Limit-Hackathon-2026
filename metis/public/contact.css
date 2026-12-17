@@ -1,0 +1,157 @@
+/* Observer notes and the two-entrance exercise */
+.ocHead,.ocTime,.ocFoot,.ocBar button.plain,.ocCommand>span:first-child,.ocPreset,.ocChoices,.ocRefs>div{display:flex;align-items:center;gap:14px}
+.ocHead,.ocFoot,.ocPreset{justify-content:space-between}
+.ocHead{padding:23px 0 24px}
+.ocHead .eyebrow,.ocHead button,.ocBoard .eyebrow{color:var(--gold)}
+.ocHead h1{font:440 clamp(36px,4.2vw,72px)/1.12 var(--display);margin:8px 0 0;letter-spacing:-.057em}
+.ocHead h1 em{color:var(--gold);margin-inline:.08em}
+.ocHead button.plain{font:500 15px var(--ui)}
+.ocBody{display:grid;grid-template-columns:minmax(0,1fr) max(365px,31%);border-bottom:1px solid var(--line)}
+.ocFilm{position:relative;overflow:hidden;min-width:0;isolation:isolate;display:flex;align-items:center;justify-content:center}
+.ocCrop{position:absolute;inset:0;display:grid;place-content:center;grid-template-columns:minmax(0,1fr);z-index:-1}
+.ocSurvey{width:100%;max-height:100%;font:560 16px var(--ui);display:block}
+.ocSurvey image{filter:brightness(.8) saturate(.83)}
+.ocTime{position:absolute;top:0;left:0;padding:15px 27px 16px 0;color:var(--ink);background:var(--ground);border-right:1px solid #a78e63;border-bottom:1px solid #a78e63}
+.ocTime b{font:400 clamp(46px,4.4vw,74px)/1 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.ocTime span,.ocNote,.ocBar span,.ocFoot>span,.ocLegend,.ocCommand.ocTitles>span:first-child{font:11px/1.55 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.ocTime span{color:var(--gold)}
+.ocNote{position:absolute;bottom:0;left:0;background:var(--ground);padding:7px 12px 7px 0;color:var(--muted)}
+.ocBar{display:grid;grid-template-columns:repeat(7,1fr);min-height:97px;align-items:start}
+.ocBar button.plain{position:relative;flex-direction:column;gap:4px;min-width:0;align-items:center;padding-top:21px}
+.ocBar button:before{content:'';position:absolute;left:calc(50% - 4px);top:-4px;width:8px;height:8px;background:#8293a0;transform:rotate(45deg);box-shadow:0 0 0 3px var(--ground)}
+.ocBar button[aria-pressed=true]:before,.ocBar button:hover:before{background:var(--gold);box-shadow:0 0 0 3px var(--ground),0 0 0 4px var(--gold)}
+.ocBar span{color:var(--muted);font-size:13px}
+.ocBar b{font:530 16px var(--ui)}
+.ocBar button[aria-pressed=true] :is(b,span),.ocBar button:hover b{color:var(--gold)}
+.ocFoot{border-top:1px solid var(--line);padding:16px 0 25px;flex-wrap:wrap;gap:12px 24px;font-size:14px}
+.ocFoot>span{margin-right:auto;color:var(--muted)}
+.ocFoot a,.ocFoot button{color:var(--gold)}
+.ocRefs>div{align-items:baseline;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.ocRefs a{flex:none;font:14px var(--mono);color:var(--gold)}
+
+.ocBoard{padding:25px 5.5% 25px 0;border-top:1px solid var(--line);min-width:0;align-self:center}
+.ocBoard p{color:var(--muted);font-size:17px;margin:10px 0 16px;max-width:61ch}
+.ocCommand,.ocGrid{display:grid;grid-template-columns:34% repeat(3,minmax(0,1fr));align-items:center;gap:0;text-align:center;border-top:1px solid var(--line);padding:13px 0}
+.ocCommand>span:first-child,.ocGrid>div{text-align:left;font-weight:600;font-size:18px}
+.ocCommand small,.ocGrid small{display:block;font:450 14px/1.4 var(--ui);color:var(--muted)}
+.ocTitles{border:0;align-items:end}
+.ocTitles>span:not(:first-child){font-weight:560;font-size:16px}
+.ocTitles .portrait{display:block;margin:0 auto 7px}
+.ocCommand.ocTitles>span:first-child,.ocLegend{color:var(--muted)}
+.ocCommand button{border-radius:0;justify-self:center;padding:6px 0;width:74%;background:none;color:var(--muted);font-size:16px;min-height:39px}
+.ocCommand button[aria-pressed=true]{background:#102836;color:var(--river);border-color:#467582}
+.ocCommand button:hover,.ocPreset button.plain:hover{border-color:var(--gold);color:var(--gold)}
+.ocCommand>span:first-child .portrait{width:43px;height:43px;border-radius:0}
+.ocGrid{grid-template-columns:42% 29% 29%}
+.ocGrid>span:first-child{text-align:left}
+.ocGrid b{font-weight:590}
+.ocGrid .ocYes{color:var(--river)}
+.ocGrid .ocNo{color:var(--side)}
+.ocGrid:last-child{padding-bottom:0}
+.ocLegend{border:0;margin-top:8px}
+.ocPreset{border-block:1px solid var(--line);padding:10px 0}
+.ocPreset button.plain{font-size:14px;color:var(--muted);min-height:31px}
+.ocChoices{gap:5px;margin:10px 0 12px}
+.ocChoices button{flex:1;background:none;color:var(--ink);border-radius:1px;border:1px solid #847d6e}
+.ocChoices button[aria-pressed=true]{background:#102333;color:#fff8eb}
+.ocChoices button:hover{border-color:#102333}
+.ocBody .wvPaper .wvActions button.primary{white-space:normal}
+.wvEntry label input[type=checkbox]{width:21px;min-height:21px;accent-color:var(--gold)}
+@media screen and (min-width:1000px) and (max-height:920px){
+ .ocHead{padding:14px 0}
+ .ocHead h1{font-size:clamp(39px,3.4vw,57px)}
+ .ocBoard{padding-block:15px}
+ .ocCommand,.ocGrid{padding-block:8px}
+ .ocBoard p{font-size:16px;margin-bottom:9px}
+ .ocPreset{padding:6px 0}
+ .ocBar{min-height:83px}
+ .ocBar button.plain{padding-top:16px}
+ .ocTime{padding:11px 20px 10px 0}
+ .ocFilm{min-height:min(41vw,62vh)}
+}
+@media screen and (min-width:1000px) and (min-height:921px){.ocFilm{min-height:min(42vw,690px)}}
+@media screen and (min-width:1000px) and (max-width:1180px){
+ .ocBody{grid-template-columns:minmax(0,1fr) 330px}
+ .ocCommand>span:first-child{font-size:16px;gap:9px}
+ .ocGrid b{font-size:16px}
+ .ocPreset button.plain{font-size:13px}
+ .ocFilm{min-height:36vw}
+}
+@media screen and (max-width:999px){
+ .ocBody{display:block}
+ .ocFilm{aspect-ratio:3/2}
+ .ocBoard{padding-right:0}
+ .ocBody .wvPaper{display:flex;align-items:stretch}
+ .ocBar b{font-size:14px}
+ .wvFoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(143px,1fr))}
+ .wvFoot button.plain,.wvFoot button.textlink{justify-content:flex-start;text-align:left}
+}
+@media (max-width:730px){
+ .ocBar{min-height:68px}
+ .ocBar button.plain{padding-top:16px}
+ .ocBar span{font-size:11px}
+ .ocBar b{font-size:12px}
+ .ocNote,.ocTime span,.ocFoot>span{font-size:10px;letter-spacing:.035em}
+ .ocTime{gap:9px;padding:8px 12px 8px 0}
+ .ocTime b{font-size:32px}
+ .ocHead{padding-block:19px;align-items:flex-end}
+ .ocHead h1{font-size:5vw}
+ .ocHead button.plain{font-size:13px}
+ .ocHead .eyebrow{font-size:9px}
+ .ocBoard{padding-top:15px}
+ .ocBoard p{font-size:15px}
+ .ocCommand,.ocGrid{padding-block:9px}
+ .ocTitles>span:not(:first-child),.ocGrid>div{font-size:15px}
+ .ocCommand>span:first-child{gap:7px;font-size:15px}
+ .ocCommand small,.ocGrid small,.ocPreset button.plain{font-size:12px}
+ .ocCommand>span:first-child .portrait{width:31px;height:31px}
+ .ocLegend,.ocCommand.ocTitles>span:first-child{font-size:10px;letter-spacing:0}
+ .ocGrid .ocYes,.ocGrid .ocNo{font-size:14px}
+}
+@media(max-width:545px){
+ .ocHead{display:block;padding:12px 0}
+ .ocHead h1{font-size:7vw}
+ .ocHead button.plain{margin-top:10px;min-height:29px}
+ .ocNote,.ocTime span{font-size:8px}
+ .ocBar b{display:none}
+ .ocBar button.plain{min-height:48px;padding:0}
+ .ocBar{min-height:52px}
+ .ocBar span{letter-spacing:0}
+ .ocBoard .wvLedgerHead button.plain{font-size:12px}
+ .ocCommand button{width:86%;font-size:14px}
+ .ocCommand>span:first-child .portrait{display:none}
+ .ocCommand small,.ocGrid small{font-size:11px}
+ .ocPreset{gap:8px}
+ .ocTitles>span:not(:first-child){font-size:13px}
+ .ocLegend{font-size:9px}
+ .ocGrid b,.ocGrid .ocNo,.ocGrid .ocYes{font-size:13px}
+ .ocBoard .eyebrow{font-size:10px}
+ .ocFoot{gap:10px 21px}
+}
+
+.ocSurvey.ocPit{max-height:none}
+.ocCrop:has(.ocPit){align-content:center}
+.ocFilm:has(.ocPit){background:#0f2231}
+.ocPreset button.plain{border-radius:0}
+.ocPreset button.plain:hover{text-decoration:underline;text-underline-offset:3px}
+@media screen and (min-width:1000px) and (max-width:1179px){
+ .ocFilm:has(.ocPit){background:var(--ground)}
+}
+@media screen and (min-width:1520px) and (max-height:814px){
+ .ocFilm{min-height:559px}
+}
+@media screen and (max-width:999px){
+ .ocWatch{display:flex;flex-direction:column}
+ .ocWatch .ocBody{display:contents}
+ .ocWatch .ocBar{order:2;border-top:1px solid var(--line)}
+ .ocWatch .wvPaper{order:3}
+ .ocWatch .ocFoot{order:4}
+ .ocWatch .ocFilm{order:1;margin-bottom:12px}
+ .ocWatch .ocHead{order:0}
+}
+@media screen and (max-width:545px){
+ .ocWatch .ocTime{gap:7px;padding:6px 9px 6px 0}
+ .ocWatch .ocTime b{font-size:26px}
+ .ocWatch .ocNote,.ocWatch .ocTime span{font-size:7.5px}
+ .ocWatch .ocNote{padding:4px 8px 3px 0}
+}
