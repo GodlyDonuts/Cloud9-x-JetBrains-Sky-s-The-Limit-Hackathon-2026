@@ -86,3 +86,13 @@ MĒTIS is not endorsed by Riot Games and does not reflect the views or opinions
 of Riot Games or anyone officially involved in producing or managing Riot Games
 properties. Riot Games and all associated properties are trademarks or
 registered trademarks of Riot Games, Inc.
+
+## Ban-release study
+
+`release-weights.json` contains fitted coefficients derived by MĒTIS from
+[ChainCC's League of Legends dataset](https://chaincc.lol/free/data) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), accessed
+December 17, 2026. We validated complete series, computed rolling
+organization and competition counts, and fitted three conditional ranking
+rules. Training ends before October 1, 2026. The [protocol](../../docs/RELEASE_PROTOCOL.md)
+explains the holdout. No endorsement is implied.

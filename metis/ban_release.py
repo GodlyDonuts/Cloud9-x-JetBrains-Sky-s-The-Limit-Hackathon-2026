@@ -102,6 +102,19 @@ def load(directory: Path, leagues=DOMESTIC, start=HISTORY_START, end=PILOT_END):
     check = crosscheck(team_rows) if "LCS" in leagues and start == HISTORY_START else None
     for r in scoped_rows(directory / FILES["players"][0], leagues, start, end, PLAYER_FIELDS):
         player_rows[r["game_id"]].append(r)
+    # Check a metadata-only band on either side. Otherwise a final map on
+    # the far side of midnight could silently shorten an admitted series.
+    boundaries = defaultdict(set)
+    for a, b in ((start - timedelta(hours=8), start), (end, end + timedelta(hours=8))):
+        for r in scoped_rows(
+            directory / FILES["teams"][0],
+            leagues,
+            a,
+            b,
+            ("date", "league", "team_name", "opponent_team_name"),
+        ):
+            pair = tuple(sorted((r["team_name"], r["opponent_team_name"])))
+            boundaries[r["league"], pair].add(datetime.fromisoformat(r["date"]))
     fixtures = [fixture_for(ref, rows) for ref, rows in team_rows.items()]
     valid, invalid = group_series(fixtures)
     archive = []
@@ -113,7 +126,10 @@ def load(directory: Path, leagues=DOMESTIC, start=HISTORY_START, end=PILOT_END):
             if groups is invalid or len(s.games) > 5:
                 coverage["bad_structure"] += len(s.games)
                 continue
-            if not s.in_window(start, end):
+            cutoff = boundaries[s.first.league, s.first.pair]
+            if not s.in_window(start, end) or any(
+                min(abs(g.date - clock) for g in s.games) <= EMBARGO for clock in cutoff
+            ):
                 coverage["boundary"] += len(s.games)
                 continue
             accepted = []
@@ -311,14 +327,39 @@ class History:
         for w in self.windows:
             w.expire(freeze)
 
+    def view(self, opening):
+        # Export only counters for these seats. The receiving process can
+        # neither traverse to future labels nor watch the cursor advance.
+        return Snapshot(
+            self.as_of,
+            self.latest,
+            opening.ref,
+            frozenset(self.universe),
+            tuple(
+                tuple(col.copy() for w in self.windows for col in w.columns(opening, seat))
+                for seat in (FIRST, SECOND)
+            ),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Snapshot:
+    as_of: datetime
+    latest: datetime
+    reference: str
+    universe: frozenset[str]
+    columns: tuple
+
     def candidates(self, opening, past):
+        if opening.ref != self.reference:
+            raise ValueError("Wrong opening for this snapshot.")
         if not past or self.as_of != past[0].opening.at:
             raise ValueError("Freeze the history at the first game of a later-game test.")
         locks, bans, released = public_state(opening, past)
         return tuple(sorted((self.universe | released) - locks - bans))
 
     def table(self, opening, past, seat, names):
-        columns = [group for w in self.windows for group in w.columns(opening, seat)]
+        columns = self.columns[seat]
         prior = series_columns(opening, past, seat)
         for c in names:
             yield tuple(log1p(col[c]) for col in columns) + prior.get(c, EMPTY)

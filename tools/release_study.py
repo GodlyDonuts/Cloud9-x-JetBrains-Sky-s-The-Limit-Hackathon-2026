@@ -10,7 +10,7 @@ import argparse
 from array import array
 from collections import Counter
 from datetime import datetime, timedelta
-from math import expm1
+from math import expm1, isfinite
 from pathlib import Path
 import json
 
@@ -40,9 +40,10 @@ def examples(data: list[Series], start: datetime, end: datetime):
             continue
         history.advance(freeze)
         for i, g in enumerate(s[1:], 1):
-            names = history.candidates(g.opening, s[:i])
+            view = history.view(g.opening)
+            names = view.candidates(g.opening, s[:i])
             for seat in range(2):
-                yield history, s, i, seat, names
+                yield view, s, i, seat, names
 
 
 def fit(data: list[Series], end=PILOT_SPLIT):
@@ -121,7 +122,13 @@ def fit(data: list[Series], end=PILOT_SPLIT):
 def rankings(history, opening, past, seat, names, model):
     if model["features"] != list(FEATURES):
         raise ValueError("Feature names do not match the locked model.")
-    rows = dict(zip(names, history.table(opening, past, seat, names)))
+    expected = {"history": len(HISTORY), "merged": len(FEATURES), "series": len(FEATURES)}
+    w = model["coefficients"]
+    if set(w) != set(expected) or any(
+        len(w[k]) != n or not all(map(isfinite, w[k])) for k, n in expected.items()
+    ):
+        raise ValueError("Missing, invalid or unexpected model coefficients.")
+    rows = dict(zip(names, history.table(opening, past, seat, names), strict=True))
 
     def number(c, index):
         return round(expm1(rows[c][index]))
@@ -173,9 +180,9 @@ def pilot(directory):
             count["n"] += 1
             count["unsupported"] += sum(c not in rows for c in picks)
             for k, v in ranks.items():
-                count[k] += v[0] in picks
+                count[k] += bool(v) and v[0] in picks
                 count[k + "_top3"] += sum(c in picks for c in v[:3])
-            count["changes"] += ranks["series"][0] != ranks["history"][0]
+            count["changes"] += ranks["series"][:1] != ranks["history"][:1]
     return {"model": model, "pilot": groups, "coverage": audit, "crosscheck": check}
 
 
@@ -183,10 +190,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument(
+        "--fit", action="store_true", help="Refit all domestic games through September"
+    )
     opts = parser.parse_args()
-    result = pilot(opts.directory)
+    result = fit(load(opts.directory)[0], PILOT_END) if opts.fit else pilot(opts.directory)
     opts.report.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    print(result["pilot"]["pooled"])
+    print(result["decisions"] if opts.fit else result["pilot"]["pooled"])
 
 
 if __name__ == "__main__":
