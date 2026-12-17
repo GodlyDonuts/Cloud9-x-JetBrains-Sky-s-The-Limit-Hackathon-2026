@@ -1,0 +1,32 @@
+# Local configuration
+.DS_Store
+.idea/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Licensed data and local outputs
+stl-hackathon-2026-grid-starter/
+data/
+raw/
+artifacts/
+cache/
+*.zst
+*.jsonl
+*.csv
+*.parquet
+*.duckdb*
+*.sqlite*
+*.db
+# Toolchains
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.next/
+target/
+coverage/
