@@ -10,21 +10,49 @@ const grid=(head,rows)=>`<div class="tablewrap"><table><thead><tr>${head.map(x=>
 const title=(eyebrow,headline,copy)=>`<div class="eyebrow">${eyebrow}</div><h2>${headline}</h2><p>${copy}</p>`
 const interval=arr=>arr?arr.map(x=>Math.round(x*100)+'%').join('–'):'unavailable'
 const unit=(a,b)=>`<strong>${a}</strong> / ${b}`
-export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
+export const championQuery=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'')
+export function unavailable({D,M,seatHistory},query,anyOpen){
+  if(!query)return ''
+  const rows=[]
+  D.games.forEach((game,index)=>{
+    const prior=index<D.games.length-1
+    const first=prior?seatHistory[index]?.first:D.first
+    const second=first==='Cloud9'?D.scouts.S.team:'Cloud9'
+    game.forEach((name,turn)=>{
+      const pick=M.picks.includes(turn)
+      if(prior&&!pick||!championQuery(name).includes(query))return
+      const team=M.seats[turn]==='F'?first:second
+      const label=prior?'Locked':pick?'Already picked':'Banned this game'
+      rows.push(`<div>${portrait(name)}<span><b>${name}</b> · ${label}<small>Game ${index+1}　/　Turn ${turn+1}${first?' · '+team:''}</small></span></div>`)
+    })
+  })
+  return rows.join('')||(anyOpen?'':'<p>No champion matches this search.</p>')
+}
+
+export function seriesRoom({D,M,match,button,icon,horizon,choices,R,seatHistory}){
   const i=match.length, locked=new Set(D.locked), used=new Set(match)
   const seat=M.seats[i],isPick=M.picks.includes(i)
   const bans=match.filter((_,j)=>!M.picks.includes(j))
   const available=M.champions.filter(c=>!locked.has(c)&&!used.has(c))
   const turn=(j)=>`${M.seats[j]}${M.picks.filter(x=>x<=j&&M.seats[x]===M.seats[j]).length}`
   const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
-  const strip=items=>`<div class="bench">${items.map(c=>`<span title="${c}" role="img" aria-label="${c}">${portrait(c)}</span>`).join('')}</div>`
+  const strip=(k,prior)=>{
+    const game=D.games[k],first=prior?seatHistory[k]?.first:D.first
+    const team=slot=>!first?slot:slot==='F'?first:first==='Cloud9'?D.scouts.S.team:'Cloud9'
+    const turns=game.map((name,j)=>({name,j,slot:M.seats[j]})).filter(({j})=>M.picks.includes(j)===prior)
+    return `<details class="spent">
+      <summary><span>G${k+1}</span><span class="bench">${turns.map(({name})=>`<span title="${name}" role="img" aria-label="${name}">${portrait(name)}</span>`).join('')}</span>${icon('down',15)}</summary>
+      <div class="spentSeats">${['F','S'].map(s=>`<div><strong>${team(s)}</strong>${turns.filter(t=>t.slot===s).map(t=>`<span><small>${String(t.j+1).padStart(2,'0')}</small> ${t.name}</span>`).join('')}</div>`).join('')}</div>
+      <p>${prior?'These picks stay locked for both teams.':'Bans expire at the end of this game.'}</p>
+    </details>`
+  }
   const team=seat=>`<div class="lineup"><div class="eyebrow">${actor(seat)+(seat==='F'?' · First':' · Second')}</div>
     ${M.picks.filter(j=>M.seats[j]===seat).map(j=>`<div class="slot ${i===j?'due':''}"><span>${turn(j)}</span>${match[j]?portrait(match[j])+match[j]:i===j?'Your turn':'—'}</div>`).join('')}</div>`
   return `<section class="room series"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${actor(seat)} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
     <div class="row">${D.prospective?`<label>Opponent<select id="newOpponent">${choices(M.teams,D.scouts.S.team)}</select></label>`:''}<label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore',D.prospective?'Return to replay':'Restore replay')}</div></div>
     <div class="boardroom"><div><div class="lineups">${team('F')}${team('S')}</div>
-    <div class="bans"><h3 class="subhead">Current bans · ${bans.length} / 10</h3>${bans.length?strip(bans):'<p>No bans yet</p>'}
-    <h3 class="subhead">Shared series locks · ${locked.size}</h3>${D.locked.length?strip(D.locked):'<p>No earlier games</p>'}
+    <div class="bans"><h3 class="subhead">Current bans · ${bans.length} / 10</h3>${bans.length?strip(D.games.length-1,false):'<p>No bans yet</p>'}
+    <h3 class="subhead">Shared series locks · ${locked.size}</h3>${D.locked.length?D.games.slice(0,-1).map((g,k)=>strip(k,true)).join(''):'<p>No earlier games</p>'}
     <div class="row">${button('history','View turn order '+icon('arrow',14),'textlink')}${i>=12&&D.first==='Cloud9'?button('book','Test the second bans '+icon('arrow',14),i===12?'primary':''):''}</div></div></div>
     <div class="picker">${i===20?`<h3>What’s left?</h3>
       ${D.games.length<5?`<p>Try to fill every role on both teams without repeating a champion. This checks current pool depth before future bans.</p>
@@ -33,8 +61,9 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
       ${button('rewind','Revisit turn 17','textlink')}`:`
       ${i===16?`<div class="forkprompt">${R?.plans||D.defense?button('lab','Analyze this opening '+icon('arrow'),'primary'):`<p>${R?.reason}</p>`}</div>`:''}
       <label for="draftSearch">${available.length} available · manual draft permits off-role picks</label>
-      <input id="draftSearch" type="search" placeholder="Find a champion">
-      <div class="champions">${available.map(c=>button('draft',portrait(c)+'<span>'+c+'</span>','',c)).join('')}</div>`}
+      <input id="draftSearch" type="search" placeholder="Find a champion" aria-controls="draftResults draftExcluded">
+      <div id="draftExcluded" role="status"></div>
+      <div class="champions" id="draftResults">${available.map(c=>button('draft',portrait(c)+'<span>'+c+'</span>','',c)).join('')}</div>`}
     </div></div><div class="row savebar">${button('exportCase','Save series')}${button('loadCase','Load series')}<input type="file" id="loadCase" hidden accept=".json,application/json"><p>Draft, player labels and assumptions only. Private reports stay out.</p></div></section>`
 }
 function roleTransfer(x,button,opened){

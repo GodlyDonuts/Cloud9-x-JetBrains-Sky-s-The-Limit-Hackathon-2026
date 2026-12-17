@@ -67,7 +67,7 @@ let bookMemo=null
 import {runAction,resetPlan} from './rehearsal.js'
 import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
-import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
+import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
@@ -310,6 +310,21 @@ function ribbon(){
     <div class="stripeKey"><span>A · ${counts[0]}</span><span>Tie · ${counts[1]}</span><span>B · ${counts[2]}</span></div>
     ${button('substitution','Test substitutes '+icon('arrow',14),'textlink')}</section>`
 }
+function lastBanRead(){
+  const result=D.lastBan
+  if(!result)return 'Can the last Cloud9 ban protect a fixed pair?'
+  const {bans,required:[weak]}=result
+  if(!bans.length)return `No single last ban secures a fixed pair at ${R.floor}/5 in the tested pool.`
+  const choice=bans.length<=2?bans.join(' or '):bans.length+' bans'
+  const text=weak?` Each needs ${weak.player||'the starter'} on ${weak.champion} ${weak.role.toLowerCase()} (${weak.count} prior ${weak.count===1?'start':'starts'}).`:''
+  return `${choice} ${bans.length>2?'allow':'allows'} a fixed pair at ${R.floor}/5.${text}`
+}
+function firstRead(){
+  return `<button type="button" class="plain firstRead" data-do="why">
+    <span>Minimum checks</span>
+    <span>Fixed <b>${R.bestFixed.value}/5</b></span><span>One tactic <b>${R.same.value}/5</b></span>
+    <span>Two tactics <b>${R.floor}/5</b></span>${icon('arrow',13)}</button>`
+}
 function verdict() {
   const distinct=R.certificate.every(c=>c.gaps.length)
   const equal=R.floor===R.same.value
@@ -335,7 +350,7 @@ function lab(ctx) {
     <p>Current bans · ${match().filter((c,i)=>!M.picks.includes(i)).join(' · ')}</p>
     <div class="blindgrid">${[...R.responses].sort((a,b)=>a.name.localeCompare(b.name)).map(r=>button('choose',r.name,'',r.name)).join('')}</div></div></section>`
   const p=R.plans[view]
-  const status=p?view===0?'Enter together. Hold the choke for the second engage.':jobsLine(p):'Two finishes share this opening. Select one to isolate its route.'
+  const status=p?view===0?'Enter together. Hold the choke for the second engage.':jobsLine(p):firstRead()
   return `<section class="plateWrap">
     <div class="atlasPage ${mapLayer?'plane':''}">
       <div class="plate">
@@ -344,18 +359,18 @@ function lab(ctx) {
        <div class="switchMap" role="group" aria-label="Map view">${[['Relief',0],['Overhead',2],['Riot map',1]].map(([label,i])=>`<button class="plain" data-do="map" data-val="${i}" aria-pressed="${mapLayer===i}">${label}</button>`).join('')}</div>
        <div class="plateTitle"><i>Fig. 01</i> Summoner’s Rift</div>
       </div>
-      <div class="plateNote"><span>${['Terrain model','Data Dragon · Map 11','Terrain model'][mapLayer]}　 /　Illustrative routes</span> <span>${status}</span></div>
+      <div class="plateNote"><span>${['Terrain model','Data Dragon · Map 11','Terrain model'][mapLayer]}　 /　Illustrative routes</span> ${p?'<span>'+status+'</span>':status}</div>
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
   </section>
   <div class="draftLinks">${button('book',icon('back',16)+' Rewind bans','plain toBook')}${button('rpGo','Compare earlier lineups '+icon('arrow',14),'plain',view??0)}${button('history','View all bans '+icon('down',14),'plain')} ${rosterButton()} ${button('why','Read the model '+icon('book',16),'plain')}</div>
-  ${verdict()}${ribbon()}<div class="hinge bkShortcut"><div>${icon('book',19)}<span>Ban window</span></div><p>Can the last Cloud9 ban protect a fixed pair?</p>${button('cut','Test last ban '+icon('arrow',15),'textlink')}</div>${timingStudy()}${resourceLink()}
+  ${verdict()}${ribbon()}<div class="hinge bkShortcut"><div>${icon('book',19)}<span>Ban window</span></div><p>${lastBanRead()}</p>${button('cut','Test last ban '+icon('arrow',15),'textlink')}</div>${timingStudy()}${resourceLink()}
   ${escapeRoute(R)?`<div class="hinge rescueBanner"><div>${icon('target',19)}<span>Hidden role</span></div><p>${escapeRoute(R).r.name} leaves a substitute if ${escapeRoute(R).champion} can move to ${escapeRoute(R).role.toLowerCase()}.</p>${button('escape','Check the precedent '+icon('arrow',15),'textlink',escapeRoute(R).r.name)}</div>`:''}
   ${D.rejoin?`<div class="hinge"><p>Optimistic timing · the solo laner rejoins before contact.</p>${button('timing','Restore conservative timing','textlink')}</div>`:''}
   ${hinge()?`<div class="hinge"><div>${icon('target',21)}<span>Check the assumption</span></div><p>The pivot depends on <strong>${hinge().champion} ${hinge().role.toLowerCase()}</strong>. Inspect the earlier lineups before spending a scrim.</p>${button('hinge','Test this flex '+icon('arrow',15),'textlink')}</div>`:''}
   <section class="below"><div><div class="eyebrow">Exposure · Before ${date(D.before)}</div><h2>What have they never had to defend against?</h2>
-  <p>${D.scouts.S.team}’s exact closing-pair record can hide familiar problems. Try the same jobs with five different champions. Check the footage before inferring intent.</p>
-  ${button('rpGo','Compare the jobs '+icon('arrow'),'textlink',view??0)}</div><div>${R.unseen.map((u,i)=>`<button class="statline plain" data-do="exposure" data-val="${i}"><span class="tag ${i?'side':'river'}">${signs[i]}</span><strong>${R.plans[i].pair.join(' + ')}<small class="rpCaption">${D.repertoire?.routes[i].evaluable?D.repertoire.routes[i].matching+' of '+D.repertoire.routes[i].available+' earlier lineups cover these jobs':'No job comparison'}</small></strong><b>${u.eligible?u.faced+' / '+u.eligible:'No cases'}</b>${icon('arrow',14)}</button>`).join('')}
+  <p>The large counts show how often ${D.scouts.S.team} faced each exact closing pair when both were open. The model asks a different question. Could earlier lineups do the same jobs?</p>
+  ${button('rpGo','Compare the jobs '+icon('arrow'),'textlink',view??0)}</div><div>${R.unseen.map((u,i)=>`<button class="statline plain" data-do="exposure" data-val="${i}"><span class="tag ${i?'side':'river'}">${signs[i]}</span><strong>${R.plans[i].pair.join(' + ')}<small class="rpCaption">${D.repertoire?.routes[i].evaluable?'Modeled · '+D.repertoire.routes[i].matching+' of '+D.repertoire.routes[i].available+' earlier fives cover these jobs':'No job comparison'}</small></strong><b>${u.eligible?u.faced+' / '+u.eligible:'No cases'}<small class="rpObserved">Observed</small></b>${icon('arrow',14)}</button>`).join('')}
   ${D.historical?button('reveal','Reveal the actual finish '+icon('arrow'),'textlink'):''}</div></section>`
 }
 function render(){
@@ -370,7 +385,7 @@ function buildRoom(){
   document.body.classList.toggle('atRift',!!(key==='lab'&&R?.plans&&!D.defense&&!blind))
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
-  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='motion'){
     main.innerHTML=movement.room({...ctx,date})
     return
@@ -975,8 +990,11 @@ document.addEventListener('input',e=>{
   }
   if(e.target.id==='player')customRoster[M.roles.indexOf(poolRole)]=e.target.value.trim()||poolRole
   if(e.target.id==='draftSearch'){
-    draftQuery=e.target.value
-    document.querySelectorAll('.champions button').forEach(b=>b.hidden=!b.dataset.val.toLowerCase().includes(draftQuery.toLowerCase()))
+    draftQuery=championQuery(e.target.value)
+    const buttons=[...document.querySelectorAll('#draftResults button')]
+    buttons.forEach(b=>b.hidden=!championQuery(b.dataset.val).includes(draftQuery))
+    $('#draftExcluded').innerHTML=unavailable({D,M,seatHistory},draftQuery,buttons.some(b=>!b.hidden))
+    $('#draftResults').scrollTop=0
   }
 })
 async function change(t) {

@@ -57,7 +57,7 @@ function sequence({button,icon,D,esc},d){
   }).join('')
   const survivors=actors.map((_,j)=>`<span>${j<moves.length?d.menu.reduce((count,p)=>count+Number(eligibility(d,p)<0||eligibility(d,p)>j),0):'·'}</span>`).join('')
   return `<div class="bkTrace">
-    <div class="bkKey"><div class="eyebrow">From turn 12 <b>/</b> Alternate line</div>${button('bkReset',icon('reset',15)+' Start over','plain')}</div>
+    <div class="bkKey"><div class="eyebrow">Turn 12 <b>/</b> ${!d.expanded&&d.base.minimum?`${d.base.minimum} finishes needed · ${d.target}/5`:`${d.menu.length} rehearsed · ${d.target}/5 target`}</div>${button('bkReset',icon('reset',15)+' Start over','plain')}</div>
     <div class="bkDiagram">
       <div class="bkLabel">C9 finishes</div>
       <div class="bkMoves">${steps}</div><div class="bkLabel bkEnd">Checks</div>

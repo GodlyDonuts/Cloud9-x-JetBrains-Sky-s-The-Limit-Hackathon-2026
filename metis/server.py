@@ -82,9 +82,21 @@ def api(route, config):
     if route == "/api/solve":
         state = decision(config, with_rank=True) if config else opening()
         if "plans" in state.get("result", {}):
+            from .intervention import summary
             from .repertoire import compare
 
-            return {**state, "repertoire": compare(state)}
+            # Same pools and timing as the board. The analysis sees the
+            # first 15 turns only, even when the current last ban is edited.
+            target = state["result"]["floor"]
+            cut = summary(state, target) if target > 0 else {}
+            alternative = None
+            if "rows" in cut:
+                alternative = {
+                    "bans": [r["ban"] for r in cut["rows"] if r["qualifying"]],
+                    "required": cut["mandatory"][:1],
+                    "eligible": cut["eligible"],
+                }
+            return {**state, "repertoire": compare(state), "lastBan": alternative}
         return state
     if route == "/api/ability":
         from .intervention import ability_test
