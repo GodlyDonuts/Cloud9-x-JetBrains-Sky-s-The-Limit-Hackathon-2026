@@ -1,0 +1,27 @@
+"""Public UI paths shared by the loopback server and release packer."""
+
+PUBLIC = {
+    "index.html",
+    "mark.svg",
+    "terrain.webp",
+    "transfer.json",
+    "flex.json",
+    "style.css",
+    "app.js",
+    "defense.js",
+    "print.css",
+    "print.js",
+    "cuts.js",
+    "timing.js",
+    "scout.js",
+    "rooms.js",
+    "map.js",
+    "fonts/geist.ttf",
+    "fonts/medium.ttf",
+    "fonts/italic.ttf",
+    "fonts/serif.ttf",
+    "fonts/mono.ttf",
+    "fonts/geist-OFL.txt",
+    "fonts/ibmplexmono-OFL.txt",
+    "fonts/instrumentserif-OFL.txt",
+}

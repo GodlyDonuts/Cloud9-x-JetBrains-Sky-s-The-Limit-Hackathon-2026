@@ -1,4 +1,5 @@
 """Loopback-only judge build. Serve just the UI bundle and explicit JSON routes."""
+
 import argparse
 import json
 import mimetypes
@@ -7,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .assets import PUBLIC
 from .draft import picks
 from .lab import context, decision, metadata, opening, reveal, short_result, stress
 from .series import reserve
@@ -17,30 +19,56 @@ ROOT = Path(__file__).with_name("public").resolve()
 @lru_cache(maxsize=1)
 def rank_benchmark():
     from .replies import benchmark
-    b=benchmark()
-    return {k:b[k] for k in ("primary","success","cloud9First")}
+
+    b = benchmark()
+    return {k: b[k] for k in ("primary", "success", "cloud9First")}
+
+
+@lru_cache(maxsize=1)
+def supported_openings():
+    """Use the public prefix and default role pools. Never open the held-out four picks."""
+    menu = metadata()
+    supported = []
+    for game in menu["cases"] + menu["defenseCases"]:
+        data = decision({"id": game["id"]})
+        if "plans" in data.get("result", {}) or data.get("defense", {}).get("recommended"):
+            supported.append(game["id"])
+    return supported
 
 
 def api(route, config):
-    if route=="/api/rank-benchmark":
+    if route == "/api/openings":
+        return supported_openings()
+    if route == "/api/rank-benchmark":
         return rank_benchmark()
+    if route == "/api/answer":
+        from .defense import answer
+
+        return answer(context(config), config["fourth"], config["pair"])
+    if route == "/api/defense-audit":
+        from .defense import audit as defensive_audit
+
+        return defensive_audit(player_minimum=config.get("playerMinimum", 1))
     if route == "/api/audit":
         from .audit import audit
-        return audit(player_minimum=config.get("playerMinimum",1))
+
+        return audit(player_minimum=config.get("playerMinimum", 1))
     if route == "/api/meta":
         return metadata()
     if route == "/api/solve":
         return decision(config, with_rank=True) if config else opening()
     if route == "/api/ability":
         from .intervention import ability_test
+
         return ability_test(config)
     if route == "/api/intervention":
         from .intervention import intervention
+
         return intervention(config)
     if route == "/api/reveal":
         return reveal(config)
     if route == "/api/sensitivity":
-        return [short_result({**config, "minimum": n, "opponentMinimum":n}) for n in (1, 2, 3, 4, 5)]
+        return [short_result({**config, "minimum": n, "opponentMinimum": n}) for n in (1, 2, 3, 4, 5)]
     if route == "/api/stress":
         return stress(config)
     if route == "/api/reserve":
@@ -50,11 +78,12 @@ def api(route, config):
             raise ValueError("Complete the current game first.")
         used.update(picks(s["games"][-1]))
         horizon = config["horizon"]
-        if not 1 <= horizon <= 5 - len(s["games"]):
+        if type(horizon) is not int or not 1 <= horizon <= 5 - len(s["games"]):
             raise ValueError("Choose a valid future game count.")
         return reserve(s["pools"]["F"], s["pools"]["S"], used, horizon)
     if route == "/api/fixture":
         from .evidence import synthetic_report
+
         return synthetic_report(cutoff=config.get("cutoff", "2026-11-01"))
     raise ValueError("Unknown analysis.")
 
@@ -67,9 +96,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store" if kind == "application/json" else "no-cache")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        )
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         try:
@@ -80,22 +111,28 @@ class Handler(BaseHTTPRequestHandler):
     def trusted(self):
         host = self.headers.get("Host")
         port = self.server.server_port
-        return host in {f"127.0.0.1:{port}", f"localhost:{port}"} and self.headers.get(
-            "Origin", "http://" + host) == "http://" + host
+        return (
+            host in {f"127.0.0.1:{port}", f"localhost:{port}"}
+            and self.headers.get("Origin", "http://" + host) == "http://" + host
+        )
 
     def do_GET(self):
         if not self.trusted():
             return self.respond({}, 403)
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
-        if not item.is_relative_to(ROOT) or not item.is_file() or item.relative_to(ROOT).as_posix() not in {
-                "index.html","app.js","print.js","print.css","cuts.js","timing.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
-                "fonts/geist.ttf","fonts/medium.ttf","fonts/italic.ttf","fonts/serif.ttf","fonts/mono.ttf",
-                "fonts/geist-OFL.txt","fonts/ibmplexmono-OFL.txt","fonts/instrumentserif-OFL.txt"}:
+        if (
+            not item.is_relative_to(ROOT)
+            or not item.is_file()
+            or item.relative_to(ROOT).as_posix() not in PUBLIC
+        ):
             return self.respond({}, 404)
         # Windows registry MIME mappings can label .js as text/plain.
-        kind = {".js":"text/javascript",".css":"text/css",".webp":"image/webp"}.get(item.suffix)
-        self.respond(item.read_bytes(), kind=kind or mimetypes.guess_type(item.name)[0] or "application/octet-stream")
+        kind = {".js": "text/javascript", ".css": "text/css", ".webp": "image/webp"}.get(item.suffix)
+        self.respond(
+            item.read_bytes(),
+            kind=kind or mimetypes.guess_type(item.name)[0] or "application/octet-stream",
+        )
 
     def do_POST(self):
         if not self.trusted() or self.headers.get_content_type() != "application/json":

@@ -59,7 +59,7 @@ export function observations(ctx,value){
    <div><strong>Median gold gained · 10–15</strong><b>${fmt(a.gold)} vs ${fmt(b.gold)}</b></div></div>
   <p>On ${c} compared with all earlier ${player} games in this role, including ${c}.</p>
   ${[...rows].reverse().map(g=>{const v=g.players[role];return `<details><summary>${g.at.slice(0,10)} · ${g.vs} · G${g.game} · ${v[2]} → ${v[3]} CS</summary><p>Patch ${g.patch} · ${g.at} UTC<br>Gold ${fmt(v[4])} → ${fmt(v[5])} · CS ${v[2]} → ${v[3]}<br>${Object.values(g.players).map(x=>x[0]+' · '+x[1]).join(' / ')}</p><p>ChainCC game ${g.reference}</p></details>`}).join('')}
-    <div class="row studyBack">${button('roster','All roles')} ${button('pools','Review approval')}</div>${source}`
+    <div class="row studyBack">${D.defense?'':button('roster','All roles')} ${button('pools','Review approval')}</div>${source}`
 }
 
 // A legal fourth pick may kill a named pair, yet leave its tactical job achievable.

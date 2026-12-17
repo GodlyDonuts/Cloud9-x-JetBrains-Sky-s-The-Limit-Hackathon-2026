@@ -1,4 +1,5 @@
 """Draft order, cutoff-safe team evidence and exact role completions."""
+
 import json
 from collections import Counter, defaultdict
 from itertools import product
@@ -18,7 +19,7 @@ def picks(actions, seat=None):
 
 def validate(games):
     """Check shared exclusions even for unfinished drafts. Allow bans to reset."""
-    if not 1 <= len(games) <= 5:
+    if not isinstance(games, list) or not 1 <= len(games) <= 5:
         raise ValueError("Use one to five games.")
     locked = set()
     for i, game in enumerate(games):
@@ -37,8 +38,11 @@ def history(before, patch=None, archive=ARCHIVE):
     # A late start can carry over midnight. Freeze all rows of the series
     # together, with a six-hour buffer for duration and data availability.
     boundary = datetime.fromisoformat(before) - timedelta(hours=6)
-    excluded = {g["series"] for g in archive if datetime.fromisoformat(g["at"]) > boundary
-                or (patch and g["patch"] != patch)}
+    excluded = {
+        g["series"]
+        for g in archive
+        if datetime.fromisoformat(g["at"]) > boundary or (patch and g["patch"] != patch)
+    }
     return [g for g in archive if g["series"] not in excluded]
 
 
@@ -51,21 +55,39 @@ def scout(team, past):
         seat = "F" if g["first"] == team else "S"
         ours = picks(g["actions"], seat)
         faced = picks(g["actions"], "S" if seat == "F" else "F")
-        games.append(dict(at=g["at"], game=g["game"], patch=g["patch"], seat=seat,
-                          vs=g["second" if seat == "F" else "first"], picks=ours, faced=faced,
-                          series=g["series"]))
+        games.append(
+            dict(
+                at=g["at"],
+                game=g["game"],
+                patch=g["patch"],
+                seat=seat,
+                vs=g["second" if seat == "F" else "first"],
+                picks=ours,
+                faced=faced,
+                series=g["series"],
+            )
+        )
         counts.update(ours)
         if seat == "S":
             fourth[ours[3]] += 1
-            slots.update(set(CHAMPIONS) - set(g["actions"][:16]) -
-                         {c for h in past if h["series"] == g["series"] and h["game"] < g["game"]
-                          for c in picks(h["actions"])})
+            slots.update(
+                set(CHAMPIONS)
+                - set(g["actions"][:16])
+                - {
+                    c
+                    for h in past
+                    if h["series"] == g["series"] and h["game"] < g["game"]
+                    for c in picks(h["actions"])
+                }
+            )
     return dict(team=team, games=games, counts=counts, fourth=fourth, opportunities=slots)
 
 
 def pool(scouting, opened, minimum=1, edits=None):
-    pools = {r: {c for c in CHAMPIONS if r in LANES[c] and
-                 (scouting["counts"][c] >= minimum or c in opened)} for r in ROLES}
+    pools = {
+        r: {c for c in CHAMPIONS if r in LANES[c] and (scouting["counts"][c] >= minimum or c in opened)}
+        for r in ROLES
+    }
     for role, changes in (edits or {}).items():
         for name, state in changes.items():
             if name not in CHAMPIONS or role not in ROLES or type(state) is not bool:
@@ -100,13 +122,53 @@ def completions(opened, pools, denied):
 
 
 def cases():
-    return [dict(id=i, opponent=g["second"], at=g["at"], patch=g["patch"],
-                 game=g["game"], side=g["side"], series=g["series"])
-            for i, g in enumerate(ARCHIVE) if g["first"] == "Cloud9"]
+    return [
+        dict(
+            id=i,
+            opponent=g["second"],
+            at=g["at"],
+            patch=g["patch"],
+            game=g["game"],
+            side=g["side"],
+            series=g["series"],
+        )
+        for i, g in enumerate(ARCHIVE)
+        if g["first"] == "Cloud9"
+    ]
+
+
+def team_side(g, team="Cloud9"):
+    if team not in (g["first"], g["second"]):
+        raise ValueError("Team absent from this game.")
+    return g["side"] if g["first"] == team else ("red" if g["side"] == "blue" else "blue")
+
+
+def second_cases():
+    return [
+        dict(
+            id=i,
+            opponent=g["first"],
+            at=g["at"],
+            patch=g["patch"],
+            game=g["game"],
+            side=team_side(g),
+            series=g["series"],
+        )
+        for i, g in enumerate(ARCHIVE)
+        if g["second"] == "Cloud9"
+    ]
+
+
+def prior_seats(index):
+    g = ARCHIVE[index]
+    return [
+        dict(first=x["first"], side=team_side(x))
+        for x in ARCHIVE
+        if x["series"] == g["series"] and x["game"] < g["game"]
+    ]
 
 
 def snapshot(index):
     g = ARCHIVE[index]
-    prior = [x["actions"] for x in ARCHIVE
-             if x["series"] == g["series"] and x["game"] < g["game"]]
+    prior = [x["actions"] for x in ARCHIVE if x["series"] == g["series"] and x["game"] < g["game"]]
     return prior + [g["actions"][:16]]

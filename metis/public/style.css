@@ -420,3 +420,97 @@ button.statline svg{color:var(--muted)}
 .kitComparison b{font:42px var(--display)}
 .kitComparison>div+div b{color:var(--accent)}
 .dialogbody .kitComparison p{margin:7px 0 0}
+
+/* Second selection */
+.matchSetup{align-items:flex-end}
+.matchSetup>button{margin-bottom:10px}
+.defenseLayout{display:grid;grid-template-columns:24% 1fr}
+.fourthRail{padding:26px 0 0;border-right:1px solid var(--line)}
+.fourthRail>.eyebrow,.fourthRail>p,.fourthRail>.textlink{margin:0 22px}
+.fourthRail>p{font-size:13px;margin-top:6px}
+.fourthRail>.textlink{margin-block:12px}
+.pickList{margin-top:14px;overflow:auto;max-height:462px;scrollbar-width:thin}
+button.guardPick{padding:10px 22px;border-top:1px solid var(--line);width:100%;justify-content:space-between;text-align:left;font-size:14px}
+button.guardPick.here,.answerBand.active{background:#253831;color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.pressure{display:flex;gap:3px;align-items:center;--mark:var(--muted)}
+.pressure i{width:7px;height:13px;border:1px solid #4b595d}
+.pressure .on{background:var(--mark);border-color:var(--mark)}
+.here .pressure{--mark:var(--accent)}
+.pressure b{font:13px var(--mono);margin-left:5px}
+.defenseBody{padding:28px 4%;min-width:0;display:flex;flex-direction:column}
+.defenseHead,.defenseNote,.defenseFoot{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.defenseHead h2{margin:9px 0 10px}
+.defenseHead .eyebrow,.defenseFind>div:first-child .eyebrow,.defenseNote .eyebrow{color:var(--accent)}
+.defenseHead p,.defenseFoot p,.defenseNote p,.defenseFind p{font-size:14px}
+.quants{display:flex;gap:18px;flex-shrink:0}
+.quants div{display:grid;text-align:center}
+.quants b{font:48px/1.18 var(--display)}
+.quants span,.key,.knownAnswer span{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.quants div+div{border-left:1px solid var(--line);padding-left:18px}
+.defenseFind{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;margin:24px 0;flex:1}
+.defenseFind>div{padding:24px 8% 24px 0;display:flex;flex-direction:column;align-items:flex-start}
+.defenseFind>div+div{border-left:1px solid var(--line);padding:24px 0 24px 8%}
+.defenseFind h3{margin:12px 0}
+.defenseFind p{margin-bottom:18px}
+.defenseFind button{margin-top:auto;min-height:38px}
+.defenseNote strong{font-size:17px;display:block;margin:6px 0 3px}
+.defenseFoot{margin:20px 0}
+.defenseFoot .row{flex-shrink:0;gap:24px}
+.defenseRows{margin:36px 0}
+.matrixBox{margin-top:12px;overflow:auto;max-height:490px;scrollbar-width:thin}
+.matrixBox .opponentRow,.answerGrid .answerBand{display:grid;grid-template-columns:2.25fr 1.6fr 1.25fr .7fr .7fr 20px;text-align:left;align-items:center;gap:8px;width:100%;padding:14px 10px;border-top:1px solid var(--line);color:var(--muted)}
+.matrixBox .opponentRow{min-width:690px}
+.matrixBox .opponentRow.key{position:sticky;top:0;background:var(--ground)}
+.opponentRow b,.answerBand strong,.answerBand>span:first-child{color:var(--ink)}
+.opponentRow .costly{color:var(--side)}
+.opponentRow:hover b,.answerBand:hover>span:first-child,.answerBand.active>span:first-child{color:var(--accent)}
+.answerGrid .answerBand{grid-template-columns:1.4fr 1fr 1fr .6fr;padding:10px 12px}
+.knownAnswer{padding:14px 0;display:grid;gap:6px;font-size:14px}
+.answerBand .river .pressure{--mark:var(--river)}
+.answerBand .side .pressure{--mark:var(--side)}
+.defenseChecks>div:not(.eyebrow){font-size:13px;display:flex;gap:8px;margin:6px 0}
+.defenseChecks>div>span{font:12px var(--mono);color:var(--muted)}
+.dialogbody .defenseChecks.river>.eyebrow{color:var(--river)}
+.dialogbody .defenseChecks.side>.eyebrow{color:var(--side)}
+.defenseChecks details{margin-top:8px}
+.defenseChecks summary{font-size:14px}
+.defenseBody .warning{color:var(--side);margin-top:15px;font-size:13px}
+.board .empty>.row{justify-content:center;margin:14px auto}
+@media(max-width:1140px){
+ .defenseLayout{grid-template-columns:230px 1fr}
+ .defenseHead h2{font-size:38px}
+ .defenseBody{padding:22px 3%}
+ .defenseFoot{align-items:flex-start;flex-direction:column;gap:12px}
+ .defenseFind h3{font-size:28px}
+ .quants b{font-size:36px}
+}
+@media(max-width:920px){
+ .defenseLayout{grid-template-columns:1fr}
+ .fourthRail{padding:18px 0 0;border:none;border-bottom:1px solid var(--line)}
+ .pickList{display:flex;overflow:auto}
+ button.guardPick{flex-direction:column;align-items:flex-start;min-width:max-content;padding:12px 15px}
+ .defenseFind>div+div,.defenseFind>div{padding-block:18px}
+ .defenseBody{padding:22px}
+ .quants{gap:10px}
+}
+@media(max-width:630px){
+ .defenseBody{padding:17px 14px}
+ .defenseHead,.defenseNote{align-items:flex-start;flex-direction:column;gap:16px}
+ .defenseFind{grid-template-columns:1fr;margin:14px 0}
+ .defenseFind>div+div,.defenseFind>div{padding:17px 0;border-left:none}
+ .defenseFind>div+div{border-top:1px solid var(--line)}
+ .defenseFoot .row{gap:12px}
+ .answerGrid .answerBand{gap:5px;padding:10px 5px;font-size:12px}
+ .answerBand .pressure{gap:2px}
+ .answerBand .pressure i{width:4px;height:11px}
+ .answerBand.key span{font-size:10px}
+ .defenseBody .eyebrow{font-size:10px}
+ .defenseHead h2{font-size:34px}
+ .defenseFind p{margin-bottom:10px}
+ .matchSetup{gap:2px}
+}
+
+
+.caseKey{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-block:18px 6px}
+.caseKey span{font-size:12px;color:var(--muted)}
+.caseKey i,.caseList i{display:inline-block;width:7px;height:7px;margin:0 7px;border-radius:50%;background:var(--accent);vertical-align:middle}

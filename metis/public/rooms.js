@@ -1,3 +1,4 @@
+import {defenseScout} from './defense.js'
 import {sheet} from './print.js'
 import {fixedDrills} from './cuts.js'
 import {protocol,verdict,drillSetup} from './timing.js'
@@ -16,7 +17,7 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
   const team=seat=>`<div class="lineup"><div class="eyebrow">${actor(seat)+(seat==='F'?' · First':' · Second')}</div>
     ${M.picks.filter(j=>M.seats[j]===seat).map(j=>`<div class="slot ${i===j?'due':''}"><span>${turn(j)}</span>${match[j]?icon(M.lanes[match[j]][0])+match[j]:i===j?'Your turn':'—'}</div>`).join('')}</div>`
   return `<section class="room"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${actor(seat)} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
-    <div class="row"><label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore','Restore replay')}</div></div>
+    <div class="row">${D.prospective?`<label>Opponent<select id="newOpponent">${choices(M.teams,D.scouts.S.team)}</select></label>`:''}<label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore',D.prospective?'Return to replay':'Restore replay')}</div></div>
     <div class="boardroom"><div><div class="lineups">${team('F')}${team('S')}</div>
     <div class="bans"><h4>Current bans · ${bans.length} / 10</h4><p>${bans.join(' · ')||'No bans yet'}</p>
     <h4>Shared series locks · ${locked.size}</h4><p>${D.locked.join(' · ')||'No earlier games'}</p>
@@ -26,7 +27,7 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
       <label>Additional games<select id="horizon">${choices(Array.from({length:5-D.games.length},(_,i)=>i+1),horizon)}</select></label>
       <div class="row">${button('reserve','Test reserves','primary')}${button('advance','Next game '+icon('arrow'))}</div>`:'<p>End of a five-game planning window. Start a new series to release all picks.</p>'}
       ${button('rewind','Revisit turn 17','textlink')}`:`
-      ${i===16?`<div class="forkprompt">${R?.plans?button('lab','Analyze this opening '+icon('arrow'),'primary'):`<p>${R?.reason}</p>`}</div>`:''}
+      ${i===16?`<div class="forkprompt">${R?.plans||D.defense?button('lab','Analyze this opening '+icon('arrow'),'primary'):`<p>${R?.reason}</p>`}</div>`:''}
       <label for="draftSearch">${available.length} available · manual draft permits off-role picks</label>
       <input id="draftSearch" type="search" placeholder="Find a champion">
       <div class="champions">${available.map(c=>button('draft',c,'',c)).join('')}</div>`}
@@ -100,6 +101,7 @@ export function evidenceRoom(ctx){
     if(!a)return base+'<p class="load">Solving all first-seat openings…</p>'
     return base+`<article class="study">
     ${title('Retrospective · All LCS patches','Is a second plan worth it?',`Across ${a.cases} Cloud9 first-seat games from ${a.series} series, ${a.supported} openings allowed two distinct routes. Only ${a.strict} had replies favoring both directions. Each search freezes team pools before the replay date, requiring two earlier team picks outside the opening. ${a.playerMinimum?'Every assignment requires '+a.playerMinimum+' prior player game(s) in role.':'The catalog permits unobserved roles.'} Current edits do not affect this comparison.`)}
+    <div class="row">${button('defenseAudit','Compare C9 second →','textlink',a.playerMinimum)}</div>
     <div class="row tabs">${['Catalog','1+ game in role','2+ games in role'].map((label,i)=>button('auditDepth',label,i===a.playerMinimum?'active':'',i)).join('')}</div>
     <div class="studygrid"><div><h3>${a.gains.fixed} / ${a.supported} beat a fixed pair</h3><p>Give the same map plan two interchangeable finishes and only ${a.gains.same} still beat it. In ${a.losses.same} openings one map plan actually scores higher. These are model comparisons.</p></div>
     <div><h3>${a.coverage} / ${a.supported} covered their actual S4</h3><p>Among those games, ${a.observed_switch} observed fourth picks favored one route strictly. An exact proposed pair appeared in ${a.pair_seen} supported game(s). These counts do not measure wins.</p></div></div>
@@ -112,6 +114,7 @@ export function evidenceRoom(ctx){
   }
   if(tab==='transfer')return base+`<div class="row studyBack">${button('foresightPage','01　Opening pairs',!ctx.rolePage?'active':'','pairs')}${button('foresightPage','02　Unexpected roles',ctx.rolePage?'active':'','roles')}</div>`+(ctx.rolePage?roleTransfer(ctx.flexStudy,button,ctx.flexReveal):transferStudy(transfer,button,unseal))
   if(tab==='feed')return base+evidenceFeed(ctx)
+  if(D.first!=='Cloud9')return base+defenseScout(ctx)
   const fourth=Object.keys(s.fourth).sort((a,b)=>s.fourth[b]-s.fourth[a]||a.localeCompare(b))
   const n=s.games.filter(g=>g.seat==='S').length
   return base+`<article class="study">

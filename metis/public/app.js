@@ -1,3 +1,5 @@
+import {defenseRoom, defensePractice, defenseText, defensePair, defenseSheet, defenseStudy} from './defense.js'
+let supported=null, supportedOnly=false, caseSeat='F', defenseAudit=null, defenseDetail=null, defenseLast=null, replySort='worst'
 import {cutSheet,abilitySheet} from './cuts.js'
 let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
@@ -43,7 +45,9 @@ async function update(config,go=null,keep=false){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
+    D=data; C=config; R=D.result
+    if(D.historical)seatHistory=D.priorSeats.slice()
+    defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
     if(!keep) dialog.close()
     if(go && go!==page()) location.hash=go
@@ -52,20 +56,21 @@ async function update(config,go=null,keep=false){
     if(token===revision){busy=false;document.body.classList.remove('busy')}
   }
 }
-const selected=()=>M.cases.find(g=>g.id===D.id)
+const allCases=()=>M.cases.concat(M.defenseCases)
+const selected=()=>allCases().find(g=>g.id===D.id)
 const match=()=>D.games.at(-1)
 const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
 const firstSix=seat=>match().slice(0,12).filter((_,i)=>M.picks.includes(i)&&actor(M.seats[i])===D.scouts[seat].team)
 function mast() {
-  const siblings=M.cases.filter(g=>g.series===selected().series).reverse()
-  const games=D.historical&&siblings.length>1?`<div class="toggles" aria-label="Recorded games with Cloud9 first">${siblings.map(g=>button('case','G'+g.game,g.id===D.id?'here':'',g.id)).join('')}</div>`:''
-  return `<div class="mast"><div><div class="eyebrow"><span class="dot"></span>${D.historical?'LCS replay':'What-if draft'} <b>/</b> ${date(selected().at)} <b>/</b> Patch ${D.patch}</div>
+  const siblings=allCases().filter(g=>g.series===selected().series).sort((a,b)=>a.game-b.game)
+  const games=D.historical&&siblings.length>1?`<div class="toggles" aria-label="Recorded games in this series">${siblings.map(g=>button('case','G'+g.game,g.id===D.id?'here':'',g.id)).join('')}</div>`:''
+  return `<div class="mast"><div><div class="eyebrow"><span class="dot"></span>${D.prospective?'Practice · through '+date(M.lastStart):`${D.historical?'LCS replay':'What-if draft'} <b>/</b> ${date(selected().at)}`} <b>/</b> ${D.prospective?'Ref. patch':'Patch'} ${D.patch}${D.first==='Cloud9'?'':' <b>/</b> C9 second'}</div>
     <h1>${button('cases',`Cloud9 <em>vs</em> ${D.scouts.S.team} ${icon('down',24)}`,'match plain')}</h1></div>
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,routes,view,reply,answer,fixedMemo})
 function rosterButton(){
-  return button('roster',roleLabel(D),'plain')
+  return button(D.defense?'pools':'roster',roleLabel(D),'plain')
 }
 function opening(){
   return `<div class="opening"><div class="team"><strong>C9</strong>${firstSix('F').map(c=>pick(c,'F')).join('')}</div>
@@ -197,8 +202,9 @@ function verdict() {
     <div class="scores">${[['Fixed',R.bestFixed.value],['Same plan',R.same.value],['Two plans',R.floor]].map(([label,n])=>`<div><span>${label}</span><b>${n}<small>/5</small></b></div>`).join('')}</div>
     <div class="row">${button('substitution','See proof')}${button('attack',icon('target')+' Break plan')}${R.floor?button('cut','Test last ban','primary'):''}</div></section>`
 }
-function lab() {
-  if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Cloud9 must draft first.'}</p><div class="row">${button('series','Series room','primary')}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${button('reset','Restore example')}</div></section>`
+function lab(ctx) {
+  if(D.defense)return defenseRoom(ctx,opening(),replySort)
+  if(!R||R.reason)return `<section class="empty"><div class="eyebrow">Draft lab</div><h2>${!R?'Finish the opening':'No supported fork'}</h2><p>${R?.reason||'Use the first 16 actions in Series room. Either team can draft first.'}</p><div class="row">${button('series','Series room','primary')}${button('pools','Edit assumptions')}${D.playerMinimum&&R&&D.first==='Cloud9'?button('catalog','Try catalog roles'):''}${D.historical?button('reveal','Reveal actual finish'):''}${button('reset','Restore example')}</div></section>`
   if(blind)return `<section class="board">${opening().replace(rosterButton(),'')}
     <div class="blind">${button('blind','Exit blind test','quiet')}<div class="eyebrow">Public information only · Turn 17</div>
     <h2>What do you take away?</h2>
@@ -229,8 +235,8 @@ function render(){
   const key=page()
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+$('nav [aria-current]').textContent
-  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,rolePage,flexReveal,flexStudy}
-  main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:practiceRoom}[key])(ctx)+(key==='practice'?coachSheet(ctx):'')+
+  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy}
+  main.innerHTML=mast()+({lab,series:seriesRoom,evidence:evidenceRoom,practice:D.defense?defensePractice:practiceRoom}[key])(ctx)+(key==='practice'?(D.defense?defenseSheet(ctx):coachSheet(ctx)):'')+
     `<footer><span>MĒTIS　 / 　Pre-match research</span>${button('about','Sources & assumptions　↗','plain')}</footer>`
 }
 function historyTable(actions){
@@ -268,7 +274,7 @@ function pools(){
   const names=M.champions.filter(c=>c.toLowerCase().includes(poolFilter.toLowerCase())).sort((a,b)=>Number(active.includes(b))-Number(active.includes(a))||(scout.counts[b]||0)-(scout.counts[a]||0))
   show('Edit assumptions',`<div class="row tabs">${['F','S'].map(s=>button('poolSeat',D.scouts[s].team,poolSeat===s?'active':'',s)).join('')}</div>
     <p>${scout.games.length} earlier games in ${new Set(scout.games.map(g=>g.series)).size} series. ${D.playerMinimum?'Use earlier player assignments in each role. Opening picks must qualify for a role but skip the team minimum.':'The catalog includes plausible lanes without an earlier player record. Opening picks skip the team minimum.'} Explicit edits override the filters.</p>
-    <div class="fields"><label>Before UTC<input id="before" type="date" max="${selected().at.slice(0,10)}" value="${D.before}"></label><label>Team minimum<select id="minimum">${choices([1,2,3,4,5],D.minimum)}</select></label><label>Patch filter<select id="patch"><option>All earlier</option><option ${C.patchOnly?'selected':''}>${D.patch} only</option></select></label></div>
+    <div class="fields"><label>Before UTC<input id="before" type="date" max="${D.maximum}" min="2000-01-01" value="${D.before}"></label><label>Team minimum<select id="minimum">${choices([1,2,3,4,5],D.minimum)}</select></label><label>Patch filter<select id="patch"><option>All earlier</option><option ${C.patchOnly?'selected':''}>${D.patch} only</option></select></label></div>
     <div class="fields"><label>Opponent team minimum<select id="opponentMinimum">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${n===(C.opponentMinimum||0)?'selected':''}>${n||'Same as Cloud9'}</option>`).join('')}</select></label><label>Allowed assignments · both teams<select id="playerMinimum">${[0,1,2,3].map(n=>`<option value="${n}" ${D.playerMinimum===n?'selected':''}>${n?'At least '+n+' player game'+(n===1?'':'s')+' in role':'Catalog · include unobserved roles'}</option>`).join('')}</select></label>
     ${scout.choices[role].length?`<label>${role} · prior roster<select id="starter">${choices(scout.choices[role],scout.lineup[role])}</select></label>`:''}</div>
     ${D.playerMinimum?'':`<label><input type="checkbox" id="roleRule" ${C.roleRule?'checked':''}> Require an earlier lineup that forces each role under the catalog. Manual approvals override.</label>`}
@@ -282,12 +288,18 @@ function pools(){
     <select id="traitName" aria-label="Champion mechanics">${choices(M.champions,traitName)}</select>
     <div class="taglist">${['start','zone','anchor','side','move','clear','reset','reach'].map(t=>`<label><input type="checkbox" data-tag="${t}" ${D.tags[traitName].includes(t)?'checked':''}>${t}</label>`).join('')}</div>
     <p>Changes recompute immediately. Approving a champion for one role leaves its other roles untouched.</p>
-    <div class="sticky row">${button('close','Done','primary')}${button('resetPools','Reset assumptions')}<span>${R?.plans?R.floor+' / 5 floor':R?.reason?'No fork':''}</span></div>`,true)
+    <div class="sticky row">${button('close','Done','primary')}${button('resetPools','Reset assumptions')}<span>${R?.plans?R.floor+' / 5 floor':D.defense?D.defense.recommended?'Defense available':'No supported defense':R?.reason?'No fork':''}</span></div>`,true)
 }
 function chooseCases(){
-  show('Choose a match',`<p>Cloud9 has first selection in these ${M.cases.length} LCS games. Each replay stops before the other side’s fourth pick. Changing matches resets your local draft and pool edits.</p>
-    <label>Scout a different team against this opening<select id="opponent">${choices(M.teams,D.scouts.S.team)}</select></label>
-    <div class="caseList">${M.cases.map(g=>button('case',`<span>${date(g.at)}</span><strong>${g.opponent}</strong><span>G${g.game} · ${g.patch}</span>`,g.id===D.id?'active':'',g.id)).join('')}</div>`)
+  const choicesBySeat=caseSeat==='F'?M.cases:M.defenseCases
+  const count=choicesBySeat.filter(g=>supported.includes(g.id)).length
+  show('Choose a match',`<p>Replay through turn 16 or prepare a new series. Changing matches resets the draft and pool edits.</p>
+    <div class="row matchSetup"><label>Scout against this opening<select id="opponent">${choices(M.teams,D.scouts.S.team)}</select></label>
+    ${button('prepare','New series · latest archive','',D.scouts.S.team)}</div>
+    <p class="mininote">Start from an empty draft against ${D.scouts.S.team} with evidence through ${date(M.lastStart)}. Change teams in Series room.</p>
+    <div class="row tabs">${button('caseSeat','C9 first · '+M.cases.length,caseSeat==='F'?'active':'','F')}${button('caseSeat','C9 second · '+M.defenseCases.length,caseSeat==='S'?'active':'','S')}</div>
+    <div class="caseKey">${button('supportedOnly',supportedOnly?'Show all replays':'Show '+count+' supported','textlink')}<span><i></i>Default pools support ${caseSeat==='F'?'two plans':'a defense'}</span></div>
+    <div class="caseList">${choicesBySeat.filter(g=>!supportedOnly||supported.includes(g.id)).map(g=>button('case',`<span>${date(g.at)}</span><strong>${g.opponent}${supported.includes(g.id)?'<i class="supported" role="img" aria-label="supported"></i>':''}</strong><span>G${g.game} · ${g.patch}</span>`,g.id===D.id&&D.historical?'active':'',g.id)).join('')}</div>`)
 }
 function replyTable(){
   show('All fourth picks',`<p>Earlier S4 picks / games where the champion was open, regardless of lane. The last columns show worst-case checks after last pick. A dash means denied. Try a reply or review the scouting order.</p><div class="row">${button('scout','Scouting order →','textlink',R.scouting.rows[0].champion)}${button('belief','Test a read →','textlink')}</div>
@@ -518,7 +530,54 @@ async function action(key,value) {
       break
     }
     case 'threshold':{const cfg={...C,minimum:+value};delete cfg.opponentMinimum;await update(cfg);break}
-    case 'cases':chooseCases();break
+    case 'supportedOnly':supportedOnly=!supportedOnly;chooseCases();break
+    case 'cases':{
+      const token=revision
+      if(!supported){
+        show('Choose a match','<p>Checking player pools on both sides…</p>')
+        supported=await api('openings')
+        if(token!==revision||!dialog.open||$('#dialogTitle').textContent!=='Choose a match')break
+      }
+      supportedOnly=false;caseSeat=D.first==='Cloud9'?'F':'S';chooseCases();break
+    }
+    case 'caseSeat':caseSeat=value;chooseCases();break
+    case 'prepare':seatHistory=[];customRoster=[...M.roles];await update({prospective:true,opponent:value,first:'Cloud9'},'series');break
+    case 'defend':{
+      const token=++revision
+      const data=await api('solve',{...C,fourth:value})
+      if(token!==revision)break
+      D.defense=data.defense
+      defenseLast=defenseDetail=null
+      if(!D.defense.replies.some(r=>r.ambiguity))replySort='worst'
+      dialog.close();render();break
+    }
+    case 'defenseSort':replySort=value;render();break
+    case 'defensePair':{
+      const [a,b,last]=value.split('|')
+      const token=revision
+      const detail=await api('answer',{...C,fourth:D.defense.selected,pair:[a,b]})
+      if(token!==revision)break
+      defenseDetail=detail
+      defenseLast=last||detail.bestLast||detail.alternatives[0]?.last
+      show('Their last two picks',defensePair(scoutContext(),defenseDetail,defenseLast),true)
+      break
+    }
+    case 'defenseLast':{
+      const scroll=dialog.scrollTop
+      defenseLast=value;show('Their last two picks',defensePair(scoutContext(),defenseDetail,value),true)
+      dialog.scrollTop=scroll
+      dialog.querySelector('[data-do="defenseLast"].active')?.focus({preventScroll:true})
+      break
+    }
+    case 'defenseLock':{
+      const game=defenseLast?[...defenseDetail.visible,defenseLast]:defenseDetail.visible
+      await update({...C,games:[...D.games.slice(0,-1),game]},'series');break
+    }
+    case 'defenseAudit':{
+      if(!defenseAudit||defenseAudit.playerMinimum!==+value)defenseAudit=await api('defense-audit',{playerMinimum:+value})
+      show('Second selection',defenseStudy(defenseAudit,button),true);break
+    }
+    case 'defenseCase':seatHistory=[];await update({id:+value,playerMinimum:defenseAudit.playerMinimum},'lab');break
     case 'case':seatHistory=[];await update({id:+value},'lab');break
     case 'restore':seatHistory=[];await update({id:D.id},'lab');break
     case 'reset':seatHistory=[];budget=60;tab='archive';drillPriority='balance';customRoster=[...M.roles];await update({},'lab');break
@@ -527,6 +586,25 @@ async function action(key,value) {
     case 'reveal':{
       const result=await api('reveal',C)
       const [s,a,b,last]=result.actions
+      if(D.defense){
+        const candidate=D.defense.fourths.find(r=>r.name===s)
+        let coverage='This Cloud9 fourth pick was outside the modeled pool.'
+        if(candidate){
+          const options=s===D.defense.selected?D.defense:(await api('solve',{...C,fourth:s})).defense
+          const row=options.replies.find(r=>r.pair.includes(a)&&r.pair.includes(b))
+          coverage='Cloud9’s fourth pick was covered. '
+          if(!row)coverage+='The opposing pair fell outside the role pools.'
+          else{
+            const details=await api('answer',{...C,fourth:s,pair:[a,b]})
+            const observed=details.alternatives.find(x=>x.last===last)
+            coverage+=observed?'All four picks were in the search. '+(observed.hidden==null?'The pair had no modeled tactic.':`Their modeled maximum against ${last} is ${observed.hidden}/5. The best hidden-plan defense allows ${details.hidden}/5.`):'The opposing pair was covered. Cloud9’s last pick fell outside the pool.'
+          }
+        }
+        show('What happened next',`<div class="eyebrow">Observed · ${date(selected().at)} · Game ${D.games.length}</div><h3>Cloud9 took ${s}.</h3>
+          <p>${D.scouts.S.team} closed with <strong>${a} + ${b}</strong>. Cloud9 took <strong>${last}</strong> last.</p><p>${coverage} The draft cannot identify either team’s intended tactic.</p>
+          ${historyTable([...match(),...result.actions])}${button('actual','Take to Series room','primary')}`)
+        break
+      }
       const predicted=R?.responses?.find(r=>r.name===s)
       show('What happened next',`<div class="eyebrow">Observed · ${date(selected().at)} · Game ${D.games.length}</div><h3>${D.scouts.S.team} took ${s}.</h3>
         <p>Cloud9 closed with <strong>${a} + ${b}</strong>. ${D.scouts.S.team} last-picked <strong>${last}</strong>.</p>
@@ -538,7 +616,7 @@ async function action(key,value) {
     case 'pools':traitName=R?.plans?.[0].pair[0]||M.champions[0];poolFilter='';pools();break
     case 'poolSeat':poolSeat=value;pools();break
     case 'role':poolRole=value;pools();break
-    case 'resetPools':customRoster=[...M.roles];await update({id:D.id,games:D.games,opponent:D.scouts.S.team,side:D.side,first:D.first});break
+    case 'resetPools':customRoster=[...M.roles];await update({id:D.id,prospective:D.prospective,games:D.games,opponent:D.scouts.S.team,side:D.side,first:D.first});break
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
     <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. Only prior series with a six-hour buffer inform the replay.</p>
@@ -579,6 +657,10 @@ async function change(t) {
   let config=structuredClone(C)
   if(t.id==='cutPick')return action('cutPick',t.value)
   if(t.id==='first')return update({...C,first:t.value})
+  if(t.id==='newOpponent'){
+    seatHistory=seatHistory.map(g=>({...g,first:g.first==='Cloud9'?g.first:t.value}))
+    return update({...C,rosters:{F:C.rosters?.F||{}},first:D.first==='Cloud9'?'Cloud9':t.value,opponent:t.value,edits:{F:C.edits?.F||{}}},'series')
+  }
   if(t.id==='opponent')return update({...C,rosters:{F:C.rosters?.F||{}},first:D.first==='Cloud9'?'Cloud9':t.value,opponent:t.value,edits:{F:C.edits?.F||{}}},'lab')
   if(t.id==='traitName'){traitName=t.value;pools();return}
   if(t.id==='before'){config.before=t.value;delete config.rosters}
@@ -626,7 +708,7 @@ async function roomAction(key,value){
       }
       games.at(-1).pop();return changes()
     case 'advance':seatHistory.push({side:D.side,first:D.first});games.push([]);return changes()
-    case 'rewind':games[games.length-1]=games.at(-1).slice(0,16);return update({...C,games},D.first==='Cloud9'?'lab':'series')
+    case 'rewind':games[games.length-1]=games.at(-1).slice(0,16);return update({...C,games},'lab')
     case 'exportCase':{
       const payload={format:'metis-draft-1',settings:{...C,id:D.id,games:D.games},roster:customRoster,seatHistory,budget,drillPriority}
       const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}))
@@ -686,7 +768,7 @@ async function roomAction(key,value){
     }
     case 'print':await document.fonts.ready;window.print();break
     case 'save':{
-      const content=practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
+      const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))
       a.download='metis-practice.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
     }
@@ -711,7 +793,8 @@ async function roomChange(t){
         !file.seatHistory.every(s=>['blue','red'].includes(s.side)&&M.teams.concat('Cloud9').includes(s.first))||
         ![15,30,45,60,75,90].includes(file.budget)||!['side','river','balance'].includes(file.drillPriority))
       throw Error('Expected a MĒTIS series file.')
-    const cfg=Object.fromEntries(Object.entries(file.settings).filter(([k])=>['id','games','first','side','minimum','opponent','before','traits','opponentMinimum','playerMinimum','rosters','roleRule','edits','patchOnly','rejoin','sequential'].includes(k)))
+    if(file.seatHistory.length!==file.settings?.games?.length-1)throw Error('The saved draft must include the seat for each completed game.')
+    const cfg=Object.fromEntries(Object.entries(file.settings).filter(([k])=>['id','games','prospective','first','side','minimum','opponent','before','traits','opponentMinimum','playerMinimum','rosters','roleRule','edits','patchOnly','rejoin','sequential'].includes(k)))
     await update(cfg,'series')
     customRoster=file.roster;budget=file.budget;drillPriority=file.drillPriority;seatHistory=file.seatHistory
     render();notify('Draft and role pools restored.');return
