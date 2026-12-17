@@ -12,6 +12,13 @@ Reproduce with tools/archive.py. No GRID material is included. The separate
 transfer summary in ../public/transfer.json has its own methodology in
 docs/FORESIGHT.md. No endorsement is implied.
 
+The [earlier lineups comparison](../../docs/REPERTOIRE.md) joins each
+earlier opposing draft to the role observations below. The adapted
+comparison and examples are released under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The Dignitas timestamps are independent viewing notes. There is no
+broadcast footage in the release.
+
 ## Player and lane observations
 
 `players.json` is a separate adaptation of **ChainCC. League of Legends

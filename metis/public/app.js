@@ -60,6 +60,7 @@ let ability,cutReport,cutWide=false,cutBan='',fixedMemo=null
 import {wavePanel,protocol,exportLog,importLog,addRep,removeRep} from './timing.js'
 import {beliefPanel,beliefPlot,rosterReport,observations,roleLabel,escapeRoute,escapePanel,scoutPanel,rankReport} from './scout.js'
 import {atlas,portrait} from './map.js'
+import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
 import {seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
@@ -128,7 +129,7 @@ async function update(config,go=null,keep=false,challenge=null){
   try {
     const data=await api('solve',config)
     if(token!==revision)return
-    D=data; C=config; R=D.result;bookDesk.reset(challenge)
+    D=data; C=config; R=D.result;bookDesk.reset(challenge);comparison.reset()
     if(D.historical)seatHistory=D.priorSeats.slice()
     defenseDetail=null;defenseLast=null;replySort='worst'; fixedMemo=null; if(R?.plans)R.hinge=hinge(); blind=false;answer=null;reply=null;view=null;draftQuery=''
     horizon=Math.max(1,Math.min(horizon,5-D.games.length))
@@ -167,6 +168,16 @@ function mast() {
     <div class="actions">${games}${button('history',`${games?'':'Game '+D.games.length+' · '}${D.locked.length} locked`,'quiet')}${forecast}${button('pools',icon('settings')+' Edit pools')}${button('cases',icon('swap')+' Match','matchbtn')}</div></div>`
 }
 const scoutContext=()=>({M,D,R,button,icon,esc,routes,view,reply,answer,fixedMemo})
+const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,context:()=>({...scoutContext(),C,date}),
+  open:()=>{dialog.close();tab='archive';if(page()==='evidence')render();else location.hash='evidence'},
+  practice:()=>{fixedMemo=null;location.hash='practice'},
+  present:title=>dialog.open&&$('#dialogTitle')?.textContent===title,
+  inspect:async id=>{
+    watch=null;seatHistory=[];tab='archive'
+    await update({id},'evidence')
+    return D?.id===id&&R?.plans
+  }
+})
 const movement=motionDesk({show,close:()=>dialog.close(),render,save:downloadText,active:()=>page()==='motion',
   focus:()=>focusHeading(main.querySelector('h1'),true),context:()=>({button,icon,esc,date})})
 const bookDesk=playbook({api,active:()=>page()==='book',context:()=>({...scoutContext(),C,date,choices}),render,show,
@@ -332,14 +343,14 @@ function lab(ctx) {
     </div>
     <aside class="controls" aria-live="polite">${control()}</aside>
   </section>
-  <div class="draftLinks">${button('book',icon('back',16)+' Rewind bans','plain toBook')}${button('history','View all bans '+icon('down',14),'plain')} ${rosterButton()} ${button('why','Read the model '+icon('book',16),'plain')}</div>
+  <div class="draftLinks">${button('book',icon('back',16)+' Rewind bans','plain toBook')}${button('rpGo','Compare earlier lineups '+icon('arrow',14),'plain',view??0)}${button('history','View all bans '+icon('down',14),'plain')} ${rosterButton()} ${button('why','Read the model '+icon('book',16),'plain')}</div>
   ${verdict()}${ribbon()}<div class="hinge bkShortcut"><div>${icon('book',19)}<span>Ban window</span></div><p>Can the last Cloud9 ban protect a fixed pair?</p>${button('cut','Test last ban '+icon('arrow',15),'textlink')}</div>${timingStudy()}${resourceLink()}
   ${escapeRoute(R)?`<div class="hinge rescueBanner"><div>${icon('target',19)}<span>Hidden role</span></div><p>${escapeRoute(R).r.name} leaves a substitute if ${escapeRoute(R).champion} can move to ${escapeRoute(R).role.toLowerCase()}.</p>${button('escape','Check the precedent '+icon('arrow',15),'textlink',escapeRoute(R).r.name)}</div>`:''}
   ${D.rejoin?`<div class="hinge"><p>Optimistic timing · the solo laner rejoins before contact.</p>${button('timing','Restore conservative timing','textlink')}</div>`:''}
   ${hinge()?`<div class="hinge"><div>${icon('target',21)}<span>Check the assumption</span></div><p>The pivot depends on <strong>${hinge().champion} ${hinge().role.toLowerCase()}</strong>. Inspect the earlier lineups before spending a scrim.</p>${button('hinge','Test this flex '+icon('arrow',15),'textlink')}</div>`:''}
   <section class="below"><div><div class="eyebrow">Exposure · Before ${date(D.before)}</div><h2>What have they never had to defend against?</h2>
-  <p>How often ${D.scouts.S.team} faced each exact closing pair when both champions were open at turn 17. This archive cannot show private scrims or how a pair played the map.</p>
-  ${button('evidence','Inspect the record '+icon('arrow'),'textlink')}</div><div>${R.unseen.map((u,i)=>`<button class="statline plain" data-do="exposure" data-val="${i}"><span class="tag ${i?'side':'river'}">${signs[i]}</span><strong>${R.plans[i].pair.join(' + ')}</strong><b>${u.eligible?u.faced+' / '+u.eligible:'No cases'}</b>${icon('arrow',14)}</button>`).join('')}
+  <p>${D.scouts.S.team}’s exact closing-pair record can hide familiar problems. Try the same jobs with five different champions. Check the footage before inferring intent.</p>
+  ${button('rpGo','Compare the jobs '+icon('arrow'),'textlink',view??0)}</div><div>${R.unseen.map((u,i)=>`<button class="statline plain" data-do="exposure" data-val="${i}"><span class="tag ${i?'side':'river'}">${signs[i]}</span><strong>${R.plans[i].pair.join(' + ')}<small class="rpCaption">${D.repertoire?.routes[i].evaluable?D.repertoire.routes[i].matching+' of '+D.repertoire.routes[i].available+' earlier lineups cover these jobs':'No job comparison'}</small></strong><b>${u.eligible?u.faced+' / '+u.eligible:'No cases'}</b>${icon('arrow',14)}</button>`).join('')}
   ${D.historical?button('reveal','Reveal the actual finish '+icon('arrow'),'textlink'):''}</div></section>`
 }
 function render(){
@@ -354,7 +365,7 @@ function buildRoom(){
   document.body.classList.toggle('atRift',!!(key==='lab'&&R?.plans&&!D.defense&&!blind))
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
   document.title='MĒTIS · '+(key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
-  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
+  const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='motion'){
     main.innerHTML=movement.room({...ctx,date})
     return
@@ -475,6 +486,7 @@ function downloadText(name,content){
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
+  if(key.startsWith('rp'))return comparison.action(key,value)
   if(key.startsWith('mt'))return movement.action(key,value)
   if(/^ex[A-Z]/.test(key))return bookDesk.exchange(key,value)
   if(key.startsWith('bk'))return bookDesk.action(key,value)
@@ -943,6 +955,7 @@ document.addEventListener('input',e=>{
   }
 })
 async function change(t) {
+  if(t.id.startsWith('rp'))return comparison.action(t.id,t.value)
   if(movement.filter(t))return
   let config=structuredClone(C)
   if(t.id==='scoutTeam'){study.team=t.value;study.index=0;render();$('#scoutTeam').focus({preventScroll:true});return}
@@ -1063,7 +1076,7 @@ async function roomAction(key,value){
     }
     case 'print':await document.fonts.ready;window.print();break
     case 'save':{
-      const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,match:match()})
+      const content=D.defense?defenseText({D,M,budget,match:match()}):practiceText({D,R,view,reply,answer,budget,drillPriority,customRoster,fixedMemo,assignment:comparison.trial(),match:match()})
       downloadText('metis-practice.txt',content);break
     }
     default:throw Error('Unknown action')

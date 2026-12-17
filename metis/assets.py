@@ -61,6 +61,8 @@ PUBLIC = {
     "motion-map.js",
     "motion.css",
     "order-view.css",
+    "repertoire.js",
+    "repertoire.css",
     "order-view.js",
     "movement.json",
     "clips.json",

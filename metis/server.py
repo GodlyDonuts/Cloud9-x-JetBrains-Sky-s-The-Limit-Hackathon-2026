@@ -71,8 +71,21 @@ def api(route, config):
         return audit(player_minimum=config.get("playerMinimum", 1))
     if route == "/api/meta":
         return metadata()
+    if route == "/api/repertoire-audit":
+        from .repertoire import audit as compare_openings
+
+        return compare_openings()
+    if route == "/api/repertoire":
+        from .repertoire import report
+
+        return report(config)
     if route == "/api/solve":
-        return decision(config, with_rank=True) if config else opening()
+        state = decision(config, with_rank=True) if config else opening()
+        if "plans" in state.get("result", {}):
+            from .repertoire import compare
+
+            return {**state, "repertoire": compare(state)}
+        return state
     if route == "/api/ability":
         from .intervention import ability_test
 
