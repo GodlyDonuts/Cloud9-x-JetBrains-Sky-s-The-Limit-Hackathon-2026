@@ -11,7 +11,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from .movement import EVENTS, OBJECTIVES, Moment, csv_rows, presence, verdict
+from .movement import EVENTS, Moment, csv_rows, presence, verdict
+from .ordering import notes, summary
 
 STEP = 2
 
@@ -42,15 +43,6 @@ def film_links(directory: Path, cohort):
             # frame. Back up an additional 12 seconds and ask for a HUD check.
             start = max(0, int(record["start_s"]) - 5)
             yield m.key, (record["youtube_id"], max(0, math.floor(start + offsets[0]) - 12))
-
-
-def clock_notes(directory: Path):
-    """Only accessed after the study. An absent kill time stays unknown."""
-    for r in csv_rows(directory / "objective_spawns.csv"):
-        if r["event"] != EVENTS[1] or r["objective"] not in OBJECTIVES:
-            continue
-        key = f"{r['RiotPlatformGameId']}-{OBJECTIVES[r['objective']]}{r['idx']}"
-        yield key, float(r["kill_s"]) if r["kill_s"] else None
 
 
 def samples(directory: Path, cohort: list[Moment]):
@@ -127,7 +119,9 @@ def exemplar(m):
 def archive(directory: Path, cohort: list[Moment]):
     replay = [m for m in cohort if m.game.event == EVENTS[1] and m.complete]
     recordings = dict(film_links(directory, replay))
-    times = dict(clock_notes(directory))
+    times = notes(directory)
+    order = summary(cohort, times)
+    opening = order[EVENTS[1]]["selection"]
     detections = samples(directory, replay)
     intro = next((i for i, m in enumerate(replay) if exemplar(m)), None)
     results = []
@@ -144,7 +138,9 @@ def archive(directory: Path, cohort: list[Moment]):
                 "ordinal": m.number,
                 "site": m.site,
                 "spawn": round(m.spawn, 3),
-                "kill": times[m.key],
+                "series": g.series,
+                "kill": times[m.key][0],
+                "owner": times[m.key][1],
                 "vod": recordings.get(m.key),
                 "cue": list(map(point, m.cue)),
                 "after": list(map(point, m.after)),
@@ -154,4 +150,10 @@ def archive(directory: Path, cohort: list[Moment]):
                 ],
             }
         )
-    return {"step": STEP, "intro": intro, "records": results}
+    return {
+        "step": STEP,
+        "intro": intro,
+        "ordering": order,
+        "first": next((i for i, m in enumerate(replay) if m.key == opening), intro),
+        "records": results,
+    }

@@ -51,7 +51,7 @@ Calibration uses pooled team rows. Entries give mean model estimate, then observ
 
 ## Replay interpretation
 
-The opening example was **chosen after scoring**. Take the earliest tied upper-pit cue with at least one body on either side, exactly a minute to spawn and a complete split outcome stable at all three radii. This selects [Fnatic vs Movistar KOI, game 2](https://www.youtube.com/watch?v=tUKZ1P5mt2E&t=1834s). At 24:00, one per side was within the circle. At 25:00 it was five to zero. This is a teaching contrast. The filter uses the answer. It carries no prospective credit.
+The [new opening example](ORDER.md) and the **Start with a tie** case were selected after scoring. For the tie case, use the following rule. Select the earliest tied upper-pit cue with at least one body on either side, exactly a minute to spawn and a complete split outcome stable at all three radii. This selects [Fnatic vs Movistar KOI, game 2](https://www.youtube.com/watch?v=tUKZ1P5mt2E&t=1834s). At 24:00, one per side was within the circle. At 25:00 it was five to zero. This is a teaching contrast. The filter uses the answer. It carries no prospective credit.
 
 At consecutive fifth dragons in games two and three of the Worlds play-in series between Invictus Gaming and T1 both sides had zero at the cue. With sides swapped, Invictus reached four at both readouts while T1 had zero and two. Both games come from the same series. The examples were found after inspecting the data. No causal claim or team fingerprint follows. Re-run with other examples, change the radius and look for the opposite outcome before teaching a cue.
 

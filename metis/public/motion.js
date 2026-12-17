@@ -1,8 +1,9 @@
+import {sweep,orderRoom,orderLibrary,orderList,readOrder} from './order-view.js'
 import {at,matches,outcome,packet} from './motion-model.js'
 import {motionRoom,redraw,browserList,library,method,limits,rehearsal,comparison,drillText,results} from './motion-view.js'
 
 export function motionDesk({show,close,render,save,active,context,focus}){
-  const s={data:null,id:0,second:0,focus:null,paths:true,riot:false,play:null,radius:3000,
+  const s={order:null,data:null,id:0,second:0,focus:null,paths:true,riot:false,play:null,radius:3000,
     answer:null,error:false,loading:false,quiz:null,saved:null,filters:{}}
   let seed=91725
   const exposed=new Set()
@@ -25,8 +26,9 @@ export function motionDesk({show,close,render,save,active,context,focus}){
       if(!res.ok)throw Error('Local replay unavailable.')
       const data=await res.json()
       if(!data.replay.records.length)throw Error('No replay moments available.')
-      s.id=data.replay.intro??0
+      s.id=data.replay.first??data.replay.intro??0
       exposed.add(s.id)
+      exposed.add(data.replay.intro)
       s.data=data
     }catch{
       s.error=true
@@ -37,12 +39,13 @@ export function motionDesk({show,close,render,save,active,context,focus}){
   }
   function room(ctx){
     if(!s.data&&!s.error)load()
+    if(s.order!==null&&s.answer&&!s.quiz)return orderRoom(ctx,record(),s)
     return motionRoom(ctx,s)
   }
-  function loadMoment(id,answer=null){
+  function loadMoment(id,answer=null,order=null){
     pause()
     if(!s.data.replay.records[id])throw Error('Choose a recorded setup.')
-    Object.assign(s,{id,second:answer?60:0,answer,focus:null})
+    Object.assign(s,{id,order,second:answer?60:0,answer,focus:null})
     if(answer)exposed.add(id)
     close()
     render()
@@ -72,7 +75,7 @@ export function motionDesk({show,close,render,save,active,context,focus}){
     show('A blind set',`<div class="eyebrow">Observer drill　 /　${ids.length} calls</div>
       <h3>Make the call in one frame.</h3>
       <p>Each setup shows both teams one minute before the readout. Predict who has at least four positions within 3,000 units at the next minute. Then rewind to see how it happened.</p>
-      <p>A seeded draw excludes unresolved answers, the teaching example and setups already revealed here. No team or outcome balancing. The exercise lasts only in this tab.</p>
+      <p>A seeded draw excludes unresolved answers, both teaching examples and setups already revealed here. No team or outcome balancing. The exercise lasts only in this tab.</p>
       <div class="row">${ctx.button('mtBegin','Start '+ids.length+' calls '+ctx.icon('arrow',16),'primary')}${ctx.button('close','Back')}</div>`)
   }
   function exposeFiltered(){
@@ -87,6 +90,20 @@ export function motionDesk({show,close,render,save,active,context,focus}){
     if(s.play){pause();refresh()}
     const seeSet=()=>show('Review calls',results(ctx,{...s,quiz:s.quiz||s.saved}),true)
     switch(key){
+      case 'mtOrder':
+        if(s.answer&&!s.quiz&&readOrder(r)){s.order=s.radius;render();window.scrollTo(0,0);focus()}
+        return
+      case 'mtBack':s.order=null;render();window.scrollTo(0,0);return focus()
+      case 'mtSweep':return sweep(r,s,+value)
+      case 'mtOrders':
+        if(s.quiz)return
+        s.later=s.split=false
+        return show('Five ranks reversed',orderLibrary(ctx,s,exposed),true)
+      case 'mtOrderOpen':
+        s.radius=3000
+        return loadMoment(+value,{label:'pass',radius:3000},3000)
+      case 'mtTie':s.radius=3000;return loadMoment(s.data.replay.intro)
+      case 'mtLead':s.radius=3000;return loadMoment(s.data.replay.first)
       case 'mtRole':
         s.focus=s.focus===+value?null:+value
         return refresh()
@@ -154,6 +171,11 @@ export function motionDesk({show,close,render,save,active,context,focus}){
     }
   }
   function filter(t){
+    if(t.id==='mtLater'||t.id==='mtSplit'){
+      s[t.id==='mtLater'?'later':'split']=t.checked
+      document.getElementById('mtOrderRows').innerHTML=orderList(context(),s,exposed)
+      return true
+    }
     if(!s.data||!t.id.startsWith('mtFilter-'))return false
     s.filters[t.id.substring(9)]=t.value
     exposeFiltered()

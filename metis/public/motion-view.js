@@ -1,4 +1,5 @@
-import {clock,contrast,matches,names,number,radii,signature} from './motion-model.js'
+import {capture,cueLeader,orderText,readOrder} from './order-view.js'
+import {clock,roles,contrast,matches,names,number,radii,signature} from './motion-model.js'
 import {tacticalMap,ranking,sourceLabel} from './motion-map.js'
 import {link,video} from './proof.js'
 
@@ -32,9 +33,9 @@ function tape(ctx,r,s){
 
 function question(ctx,r,s){
   const mapping=names(r)
-  return `<div class="eyebrow">${s.quiz?`Call ${s.quiz.results.length+1} of ${s.quiz.ids.length}`:s.id===s.data.replay.intro?'Selected example · Post hoc':'Observer drill'}　 /　${label(r)}</div>
+  return `<div class="eyebrow">${s.quiz?`Call ${s.quiz.results.length+1} of ${s.quiz.ids.length}`:[s.data.replay.intro,s.data.replay.first].includes(s.id)?'Selected example · Post hoc':'Observer drill'}　 /　${label(r)}</div>
   <h2>Who gets <em>four</em> to ${r.kind}?</h2>
-  <p>At <strong>${clock(r.minute*60+60)}</strong>, which side will have at least four players inside the circle?</p>
+  <p>${!s.quiz&&s.id===s.data.replay.first&&cueLeader(r)?ctx.esc(cueLeader(r))+' starts closer at all five distance ranks. ':''}At <strong>${clock(r.minute*60+60)}</strong>, which side will have at least four players inside the circle?</p>
   <div class="mtAnswers">${['blue','red','both','neither'].map(a=>ctx.button('mtCall',ctx.esc(mapping[a])+ctx.icon('arrow',17),a,a)).join('')}</div>
   <div class="mtLower">${s.quiz?'<p>One call per setup · 3,000 units</p>':ctx.button('mtCall','Reveal without a call','textlink','pass')}</div>`
 }
@@ -58,7 +59,10 @@ function result(ctx,r,s){
     more=results.length===ids.length?ctx.button('mtResults','Review set '+ctx.icon('arrow'),'primary'):
        ctx.button('mtNext','Next setup '+ctx.icon('arrow'),'primary')
   } else {
-    more=contrast(r,s.data.replay.records,s.radius)?ctx.button('mtCompare','Find a counterexample '+ctx.icon('arrow')):ctx.button('mtNext','Next setup '+ctx.icon('arrow'))
+    const view=readOrder(r)
+    const changed=contrast(r,s.data.replay.records,s.radius)
+    if(view)more=ctx.button('mtOrder',(view.flip?'See all five ranks reverse':'Compare both minutes')+' '+ctx.icon('arrow',16),'primary')
+    more+=changed?ctx.button('mtCompare','Find a counterexample '+ctx.icon('arrow',16),view?'textlink':''):ctx.button('mtNext','Next setup '+ctx.icon('arrow',16),view?'textlink':'')
   }
   return `<div class="eyebrow">${verdict}　 /　${clock((r.minute+1)*60)}</div>
   <h2 tabindex="-1" id="mtVerdict">${ctx.esc(mapping[answer])}.</h2>
@@ -83,7 +87,8 @@ function takeaway(ctx,r,s){
     <h3>${headline}</h3></div>
     <p>One team had more players near the pit. A minute later the other side did. When the counts started level, only one team reached four in ${pairs.split} of ${pairs.tied} examples.</p>
     <div>${button('mtStudy','Why the model failed '+icon('arrow'),'textlink')}
-    ${button('mtBrowse','Explore reversals '+icon('arrow'),'textlink','flip')}</div>
+    ${button('mtBrowse','Explore reversals '+icon('arrow'),'textlink','flip')}
+    ${s.id===s.data.replay.intro?button('mtLead','Start with a lead '+icon('arrow'),'textlink'):button('mtTie','Start with a tie '+icon('arrow'),'textlink')}</div>
   </section>`
 }
 
@@ -206,7 +211,7 @@ export function limits(ctx,s){
     <p>The interior frames sample broadcast detector estimates every two seconds. A faint dot is an earlier estimate. The authors report about 7% gross detection identity errors. Gaps stay blank. These samples can depend on future frames and are excluded from scoring.</p>
     <p>A readout may be after the objective is gone. Broadcast links are approximate. Verify the HUD clock before drawing conclusions about a rotation.</p>
     <h4>Selection and credit</h4>
-    <p>The opening example was chosen after seeing the results. It is the earliest upper-pit tie one minute from spawn with both sides represented and a complete, split outcome stable at all three boundaries. Blind sets exclude this example.</p>
+    <p>Both teaching examples were chosen after seeing the results. The first is the earliest all-rank reversal one minute before spawn with a later capture and only the initially farther team reaching four inside 3,000 units. The tie is the earliest upper-pit tie a minute from spawn with both sides represented and a complete, split outcome stable at all three boundaries. Blind sets exclude both.</p>
     <p>${ctx.esc(d.credits)}</p>
     <p>${link(d.source,'Gao et al. data')}　${link(d.license,'CC BY-SA 4.0')}　${link('https://lol.fandom.com/','Leaguepedia')}</p>
     ${ctx.button('mtStudy','Inspect model test '+ctx.icon('arrow',14),'textlink')}`
@@ -214,12 +219,13 @@ export function limits(ctx,s){
 
 export function drillText(r,s){
   const t=60*r.minute
-  const result=signature(r,s.radius),info=names(r)
+  const radius=s.order??s.radius
+  const result=signature(r,radius),info=names(r)
   const selected=s.focus===null?'the farthest available lane':roles[s.focus%5].toLowerCase()+' on '+r.teams[+(s.focus>=5)]
   return [
    'MĒTIS   /   Fourth-player rehearsal',
    r.date+' · Worlds 2025 · '+r.teams.join(' vs ')+' G'+r.game+' · '+label(r),
-   r.key, 'Observer exercise · 15 minutes · '+number(s.radius)+' units','',
+   r.key, 'Observer exercise · 15 minutes · '+number(radius)+' units','',
    '00–03  Watch from '+clock(t)+'. Hide the ending.',
    'Initial blue / red count '+showBoth(result.cue)+'. Name the next wave to clear. Ask who can be fourth at '+clock(t+60)+'.',
    '03–08  Rebuild the situation in a scrim or on the board.',
@@ -229,7 +235,7 @@ export function drillText(r,s){
    '','READOUT • Keep folded during the first pass',
    'At '+clock(t+60)+' the count was '+showBoth(result.end)+'. '+info[result.label]+'.',
    s.answer?.label&&s.answer.label!=='pass'?'Your call at '+number(s.answer.radius)+' units was '+info[s.answer.label]+'.':'No call recorded.',
-   later(r,s),'A headcount does not establish an objective trade or a team’s intent.',
+   orderText(r),capture(r),'A headcount does not establish an objective trade or a team’s intent.',
    r.vod?'Check HUD near '+clock(t)+' at https://www.youtube.com/watch?v='+r.vod[0]+'&t='+r.vod[1]+'s':'',
    '',s.data.credits,s.data.source,s.data.license].filter(x=>x!==null).join('\n')
 }
@@ -237,7 +243,7 @@ export function drillText(r,s){
 export function rehearsal(ctx,r,s){
   const text=drillText(r,s).split('\n')
   return `<div class="eyebrow">Proposed practice　 /　15 minutes</div><h3>Who releases the fourth?</h3>
-  <p>${ctx.esc(text[1])}</p>
+  <p>${ctx.esc(text[1])} · ${number(s.order??s.radius)} units</p>
   ${[5,7,9,10].map(i=>`<div class="bkTrial"><strong>${ctx.esc(text[i])}</strong>${i<9?`<p>${ctx.esc(text[i+1])}</p>`:''}</div>`).join('')}
   <p>Use only information the team could have seen in the scrim. The broadcast is an observer reference.</p>
   <div class="row">${ctx.button('mtSave','Save practice sheet','primary')}${source(r)}</div>`

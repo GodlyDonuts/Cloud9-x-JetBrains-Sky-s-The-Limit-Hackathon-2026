@@ -1,0 +1,110 @@
+/* Two synchronized minute plates with one shared sight line. */
+.ordMast .mtLayer{padding-right:17px}
+.ordSpread{
+ display:grid;grid-template-columns:1fr clamp(326px,29%,445px) 1fr;
+ gap:clamp(12px,1.65vw,30px);border-block:1px solid var(--line);
+}
+.ordSide{min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+.ordCap{display:flex;gap:5.5%;align-items:center;padding:11px 0}
+.ordCap h2{color:var(--gold);font:400 26px/1.1 var(--mono);letter-spacing:-.06em;margin-right:auto}
+.ordCap>div{display:flex;gap:9px;align-items:center;font-size:clamp(12px,1vw,16px);line-height:1.05}
+.ordCap b{font:400 30px/1 var(--display)}
+.ordSquare{width:100%;aspect-ratio:1;max-width:min(100%,max(330px,calc(100svh - 348px)));align-self:center}
+.ordSquare .motionPlot .glyph{cursor:default}
+.ordSquare .motionPlot .glyph:hover{filter:drop-shadow(0 1px 3px #000b)}
+.ordSquare .mtCircle circle{vector-effect:non-scaling-stroke}
+.ordGraph{width:100%;padding:8px 0 10px}
+.ordSteps{width:100%;height:auto;display:block}
+.ordGuide{stroke:#2b3747;stroke-width:.8}
+.ordSteps text{font:10px var(--mono);fill:var(--muted)}
+.ordCursor{stroke:var(--gold);stroke-width:1.45}
+.ordDot{fill:currentColor;stroke:var(--ground);stroke-width:1.3}
+.ordAxis{display:flex;justify-content:space-between;padding:0 1.5% 0 3.5%;font:10px/1.5 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.045em}
+.ordLeaf{padding:clamp(22px,2.4vw,43px);gap:22px;justify-content:center}
+.ordLeaf h2{font:400 clamp(37px,3.5vw,64px)/1.02 var(--display);letter-spacing:-.05em;margin:14px 0}
+.ordLeaf p{font-size:clamp(15px,1.11vw,18px);line-height:1.48}
+.ordDial{border-block:1px solid var(--line);padding:15px 0}
+.ordDial label{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:550}
+.ordDial output{font:normal 26px/1 var(--mono);letter-spacing:-.065em;color:#82430e}
+.ordDial small{font-size:14px}
+.ordDial input{display:block;cursor:ew-resize;accent-color:#854715;min-height:38px;width:100%;margin:3px 0 6px;color-scheme:light}
+.ordDial .mtScale{margin:0;border:0;padding:0;gap:8px}
+.ordDial .mtScale button{flex:1;min-height:33px}
+.ordCalls{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ordCalls button.primary{width:100%;justify-content:space-between;padding:12px;font-size:15px}
+.ordCalls button.textlink{min-height:26px}
+.ordNote button{flex-shrink:0}
+.ordData{display:grid;grid-template-columns:minmax(260px,2fr) minmax(536px,3fr);gap:7%;align-items:center;border-top:1px solid var(--line);padding:36px 0 22px}
+.ordData p{color:var(--muted);margin:14px 0;max-width:50ch}
+.ordData h3{font-size:clamp(33px,3.3vw,52px);margin-top:9px}
+.ordData .row{font-size:14px;gap:18px}
+.ordRanking{display:grid;grid-template-columns:24px repeat(4,minmax(0,1fr));align-items:stretch;gap:0 2%}
+.ordRanking:before{content:"";grid-area:1/1/2/2}
+.ordRanking>div:nth-child(3){grid-area:2/1/3/2}
+.ordRankTime{color:var(--gold);font:20px/1.35 var(--mono)}
+.ordRankTime:first-child{grid-area:1/2/2/4}.ordRankTime:nth-child(2){grid-area:1/4/2/6}
+.ordRankHead{font:14px/1.3 var(--ui);padding:5px 0 12px}
+.ordRankHead{overflow-wrap:anywhere}
+.ordIndex{font:12px var(--mono);align-self:center;color:var(--muted)}
+.ordRank{font:13px var(--mono);background:none;border:0;border-radius:0;border-top:1px solid var(--line);justify-content:space-between;gap:5px;padding:10px 2px}
+.ordRank span{color:var(--muted);font:13px var(--ui)}
+.ordEvents,.ordChecks{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:17px 0;border-block:1px solid var(--line)}
+.ordEvents>div>strong{color:var(--accent);font:19px var(--mono)}
+.ordChecks{font-size:14px;gap:14px;margin-bottom:18px}
+.ordChecks label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.ordChecks input{accent-color:var(--accent);width:17px;height:17px;flex-shrink:0}
+.ordCases strong{font-weight:550}
+.ordCases small{display:block;font-size:13px;color:var(--muted);margin-top:3px;font-weight:400}
+.ordCases button{grid-template-columns:135px 1fr 92px;line-height:1.45}
+.ordCases button span{line-height:1.75}
+.ordCases button[aria-pressed=true]{color:var(--accent)}
+@media (max-height:825px) and (min-width:981px){
+ .ordLeaf{padding:20px 26px;gap:15px}
+ .ordLeaf h2{margin:11px 0;font-size:42px}
+ .ordLeaf p{font-size:15px}
+ .ordDial{padding:10px 0}.ordDial input{margin:0}
+ .ordCalls{gap:9px}.ordCap{padding:8px 0}
+ .ordGraph{padding:4px 0 9px}
+}
+@media(max-width:1160px){
+ .ordLeaf{padding:21px 20px;gap:18px}
+ .ordCap{gap:5%}.ordCap h2{font-size:23px}.ordCap>div{gap:6px}
+ .ordCap b{font-size:26px}.ordRank{flex-direction:column}
+ .ordData{gap:4%;grid-template-columns:2fr 3fr}
+}
+@media(max-width:980px){
+ .ordSpread{grid-template-columns:1fr 1fr;gap:0 4%}
+ .ordLeaf{grid-area:2/1/3/3;display:grid;grid-template-columns:1fr 1fr;gap:18px 6%;padding:26px;align-items:center}
+ .ordLeaf h2{font-size:34px}.ordDial{border:0}
+ .ordSide{justify-content:flex-start}.ordCap{min-height:57px}
+ .ordSquare{max-width:none}.ordData{grid-template-columns:1fr;gap:26px}
+ .ordData p{max-width:65ch}
+ .ordRank{flex-direction:row}
+ .ordMast .row{gap:8px}.ordMast .mtLayer{padding-right:4px;gap:8px}
+}
+@media(max-width:730px){
+ .ordCap{flex-flow:column;align-items:stretch;gap:3px}
+ .ordCap>div{justify-content:space-between;font-size:13px}
+ .ordCap b{font-size:20px}
+ .ordCap h2{font-size:21px;margin-bottom:3px}
+ .ordEvents,.ordChecks,.ordLeaf{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .ordLeaf h2{font-size:32px;margin:7px 0}.ordLeaf p{font-size:14px}
+ .ordLeaf{padding:21px}.ordDial{border-block:1px solid var(--line);padding:12px 0}
+ .ordDial input{margin:0}.ordDial output{font-size:22px}.ordCalls{gap:10px}
+ .ordAxis{font-size:9px}.ordAxis span:nth-child(2){display:none}
+ .ordSteps text{font-size:13px}.ordRank{flex-direction:column}
+ .ordCap span{font-size:12px}.ordRank,.ordRank span,.ordRankHead{font-size:12px}
+ .ordCases button{grid-template-columns:1fr auto}.ordCases button strong{grid-area:2/1/3/3}
+ .ordRanking{grid-template-columns:14px repeat(4,minmax(0,1fr))}
+ .ordData{padding:20px 0}
+}
+@media(max-width:410px){
+ .ordSpread{gap:0 2%}.ordRank,.ordRank span,.ordRankHead{font-size:11px}
+ .ordLeaf{padding:17px}.ordCap>div{gap:4px}.ordCap span{font-size:11px}
+ .ordMast .row .plain{padding:4px 1px}
+ .ordLeaf h2{font-size:29px}
+}
+.ordRank.reached{background-color:#112639}
+.ordRank.reached.warm{background-color:#2b211e}
+.ordRank:hover,.ordRank.reached:hover{background-color:#243745}
+.ordRead{font:12px/1.65 var(--mono);color:var(--muted);padding-top:13px;min-height:52px}

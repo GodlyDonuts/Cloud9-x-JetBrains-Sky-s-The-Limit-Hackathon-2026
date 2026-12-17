@@ -929,6 +929,7 @@ function changeRead(){
   $('#beliefPlot').innerHTML=beliefPlot(R,q/100,l/100)
 }
 document.addEventListener('input',e=>{
+  if(e.target.id==='mtSweep')return movement.action('mtSweep',e.target.value)
   if(e.target.id==='mtScrub')return movement.action('mtScrub',e.target.value)
   if(['leak','share'].includes(e.target.id))changeRead()
   if(e.target.id==='filter'){

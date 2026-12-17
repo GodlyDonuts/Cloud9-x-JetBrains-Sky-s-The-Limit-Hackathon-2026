@@ -60,6 +60,8 @@ PUBLIC = {
     "motion-model.js",
     "motion-map.js",
     "motion.css",
+    "order-view.css",
+    "order-view.js",
     "movement.json",
     "clips.json",
     "film.css",

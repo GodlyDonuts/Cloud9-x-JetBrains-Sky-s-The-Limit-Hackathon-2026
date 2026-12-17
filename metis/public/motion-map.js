@@ -47,12 +47,13 @@ function trail(r,second,focus,step){
   return dots.join('')
 }
 
-function ring(site,radius){
-  const center=pos(site),r=radius/25
+function ring(site,radius,inspect){
+  const center=pos(site),r=inspect?120:radius/25
   const cross=Array.from({length:48},(_,i)=>`<path transform="rotate(${7.5*i})" d="M${r+3} 0h${i%6===0?7:2.5}" opacity="${i%6===0?.9:.47}"/>`).join('')
   return `<g transform="translate(${center})" stroke="var(--accent)" fill="none">
+    <g class="mtCircle" transform="scale(${inspect?radius/3000:1})">
     <circle r="${r}" stroke="#041220" opacity=".66" stroke-width="5"/><circle r="${r}" fill="var(--accent)" fill-opacity=".09" stroke-width="2.1"/>
-    <circle r="${r-5}" stroke-dasharray="1 6" opacity=".45"/>${cross}
+    <circle r="${r-5}" stroke-dasharray="1 6" opacity=".45"/>${cross}</g>
     <path d="M-7 0H7M0-7V7" stroke-width="2"/>
     <circle r="13" stroke-dasharray="3 3"/></g>`
 }
@@ -68,14 +69,14 @@ export function tacticalMap(r,s){
     ${s.riot?
       '<image href="riot/map11.png" x="-4.8" y=".8" width="599.6" height="604" opacity=".68" preserveAspectRatio="none"/>':
       '<image width="600" height="600" href="survey.webp" opacity=".76"/>'}
-    ${ring(r.site,radius)}
+    ${ring(r.site,radius,s.inspect)}
     ${s.paths&&second?trail(r,second,focus,s.data.replay.step):''}
     ${points.map(({p,label,id,offset})=>offset?pin(p,id,focus!==null&&focus!==id?'muted':'',`<path stroke="currentColor" stroke-width="1.65" d="M0 0 l${label[0]-p[0]} ${label[1]-p[1]}"/><circle r="3.8" fill="currentColor" stroke="#10181b"/>`):'').join('')}
     ${points.map(({p,label,id})=>{
       const inside=sides[+(id>=5)].d[id%5]<=radius
       const className=(focus!==null&&focus!==id?'muted ':'')+(inside?'inside ':'')+(focus===id?'tracked':'')
       const shape=id<5?'<circle r="13.5"/>':'<rect x="-11.8" y="-11.8" width="23.6" height="23.6" rx="3.8" transform="rotate(45)"/>'
-      return pin(label,id,'glyph '+className,`<g data-do="mtRole" data-val="${id}"><title>${r.teams[+(id>=5)]} · ${roles[id%5]} · ${number(sides[+(id>=5)].d[id%5])}</title>${focus===id?'<circle r="21" class="tracking"/>':''}${shape}<text y="5.2">${roles[id%5][0]}</text></g>`)
+      return pin(label,id,'glyph '+className,`<g ${s.inspect?'':`data-do="mtRole" data-val="${id}"`}><title>${r.teams[+(id>=5)]} · ${roles[id%5]} · ${number(sides[+(id>=5)].d[id%5])}</title>${focus===id?'<circle r="21" class="tracking"/>':''}${shape}<text y="5.2">${roles[id%5][0]}</text></g>`)
     }).join('')}</svg>`
 }
 
