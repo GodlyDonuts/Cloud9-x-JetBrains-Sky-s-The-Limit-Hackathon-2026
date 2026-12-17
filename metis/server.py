@@ -3,6 +3,7 @@ import argparse
 import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -13,14 +14,23 @@ from .series import reserve
 ROOT = Path(__file__).with_name("public").resolve()
 
 
+@lru_cache(maxsize=1)
+def rank_benchmark():
+    from .replies import benchmark
+    b=benchmark()
+    return {k:b[k] for k in ("primary","success","cloud9First")}
+
+
 def api(route, config):
+    if route=="/api/rank-benchmark":
+        return rank_benchmark()
     if route == "/api/audit":
         from .audit import audit
-        return audit()
+        return audit(player_minimum=config.get("playerMinimum",1))
     if route == "/api/meta":
         return metadata()
     if route == "/api/solve":
-        return decision(config) if config else opening()
+        return decision(config, with_rank=True) if config else opening()
     if route == "/api/reveal":
         return reveal(config)
     if route == "/api/sensitivity":
@@ -73,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         item = (ROOT / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
         if not item.is_relative_to(ROOT) or not item.is_file() or item.relative_to(ROOT).as_posix() not in {
-                "index.html","app.js","map.js","rooms.js","transfer.json","mark.svg","terrain.webp","style.css",
+                "index.html","app.js","scout.js","map.js","rooms.js","transfer.json","flex.json","mark.svg","terrain.webp","style.css",
                 "fonts/geist.ttf","fonts/medium.ttf","fonts/italic.ttf","fonts/serif.ttf","fonts/mono.ttf",
                 "fonts/geist-OFL.txt","fonts/ibmplexmono-OFL.txt","fonts/instrumentserif-OFL.txt"}:
             return self.respond({}, 404)

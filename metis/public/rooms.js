@@ -28,12 +28,38 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R}){
       <div class="champions">${available.map(c=>button('draft',c,'',c)).join('')}</div>`}
     </div></div><div class="row savebar">${button('exportCase','Save series')}${button('loadCase','Load series')}<input type="file" id="loadCase" hidden accept=".json,application/json"><p>Draft, player labels and assumptions only. Private reports stay out.</p></div></section>`
 }
+function roleTransfer(x,button,opened){
+  if(!x)return '<p>Reading the second study…</p>'
+  const m=x.totals.recent_regional
+  const labels={local_priority:'Local priority',no_checks:'No checks',recent_regional:'Recent regional roles',season_regional:'Full season'}
+  const role=r=>({jng:'jungle',sup:'support'})[r]||r
+  const rows=x.examples.filter(e=>e.ranks.recent_regional)
+  const statuses={hit:'Recurred',false_alarm:'False alarm',unresolved:'Too few opportunities'}
+  const total=m.hit+m.false_alarm+m.correct_rejection+m.miss+m.unresolved
+  return `<article class="study">
+    <div class="roomtop"><div>${title('Study 02 · 2025 · three 45-day holdouts','Which role would you scout?',`Flag up to three unfamiliar roles per league before each block. We found ${m.queued} nominations in ${x.primary.budget_per_method} slots across LTA North and the LEC. Only game one counts.`)}</div>
+    ${button('flexReveal',opened?'Rewind study':'Reveal later roles',opened?'':'primary')}</div>
+    <p>Require at least two LCK or LPL series in the new role in the past 56 days. A hit needs two later series with that role in the target league and at least six series where the champion was unbanned.</p>
+    <div class="nominees">${rows.map(r=>`<div class="nominee">
+      <div><div class="eyebrow">${r.target} · ${r.cutoff}</div><h3>${r.champion} <em>${role(r.anchor)} → ${role(r.role)}</em></h3>
+      <p>${r.recent_series} recent LCK/LPL series in the new role across ${r.recent_teams} clubs. ${r.anchor_series} earlier series in the original role at home.</p></div>
+      ${opened?`<div class="result ${r.status}"><div class="eyebrow">${statuses[r.status]}</div><h3>${r.holdout.picks} / ${r.holdout.opportunities}</h3>
+      <p>95% Wilson interval ${interval(r.holdout.interval95)} · ${r.holdout.organizations} clubs. ${r.holdout.picks?'First appearance '+r.holdout.first_date+'.':''}</p></div>`:`<div class="eyebrow">Holdout sealed</div>`}
+      </div>`).join('')}</div>
+    ${opened?`<h3>${x.primary.delta===0?'A tie with both baselines.':'Compare the decision rules.'}</h3>
+    <p>${total.toLocaleString('en-US')} candidate decisions, ${m.unresolved} unresolved. The rule needed two extra hits and a lead in two blocks. Both Corki picks came from one previously seen lineup. No recent nomination had an unbanned target series on a matching source patch.</p>
+    ${grid(['Rule','Queued','Hits','False alerts','Unresolved alerts','Unused slots'],Object.entries(labels).map(([k,label])=>{const r=x.totals[k];return [label,r.queued,r.hit,r.false_alarm,r.queued_unresolved,r.blank]}))}
+    <p>The new assignment recurred in a draft. Its path across regions and any impact on performance remain unknown. The study counts unbanned series even when a particular lineup could not field the pick.</p>`:''}
+    <p class="note">Retrospective replay · <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC 2025 player and team records</a> · CC BY 4.0 · Frozen protocol in docs/FLEX_PROTOCOL.md.</p>
+  </article>`
+}
+
 function transferStudy(t,button,unseal){
   if(!t)return '<p>Reading local study…</p>'
   const b=t.baselines.regional_transfer, thresholds=t.protocol.thresholds
   return `<article class="study">
     ${title('Observed study · 01 Aug 2026 cutoff','Does a draft travel?','Freeze the first double pick by the second team in Game 1. Can recent LCK and LPL openings anticipate adoption in the August LCS?')}
-    <div class="studygrid"><div><h3>${t.families.holdout_rate.family_size.toLocaleString('en-US')} frozen pairs</h3><p>Require both champions to be open after seven turns and previously played by the club. Forecast a pair with at least two appearances in eight or more source opportunities, a source rate of at least 10% and under 10% in five or more earlier LCS opportunities.</p></div>
+    <div class="studygrid"><div><h3>${t.families.holdout_rate.family_size.toLocaleString('en-US')} frozen pairs</h3><p>Require both champions to be open after seven turns and previously played by the club. Forecast a pair with at least two appearances in eight or more source opportunities, a source rate of at least 10% and at most 10% in five or more earlier LCS opportunities.</p></div>
     <div><h3>${b.tp+b.fp+b.unresolved_alerts} transfer alerts</h3><p>Count an adoption at ${thresholds.adoption_min_series} or more series and a rate of at least 10% over ${thresholds.holdout_min_opportunities} or more qualified opportunities. Grade the full frozen set. Ignore wins.</p></div></div>
     ${!unseal?button('unseal','Reveal August holdout','primary'):`
       <div class="roomtop"><div><div class="eyebrow">Observed · Holdout through 31 Aug 2026</div><h3>${b.tp} hits · ${b.fn} miss · ${b.unresolved.toLocaleString('en-US')} unresolved</h3></div>${button('unseal','Hide holdout')}</div>
@@ -69,17 +95,18 @@ export function evidenceRoom(ctx){
     const a=ctx.audit
     if(!a)return base+'<p class="load">Solving all first-seat openings…</p>'
     return base+`<article class="study">
-    ${title('Retrospective · Default pools · All LCS patches','Is a second plan worth it?',`Across ${a.cases} Cloud9 first-seat games from ${a.series} series, ${a.supported} openings allowed two distinct routes. Only ${a.strict} had replies favoring both directions. Each search freezes team pools before the replay date, requiring two earlier team picks. Current edits do not affect this comparison.`)}
+    ${title('Retrospective · All LCS patches','Is a second plan worth it?',`Across ${a.cases} Cloud9 first-seat games from ${a.series} series, ${a.supported} openings allowed two distinct routes. Only ${a.strict} had replies favoring both directions. Each search freezes team pools before the replay date, requiring two earlier team picks outside the opening. ${a.playerMinimum?'Every assignment requires '+a.playerMinimum+' prior player game(s) in role.':'The catalog permits unobserved roles.'} Current edits do not affect this comparison.`)}
+    <div class="row tabs">${['Catalog','1+ game in role','2+ games in role'].map((label,i)=>button('auditDepth',label,i===a.playerMinimum?'active':'',i)).join('')}</div>
     <div class="studygrid"><div><h3>${a.gains.fixed} / ${a.supported} beat a fixed pair</h3><p>Give the same map plan two interchangeable finishes and only ${a.gains.same} still beat it. In ${a.losses.same} openings one map plan actually scores higher. These are model comparisons.</p></div>
     <div><h3>${a.coverage} / ${a.supported} covered their actual S4</h3><p>Among those games, ${a.observed_switch} observed fourth picks favored one route strictly. An exact proposed pair appeared in ${a.pair_seen} supported game(s). These counts do not measure wins.</p></div></div>
     <h3>${a.irreducible} cannot be matched reply by reply</h3>
     <p>A floor can tie while individual replies differ. For each opening, let one tactic use any eligible replacements. These are the cases where neither tactic alone matches every score of the two-route policy.</p>
-    <div class="row auditlinks">${a.records.filter(r=>r.irreducible).map(r=>button('case',r.opponent+' · G'+r.game+' →','',r.id)).join('')}</div>
-    <p>Opening cases are selected after inspection. This is a diagnostic, not an independent validation. Select any row to restore its historical draft and default pools.</p>
-    ${grid(['Date','Opponent','Game','Fixed','Same plan','Two plans',''],[...a.records].reverse().map(r=>[r.at.slice(0,10),r.opponent,r.game,r.fixed??'—',r.same??'—',r.delayed??'No fork',button('case','Open →','textlink',r.id)]))}
+    <div class="row auditlinks">${a.records.filter(r=>r.irreducible).map(r=>button('auditCase',r.opponent+' · G'+r.game+' →','',r.id)).join('')}</div>
+    <p>Opening cases are selected after inspection. This is a diagnostic, not an independent validation. Select any row to restore its historical draft using this comparison’s pools.</p>
+    ${grid(['Date','Opponent','Game','Fixed','Same plan','Two plans',''],[...a.records].reverse().map(r=>[r.at.slice(0,10),r.opponent,r.game,r.fixed??'—',r.same??'—',r.delayed??'No fork',button('auditCase','Open →','textlink',r.id)]))}
     </article>`
   }
-  if(tab==='transfer')return base+transferStudy(transfer,button,unseal)
+  if(tab==='transfer')return base+`<div class="row studyBack">${button('foresightPage','01　Opening pairs',!ctx.rolePage?'active':'','pairs')}${button('foresightPage','02　Unexpected roles',ctx.rolePage?'active':'','roles')}</div>`+(ctx.rolePage?roleTransfer(ctx.flexStudy,button,ctx.flexReveal):transferStudy(transfer,button,unseal))
   if(tab==='feed')return base+evidenceFeed(ctx)
   const fourth=Object.keys(s.fourth).sort((a,b)=>s.fourth[b]-s.fourth[a]||a.localeCompare(b))
   const n=s.games.filter(g=>g.seat==='S').length

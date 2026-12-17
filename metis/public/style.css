@@ -303,3 +303,64 @@ button.statline svg{color:var(--muted)}
 .savebar{margin-top:16px}
 .savebar p{font-size:13px}
 .roomtop .row label{min-width:86px}
+
+/* Player and scouting evidence */
+.prior.textlink{font:11px var(--mono);margin-top:11px;color:var(--accent)}
+.escapeBtn{align-self:flex-start;color:var(--river);border:0;border-radius:0;padding:0;min-height:27px;background:none;font-size:14px;margin:0 0 14px}
+.escapeBtn:hover{background:none;text-decoration:underline}
+.hinge.rescueBanner{margin-top:10px;background:rgba(34,66,80,.18);border-color:#28404a}
+.hinge.rescueBanner>div,.hinge.rescueBanner button{color:var(--river)}
+.lineupstats{border-bottom:1px solid var(--line)}
+.laneHead,.lineupstats button.plain{display:grid;grid-template-columns:1fr 1.25fr .6fr 1.4fr;text-align:left;width:100%;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.laneHead{color:var(--muted);text-transform:uppercase;font:10px var(--mono);letter-spacing:.05em}
+.lineupstats small{display:block;color:var(--muted);margin-top:2px;font-size:11px}
+.resource{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center}
+.resource b{font:12px var(--mono);font-variant-numeric:tabular-nums}
+.resource span{position:relative;height:5px;background:#29383c}
+.resource i,.laneKey i{display:block;height:5px;background:var(--river)}
+.resource u,.laneKey b{position:absolute;top:-5px;height:15px;width:2px;background:var(--ink)}
+.laneKey b,.laneKey i{display:inline-block;position:static;margin:0 7px 0 10px;vertical-align:middle}
+.laneKey i{width:15px;margin-left:0}
+.dialogbody .laneKey,.dialogbody .mininote{font-size:12px}
+.lineupstats .thin{color:var(--side)}
+.escapeLine{display:flex;gap:12px}
+.escapeLine span{flex:1;display:block;background:#1a2327;padding:15px;color:var(--muted);font-size:13px;border-top:1px solid #4a565b}
+.escapeLine span+span{border-color:var(--river)}
+.escapeLine b{display:block;margin-top:10px;color:var(--ink);font:32px var(--display)}
+.escapeLine span+span b{color:var(--river)}
+.scoutnames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:20px 0}
+.scoutnames button{justify-content:flex-start;padding:9px;font-size:13px}
+.scoutnames .active{color:var(--accent);border-color:var(--accent)}
+.studyBack{margin-top:24px}
+@media(max-width:650px){
+ .laneHead,.lineupstats button.plain{font-size:12px;grid-template-columns:1fr 1.1fr .5fr 1fr;gap:6px;padding-inline:0}
+ .laneHead{font-size:9px}
+ .resource{grid-template-columns:1fr;gap:6px}
+ .scoutnames{grid-template-columns:repeat(2,1fr)}
+ .dialogbody .facts b{float:none;display:block;margin-top:5px}
+ .prior.textlink{font-size:11px}
+ .escapeLine span{padding:10px}
+}
+
+
+.readOut,.readKey,.readMini,.readKnobs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.readOut{font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
+.readOut strong{color:var(--accent);max-width:63%;text-align:right;font-size:14px}
+.envelope{display:block;width:100%;margin:0 0 4px}
+.readKey{justify-content:center;gap:18px;font-size:12px;color:var(--accent)}
+.readKey span+span{color:var(--river)}
+.readKey span:before{content:'';width:18px;border-top:2px solid;display:inline-block;vertical-align:middle;margin-right:6px}
+.readKey span+span:before{border-top-style:dotted}
+.readMini{margin-top:20px;border-block:1px solid var(--line);padding:12px 0}
+.readMini>div,.readKnobs label{flex:1;font-size:12px;color:var(--muted)}
+.readMini strong{display:block;font:31px var(--display);color:var(--ink);margin-top:3px}
+.readKnobs{gap:24px;margin-bottom:4px}
+.readKnobs output{color:var(--ink);float:right}
+.readKnobs input[type=range]{display:block;min-height:24px;accent-color:var(--accent);padding:0;cursor:pointer}
+.nominees{margin-top:22px;border-bottom:1px solid var(--line)}
+.nominee{display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:7%;padding:20px 0;border-top:1px solid var(--line)}
+.nominee h3{font-size:32px;margin:10px 0}
+.nominee h3 em{color:var(--muted);font-size:25px}
+.nominee .hit .eyebrow{color:var(--accent)}
+.nominee .false_alarm .eyebrow{color:var(--side)}
+@media(max-width:580px){.nominee{grid-template-columns:1fr;gap:20px}}

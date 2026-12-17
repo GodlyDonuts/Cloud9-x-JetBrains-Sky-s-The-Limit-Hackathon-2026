@@ -286,6 +286,7 @@ def solve(games, pools, scouts, tags=TAGS, rejoin=False, sequential=False):
         # across all assignments that can equal the local target.
         for i,group in enumerate((rivers,sides)):
             detail = details[i]
+            detail["bestInTactic"]=max(p["values"][c] for p in group)
             if not detail["denied"] and detail["score"] >= target:
                 continue
             alternate = [p for p in group if c not in p["pair"] and p["pair"]!=chosen[i]["pair"]]

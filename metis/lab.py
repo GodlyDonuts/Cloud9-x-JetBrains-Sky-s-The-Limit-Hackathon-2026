@@ -107,7 +107,7 @@ def break_plan(games, plans, pools):
     return None
 
 
-def decision(config):
+def decision(config, with_rank=False):
     state = context(config)
     if len(state["games"][-1]) != 16:
         return state
@@ -120,6 +120,9 @@ def decision(config):
         result["unseen"] = []
         prior = history(state["before"], state["patch"] if config.get("patchOnly") else None)
         opponent = state["scouts"]["S"]["team"]
+        if with_rank:
+            from .replies import rank
+            result["scouting"] = rank(prior,opponent,state["games"],[r["name"] for r in result["responses"]])
         for p in result["plans"]:
             eligible = []
             for g in prior:
@@ -177,4 +180,4 @@ def reveal(config):
 
 @lru_cache(maxsize=1)
 def opening():
-    return decision({})
+    return decision({}, with_rank=True)
