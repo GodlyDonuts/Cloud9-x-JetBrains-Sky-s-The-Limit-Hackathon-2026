@@ -38,7 +38,7 @@ export function judgement(d) {
       `The same actions leave ${health(d, d.soul.left)} HP even if Cloud9 resolves everything first.`,
     ]
   const single = onlyOrder(d)
-  if (single) return ['Only one order holds', single]
+  if (single) return ['One order passes at these inputs', single]
   if (p.state === 'open')
     return [
       'Vi can answer',
@@ -107,9 +107,9 @@ function decision(d, ctx) {
     body = `To finish on soul point, the two-drake test needs ${number(a.target)} from physical and magic hits. That’s ${number(a.short)} more than the credited amount.`
     cta = button('inRaise', 'Add ' + number(a.short) + ' damage ' + icon('arrow', 18), 'inPrimary')
   } else if (onlyOrder(d)) {
-    title = 'Only one order <em>holds.</em>'
+    title = 'One order passes <em>at this HP.</em>'
     body = onlyOrder(d)
-    cta = button('inSettings', 'Check the split ' + icon('arrow', 18), 'inPrimary')
+    cta = button('inStress', 'Test a 1 HP change ' + icon('arrow', 18), 'inPrimary', 1)
   } else if (path.state === 'open') {
     const i = path.steps.findIndex((v) => v.after === path.reply)
     title = 'Enough damage. <em>Vi can answer.</em>'
@@ -121,16 +121,18 @@ function decision(d, ctx) {
       'The setup alone kills the drake. We cannot judge access before those hits. Start at higher HP or lower the setup.'
     cta = button('inSettings', 'Edit the burst ' + icon('arrow', 18), 'inPrimary')
   } else {
-    title = 'This line <em>holds.</em>'
+    title = 'Passes <em>this check.</em>'
     body = judgement(d)[1]
-    cta = button('inPractice', 'Set up two trials ' + icon('arrow', 18), 'inPrimary')
+    cta = d.precision.probes.length
+      ? button('inStress', 'Vary the starting HP ' + icon('arrow', 18), 'inPrimary', 1)
+      : button('inPractice', 'Set up two trials ' + icon('arrow', 18), 'inPrimary')
   }
   return `<div class="inPaper inAnswer" aria-live="polite">
      ${small('Model　/　' + (t.access ? (t.enemy ? 'Vi can Smite' : 'No KC Smite') : 'Vi denied'))}
      <h2>${title}</h2>
      <p>${body}</p>
      ${cta}
-     ${button('inBaseline', icon('reset', 14) + ' Reset to the two-drake limit', 'plain inSkip')}
+     ${path.state === 'open' && d.minimumLast && !t.rend ? button('inEdge', 'Try a ' + number(d.minimumLast) + ' Rend instead ' + icon('arrow', 14), 'plain inSkip', d.minimumLast) : button('inBaseline', icon('reset', 14) + ' Reset to the two-drake limit', 'plain inSkip')}
   </div>`
 }
 
@@ -164,13 +166,14 @@ function pathTest(d, ctx) {
   return `<div class="inChecks">
      <div>${small('After setup　/　Three drakes')}
        <h2>When can <em>Vi reply?</em></h2>
-       <p>Give Cloud9 the setup. Let Vi use one ready Smite between the last hits or after them. Equal HP is enough. No priority for a simultaneous cast.</p>
+       <p>${t.access && t.enemy && !d.precision.bands.length && t.smite && t.smite <= t.enemy && !t.rend ? 'For a last Smite to kill, the drake must already be in Vi’s lethal range. Moving the same damage earlier can’t fix that. Deny her access or measure a bigger single hit.' : 'Give Cloud9 the setup. Let Vi use one ready Smite between the last hits or after them. Equal HP is enough. No priority for a simultaneous cast.'}</p>
        ${ctx.button('inFormula', 'Check the math ' + ctx.icon('arrow', 16), 'plain')}
      </div>
      <div>
        ${p.paths.map(strip).join('')}
        <p>${d.minimumLast ? `If Cloud9 uses Smite first, the last Rend needs at least <b>${number(d.minimumLast)}</b> of the two-drake total to skip Vi’s window. Check whether that single hit is even possible.` : t.frame ? 'No new Rend is credited after Tactical dies.' : !t.access ? 'Vi is assumed out of reach. A knockup alone cannot guarantee this.' : !t.enemy ? 'No KC Smite is credited. Enemy burst remains possible.' : t.lost ? 'Rend is withdrawn. Remove any other missed carry damage from the setup.' : preferred ? 'Rend is included only if Tactical survives, has spears and can cast.' : 'No separate Rend is assumed. Other burst and simultaneous hits are outside this test.'}</p>
        ${action}
+       ${d.precision.probes.length ? ctx.button('inStress', 'Vary starting HP ' + ctx.icon('arrow', 15), 'plain inSecond', 1) : ''}
      </div>
    </div>`
 }
@@ -242,7 +245,94 @@ export function formula(d, ctx) {
    <p>Use damage already measured against the dragon with two stacks. ${link('https://wiki.leagueoflegends.com/en-us/Kalista', 'Rend')} already takes the epic-monster penalty in that number. Do not halve it again. The live spear count is unknown.</p>
    <h3>Give Vi one action.</h3>
    <p>The setup is granted to Cloud9. With access on, Vi may Smite once at any later positive health at or below her tier. The model checks each cast order. It has no client ticks, cooldowns, movement, simultaneous packets, other enemy damage or priority rule. Setup that already killed the drake stays unevaluated.</p>
+   <h3>Which starting HP works?</h3><p>Let P be every hit before the final one, F the final hit and E the opposing Smite. For an uninterrupted finish we need <b>P + E &lt; HP ≤ P + F</b>. Positive damage means that all earlier gaps must be at least as large. The upper end is hardest to finish. The lower end is easiest to steal. We test the same order at every health. A higher single hit can widen the interval. More early damage just moves it.</p><p>The ± controls are hypothetical starting-health differences. One extra point of early true damage has the same effect here as starting one HP lower. No probability or broadcast error range is implied.</p>
    <p>All comparisons use exact fractions. Display values round. The reported 3,716 and 1,802 are observer readings. The actual damage, spell tier, access and timing are unknown. Recheck the model in practice. See <code>docs/INFERNAL.md</code>.</p>
    ${ctx.button('inSettings', 'Edit the test ' + ctx.icon('arrow', 16), 'primary')}
    </div>`
+}
+
+// Keep one order for the whole interval. The other order is still available on the comparison.
+export function stressView(d, radius, ctx) {
+  const { button, icon } = ctx
+  const { precision, settings: t } = d
+  const options = precision.probes
+  const { cases, required } = options.find((p) => p.radius === radius)
+  const answer = precision.bands.find((b) => b.order.join() === 'Smite,Rend')
+  const survives = answer && answer.radius >= radius
+  const one = answer && answer.radius === 0 && answer.high === answer.low
+  const reason = () => {
+    if (!answer) return 'There is no whole starting HP where Smite into Rend passes this check.'
+    if (one)
+      return (
+        'The order passes only at ' +
+        number(answer.low) +
+        ' HP. More damage early lets Vi in. Less leaves the drake alive.'
+      )
+    return (
+      'This order works from ' +
+      number(answer.low) +
+      ' to ' +
+      number(answer.high) +
+      ' whole HP. The same starting health must satisfy both limits.'
+    )
+  }
+  function point(v, i) {
+    const step = v.steps.find((p) => p.after === 'Smite')
+    const progress = step?.units ?? 0
+    const result = v.steps.at(-1).units
+    const headline = {
+      before: 'Setup lethal',
+      clear: v.steps.length === 3 ? 'Pass' : 'Smite kills',
+      short: 'Short',
+      open: 'Exposed',
+    }[v.state]
+    const mark =
+      v.state === 'before'
+        ? 'Unknown'
+        : v.reply === 'Setup'
+          ? 'Vi before Smite'
+          : v.reply === 'Smite'
+            ? 'Vi can Smite'
+            : v.reply
+              ? 'Vi after Rend'
+              : step?.units
+                ? 'Beyond Vi'
+                : 'Smite kills'
+    return `<div class="inProbe inProbe-${v.state}">
+        ${small(['−' + radius + ' HP', 'Reference', '+' + radius + ' HP'][i])}
+        <strong>${number(v.hp)}</strong><div class="inMeasure"><i></i></div>
+        <b>${headline}</b><div class="inHandoff">${step ? units(d, progress) + ' HP' : '—'}</div>
+        <span>${mark}</span>
+        <span>${result ? units(d, result) + ' HP left' : '0 HP left'}</span></div>`
+  }
+  const text = required
+    ? `For ±${radius} HP, the smallest two-drake total is <b>${number(required.damage)}</b> from hits, with at least <b>${number(required.rend)}</b> in one final Rend at that total. Measure before giving credit.`
+    : 'The lower endpoint is already too close to Vi’s threshold after Smite alone. Keep her out or change the finish.'
+  return `<div class="inCommands">
+       <div>${button('inBack', icon('arrow', 15) + ' Back to the comparison', 'plain inReverse')}</div>
+       <span>${button('inSettings', icon('settings', 16) + ' Edit assumptions', 'plain')}${button('inFormula', 'Method', 'plain')}</span>
+     </div>
+     <div class="inSpread inComparison">
+       <section class="inPlot inStress">
+         <div class="inRange">${small('Starting HP　/　Soul point')}
+          <div role="group" aria-label="Starting health tolerance">${options.map((p) => `<button class="plain" data-do="inStress" data-val="${p.radius}" aria-pressed="${p.radius === radius}">±${p.radius}</button>`).join('')}</div>
+         </div>
+         <div class="inProbes">${cases.map(point).join('')}</div>
+         <p><b>Smite → Rend.</b> Middle values show HP after Smite. Vi can take any positive value up to ${number(t.enemy)}. Final HP assumes she waits. These variations test a model, with no estimate of the observer’s error.</p>
+       </section>
+       <section class="inPaper inAnswer" aria-live="polite">
+         ${small('One order　/　±' + radius + ' HP')}
+         <h2>${survives ? 'Passes the <em>range.</em>' : one ? 'One HP <em>either way.</em>' : 'The gap <em>reopens.</em>'}</h2>
+         <p>${reason()}</p>
+         ${button('inAccess', 'Test with Vi denied ' + icon('arrow', 17), 'inPrimary', '0')}
+         ${button('inPractice', 'Plan the rehearsal ' + icon('arrow', 14), 'plain inSkip')}
+       </section>
+     </div>
+     <div class="inBottom"><p>${number(t.damage)} physical and magic at two drakes, including ${number(t.rend)} Rend. Plus ${number(t.fixed)} other true and ${tier(t.smite)}.</p>
+        ${button('inFormula', 'Check the math ' + icon('arrow', 16), 'plain')}</div>
+     <div class="inChecks inBound">
+       <div>${small('Calibration　/　Theoretical minimum')}<h2>What would <em>hold?</em></h2></div>
+       <div><p>${text}</p>
+        ${required && (t.rend !== required.rend || t.damage !== required.damage) ? button('inCalibrate', 'Try those inputs ' + icon('arrow', 15), 'plain', radius) : button('inSettings', 'Use measured values ' + icon('arrow', 15), 'plain')}</div>
+     </div>`
 }

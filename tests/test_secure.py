@@ -4,7 +4,15 @@ from fractions import Fraction as F
 from itertools import product
 from unittest import TestCase
 
-from metis.secure import SAMPLES, TIERS, api, minimum_last, Trial
+from metis.secure import (
+    SAMPLES,
+    TIERS,
+    api,
+    calibrate,
+    minimum_last,
+    order_bands,
+    Trial,
+)
 
 
 class TestSecure(TestCase):
@@ -44,6 +52,92 @@ class TestSecure(TestCase):
         self.assertEqual(later["basis"], 402)
         self.assertIsNone(later["minimumLast"])
         self.assertEqual(later["soul"]["target"], 512)
+
+    def test_extra_early_damage_makes_the_tighter_finish_worse(self):
+        at = api({"damage": 2948, "rend": 1783})
+        proof = at["precision"]
+        zone = next(b for b in proof["bands"] if b["order"] == ["Smite", "Rend"])
+        self.assertEqual((zone["low"], zone["high"], zone["radius"]), (3716, 3716, 0))
+        lo, mid, hi = proof["probes"][0]["cases"]
+        self.assertEqual(
+            (lo["state"], mid["state"], hi["state"]), ("open", "clear", "short")
+        )
+        self.assertEqual(lo["steps"][1]["units"], 19595)
+        self.assertEqual(hi["steps"][-1]["units"], 10)
+        extra = api({"damage": 2948, "rend": 1783, "fixed": 1})
+        self.assertFalse(extra["soul"]["clear"])
+        self.assertEqual(extra["soul"]["paths"][1]["steps"], lo["steps"])
+        self.assertEqual(extra["minimumLast"], 1784)
+        self.assertFalse(api({"damage": 2948})["precision"]["bands"])
+        self.assertFalse(api({"frame": 1, "damage": 512})["precision"]["bands"])
+
+    def test_fixed_order_envelopes_against_independent_replay(self):
+        for enemy, smite, active, available, access in product(
+            TIERS, TIERS, (0, 991, 1783, 2080), (True, False), (True, False)
+        ):
+            t = Trial(
+                smite=smite,
+                enemy=enemy,
+                access=access,
+                lost=not available,
+                damage=2948,
+                rend=active,
+                fixed=37,
+            )
+            bands = list(order_bands(t))
+            boundaries = {1, 3716, 8000}
+            for band in bands:
+                for name in ("low", "high"):
+                    boundaries.update(band[name] + i for i in [-1, 0, 1])
+            for start in boundaries:
+                if start < 1:
+                    continue
+                entered = start - 37 - F(11, 14) * (2948 - active)
+                hits = {"Smite": smite, "Rend": F(11, 14) * active if available else 0}
+                actual = set()
+                for order in [("Rend", "Smite"), ("Smite", "Rend")]:
+                    sequence = []
+                    health = entered
+                    for name in order:
+                        if health <= 0 or access and health <= enemy:
+                            break
+                        if not hits[name]:
+                            continue
+                        sequence.append(name)
+                        health -= hits[name]
+                        if health <= 0:
+                            actual.add(tuple(sequence))
+                allowed = {
+                    tuple(b["order"]) for b in bands if b["low"] <= start <= b["high"]
+                }
+                self.assertEqual(allowed, actual, (t, start))
+
+    def test_calibration_is_tight_at_both_ends(self):
+        for smite, enemy, extra, radius in product(
+            TIERS[1:], TIERS[1:], (0, 414, 916, 1212), (0, 1, 10, 50, 100)
+        ):
+            t = Trial(smite=smite, enemy=enemy, fixed=extra)
+            needed = calibrate(t, radius)
+            if 3716 - radius - extra <= smite + enemy:
+                self.assertIsNone(needed)
+                continue
+            amount, rend = needed["damage"], needed["rend"]
+
+            def last(start, total, last_rend):
+                return start - extra - smite - F(55, 70) * (total - last_rend)
+
+            low, high = 3716 - radius, 3716 + radius
+            self.assertGreater(last(low, amount, rend), enemy)
+            self.assertLessEqual(last(low, amount, rend - 1), enemy)
+            self.assertLessEqual(last(high, amount, 0), 0)
+            self.assertGreater(last(high, amount - 1, 0), 0)
+            if not radius:
+                self.assertEqual(
+                    rend,
+                    minimum_last(
+                        Trial(smite=smite, enemy=enemy, fixed=extra, damage=amount)
+                    ),
+                )
 
     def test_exact_tie_is_exposed(self):
         # Exactly 1,400 HP is already lethal to the rival.

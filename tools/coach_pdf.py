@@ -57,8 +57,12 @@ def render(path, scenario, budget):
             click("inFrame", "4")
             click("inModel")
             click("inRaise")
+            click("inEdge")
+            click("inStress", "1")
+            expect(page.locator(".inProbe b")).to_have_text(["Exposed", "Pass", "Short"])
             click("inPractice")
-            expect(page.locator(".inPractice")).to_contain_text("Vi can answer")
+            expect(page.locator(".inPractice")).to_contain_text("One order passes")
+            expect(page.locator("#coachSheet")).to_contain_text("passes only at 3,716")
         elif scenario in ("wave", "contact"):
             if budget and budget != 30:
                 raise ValueError("The paired wave test takes 30 minutes.")

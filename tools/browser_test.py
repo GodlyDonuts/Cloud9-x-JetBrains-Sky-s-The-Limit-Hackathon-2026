@@ -688,7 +688,7 @@ def check_infernal(page, action, close, capture):
         for w in (320, 390, 620, 735, 736, 820, 980, 981, 1024, 1280, 1366, 1920):
             page.set_viewport_size(dict(width=w, height=768))
             assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
-              [...document.querySelectorAll('.inCommands,.inSpread,.inBottom,.inTools,.inNotes,.inPath,.inCommands>div,.inAnswer,.inPaper,.inSession')].every(el=>el.scrollWidth<=el.clientWidth+2)"""), (
+              [...document.querySelectorAll('.inProbe,.inHandoff,.inCommands,.inSpread,.inBottom,.inTools,.inNotes,.inPath,.inCommands>div,.inAnswer,.inPaper,.inSession')].every(el=>el.scrollWidth<=el.clientWidth+2)"""), (
                 page.url,
                 w,
             )
@@ -725,16 +725,43 @@ def check_infernal(page, action, close, capture):
     expect(main.locator(".inAnswer")).to_contain_text("1,399.71 HP")
     expect(main.locator(".inChecks")).to_contain_text("1,783")
     pick("Edge")
-    expect(main.locator(".inAnswer")).to_contain_text("Only one order holds")
+    expect(main.locator(".inAnswer")).to_contain_text("One order passes")
     expect(main.locator(".inPath")).to_have_count(2)
     expect(main.locator(".inChecks")).to_contain_text("1,400.64")
     fits()
     capture("infernal-order")
+    pick("Stress", 1)
+    expect(main.locator(".inProbe b")).to_have_text(["Exposed", "Pass", "Short"])
+    expect(main.locator(".inHandoff")).to_have_text(
+        ["1,399.64 HP", "1,400.64 HP", "1,401.64 HP"]
+    )
+    expect(main.locator(".inProbe").last).to_contain_text("0.71 HP left")
+    fits()
+    capture("infernal-window")
+    pick("Stress", 50)
+    expect(main.locator(".inBound")).to_contain_text("3,012")
+    expect(main.locator(".inBound")).to_contain_text("1,910")
+    pick("Calibrate", 50)
+    expect(main.locator(".inProbe b")).to_have_text(["Pass", "Pass", "Pass"])
+    expect(main.locator(".inAnswer")).to_contain_text("Passes the range")
+    fits()
+    pick("Stress", 100)
+    expect(main.locator(".inProbe b")).to_have_text(["Exposed", "Pass", "Short"])
+    pick("Formula")
+    expect(drawer).to_contain_text("P + E < HP ≤ P + F")
+    close()
+    pick("Practice")
+    expect(main.locator(".inBottom")).to_contain_text("3,666–3,766")
+    pick("Back")
+    expect(main.locator(".inChecks")).to_contain_text("1,847")
+    pick("Baseline")
+    pick("Raise")
+    pick("Edge")
     pick("Edge", 1782)
     expect(main.locator(".inAnswer")).to_contain_text("Vi can answer")
     expect(main.locator(".inVulnerable")).to_have_count(2)
     pick("Access", 0)
-    expect(main.locator(".inAnswer")).to_contain_text("This line holds")
+    expect(main.locator(".inAnswer")).to_contain_text("Passes this check")
     pick("Sample", 1)
     expect(main.locator(".inRule")).to_contain_text("1,802")
     pick("Settings")
@@ -759,7 +786,7 @@ def check_infernal(page, action, close, capture):
     pick("Apply")
     expect(main.locator(".inAnswer")).to_contain_text("2,716 HP")
     pick("Raise")
-    expect(main.locator(".inAnswer")).to_contain_text("This line holds")
+    expect(main.locator(".inAnswer")).to_contain_text("Passes this check")
     pick("Settings")
     expect(drawer.locator("#in-damage")).to_have_value("23457")
     close()
@@ -782,6 +809,12 @@ def check_infernal(page, action, close, capture):
         ("loss", "None"),
     ):
         drawer.locator("#inLog-" + field).select_option(choice)
+    drawer.locator("#inLog-at").fill("15:36")
+    drawer.locator("#inLog-hp").fill("1390")
+    drawer.locator("#inLog-access").select_option("No")
+    pick("Log", 1)
+    expect(drawer.locator(".inMessage")).to_contain_text("only for a Vi window")
+    drawer.locator("#inLog-access").select_option("Yes")
     pick("Log", 1)
     expect(main.locator(".inRecord")).to_contain_text("Exposed")
     fits()
@@ -789,6 +822,7 @@ def check_infernal(page, action, close, capture):
         pick("Save")
     saved = event.value.path().read_text()
     assert "Exposed" in saved and "Drake Cloud9" in saved and "2,948" in saved
+    assert "15:36" in saved and "1390 HP" in saved
     pick("Reset")
     pick("Model")
     pick("Practice")

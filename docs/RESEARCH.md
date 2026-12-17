@@ -8,6 +8,7 @@ This register follows the decision through the studies. Results describe their o
 
 | Test | Result | Decision |
 | --- | --- | --- |
+| [One more point of damage](INFERNAL.md#how-much-error-can-the-call-survive) | At the derived minimum split only 3,716 whole starting HP passes Smite then Rend. One extra early point of true damage admits Vi. One extra starting HP leaves 0.71 HP. | One exact split is too fragile to recommend. Measure both endpoints before crediting a finish. No packet has been validated in the client. |
 | [Infernal on soul point](INFERNAL.md) | A two-drake finish calibrated at 3,716 with 1,400 Smite leaves about 496 HP with three drakes if the remainder is physical or magic. Adding 632 measured two-drake damage closes the total and can still expose a Smite. | Derived after reviewing film. Recheck the packet at three drakes. Measure enemy access independently and withdraw any credit for a dead carry. |
 | [Which ban comes back?](RELEASE.md) | The series ranker hit 58/182 against 45 from history alone. A prior-ban filter tied it, another got 59. The largest gain called KC’s Vi against Cloud9. The largest miss displaced FURIA's Ryze with Caitlyn. | Both promotion tests failed. Use the prior six as a rehearsal cue. Show both extremes and the narrower matched comparison. |
 | [Original synthetic comparison](../metis/decision.py) | Utility moves from 1 to 5 if the decision waits. A legal hedge restores 1. | Keep both as executable regressions. Look for the opponent who can kill both plans. |

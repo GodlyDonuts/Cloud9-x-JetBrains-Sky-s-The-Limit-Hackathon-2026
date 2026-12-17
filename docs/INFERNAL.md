@@ -45,7 +45,27 @@ H − T − S − D × 11/14 ≤ 0
 
 For the 2,948 example with both Smites at 1,400 this requires R of at least **1,783 two-drake units**. The split at 1,782 still offers a viable enemy Smite. The split at 1,783 clears this single check with less than one HP of spare damage. This is a mathematical boundary. We have no evidence Kalista can supply it in this position. A different enemy spell, a fraction of a second, display rounding or a missed hit could invalidate it. Never infer that a reverse cast order is a sound competitive play. The test gives the staff a reason to measure the packet or assign someone to keep Vi out.
 
-[The model](../metis/secure.py) uses integer fourteenths. [Independent tests](../tests/test_secure.py) compare with rational arithmetic, insert the hostile response at each boundary, and search every integer split for representative setups.
+### How much error can the call survive?
+
+Hold the order fixed across the whole test. Let P be setup plus every hit before the final one, F the final hit, E the ready enemy Smite and H the starting health. The last handoff has the least remaining HP before the finish. Damage only decreases health. No intermediate reply is possible and the final hit is lethal exactly when **P + E < H ≤ P + F**. We check each possible finishing action, including the first cast if it kills alone. We give no credit for an already lethal setup.
+
+This interval has a coaching consequence. A final packet no larger than E has no such interval. More early damage shifts both endpoints together. Only a larger last packet or a weaker reply can widen the interval, given fixed access. Denying access also changes the problem. For a required Smite last at equal tiers **there is no safe starting HP against this opponent**. This holds even with the rest of the setup going perfectly.
+
+At D = 2,948 and R = 1,783 with Smite first, the allowable real-valued interval is approximately (3,715.36, 3,716.29]. That leaves exactly one whole HP value.
+
+| Starting HP | After allied Smite | If Vi waits for Rend | Verdict |
+| --- | --- | --- | --- |
+| 3,715 | 1,399.64 | Lethal | Vi can already take it |
+| 3,716 | 1,400.64 | Lethal | Passes the specified test |
+| 3,717 | 1,401.64 | 0.71 HP left | Short |
+
+In particular, **one extra point of early true damage** at 3,716 produces the first row. It makes this exact line worse. This is a stress case chosen after examining the equation. We cannot time actions to one HP or infer an observer’s uncertainty from these figures.
+
+To ask for a margin of ±u, use H+u for total damage and H−u for the enemy’s threshold. The smallest two-drake total is the ceiling of (H+u−T−S) × 14/11. At that total the most eligible damage we can spend before Smite is the greatest integer strictly below (H−u−T−S−E) × 14/11. The rest must arrive in the final Rend. When the latter expression is nonpositive there is no such split. For ±50 the minimum measured two-drake amount is 3,012 with 1,910 of that in one Rend. Treat both numbers as targets to reject if a controlled measurement cannot achieve them. Spear buildup, total damage and time to cast are linked in play.
+
+Open **Test the finish → Add 632 damage → Try a 1,783 Rend instead → Test a 1 HP change**. Set **±50** and **Try those inputs** to see the two endpoints pass, then change to **±100** to break them again. These are sensitivity ranges only. No model has estimated the distribution of HP error. The staff sheet carries the theoretical HP range, the actual decision and blank trial records.
+
+[The model](../metis/secure.py) uses integer fourteenths. [Independent tests](../tests/test_secure.py) compare with rational arithmetic, insert the hostile response at each boundary, search every integer split for representative setups, exercise both sides of every calculated interval and show that reducing either minimum by one loses an endpoint.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_secure.py'

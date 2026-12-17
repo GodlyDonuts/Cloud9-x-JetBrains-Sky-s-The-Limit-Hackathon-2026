@@ -1,6 +1,6 @@
 import { portrait } from './map.js'
 import { link, video } from './proof.js'
-import { modelView, settings, readInputs, formula } from './infernal-model.js'
+import { modelView, stressView, settings, readInputs, formula } from './infernal-model.js'
 import { practice, sheet, protocol, entry, readTrial, notes } from './infernal-practice.js'
 
 const clip = (t) => video('iFmz2yFuQbw', t)
@@ -79,6 +79,7 @@ function mast(s, ctx) {
     'The second life <em>of Vi.</em>',
     'Calibrate the <em>finish.</em>',
     'One call, <em>two trials.</em>',
+    'The margin <em>for error.</em>',
   ]
   const group = (team, cs) =>
     `<div><strong>${team}</strong>${cs.map((c) => `<span title="${c}">${portrait(c)}<span class="srOnly">${c}</span></span>`).join('')}</div>`
@@ -228,6 +229,14 @@ export function infernalDesk({ api, active, close, focus, render, show, save, ct
         return update({ frame: t.frame })
       case 'inEdge':
         return update({ ...t, rend: +v })
+      case 'inStress':
+        s.radius = +v
+        return paint(3, '[data-do=inStress][aria-pressed=true]')
+      case 'inCalibrate': {
+        const probe = s.data.precision.probes.find((p) => p.radius === +v)
+        if (probe?.required) return query({ ...t, ...probe.required }, () => paint(3, '.inAnswer h2'))
+        return
+      }
       case 'inSettings':
         if (!s.data) return query({}, edit)
         return edit()
@@ -244,7 +253,7 @@ export function infernalDesk({ api, active, close, focus, render, show, save, ct
       case 'inEntry':
         return show('Record a rehearsal', entry(s, ctx, +v))
       case 'inLog': {
-        const record = readTrial()
+        const record = readTrial(t.enemy)
         if (record) {
           const p = protocol(s)
           s.log.push({ ...record, setup: p.setup, initial: p.now, script: p.rows[+v].title })
@@ -260,7 +269,14 @@ export function infernalDesk({ api, active, close, focus, render, show, save, ct
     }
   }
   function view() {
-    const body = s.page === 0 ? scene(s, ctx) : s.page === 1 ? modelView(s.data, ctx) : practice(s, ctx)
+    const body =
+      s.page === 0
+        ? scene(s, ctx)
+        : s.page === 1
+          ? modelView(s.data, ctx)
+          : s.page === 3
+            ? stressView(s.data, s.radius, ctx)
+            : practice(s, ctx)
     return `<article class="inRoom">${mast(s, ctx)}${body}</article>${s.page === 2 ? sheet(s) : ''}`
   }
   return { view, act }

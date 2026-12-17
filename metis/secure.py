@@ -85,13 +85,14 @@ def gap(n, scale):
     return (BASE * n + scale - 1) // scale
 
 
-def sequences(t, scale):
+def sequences(t, scale, *, hp=None):
     """The opponent can act before, between, or after the known packets.
 
     Giving the preparation damage a free pass is deliberately favorable to C9.
     Don't certify that part of the fight when it kills the drake by itself.
     """
-    pre = BASE * (t.hp - t.fixed) - scale * (t.damage - t.rend)
+    start = t.hp if hp is None else hp
+    pre = BASE * (start - t.fixed) - scale * (t.damage - t.rend)
     spells = {"Rend": scale * t.active_rend, "Smite": BASE * t.smite}
     for order in permutations(k for k, d in spells.items() if d):
         health = pre
@@ -149,6 +150,68 @@ def minimum_last(t):
     return minimum if minimum <= t.damage else None
 
 
+def order_bands(t):
+    """Integer starting HP with uninterrupted opposition and one fixed finish.
+
+    For a final hit K, call all preceding damage P. No intermediate state
+    permits Smite exactly when the last one stays above the enemy tier.
+    Monotonicity of damage gives the sole candidate interval (P+E, P+K].
+    A lethal setup by itself gets no credit.
+    """
+    reply = BASE * t.enemy if t.access else 0
+    damage = {"Smite": BASE * t.smite, "Rend": SOUL * t.active_rend}
+    pre = BASE * t.fixed + SOUL * (t.damage - t.rend)
+    for order in permutations(k for k, v in damage.items() if v):
+        paid = pre
+        for i, name in enumerate(order, 1):
+            low = (paid + reply) // BASE + 1
+            paid += damage[name]
+            high = paid // BASE
+            if low <= high:
+                yield {
+                    "order": list(order[:i]),
+                    "low": low,
+                    "high": high,
+                    "radius": max(-1, min(t.hp - low, high - t.hp)),
+                }
+
+
+def calibrate(t, radius):
+    """Least total and, given that total, least final Rend over a whole band."""
+    if t.frame or t.lost or not t.access or not t.smite or not t.enemy:
+        return None
+    # The lower endpoint is the easiest to steal, the upper hardest to kill.
+    allowance = BASE * (t.hp - radius - t.fixed - t.smite - t.enemy)
+    if allowance <= 0:
+        return None
+    amount = gap(t.boundary + radius, SOUL)
+    return {"damage": amount, "rend": amount - (allowance - 1) // SOUL}
+
+
+def precision(t):
+    """Return witnesses for fixed orders. Never choose the order after the hit."""
+    bands = list(order_bands(t))
+    result = {"bands": bands, "probes": []}
+    if not (t.access and t.enemy and t.smite and t.active_rend):
+        return result
+    alternate = ("Smite", "Rend")
+    for radius in (1, 10, 50, 100):
+        cases = []
+        for hp in (t.hp - radius, t.hp, t.hp + radius):
+            path = next(
+                p for p in sequences(t, SOUL, hp=hp) if tuple(p["order"]) == alternate
+            )
+            cases.append({"hp": hp, **path})
+        result["probes"].append(
+            {
+                "radius": radius,
+                "cases": cases,
+                "required": calibrate(t, radius),
+            }
+        )
+    return result
+
+
 def outcome(t, scale):
     leftover = BASE * (t.hp - t.smite - t.fixed) - scale * t.available
     target = gap(t.boundary, scale)
@@ -191,6 +254,7 @@ def api(payload):
         "baseline": base,
         "soul": soul,
         "minimumLast": minimum_last(t),
+        "precision": precision(t),
         "nextDamage": soul["target"] + (t.rend if t.lost else 0),
         "basis": t.boundary,
     }

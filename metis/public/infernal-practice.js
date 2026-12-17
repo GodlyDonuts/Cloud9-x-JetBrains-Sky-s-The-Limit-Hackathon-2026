@@ -5,6 +5,13 @@ import { video } from './proof.js'
 const calls = ['Finish', 'Turn', 'Give']
 const heading = (s) => (s.call >= 0 && s.call !== null ? calls[s.call] : 'Open')
 const asInt = (x) => x.toLocaleString('en-US')
+function margin(d) {
+  if (!d.precision.probes.length) return ''
+  const band = d.precision.bands.find((b) => b.order.join() === 'Smite,Rend')
+  if (!band) return ' No whole HP start passes with Smite into Rend.'
+  const interval = band.low === band.high ? asInt(band.low) : asInt(band.low) + '–' + asInt(band.high)
+  return ' Smite into Rend passes only at ' + interval + ' starting HP in the model.'
+}
 const setup = (d) =>
   `${d.clock} · ${asInt(d.hp)} HP. Two-drake test, ${asInt(d.settings.damage)} physical and magic including ${asInt(d.settings.rend)} Rend${d.settings.lost ? ' (withdrawn)' : ''}. Add ${asInt(d.settings.fixed)} other true. C9 Smite ${asInt(d.settings.smite)}, KC ${asInt(d.settings.enemy)}. ${d.settings.access ? 'Allow Vi one reply.' : 'Exclude Vi in the model.'}`
 const lens = (s) =>
@@ -33,7 +40,7 @@ export function protocol(s) {
     now: heading(s),
     lens: lens(s),
     rows,
-    setup: setup(d),
+    setup: setup(d) + margin(d),
     fixed: `Blaber owns Smite and the finish call. Thanatos reports Vi’s access. ${withdrawn ? 'No new Rend. Keep Tactical out of reach in both trials.' : 'Tactical reports the measured Rend or calls it lost. Keep his availability the same in both trials.'}`,
     summary: judgement(d).join('. '),
     target: `The physical and magic target at two drakes is ${asInt(d.soul.target)} HP for a lethal soul-point total. The credited amount is ${asInt(d.available)}.`,
@@ -51,29 +58,50 @@ export function grade(row) {
   if (row.access === 'Unknown' || row.loss === 'Unknown' || row.owner === 'Unknown') return 'Review'
   if (row.loss === 'One or more') return 'Exit cost'
   if (row.call === 'Finish') return row.access === 'No' && row.owner === 'Cloud9' ? 'Secured' : 'Review'
-  return row.access === 'No finish' ? 'Exited' : 'Review'
+  return row.access === 'No finish' ? 'No finish or deaths' : 'Review'
 }
 const summary = (r) =>
   r
-    ? `${grade(r)} · ${r.call} · Vi window ${r.access} · Drake ${r.owner} · Deaths ${r.loss}`
+    ? `${grade(r)} · ${r.call} · Vi window ${r.access} · Drake ${r.owner} · Deaths ${r.loss}${r.at ? ' · First access ' + r.at : ''}${r.hp ? ' · Exposed at ' + r.hp + ' HP' : ''}`
     : 'Call __________　 Vi window ______　 Drake ______　 Deaths ______'
 export function entry(s, ctx, index) {
   const { rows } = protocol(s)
   return `<div class="inNotes">
  <span class="inLabel">Staff record　/　${rows[index].title}</span>
  <p>Log only an actual rehearsal. Review the recording for a positive health value within Vi’s available Smite tier while she had sight and range. Record unknown if the evidence is unclear.</p>
- <div class="inLog">${fields.map(([key, title, options]) => `<label>${title}<select id="inLog-${key}" required><option value="">Select</option>${options.map((name) => `<option>${name}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="inLog">${fields.map(([key, title, options]) => `<label>${title}<select id="inLog-${key}" required><option value="">Select</option>${options.map((name) => `<option>${name}</option>`).join('')}</select></label>`).join('')}
+     <label>First Vi access (optional)<input id="inLog-at" type="text" maxlength="6" autocomplete="off" placeholder="mm:ss" pattern="[0-9]{1,3}:[0-5][0-9]"></label>
+     <label>First exposed HP (optional)<input id="inLog-hp" type="number" min="1" max="1400" step="1" inputmode="numeric"></label></div>
+ <p class="inMessage" role="alert"></p>
  <p>One row per rep. Saved only in this tab until reload. Export the log before leaving.</p>
  ${ctx.button('inLog', 'Record trial', 'primary', index)}
  </div>`
 }
-export function readTrial() {
+export function readTrial(enemy) {
   const record = {}
   for (const [k] of fields) {
     const el = document.querySelector('#inLog-' + k)
     if (!el.reportValidity()) return null
     record[k] = el.value
   }
+  const at = document.querySelector('#inLog-at')
+  const hp = document.querySelector('#inLog-hp')
+  const error = document.querySelector('.inMessage')
+  if (!at.reportValidity() || !hp.reportValidity()) return null
+  if (at.value && !/^[0-9]{1,3}:[0-5][0-9]$/.test(at.value)) {
+    error.textContent = 'Use the game clock in minutes and seconds.'
+    return null
+  }
+  if (record.access === 'Yes' && !enemy) {
+    error.textContent = 'The setup gives Vi no Smite. Check the selected tier before scoring an exposure.'
+    return null
+  }
+  if (hp.value && (record.access !== 'Yes' || Number(hp.value) > enemy)) {
+    error.textContent = 'Enter exposed HP only for a Vi window at or below her chosen Smite tier.'
+    return null
+  }
+  record.at = at.value
+  record.hp = hp.value ? Number(hp.value) : null
   return record
 }
 export function notes(s) {
@@ -149,7 +177,7 @@ export function sheet(s) {
    <div class="sheetNote"><small>Controlled comparison</small><p>${p.target} The same physical and magic hits land at 55/70 strength with three drakes. Keep other true damage fixed. ${judgement(s.data)[1]}</p></div>
    <div class="sheetkey"><small>Two trials · Staff only</small><small>Withhold the access cue from the caller</small></div>
    <section class="sheetDrill"><h3>00–03 · Set up</h3><p>${p.fixed} ${p.lens}</p></section>
-   ${p.rows.map((r, i) => `<section class="sheetDrill"><h3>${i ? '08–13' : '03–08'} · ${r.title}</h3><div><p>${r.what}</p><p>${summary()}</p></div></section>`).join('')}
+   ${p.rows.map((r, i) => `<section class="sheetDrill"><h3>${i ? '08–13' : '03–08'} · ${r.title}</h3><div><p>${r.what}</p><p>${summary()}</p><p>First access　____ : ____　　First exposed HP　________　　Clip　____________</p></div></section>`).join('')}
    <section class="sheetDrill"><h3>13–15 · Review</h3><p>Check first access, both final casts, and deaths before reset. Mark any overlap with enemy Smite range even on a won last hit. Reverse the order next block. Recheck mechanics on the practice patch.</p></section>
    <div class="sheetend"><p>Staff worksheet · No trial pre-filled · <a href="${video('iFmz2yFuQbw', 13819)}">LoL Esports Latinoamérica · 3:50:19</a> · <a href="https://gol.gg/game/stats/83599/page-timeline/">Event timeline</a> · <a href="https://www.leagueoflegends.com/en-us/news/game-updates/patch-26-1-notes/">Riot mechanics</a> · docs/INFERNAL.md</p></div>
  </div>`
