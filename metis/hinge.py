@@ -65,7 +65,9 @@ def exact_books(options, target):
 class Hinge:
     def __init__(self, study):
         self.x = study
-        self.legal = [c for c in sorted(roster(study.s["patch"])) if c not in study.locked]
+        self.legal = [
+            c for c in sorted(roster(study.s["patch"])) if c not in study.locked
+        ]
         self.neutrals = [c for c in self.legal if c not in study.codes]
         self.examples = list(dict.fromkeys(study.neutral + self.neutrals))
         self.history = records(study.s["scouts"]["F"])
@@ -83,7 +85,9 @@ class Hinge:
                 self.cards.append(card)
                 self.by_route[route].append(card)
         self.played = {
-            route for route, cards in self.by_route.items() if any(c.prior for c in cards)
+            route
+            for route, cards in self.by_route.items()
+            if any(c.prior for c in cards)
         }
         self.targets = {}
         self.books = {}
@@ -119,7 +123,9 @@ class Hinge:
         if blocked not in self.targets:
             outcome = self.x.outcomes.get(blocked, {})
             gaps = [c for c, routes in outcome.items() if not routes]
-            played_gaps = [c for c, routes in outcome.items() if self.played.isdisjoint(routes)]
+            played_gaps = [
+                c for c, routes in outcome.items() if self.played.isdisjoint(routes)
+            ]
             self.targets[blocked] = outcome, gaps, played_gaps
         return self.targets[blocked]
 
@@ -133,8 +139,15 @@ class Hinge:
                     covered += n
                 if outcome and not played_gaps:
                     played += n
-            rows.append(dict(name=name, count=count, example=example, covered=covered,
-                             playedCovered=played))
+            rows.append(
+                dict(
+                    name=name,
+                    count=count,
+                    example=example,
+                    covered=covered,
+                    playedCovered=played,
+                )
+            )
         return rows
 
     def minima(self, blocked):
@@ -183,8 +196,12 @@ class Hinge:
 
     def final(self, first):
         return [
-            dict(name=name, count=count, example=example,
-                 **self.summary(self.blocked(first, example)))
+            dict(
+                name=name,
+                count=count,
+                example=example,
+                **self.summary(self.blocked(first, example)),
+            )
             for name, count, example in self.groups(first)
         ]
 
@@ -236,12 +253,25 @@ class Hinge:
                 last = next(self.x.decode(bad))
                 enemy = self.x.enemy[fourth, last]
                 kind = "countered"
-                detail = dict(last=last, reasons=threats(plan, enemy, self.x.key == "duelist_veto"))
-            found.setdefault(kind, dict(
-                reason=kind, id=card.ident, pair=plan.pair, roles=dict(card.roles), **detail,
-            ))
-        return [found[k] for k in ("countered", "taken_fourth", "banned", "no_legal_last")
-                if k in found]
+                detail = dict(
+                    last=last,
+                    reasons=threats(plan, enemy, self.x.key == "duelist_veto"),
+                )
+            found.setdefault(
+                kind,
+                dict(
+                    reason=kind,
+                    id=card.ident,
+                    pair=plan.pair,
+                    roles=dict(card.roles),
+                    **detail,
+                ),
+            )
+        return [
+            found[k]
+            for k in ("countered", "taken_fourth", "banned", "no_legal_last")
+            if k in found
+        ]
 
     def row(self, first, second):
         blocked = self.blocked(first, second)
@@ -252,20 +282,33 @@ class Hinge:
             passing = [card for route in routes for card in self.by_route[route]]
             played_count = sum(bool(c.prior) for c in passing)
             reason = (
-                "no_passing_plan" if not passing else "needs_new_pair" if not played_count else None
+                "no_passing_plan"
+                if not passing
+                else "needs_new_pair"
+                if not played_count
+                else None
             )
-            replies.append(dict(
-                fourth=fourth, passing=len(passing), played=played_count, reason=reason,
-                playedObstructions=[] if played_count else
-                self.played_obstructions(first, second, fourth, blocked),
-            ))
+            replies.append(
+                dict(
+                    fourth=fourth,
+                    passing=len(passing),
+                    played=played_count,
+                    reason=reason,
+                    playedObstructions=[]
+                    if played_count
+                    else self.played_obstructions(first, second, fourth, blocked),
+                )
+            )
         witness = next(iter(gaps or played_gaps or outcome), None)
         return dict(
-            first=first, second=second, **self.summary(blocked),
+            first=first,
+            second=second,
+            **self.summary(blocked),
             book=self.describe_book(book, blocked),
             minimumBook=self.describe_book(minimum, blocked),
             playedBook=self.describe_book(familiar, blocked),
-            replies=replies, witnessFourth=witness,
+            replies=replies,
+            witnessFourth=witness,
         )
 
     def line(self, first, second, fourth):
@@ -276,7 +319,9 @@ class Hinge:
             pair = route["pair"]
             route["assignments"] = [
                 dict(
-                    **c.assignment, id=c.ident, roles=dict(c.roles),
+                    **c.assignment,
+                    id=c.ident,
+                    roles=dict(c.roles),
                     earlier=[evidence(g, pair) for g in c.prior],
                 )
                 for c in self.by_route[route["id"]]
@@ -288,8 +333,12 @@ class Hinge:
         pools = self.x.s["pools"][seat]
         return {
             c: [
-                dict(role=r, player=scout["lineup"][r], starts=scout["played"][r][c],
-                     eligible=c in pools[r])
+                dict(
+                    role=r,
+                    player=scout["lineup"][r],
+                    starts=scout["played"][r][c],
+                    eligible=c in pools[r],
+                )
                 for r in ROLES
                 if scout["played"][r][c] or c in pools[r]
             ]
@@ -302,7 +351,7 @@ def cached(index, variant):
     return Hinge(load(index, variant))
 
 
-def api(body):
+def api(body, *, source=None):
     index = body.get("id", DEFAULT)
     variant = body.get("variant", "sequential")
     first, second, fourth = (body.get(k) for k in ("first", "second", "fourth"))
@@ -310,16 +359,29 @@ def api(body):
         raise ValueError("Choose a replay and a timing assumption.")
     if any(v is not None and not isinstance(v, str) for v in (first, second, fourth)):
         raise ValueError("Choose ban and pick names from this study.")
-    if (fourth is not None and second is None) or (second is not None and first is None):
+    if (fourth is not None and second is None) or (
+        second is not None and first is None
+    ):
         raise ValueError("Set the earlier turns before choosing the next one.")
-    h = cached(index, variant)
+    h = cached(index, variant) if source is None else source
+    if h.x.key != variant:
+        raise ValueError("Closing assumptions disagree.")
     x = h.x
     result = dict(
-        id=index, variant=variant, variants=VARIANTS, prefix=x.prefix, locked=x.s["locked"],
-        cutoff=x.s["before"], patch=x.s["patch"], opponent=x.s["scouts"]["S"]["team"],
+        id=index,
+        variant=variant,
+        variants=VARIANTS,
+        prefix=x.prefix,
+        locked=x.s["locked"],
+        cutoff=x.s["before"],
+        patch=x.s["patch"],
+        opponent=x.s["scouts"]["S"]["team"],
         players={k: s["lineup"] for k, s in x.s["scouts"].items()},
-        visibleRoles=dict(F=h.visible_roles("F", x.own), S=h.visible_roles("S", x.opponent)),
-        legal=dict(first=h.legal), incoming=h.incoming(),
+        visibleRoles=dict(
+            F=h.visible_roles("F", x.own), S=h.visible_roles("S", x.opponent)
+        ),
+        legal=dict(first=h.legal),
+        incoming=h.incoming(),
     )
     if first is not None:
         concrete = h.concrete(first, second)

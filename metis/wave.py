@@ -87,7 +87,9 @@ def assignments(mapping, tags, stagger):
         if "side" not in tags[solo]:
             continue
         others = [c for c in names if c != solo]
-        for hold, move in product(credit(others, tags, "clear"), credit(others, tags, "move")):
+        for hold, move in product(
+            credit(others, tags, "clear"), credit(others, tags, "move")
+        ):
             if hold != move or stagger:
                 yield dict(mode="side", solo=solo, holder=hold, mover=move)
 
@@ -110,11 +112,18 @@ def plans(ends, state, codes):
                 # At fixed mode and pair, identical reset supply is strategically
                 # equivalent under this test. Keep every witness for inspection.
                 present = [mapping[r] for r in ROLES if mapping[r] != action["solo"]]
-                resources = {job: credit(present, tags, job) for job in ("reset", "start", "reach")}
+                resources = {
+                    job: credit(present, tags, job)
+                    for job in ("reset", "start", "reach")
+                }
                 group = (pair, action["mode"], *resources.values())
                 if group not in grouped:
                     grouped[group] = Route(
-                        pair, action["mode"], [], resources, codes[pair[0]] | codes[pair[1]]
+                        pair,
+                        action["mode"],
+                        [],
+                        resources,
+                        codes[pair[0]] | codes[pair[1]],
                     )
                 grouped[group].seats.append(dict(mapping=mapping, **action))
     return list(grouped.values())
@@ -128,7 +137,9 @@ def threats(p, enemy, duel):
         if duel and enemy["side"]:
             lost.append("duel")
         return lost
-    if len(p.tags["start"]) > len(enemy["reset"]) or len(p.tags["reach"]) > len(enemy["anchor"]):
+    if len(p.tags["start"]) > len(enemy["reset"]) or len(p.tags["reach"]) > len(
+        enemy["anchor"]
+    ):
         return []
     return ["river"]
 
@@ -138,13 +149,23 @@ class MissingPool(ValueError):
 
 
 class Study:
-    def __init__(self, index=DEFAULT, key="default"):
+    def __init__(self, index=DEFAULT, key="default", *, extra_tops=(), joins=()):
         self.key = key
         self.s = s = freeze(index, key)
         self.prefix = s["games"][-1]
         if len(self.prefix) != 14:
             raise ValueError("Use the first 14 turns.")
         self.locked = set(s["locked"]).union(self.prefix)
+        # Exploratory interventions are separate from the registered
+        # variants. Never count a staff permission as an observed start.
+        if extra_tops:
+            from .patches import roster
+
+            free = roster(s["patch"]) - self.locked
+            if set(extra_tops) - free:
+                raise ValueError("Extra top must be on the patch and free at turn 14.")
+            pools = s["pools"]["S"]
+            pools["Top"] = sorted(set(pools["Top"]).union(extra_tops))
         self.own = picks(self.prefix, "F")
         self.opponent = picks(self.prefix, "S")
         self.us = completions(self.own, s["pools"]["F"], self.locked)
@@ -171,7 +192,9 @@ class Study:
             earlier - self.locked - set(self.names), key=lambda c: (c not in current, c)
         )
         if len(self.neutral) < 2:
-            raise ValueError("The combined neutral class needs two distinct representatives.")
+            raise ValueError(
+                "The combined neutral class needs two distinct representatives."
+            )
         self.codes = {c: 1 << j for j, c in enumerate(self.names)}
         self.codes[OTHER] = 0
         self.menu = plans(self.us, s, self.codes)
@@ -179,7 +202,18 @@ class Study:
         self.partners = defaultdict(int)
         for a, b in sorted(self.them):
             group = self.opponent + [a, b]
-            resources = {k: credit(group, s["tags"], k) for k in ("start", "reset", "anchor", "side")}
+            resources = {
+                k: credit(group, s["tags"], k)
+                for k in ("start", "reset", "anchor", "side")
+            }
+            if "Wukong" in (a, b) and joins:
+                # An extra engage before the exit, conditional on the
+                # Wukong pairing. Never edit the global champion tags.
+                resources["start"] = tuple(
+                    dict.fromkeys(
+                        [*resources["start"], *(c for c in (a, b) if c in joins)]
+                    )
+                )
             self.enemy[a, b] = self.enemy[b, a] = resources
             self.partners[a] |= self.codes[b]
             self.partners[b] |= self.codes[a]
@@ -215,7 +249,10 @@ class Study:
             failures = frozenset(c for c, answers in complete.items() if not answers)
             self.matrix[a][b] = self.matrix[b][a] = failures
         self.matrix = {a: row for a, row in self.matrix.items() if row}
-        self.safe = {a: sorted(c for c, v in row.items() if not v) for a, row in self.matrix.items()}
+        self.safe = {
+            a: sorted(c for c, v in row.items() if not v)
+            for a, row in self.matrix.items()
+        }
         self.breaks = sorted(a for a, row in self.safe.items() if not row)
 
     def decode(self, bits):
@@ -269,7 +306,9 @@ class Study:
         blocked = self.codes[first] | self.codes[second]
         if fourth not in self.outcomes[blocked]:
             raise ValueError("Choose a fourth pick with an available partner.")
-        bans = [self.neutral[i] if c == OTHER else c for i, c in enumerate((first, second))]
+        bans = [
+            self.neutral[i] if c == OTHER else c for i, c in enumerate((first, second))
+        ]
         denied = []
         for i, p in enumerate(self.menu):
             removed = next((c for c in bans + [fourth] if c in p.pair), None)
@@ -320,7 +359,9 @@ class Study:
                     mode=p.mode,
                     tools=p.tags,
                     assignments=p.seats,
-                    starts={r: s["played"][r][c] for r, c in p.seats[0]["mapping"].items()},
+                    starts={
+                        r: s["played"][r][c] for r, c in p.seats[0]["mapping"].items()
+                    },
                     past=observed,
                     works=not bool(bad & ~blocked),
                     trials=trials,
@@ -338,7 +379,11 @@ class Study:
                 name=c,
                 answers=len({(self.menu[i].mode, self.menu[i].pair) for i in row}),
                 modes=sorted({self.menu[i].mode for i in row}),
-                required=sorted(set.intersection(*(set(self.menu[i].pair) for i in row))) if row else [],
+                required=sorted(
+                    set.intersection(*(set(self.menu[i].pair) for i in row))
+                )
+                if row
+                else [],
                 history=self.s["scouts"]["S"]["counts"][c],
             )
             for c, row in rows.items()
@@ -370,7 +415,12 @@ def roles(s, seat, name):
             player=team["lineup"][r],
             starts=team["played"][r][name],
             games=[
-                dict(at=g["at"], vs=g["vs"], game=g["game"], order=g["picks"].index(name) + 1)
+                dict(
+                    at=g["at"],
+                    vs=g["vs"],
+                    game=g["game"],
+                    order=g["picks"].index(name) + 1,
+                )
                 for g in team["games"]
                 if g.get("players", {}).get(r, ())[:2] == [team["lineup"][r], name]
             ],
@@ -389,7 +439,9 @@ def api(body):
     first, second, fourth = (body.get(k) for k in ("first", "second", "fourth"))
     if any(v is not None and not isinstance(v, str) for v in (first, second, fourth)):
         raise ValueError("Choose ban and pick names from this study.")
-    if (fourth is not None and second is None) or (second is not None and first is None):
+    if (fourth is not None and second is None) or (
+        second is not None and first is None
+    ):
         raise ValueError("Set the earlier turns before choosing the next one.")
     data = dict(
         **x.summary(),
@@ -399,7 +451,8 @@ def api(body):
         them=x.opponent,
         prefix=x.prefix,
         inventory=[
-            dict(id=i, mode=p.mode, pair=p.pair, assignments=p.seats) for i, p in enumerate(x.menu)
+            dict(id=i, mode=p.mode, pair=p.pair, assignments=p.seats)
+            for i, p in enumerate(x.menu)
         ],
         witnesses=x.neutral[:2],
         players={k: s["lineup"] for k, s in x.s["scouts"].items()},
@@ -436,7 +489,10 @@ def population():
             try:
                 x = Study(case["id"], key)
                 row[key] = dict(
-                    force=not x.breaks, failures=len(x.breaks), ours=len(x.us), theirs=len(x.them)
+                    force=not x.breaks,
+                    failures=len(x.breaks),
+                    ours=len(x.us),
+                    theirs=len(x.them),
                 )
             except MissingPool as ex:
                 row[key] = dict(reason=str(ex))

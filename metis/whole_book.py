@@ -38,7 +38,8 @@ def combine(frontiers):
         if not frontier:
             return ()
         result = antichain(
-            m | n for m in result
+            m | n
+            for m in result
             for n in ((0,) if any(m & f == f for f in frontier) else frontier)
         )
     return result
@@ -74,8 +75,8 @@ class First:
 
 
 class WholeBook:
-    def __init__(self, variant):
-        self.h = h = hinge(DEFAULT, variant)
+    def __init__(self, variant, *, source=None):
+        self.h = h = source if source is not None else hinge(DEFAULT, variant)
         self.all = (1 << len(h.cards)) - 1
         self.played = sum(1 << c.ident for c in h.cards if c.prior)
         self.by_pair = {}
@@ -83,7 +84,8 @@ class WholeBook:
             self.by_pair[card.roles] = self.by_pair.get(card.roles, 0) | 1 << card.ident
         self.pair_names = {c.novelty: c.roles for c in h.cards if c.novelty}
         route_cards = {
-            route: sum(1 << c.ident for c in cards) for route, cards in h.by_route.items()
+            route: sum(1 << c.ident for c in cards)
+            for route, cards in h.by_route.items()
         }
 
         @lru_cache(maxsize=None)
@@ -94,22 +96,29 @@ class WholeBook:
             )
 
         self.incoming = tuple(
-            First(name, count, example, tuple(
-                Second(b, n, second, fourths(h.blocked(example, second)))
-                for b, n, second in h.groups(example)
-            ))
+            First(
+                name,
+                count,
+                example,
+                tuple(
+                    Second(b, n, second, fourths(h.blocked(example, second)))
+                    for b, n, second in h.groups(example)
+                ),
+            )
             for name, count, example in h.groups()
         )
         self.local_minima = {}
         self.frontier = ()
         if not self.defeats(self.all):
+
             @lru_cache(maxsize=None)
             def local(clauses):
                 return hitting_sets(clauses)
 
             for first in self.incoming:
                 self.local_minima[first.name] = antichain(
-                    m for second in first.valid(self.all)
+                    m
+                    for second in first.valid(self.all)
                     for m in local(antichain(mask for _, mask in second.fourths))
                 )
             self.frontier = combine(self.local_minima.values())
@@ -123,7 +132,9 @@ class WholeBook:
         return key
 
     def defeats(self, menu):
-        return [f.name for f in self.incoming if not any(s.covers(menu) for s in f.seconds)]
+        return [
+            f.name for f in self.incoming if not any(s.covers(menu) for s in f.seconds)
+        ]
 
     def obstructions(self, menu):
         result = []
@@ -134,15 +145,23 @@ class WholeBook:
             witness = None
             if live:
                 best = min(live, key=lambda s: (len(s.gaps(menu)), s.name))
-                witness = dict(second=best.name, example=best.example, gaps=best.gaps(menu),
-                               fourths=len(best.fourths))
+                witness = dict(
+                    second=best.name,
+                    example=best.example,
+                    gaps=best.gaps(menu),
+                    fourths=len(best.fourths),
+                )
             result.append(dict(name=first.name, count=first.count, witness=witness))
         return result
 
     def describe(self, card):
         route = self.h.x.menu[card.route]
         return dict(
-            id=card.ident, route=card.route, pair=route.pair, roles=dict(card.roles), tools=route.tags,
+            id=card.ident,
+            route=card.route,
+            pair=route.pair,
+            roles=dict(card.roles),
+            tools=route.tags,
             earlier=[evidence(game, route.pair) for game in card.prior],
             **card.assignment,
         )
@@ -156,7 +175,9 @@ class WholeBook:
             assignments = []
             selected = None
             if choices:
-                selected = min(choices, key=lambda s: (len(s.gaps(menu & self.played)), s.name))
+                selected = min(
+                    choices, key=lambda s: (len(s.gaps(menu & self.played)), s.name)
+                )
                 hits = hitting_sets(mask & menu for _, mask in selected.fourths)
                 used = min(hits, key=self.novel_first)
                 by_card = {}
@@ -164,17 +185,24 @@ class WholeBook:
                     familiar = mask & used & self.played
                     ident = ids(familiar or mask & used)[0]
                     by_card.setdefault(ident, []).append(fourth)
-                assignments = [dict(id=i, fourths=fourths) for i, fourths in sorted(by_card.items())]
-            result.append(dict(
-                first=first.name, count=first.count, firstExample=first.example,
-                second=selected.name if selected else None,
-                secondExample=selected.example if selected else None,
-                secondChoices=[s.name for s in valid],
-                secondCount=sum(s.count for s in valid),
-                playedSecondChoices=[s.name for s in played],
-                fourths=len(selected.fourths) if selected else 0,
-                assignments=assignments,
-            ))
+                assignments = [
+                    dict(id=i, fourths=fourths)
+                    for i, fourths in sorted(by_card.items())
+                ]
+            result.append(
+                dict(
+                    first=first.name,
+                    count=first.count,
+                    firstExample=first.example,
+                    second=selected.name if selected else None,
+                    secondExample=selected.example if selected else None,
+                    secondChoices=[s.name for s in valid],
+                    secondCount=sum(s.count for s in valid),
+                    playedSecondChoices=[s.name for s in played],
+                    fourths=len(selected.fourths) if selected else 0,
+                    assignments=assignments,
+                )
+            )
         return result
 
     def novel_first(self, menu):
@@ -190,24 +218,47 @@ class WholeBook:
             reduced = menu ^ bit
             defeats = self.defeats(reduced)
             alternatives = [m & ~reduced for m in frontier if not m & bit]
-            replacement = min(alternatives, key=lambda m: (
-                m.bit_count(), self.novelty(reduced | m).bit_count(), ids(m)
-            )) if alternatives else None
-            result.append(dict(
-                id=ident, pinned=bool(bit & pinned), defeats=defeats,
-                defeatCount=sum(f.count for f in self.incoming if f.name in defeats),
-                repairs=sorted({ids(m)[0] for m in alternatives if m.bit_count() == 1}),
-                replacement=None if replacement is None else ids(replacement),
-                replacementNewPairs=None if replacement is None else
-                self.novelty(reduced | replacement).bit_count(),
-            ))
+            replacement = (
+                min(
+                    alternatives,
+                    key=lambda m: (
+                        m.bit_count(),
+                        self.novelty(reduced | m).bit_count(),
+                        ids(m),
+                    ),
+                )
+                if alternatives
+                else None
+            )
+            result.append(
+                dict(
+                    id=ident,
+                    pinned=bool(bit & pinned),
+                    defeats=defeats,
+                    defeatCount=sum(
+                        f.count for f in self.incoming if f.name in defeats
+                    ),
+                    repairs=sorted(
+                        {ids(m)[0] for m in alternatives if m.bit_count() == 1}
+                    ),
+                    replacement=None if replacement is None else ids(replacement),
+                    replacementNewPairs=None
+                    if replacement is None
+                    else self.novelty(reduced | replacement).bit_count(),
+                )
+            )
         return result
 
     def describe_book(self, menu, frontier, pinned, objective):
         return dict(
-            ids=ids(menu), plans=menu.bit_count(), newPairs=self.novelty(menu).bit_count(),
-            policy=self.policy(menu), deletion=self.deletion(menu, frontier, pinned),
-            ties=sorted(ids(m) for m in frontier if objective(m)[:2] == objective(menu)[:2]),
+            ids=ids(menu),
+            plans=menu.bit_count(),
+            newPairs=self.novelty(menu).bit_count(),
+            policy=self.policy(menu),
+            deletion=self.deletion(menu, frontier, pinned),
+            ties=sorted(
+                ids(m) for m in frontier if objective(m)[:2] == objective(menu)[:2]
+            ),
         )
 
     def forced(self, frontier):
@@ -217,7 +268,8 @@ class WholeBook:
             cards=ids(reduce(and_, frontier)),
             pairs=[
                 dict(roles=dict(signature), novel=not bool(cards & self.played))
-                for signature, cards in self.by_pair.items() if all(cards & m for m in frontier)
+                for signature, cards in self.by_pair.items()
+                if all(cards & m for m in frontier)
             ],
         )
 
@@ -227,10 +279,14 @@ class WholeBook:
             novelty = self.novelty(menu)
             if novelty.bit_count() != 1:
                 continue
-            if novelty not in menus or self.size_first(menu) < self.size_first(menus[novelty]):
+            if novelty not in menus or self.size_first(menu) < self.size_first(
+                menus[novelty]
+            ):
                 menus[novelty] = menu
         result = []
-        for novelty, menu in sorted(menus.items(), key=lambda item: self.size_first(item[1])):
+        for novelty, menu in sorted(
+            menus.items(), key=lambda item: self.size_first(item[1])
+        ):
             roles = self.pair_names[novelty]
             pair = set(dict(roles).values())
             new_mask = self.by_pair[roles]
@@ -255,11 +311,19 @@ class WholeBook:
                     must_leave.append(f.name)
                 if not any(s.covers(signature_menu & self.played) for s in valid):
                     needs.append(f.name)
-            result.append(dict(
-                roles=dict(roles), cards=ids(menu), plans=menu.bit_count(),
-                pairCards=ids(menu & new_mask), incomingTakes=took,
-                canBan=can_ban, mustBan=must_ban, mustLeave=must_leave, newRequired=needs,
-            ))
+            result.append(
+                dict(
+                    roles=dict(roles),
+                    cards=ids(menu),
+                    plans=menu.bit_count(),
+                    pairCards=ids(menu & new_mask),
+                    incomingTakes=took,
+                    canBan=can_ban,
+                    mustBan=must_ban,
+                    mustLeave=must_leave,
+                    newRequired=needs,
+                )
+            )
         return result
 
     def report(self, pins, excludes, tested):
@@ -273,24 +337,43 @@ class WholeBook:
         if tested is not None:
             defeats = self.defeats(tested)
             tested_report = dict(
-                ids=ids(tested), plans=tested.bit_count(), newPairs=self.novelty(tested).bit_count(),
-                defeats=defeats, obstructions=self.obstructions(tested), policy=self.policy(tested),
+                ids=ids(tested),
+                plans=tested.bit_count(),
+                newPairs=self.novelty(tested).bit_count(),
+                defeats=defeats,
+                obstructions=self.obstructions(tested),
+                policy=self.policy(tested),
                 deletion=[] if defeats else self.deletion(tested, compatible, 0),
             )
         return dict(
-            id=DEFAULT, variant=self.h.x.key, variants=VARIANTS,
-            incomingCount=len(self.h.legal), effectCount=len(self.incoming),
-            prefix=self.h.x.prefix, cutoff=self.h.x.s["before"], locked=self.h.x.s["locked"],
+            id=DEFAULT,
+            variant=self.h.x.key,
+            variants=VARIANTS,
+            incomingCount=len(self.h.legal),
+            effectCount=len(self.incoming),
+            prefix=self.h.x.prefix,
+            cutoff=self.h.x.s["before"],
+            locked=self.h.x.s["locked"],
             players={k: s["lineup"] for k, s in self.h.x.s["scouts"].items()},
-            viable=book is not None, impossible=impossible,
-            minimumBook=None if minimum is None else
-            self.describe_book(minimum, frontier, pins, self.size_first),
-            book=None if book is None else self.describe_book(book, frontier, pins, self.novel_first),
-            forced=self.forced(frontier), oneNew=self.one_new(frontier, available),
+            viable=book is not None,
+            impossible=impossible,
+            minimumBook=None
+            if minimum is None
+            else self.describe_book(minimum, frontier, pins, self.size_first),
+            book=None
+            if book is None
+            else self.describe_book(book, frontier, pins, self.novel_first),
+            forced=self.forced(frontier),
+            oneNew=self.one_new(frontier, available),
             cards=[self.describe(card) for card in self.h.cards],
-            proof=dict(baseFrontier=len(self.frontier), frontier=len(frontier),
-                       localMinima={a: len(m) for a, m in self.local_minima.items()}),
-            pinned=ids(pins), excluded=ids(excludes), tested=tested_report,
+            proof=dict(
+                baseFrontier=len(self.frontier),
+                frontier=len(frontier),
+                localMinima={a: len(m) for a, m in self.local_minima.items()},
+            ),
+            pinned=ids(pins),
+            excluded=ids(excludes),
+            tested=tested_report,
         )
 
 
@@ -302,17 +385,21 @@ def cached(variant):
 def mask_of(value, count):
     if type(value) is int:
         value = [value]
-    if not isinstance(value, list) or any(type(i) is not int or not 0 <= i < count for i in value):
+    if not isinstance(value, list) or any(
+        type(i) is not int or not 0 <= i < count for i in value
+    ):
         raise ValueError("Choose card IDs from this study.")
     return sum(1 << i for i in set(value))
 
 
-def api(body):
+def api(body, *, source=None):
     variant = body.get("variant", "sequential")
     index = body.get("id", DEFAULT)
     if variant not in VARIANTS or type(index) is not int or index != DEFAULT:
         raise ValueError("Choose a timing assumption in the June match study.")
-    model = cached(variant)
+    model = cached(variant) if source is None else source
+    if model.h.x.key != variant:
+        raise ValueError("Book assumptions disagree.")
     count = len(model.h.cards)
     pins = mask_of(body.get("pin", []), count)
     excludes = mask_of(body.get("exclude", []), count)

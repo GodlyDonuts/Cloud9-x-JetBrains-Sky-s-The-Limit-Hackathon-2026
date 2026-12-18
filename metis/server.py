@@ -39,6 +39,10 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/travel":
+        from .travel import api as travel
+
+        return travel(config)
     if route == "/api/switch":
         from .switch import api as switches
 
