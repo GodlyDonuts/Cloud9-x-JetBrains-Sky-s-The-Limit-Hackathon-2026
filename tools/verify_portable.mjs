@@ -1,5 +1,6 @@
 // Stream one Python result at a time, including ordering and error cases.
 import { decisionClock, minimumBook, clockCase } from '../metis/public/relay-clock.js'
+import { april, neighbors, opponentSeats, relatedOrder } from '../metis/public/relay-recall.js'
 import { resolve, exerciseSet } from '../metis/public/relay-response.js'
 import { blank } from '../metis/public/relay-budget.js'
 import { deepStrictEqual, equal } from 'node:assert'
@@ -77,7 +78,40 @@ function validateClock(data) {
       orders++
     }
   }
-  if (clockCase(data) && data.case === 'pin' && ban === 'Pantheon') {
+  if (
+    clockCase(data) &&
+    data.case === 'pin' &&
+    ban === 'Pantheon' &&
+    data.bans.slice(0, 3).join('|') === 'Annie|Gragas|Kennen'
+  ) {
+    const desk = payload.desk
+    const film = relatedOrder({ data: desk, line: data }, r)
+    deepStrictEqual([film.fourth, film.last, film.ref, film.tape], ['Poppy', "K'Sante", april, true])
+    const pair = opponentSeats(desk, data, film.fourth, film.last)
+    const past = neighbors(desk, pair)
+    deepStrictEqual(past.hits, [76, 26, 4, 1, 1, 0])
+    equal(past.matches[1].g.away.team, 'FlyQuest')
+    deepStrictEqual(past.annotated.equal, [true, true, false, true, true])
+    const reverse = {
+      ...desk,
+      opponents: desk.opponents.map((g) => ({
+        ...g,
+        home: { ...g.home, won: !g.home.won },
+        away: { ...g.away, won: !g.away.won },
+      })),
+    }
+    deepStrictEqual(relatedOrder({ data: reverse, line: data }, r), film)
+    // Keep each opponent in one set of seats. A per-seat union could
+    // produce five matches for a mutually exclusive pair of swaps.
+    const [a, b, c, d, e] = desk.roles
+    const singles = { roles: desk.roles, opponents: [past.top.g] }
+    const opposing = { ...pair[0], [c]: 'Azir' }
+    const split = neighbors(singles, [
+      { ...opposing, [a]: opposing[b], [b]: opposing[a] },
+      { ...opposing, [d]: opposing[e], [e]: opposing[d] },
+    ])
+    equal(split.top.overlap, 3)
+    equal(split.annotated, undefined)
     equal(p.total, 168)
     // The shortest local call and the global read may disagree on an
     // optional cell. Keep the read through the drill and print handoff.
@@ -97,6 +131,11 @@ function validateClock(data) {
       equal(view.call, 'rule')
       const { options } = exerciseSet(view, 2)
       for (const order of row.lasts) {
+        const assignments = (items) => items.map((x) => desk.roles.map((r) => x[r]).join('|')).sort()
+        deepStrictEqual(
+          assignments(opponentSeats(desk, data, row.f, order.last)),
+          assignments(line.enemies[order.last].seats),
+        )
         const option = options.find((x) => x.n === order.last)
         equal(option.mode, order.call)
         equal(option.hold.includes(order.call), true)

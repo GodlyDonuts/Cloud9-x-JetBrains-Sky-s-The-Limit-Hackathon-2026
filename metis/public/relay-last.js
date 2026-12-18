@@ -1,5 +1,6 @@
 // A playable commitment test. Both teams see the draft in full. Before
 // 20 only the tested Cloud9 call is hidden. No likelihood is assigned.
+import { pastFor } from './relay-recall.js'
 import { clockCase } from './relay-clock.js'
 import { artOrder, at, certificate, isExample, resolve } from './relay-response.js'
 import { calls, compare, flags } from './relay-budget.js'
@@ -318,6 +319,7 @@ export function lastPick(ctx, s) {
     return `<section class="rlEmpty">${rule('Liquid　 /　 ' + title(d.fourth || d.third))}${lead('No <em>lineup.</em>')}<p>There is no eligible assignment. Change a ban or pick in the draft tree.</p><div class="rlActions">${cta(ctx, 'rlPage', 'Draft tree', 1)}${plain(ctx, 'rlPickSignal', 'Load the Sejuani study ' + next)}</div></section>`
   const names = artOrder(five.lasts)
   const open = call === 'open'
+  const prior = open ? null : pastFor(s, view.last)
   const defaultStudy = isExample(d)
   const sealed = d.case === 'pin'
   const model = d.case === 'signal' || sealed
@@ -331,7 +333,8 @@ export function lastPick(ctx, s) {
     ${rule('Turn 20　 /　 After Liquid’s ' + title(d.fourth))}
     <div aria-live="polite" aria-atomic="true">${headline(view)}<p>${reason(s, view)}</p></div>
     ${alternatives(ctx, s, view)}
-    <div class="rlDecision">${action(ctx, s, view)}${open && defaultStudy ? plain(ctx, 'rlMSI', 'MSI evidence ' + chevron) : link}</div>
+    <div class="rlDecision">${prior?.annotated && !view.fail ? cta(ctx, 'rlFilm', 'See April tape') : action(ctx, s, view)}${open && defaultStudy ? plain(ctx, 'rlMSI', 'MSI evidence ' + chevron) : link}</div>
+    ${prior ? `<div class="rlMetBefore">${plain(ctx, 'rlOpponents', 'Closest opponent · ' + prior.top.overlap + '/5 picks ' + chevron)}</div>` : ''}
   </div>
   <div class="rlLocket">${art(ctx, view, names)}${finishers(ctx, view, names)}</div>
  </div>

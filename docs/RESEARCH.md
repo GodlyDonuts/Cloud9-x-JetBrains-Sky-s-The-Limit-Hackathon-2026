@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · Who else has hit the same crossing?
+
+[The second arrival](THE_CROSSING.md). Rank the opposing draft in each of the 108 public starts by Yeon and CoreJJ together. For each legal order that actually needs the last pick, consider the closest opposing five by champion in role. Use similarity and recency to select a film lead after fitting the rule. No game results enter that search. Flipping all 108 outcomes leaves the selected branch unchanged.
+
+Poppy fourth and K’Sante last give four matches in one game. At 27:06 the top laner is still near bot while Poppy and Neeko are on the duo. At 27:11 he is next to CoreJJ. The camera alone cannot tell us which spell stunned CoreJJ, what Liquid saw or who called the play. Yeon and CoreJJ were on different champions, their opponents had Azir in mid, and Liquid won. Keep the later contest in the review. We discarded the interpretation that the two deaths establish a lasting weakness.
+
+Test the second approach under the same wave and ask for a call to give up the crossing. In the model, after Poppy fourth the K’Sante and Gnar scrims jointly challenge 19 of 19 eligible fixed instructions. Ask whether both exits are actually available with the proposed lineup. Run `python3 -m unittest discover -s tests -p test_crossing.py`. The file checker reconstructs the opposing seats for all 168 orders on this board. The browser test follows the same lineup from the model through the broadcast notes and into the coach sheet.
+
 ## 18 December UTC · Can we redirect the last ban?
 
 [Decision clock](DECISION_CLOCK.md). We checked the order Liquid actually used when selecting second. In the 49 games in the public window, none left jungle and bot as the last two roles. Nine left jungle and top, with top last eight times. We therefore tried the observed third pick Ezreal in the Sejuani study. The second bans are a deliberate stress test. This is exploratory opponent preparation, using matches after June and no holdout.

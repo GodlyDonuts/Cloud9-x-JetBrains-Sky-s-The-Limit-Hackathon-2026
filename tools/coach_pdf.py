@@ -25,7 +25,7 @@ def example_server():
             t.join()
 
 
-RELAY = ("relay", "last-pick")
+RELAY = ("relay", "last-pick", "clock")
 
 
 def render(path, scenario, budget):
@@ -39,7 +39,9 @@ def render(path, scenario, budget):
         page.goto(
             server
             + (
-                "#relay/last"
+                "#relay/clock?phase=program"
+                if scenario == "clock"
+                else "#relay/last"
                 if scenario == "last-pick"
                 else "#relay/practice"
                 if scenario == "relay"
@@ -58,7 +60,12 @@ def render(path, scenario, budget):
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
         if scenario in RELAY:
-            if scenario == "last-pick":
+            if scenario == "clock":
+                click("rlUseOrder", "Poppy|K'Sante")
+                expect(page.locator(".rlMedal")).to_contain_text("Team rule")
+                page.locator(".rlChapters [data-do=rlPage][data-val='3']").click()
+                expect(page.locator("#coachSheet")).to_contain_text("10 / 10")
+            elif scenario == "last-pick":
                 click("rlChooseCall", "react")
                 page.locator(".rlChapters [data-do=rlPage][data-val='3']").click()
                 expect(page.locator("#coachSheet")).to_contain_text("7 / 7")
@@ -180,7 +187,8 @@ def render(path, scenario, budget):
             pages = len(re.findall(rb"/Type\s*/Page\b", pdf))
             print(f"{destination} · {pages} page(s)", flush=True)
             if pages != 1:
-                errors.append(f"{scenario} at {number} minutes spans {pages} pages")
+                unit = "slots" if scenario in RELAY else "minutes"
+                errors.append(f"{scenario} at {number} {unit} spans {pages} pages")
         browser.close()
         if errors:
             raise AssertionError(errors)
@@ -222,7 +230,9 @@ if __name__ == "__main__":
         or opts.minutes
         and opts.scenario in RELAY
     ):
-        cli.error("Use --slots for relay or last-pick and --minutes for the archive.")
+        cli.error(
+            "Use --slots for relay, last-pick or clock and --minutes for the archive."
+        )
     if opts.scenario == "all":
         for scenario in (
             "repair",

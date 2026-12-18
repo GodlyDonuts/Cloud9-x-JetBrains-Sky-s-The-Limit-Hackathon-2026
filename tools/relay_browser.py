@@ -363,6 +363,84 @@ def check_relay(page, action, close, capture):
     expect(shell.locator(".rlOrderSpot[tabindex='0']")).to_have_count(1)
     expect(shell.locator(".rlLockedOut")).to_have_count(8)
     size("decision-orders")
+    # Do not change the locked five or the call on the round trip to April.
+    click("FilmOrder", "Poppy|K'Sante")
+    film_time = shell.locator(".rlFilmTime")
+    expect(film_time).to_have_text("27:01")
+    expect(shell.locator(".rlEra")).to_contain_text("Recorded")
+    expect(shell.locator(".rlFilmReel button")).to_have_count(8)
+    click("AdvanceFilm")
+    expect(shell.locator(".rlTimeModel a")).to_have_attribute(
+        "href", "https://www.youtube.com/watch?v=Ay2SUAxvr8o&t=2204s"
+    )
+    click("ClipMap", 1)
+    page.reload(wait_until="networkidle")
+    expect(film_time).to_have_text("27:06")
+    expect(shell.locator(".rlFilmRiot")).to_have_count(1)
+    click("FilmNotes")
+    expect(dialog).to_contain_text("Zinie played Azir instead of Viktor")
+    click("Opponents")
+    expect(dialog.locator(".rlGameFacing")).to_have_count(1)
+    expect(dialog).to_contain_text("Shopify Rebellion")
+    click("Opponents", 3)
+    expect(dialog).to_contain_text("FlyQuest")
+    click("Opponents", 0)
+    expect(dialog.locator(".rlGameFacing")).to_have_count(76)
+    close()
+    click("ClipMap", 0)
+    click("AdvanceFilm")
+    expect(film_time).to_have_text("27:11")
+    size("second-arrival")
+    click("Clip", 3)
+    click("AdvanceFilm")
+    expect(film_time).to_have_text("30:52")
+    click("Clip", 7)
+    expect(shell.locator(".rlFilmCopy")).to_contain_text("win the game")
+    click("OnMap")
+    expect(hero).to_contain_text("shove.")
+    expect(shell.locator(".rlStages")).to_contain_text("Weaver’s Wall")
+    expect(shell.locator(".rlStages")).to_contain_text("Bring K’Sante from bot")
+    click("Notes")
+    expect(dialog).to_contain_text("Did CoreJJ call the exit")
+    close()
+    tab(3)
+    click("Budget", 2)
+    expect(shell.locator(".rlProofFooter strong")).to_have_text("19 / 19")
+    expect(shell.locator(".rlPrint").nth(1)).to_contain_text("Gnar")
+    expect(shell.locator(".rlDirections")).to_contain_text("Check Poppy’s pin")
+    click("Hand")
+    with page.expect_download() as receipt:
+        click("Take")
+    notes = receipt.value.path().read_text(encoding="utf-8")
+    assert all(
+        term in notes
+        for term in (
+            "K’Sante",
+            "Poppy",
+            "10 / 10",
+            "27:06",
+            "t=2204s",
+            "call=rule",
+            "Frog · Jax",
+            "Loki · Taliyah",
+            "Gnar",
+            "CoreJJ calls both exits",
+        )
+    )
+    close()
+    tab(4)
+    expect(shell.locator(".rlMedal")).to_contain_text("Team rule")
+    click("Recall")
+    click("UseOrder", "Poppy|")
+    click("ChooseCall", "river")
+    expect(hero).to_contain_text("K’Sante stops")
+    click("Wait", "K'Sante")
+    expect(hero).to_contain_text("Play side.")
+    click("Film")
+    expect(film_time).to_have_text("27:01")
+    tab(4)
+    expect(hero).to_contain_text("Play side.")
+    click("Recall")
     click("ClockProof")
     expect(dialog).to_contain_text("168 of 176")
     expect(dialog).to_contain_text("1 test passed")
@@ -403,6 +481,7 @@ def check_relay(page, action, close, capture):
     expect(main.locator("#coachSheet")).to_contain_text("Side pressure · K’Sante")
     tab(4)
     click("Recall")
+    click("ClockProof")
     click("UseOrder", "Xin Zhao|")
     expect(shell.locator(".rlRespond")).to_have_count(10)
     click("ChooseCall", "river")

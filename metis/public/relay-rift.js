@@ -1,5 +1,6 @@
 // Positions here are proposed decisions. No trajectories from the played
 // match are mixed into the exercise. All views use the same landmarks.
+import { crossing, faces, pastFor } from './relay-recall.js'
 import { atlas } from './map.js'
 import {
   K,
@@ -114,6 +115,8 @@ export function orderFor(ctx, p) {
       'Keep ' +
       name(solo) +
       ' on the wave.'
+  const secondArrival = crossing(p.d, p.last)
+  const wall = faces(p.d, p.last, 'Poppy') && cloud.Mid === 'Taliyah'
   const turns = river
     ? [
         [
@@ -147,12 +150,14 @@ export function orderFor(ctx, p) {
         [
           'Crossing',
           'Protect the move',
-          ta
-            ? 'Move Loki toward river. Hold Seismic Shove if available. Cast Wall only if Yeon and CoreJJ can both retreat toward mid.'
-            : name(a.mover) +
-              ' moves toward river. Keep the retreat to mid open for Yeon and CoreJJ. No recall from ' +
-              name(solo) +
-              '.',
+          wall
+            ? 'Have Poppy threaten Yeon from the side. Check her push into Weaver’s Wall before Loki casts. Keep a path back to mid.'
+            : ta
+              ? 'Move Loki toward river. Hold Seismic Shove if available. Cast Wall only if Yeon and CoreJJ can both retreat toward mid.'
+              : name(a.mover) +
+                ' moves toward river. Keep the retreat to mid open for Yeon and CoreJJ. No recall from ' +
+                name(solo) +
+                '.',
         ],
         [
           'Exit',
@@ -163,7 +168,9 @@ export function orderFor(ctx, p) {
               ? 'Concede the objective and bring ' +
                 name(solo) +
                 ' back if Liquid can force. The four lack a covered retreat.'
-              : stress,
+              : secondArrival
+                ? 'Bring K’Sante from bot after Poppy commits. CoreJJ calls both exits. Give up the crossing if either player is trapped.'
+                : stress,
         ],
       ]
   const signal = !tested.eligible
@@ -303,6 +310,7 @@ export function rift(ctx, s) {
     return `<div class="rlEmpty">${rule('No eligible assignments')}${lead('No <em>drill.</em>')}<p>Try another fourth pick or change the bans to get a pair that can play one of the two calls.</p>${cta(ctx, 'rlPage', 'Return to draft', 1)}</div>`
   const { d, t, a, last, river, risk, tested, lost, name } = p
   const { turns, go, stop, signal } = orderFor(ctx, p)
+  const indexed = d.goal === 'react' && last === s.last && pastFor(s, last)?.annotated
   const idx = s.step
   const edits = river ? ['leap', 'follow'] : ['shove', 'root']
   const heading = !tested.eligible
@@ -349,7 +357,7 @@ export function rift(ctx, s) {
      <p>${!tested.eligible ? 'This assignment is excluded. Change the practice settings or find a different lineup.' : !stop ? brief : river ? 'Hold the entry. Check the first engage and Liquid’s answer before committing Yeon.' : 'Recall ' + name(a.solo) + ' from top or concede the objective. Avoid a four-player fight here.'}</p>
      <button data-do="rlMatch" class="plain rlVerdict ${stop ? 'failed' : ''}"><span><b>${sides[0]}</b><i>vs</i><b>${sides[1]}</b> ${chevron}</span><span>${tested.eligible ? (stop ? signal : t.lasts.length - lost.length + ' of ' + count(t.lasts.length, 'last pick') + ' covered') : 'Assignment excluded'}</span></button>
      <div class="rlAlter">${chips}${a.holder && t.seats.length > 1 ? plain(ctx, 'rlSeatMenu', 'Wave · ' + name(a.holder) + ' ' + chevron) : ''}</div>
-     <div class="rlActions">${cta(ctx, 'rlPage', 'Plan practice', 3)}${a.mapping.Mid === 'Taliyah' ? plain(ctx, 'rlOctober', 'October tape ' + next) : plain(ctx, 'rlMatch', 'Roles & tools ' + next)}</div>
+     <div class="rlActions">${cta(ctx, 'rlPage', 'Plan practice', 3)}${indexed ? plain(ctx, 'rlFilm', 'April tape ' + next) : a.mapping.Mid === 'Taliyah' ? plain(ctx, 'rlOctober', 'October tape ' + next) : plain(ctx, 'rlMatch', 'Roles & tools ' + next)}</div>
     </div>
     <div class="rlMap">
      <div class="rlAtlas">${atlas(null, 'blue', null, s.layer, '', plot(p, idx))}</div>

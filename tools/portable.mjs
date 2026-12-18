@@ -44,6 +44,7 @@ function mount(study) {
     <p><b>Decision clock</b>　Open the clock from the first chapter. Compare calling before and after Liquid’s final pick. Ban a champion, test a draft order or change how K’Sante can fight.</p>
     <p><b>02　Draft tree</b>　Change either third pick, any ban or the role evidence. Select a fourth pick to see which plans survive <em>every</em> supported last pick.</p>
     <p><b>03　Last pick</b>　Start an alternate opening with Sejuani. Lock the five, call early and let Liquid try to beat it. Then wait for their last pick.</p>
+    <p><b>April tape</b>　After the Pantheon ban face Poppy fourth and K’Sante last. Step between eight observations. The markers show approximate zones from a different game. Video links are optional.</p>
     <p><b>04　The Rift</b>　Rehearse a call. Withhold a spell to see how it breaks. These are proposed steps, with no claim about a fight’s outcome.</p>
     <p><b>05　Practice</b>　Set a lineup budget. Choose a missed call to find another lineup. Print the coach sheet or save a replay.</p>
     <p>All five chapters run in this file. Keep it to reopen saved positions. Staff notes stay in this tab until you close or reload it. Export the journal to keep them. Source links open online only when you follow them.</p>

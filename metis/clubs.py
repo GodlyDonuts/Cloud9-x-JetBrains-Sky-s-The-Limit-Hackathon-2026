@@ -166,3 +166,33 @@ def last_seats():
     if len(game_rows) != len(orders):
         raise ValueError("Incomplete second-seat role evidence")
     return game_rows
+
+
+def lane_opponents():
+    """Opposing role assignments faced by Cloud9's two incoming bot players.
+
+    Use the same club, competition and role crosswalk as the pool builder.
+    Keep both teams on the record. The simulator never consults these results.
+    """
+    duo = CURRENT["Cloud9"][-2:]
+    matches = []
+    for game in window()["games"]:
+        by_handle = {name: side for name, _, side in seats(game)}
+        if not all(name in by_handle for name in duo):
+            continue
+        club = by_handle[duo[0]]
+        if by_handle[duo[1]] is not club:
+            continue
+        (enemy,) = (side for side in game["sides"] if side is not club)
+        matches.append(
+            dict(
+                ref=game["ref"],
+                day=game["at"][:10],
+                league=game["league"],
+                game=game["game"],
+                patch=game["patch"],
+                home=club,
+                away=enemy,
+            )
+        )
+    return matches

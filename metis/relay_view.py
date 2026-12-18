@@ -8,7 +8,7 @@ from dataclasses import replace
 from functools import lru_cache
 
 from .catalog import ROLES
-from .clubs import CURRENT, earlier, evidence, last_seats
+from .clubs import CURRENT, earlier, evidence, lane_opponents, last_seats
 from .draft import picks
 from .relay import GOALS, MODES, PATCH, VARIANTS, exercise
 from .relay_book import ledger, practice
@@ -68,6 +68,7 @@ def desk():
         graphs=opening(),
         players=CURRENT,
         lastSeats=last_seats(),
+        opponents=lane_opponents(),
         roles=ROLES,
         counts=evidence_rows,
         duo=duo,

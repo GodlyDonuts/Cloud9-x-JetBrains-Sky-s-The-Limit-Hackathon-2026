@@ -1,3 +1,4 @@
+import { relatedOrder } from './relay-recall.js'
 import { asset } from './asset.js'
 import { decisionClock } from './relay-clock.js'
 import {
@@ -411,13 +412,15 @@ export function program(ctx, s) {
   const d = s.line,
     book = decisionClock(d),
     p = book.proof
+  const closest = relatedOrder(s, book)
   const sample =
     p &&
-    (book.waits.includes('Xin Zhao')
-      ? 'Xin Zhao'
-      : book.waits.includes(d.fourth)
-        ? d.fourth
-        : book.waits[0] || d.fourth)
+    (closest?.fourth ||
+      (book.waits.includes('Xin Zhao')
+        ? 'Xin Zhao'
+        : book.waits.includes(d.fourth)
+          ? d.fourth
+          : book.waits[0] || d.fourth))
   const name = p?.cue?.name
   const calls = !!p && book.waits.length > 0
   const header = name
@@ -439,7 +442,7 @@ export function program(ctx, s) {
    ${lead(header)}
    <p>${plans(p)} <b>${directions(d, p)}</b></p>
    <div class="rlTimeActions">${cta(ctx, 'rlUseOrder', 'Face ' + title(sample), sample + '|')}${plain(ctx, 'rlClockProof', 'Why it works ' + next)}</div>
-   <div class="rlTimeModel">${plain(ctx, 'rlClockRules', (d.case === 'pin' ? 'What if K’Sante starts?' : 'Change a rule') + ' ' + chevron)}</div>
+   <div class="rlTimeModel">${plain(ctx, 'rlClockRules', (d.case === 'pin' ? 'What if K’Sante starts?' : 'Change a rule') + ' ' + chevron)}${closest?.tape ? plain(ctx, 'rlFilmOrder', 'April tape · ' + closest.overlap + '/5 ' + next, closest.fourth + '|' + closest.last) : ''}</div>
  </div>
  ${grid(ctx, s, book)}
  </div>

@@ -6,7 +6,8 @@ import { pickCall } from './relay-rift.js'
 
 import { feature, agenda, isStudy, select } from './relay-response.js'
 import { exampleClock, clockCase } from './relay-clock.js'
-const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock']
+import { frames } from './relay-film.js'
+const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock', 'film']
 const omit = (params, k, value, base) => {
   if (value !== base) params.set(k, value)
 }
@@ -27,6 +28,10 @@ export function route(s) {
   const d = s.line
   if (s.page !== 0 && d) {
     q.set('case', d.case)
+    if (s.page === 6) {
+      omit(q, 'frame', s.clip, 0)
+      omit(q, 'chart', s.clipMap, 0)
+    }
     if (s.page === 5) {
       omit(q, 'phase', s.phase, 'early')
       if (s.reverse) q.set('order', 'top')
@@ -98,14 +103,16 @@ export async function recover(fragment, data, query) {
         ...(q.get('c9') ? { opener: q.get('c9') } : {}),
         ...(q.has('fourth') ? { fourth: q.get('fourth') } : {}),
       }
-    : page === 5
-      ? exampleClock('pin', ['late', 'program'].includes(q.get('phase')) ? 'Pantheon' : "K'Sante")
-      : page === 4
-        ? feature()
-        : page === 1
-          ? { case: 'full' }
-          : { case: 'early', bans: data.practice.bans, fourth: G }
-  if (page === 5 || page === 4 || q.get('late') === '1') opts.goal = 'react'
+    : page === 6
+      ? exampleClock('pin', 'Pantheon', 'Poppy')
+      : page === 5
+        ? exampleClock('pin', ['late', 'program'].includes(q.get('phase')) ? 'Pantheon' : "K'Sante")
+        : page === 4
+          ? feature()
+          : page === 1
+            ? { case: 'full' }
+            : { case: 'early', bans: data.practice.bans, fourth: G }
+  if (page === 5 || page === 4 || page === 6 || q.get('late') === '1') opts.goal = 'react'
   // Limit the browser view to the comparison grid. The solver API also
   // permits free experiments beyond the published set.
   const test = data.cases[opts.case]
@@ -139,9 +146,15 @@ export async function recover(fragment, data, query) {
   const last = row?.lasts.includes(q.get('last')) ? q.get('last') : null
   const call = isStudy(line) && agenda.includes(q.get('call')) ? q.get('call') : 'open'
   const selection =
-    page === 4 ? select({ line, trial, seat, last, plan }, call, last) : { trial, seat, last, call }
+    page === 6
+      ? select({ line, trial, seat, last, plan }, call === 'open' ? 'react' : call, last || "K'Sante")
+      : page === 4
+        ? select({ line, trial, seat, last, plan }, call, last)
+        : { trial, seat, last, call }
   return {
     page,
+    clip: range(q.get('frame'), 0, frames.length - 1, 0),
+    clipMap: range(q.get('chart'), 0, 1, 0),
     reverse: page === 5 && q.get('order') === 'top',
     phase: page === 5 && ['late', 'program'].includes(q.get('phase')) ? q.get('phase') : 'early',
     scene,

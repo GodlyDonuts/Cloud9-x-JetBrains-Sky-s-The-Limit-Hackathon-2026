@@ -1,3 +1,4 @@
+import { crossing, faces } from './relay-recall.js'
 import { asset } from './asset.js'
 // Coach observations stay in tab memory and are never sent to the solver.
 import {
@@ -43,6 +44,9 @@ function criteria(p) {
     if (t.tools.reset.includes('Taliyah')) rows.push(['Was Seismic Shove available for the exit?', 'shove'])
     if (t.tools.reset.includes('Zyra')) rows.push(['Could Zyra root the entry in time?', 'root'])
     if (p.risk.start.includes('Wukong')) rows.push(['Did the bot duo get clear before a second Cyclone?'])
+    if (faces(p.d, p.last, 'Poppy') && a.mapping.Mid === 'Taliyah')
+      rows.push(['Could both players escape without a Poppy pin on Weaver’s Wall?'])
+    if (crossing(p.d, p.last)) rows.push(['Did CoreJJ call the exit before K’Sante arrived?'])
     rows.push(['Did Yeon and CoreJJ both retain a retreat?'])
     rows.push(['Did ' + name(a.solo) + ' crash the top wave before being called back?'])
   }

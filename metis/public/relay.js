@@ -1,3 +1,4 @@
+import { film, filmNotes, historyOfPair } from './relay-film.js'
 import { clockCase, exampleClock, decisionClock } from './relay-clock.js'
 import {
   previewOrders,
@@ -38,6 +39,8 @@ const newDesk = () => ({
   page: 0,
   phase: 'early',
   reverse: false,
+  clip: 0,
+  clipMap: 0,
   spin: null,
   line: null,
   gallery,
@@ -49,6 +52,11 @@ const onWheel = (s) => ({ ...s, line: s.spin })
 const toggle = (entries, n) => (entries.includes(n) ? entries.filter((v) => v !== n) : [...entries, n])
 const scope = (d) => (d ? [...d.prefix, d.case, d.opener, d.third, ...d.bans].join('|') : '')
 function mast(ctx, s) {
+  if (s.page === 6)
+    return `<div class="rlMast rlFilmMast">
+  <div class="rlNote"><div class="rlGame">${plain(ctx, 'rlFilmNotes', 'Liquid <em>vs</em> Shopify ' + chevron)}</div><i class="rlHair"></i><span class="rlEra">11 April 2026 <span> / </span> LCS <span> / </span> Recorded</span></div>
+  <div class="rlTools">${plain(ctx, 'rlBoard', ctx.icon('book', 17) + '<span>Model draft</span>')}${plain(ctx, 'rlRestart', redo + '<span>Restart</span>')}</div>
+ </div>`
   return `<div class="rlMast">
   <div class="rlNote">
    <div class="rlGame">${plain(ctx, 'rlBoard', 'Cloud9 <em>vs</em> Team Liquid ' + chevron)}</div>
@@ -159,24 +167,26 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     document
       .querySelectorAll('.rlChapters button')
       .forEach((n) =>
-        +n.dataset.val === (s.page === 5 ? 0 : s.page)
+        +n.dataset.val === (s.page === 5 ? 0 : s.page === 6 ? 4 : s.page)
           ? n.setAttribute('aria-current', 'page')
           : n.removeAttribute('aria-current'),
       )
     const body = () =>
-      s.page === 1
-        ? tree(ctx, s)
-        : s.page === 2
-          ? rift(ctx, s)
-          : s.page === 3
-            ? isStudy(s.line)
-              ? rehearsal(ctx, s, records)
-              : prep(ctx, s, records)
-            : s.page === 4
-              ? lastPick(ctx, s)
-              : s.page === 5
-                ? timepiece(ctx, s)
-                : wheel(ctx, onWheel(s))
+      s.page === 6
+        ? film(ctx, s)
+        : s.page === 1
+          ? tree(ctx, s)
+          : s.page === 2
+            ? rift(ctx, s)
+            : s.page === 3
+              ? isStudy(s.line)
+                ? rehearsal(ctx, s, records)
+                : prep(ctx, s, records)
+              : s.page === 4
+                ? lastPick(ctx, s)
+                : s.page === 5
+                  ? timepiece(ctx, s)
+                  : wheel(ctx, onWheel(s))
     return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
@@ -229,10 +239,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       Object.assign(s, select(s, call, last, match))
     })
   }
-  function openOrder(value) {
+  function openOrder(value, page = 4) {
     const [fourth, last] = value.split('|')
     const recipe = decisionClock(s.line).proof?.rows.find((t) => t.f === fourth)
-    return go({ ...params(), fourth }, { page: 4, plan: blank() }, () => {
+    return go({ ...params(), fourth }, { page, clip: 0, clipMap: 0, plan: blank() }, () => {
       const pool = resolve(s)
       const chosen = pool.lineups.find((f) => f.key === recipe?.key) || pool.five
       if (chosen) Object.assign(s, select(s, 'open', null, chosen))
@@ -365,6 +375,20 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         })
       case 'rlUseOrder':
         return openOrder(value)
+      case 'rlFilmOrder':
+        return openOrder(value, 6)
+      case 'rlFilm':
+        return local({ page: 6, clip: 0, clipMap: 0 })
+      case 'rlAdvanceFilm':
+        return local({ clip: s.clip + 1 }, false)
+      case 'rlClip':
+        return local({ clip: +value }, false)
+      case 'rlClipMap':
+        return local({ clipMap: +value }, false)
+      case 'rlFilmNotes':
+        return show('The comparison', filmNotes(ctx, s), true)
+      case 'rlOpponents':
+        return show('Faced by Yeon & CoreJJ', historyOfPair(ctx, s, value), true)
       case 'rlPickSignal':
         return changeStudy(feature())
       case 'rlBring':
@@ -388,7 +412,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlReady':
         return local({ page: 4, ...select(s, 'open', null, resolve(s).lineups[+value]) })
       case 'rlOnMap': {
-        if (s.page === 4)
+        if (s.page === 4 || s.page === 6)
           return local({ page: 2, ...select(s, s.call === 'open' ? 'react' : s.call, s.last) })
         const selected = chooseRows(s.line, s.trial).selected
         return local({ page: 2, trial: selected?.id ?? null, step: 0 })
@@ -579,7 +603,11 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
             ctx,
             s.page ? s : onWheel(s),
             s.page ? 'line' : 'wheel',
-            s.page === 2 || s.page === 4 || (s.page === 3 && isStudy(s.line)) || (s.page === 1 && s.detail)
+            s.page === 2 ||
+              s.page === 4 ||
+              s.page === 6 ||
+              (s.page === 3 && isStudy(s.line)) ||
+              (s.page === 1 && s.detail)
               ? assignment(s)
               : null,
           ),
