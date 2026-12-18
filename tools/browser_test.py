@@ -895,6 +895,85 @@ def check_flex(page, action, close, capture):
     expect(main).to_contain_text("Which ban breaks both plans?")
 
 
+def check_may(page, action, close, capture):
+    """Rewind the recorded bans, attack the line, change both clubs' criteria."""
+    main, dialog = page.locator("main"), page.locator("dialog")
+
+    def click(name, value=None):
+        action("mb" + name, value, "dialog" if dialog.is_visible() else "main").click()
+
+    def numbers(answers, guarantees):
+        expect(main.locator(".mbValue b")).to_have_text(str(answers))
+        expect(main.locator(".mbWheel path.yes")).to_have_count(answers)
+        expect(main.locator(".mbTests strong")).to_have_text(f"{guarantees} / 148")
+
+    main.locator('a[href="#wave/flex"]').click()
+    main.locator('a[href="#may"]').click()
+    expect(main.locator("h1")).to_contain_text("Who bans Gnar?")
+    page.reload(wait_until="networkidle")
+    numbers(1, 1)
+    expect(page.locator("nav [aria-current=page]")).to_have_attribute("href", "#wave")
+    expect(main.locator(".mbWheel path")).to_have_count(147)
+    expect(main.locator(".mbPlay")).to_contain_text("Ambessa → K'Sante")
+    capture("ban-ring")
+    click("Inspect")
+    expect(dialog).to_contain_text("15 Feb 2026")
+    expect(dialog.locator("tbody tr")).to_have_count(63)
+    click("List")
+    expect(dialog.locator(".mbLines button")).to_have_count(24)
+    expect(dialog.locator(".mbGood")).to_have_count(9)
+    dialog.locator(".mbLines button:not(.mbGood)").first.click()
+    expect(dialog).to_contain_text("Check the finish")
+    close()
+    click("Own")
+    numbers(147, 1)
+    expect(main.locator("#mbFirst")).to_have_value("Gnar")
+    expect(main.locator("#mbSecond")).to_have_value("Naafiri")
+    click("Reply")
+    expect(main.locator(".mbPlay")).to_contain_text("Gwen → Malphite")
+    expect(main.locator("h1")).to_contain_text("backup")
+    click("Inspect")
+    expect(dialog).to_contain_text("12 Apr 2026")
+    close()
+    with page.expect_download() as event:
+        click("Note")
+    text = event.value.path().read_text(encoding="utf-8")
+    assert "Gwen → Malphite" in text and "Cloud9 bans Gnar" in text
+    assert "Liquid bans Ambessa" in text and "147 / 147" in text
+    click("Rule", "traps")
+    numbers(0, 0)
+    expect(main.locator(".mbPage")).to_contain_text("No ban")
+    click("Reset")
+    numbers(1, 1)
+    click("Rule", "mega")
+    numbers(147, 148)
+    click("Rule", "mega")
+    numbers(1, 1)
+    main.locator("#mbFamiliar").select_option("both")
+    numbers(147, 148)
+    main.locator("#mbFamiliar").select_option("cloud9")
+    numbers(1, 1)
+    main.locator("#mbSecond").select_option("Vi")
+    expect(main.locator(".mbPlay")).to_contain_text("Blocked")
+    click("Inspect")
+    expect(dialog).to_contain_text("3 of 64 replies")
+    close()
+    click("Atlas")
+    expect(dialog.locator("tbody tr")).to_have_count(148)
+    click("Own", "Gnar")
+    numbers(147, 1)
+    click("Method")
+    expect(dialog).to_contain_text("20 equally short menus")
+    click("Film")
+    expect(dialog.locator(".mbFilm")).to_contain_text("Nocturne")
+    expect(dialog.locator(".mbFilm")).to_contain_text("Sion")
+    close()
+    click("Reset")
+    numbers(1, 1)
+    main.locator('a[href="#wave"]').click()
+    expect(main).to_contain_text("Which ban breaks both plans?")
+
+
 def change_matchup(page, action, navigate, close, capture):
     """Keep user-entered actions and copied drafts distinct from history."""
     main = page.locator("main")
@@ -2177,6 +2256,7 @@ def exercise(page, origin, screenshots):
     dialog = page.locator("dialog")
     exercise_wave(page, action, close, capture)
     check_flex(page, action, close, capture)
+    check_may(page, action, close, capture)
     check_last(page, action, close, capture)
     check_partners(page, action, close, capture)
     check_switch(page, action, close, capture)

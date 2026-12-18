@@ -26,6 +26,12 @@ Switch to **[Replication](http://127.0.0.1:8765/#read/retest)**. The strongest c
 
 In **Series room**, manually lock the fourth pick at action 17, then choose **Forecast the last pick**. Model evidence stops at 17 even after you make picks 18 and 19. Select either name to see earlier pick counts. Removing a name by taking it does not produce a new prediction. The fitting check uses current pool settings. Earlier cutoffs and edits can therefore disagree with the historical replay. No grade is assigned to a hypothetical finish.
 
+## Reverse the seats
+
+In [the Gragas study](http://127.0.0.1:8765/#wave/flex), follow **[Reverse the seats · Gnar](http://127.0.0.1:8765/#may)**. On May 16 Liquid picked first. Try **Ban Gnar ourselves**, then let Liquid ban Ambessa. Click the ring to check the surviving duo against every opposing pair. The outer dot identifies Liquid’s current ban. Use either dropdown or **See all bans** to make a different selection. Choosing Liquid’s current ban for Cloud9 trades the bans.
+
+Remove **Mega Gnar can engage** or give **Caitlyn** control of the entrance. Compare the number of guaranteed bans. Change the pairing requirement to **Both teams**. **Rules** explains the sensitivity. **Played draft** opens the [record and timestamped checks](MAY.md). Save the current test before resetting.
+
 ## Change Liquid's ban
 
 From Match Study choose **The Xin Zhao switch**. Keep Wukong fourth. Alternate Jayce and Annie. The switch depends on valuing prior player-role pairs and allowing the same player to clear and rotate. Select **Coverage alone** in the objective menu to see how many answers tie. Choose **Reset**.

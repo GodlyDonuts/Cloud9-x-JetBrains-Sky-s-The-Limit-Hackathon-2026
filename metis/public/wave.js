@@ -661,7 +661,7 @@ export function matchStudy(host){
       ${timeline(ctx,s)}`}
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
-        ${!s.phase?`<a href="#wave/flex" class="mxShortcut">Play the Gragas flex ${icon('arrow',15)}</a>`:''}
+        ${!s.phase?`<a href="#wave/flex" class="mxShortcut">Play the Gragas flex ${icon('arrow',15)}</a>`:opposing?`<a href="#may" class="mxShortcut">Reverse the seats · Gnar ${icon('arrow',15)}</a>`:''}
         ${s.phase&&!s.reserve&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
         ${s.phase===3&&!s.proof?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):''}
         ${button('wvAudit','Check all 43 openings','plain')}

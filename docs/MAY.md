@@ -1,5 +1,7 @@
 # Who paid for the Gnar ban?
 
+Open [the May desk](http://127.0.0.1:8765/#may). Compare the recorded bans with **Ban Gnar ourselves**, attack the starting line and change the prior-duo rule under the ring.
+
 **Liquid did.** On May 16 in LCS Spring game two, Cloud9 banned Naafiri at 15. Team Liquid banned Gnar at 16. The [broadcast at 4:28](https://www.youtube.com/watch?v=hdwypUG8ZGc&t=268s) shows Liquid's last ban still open and [4:43](https://www.youtube.com/watch?v=hdwypUG8ZGc&t=283s) shows it filled. Cloud9 subsequently took Nocturne and Sion around Liquid’s Xin Zhao and Renekton. [5:59](https://www.youtube.com/watch?v=hdwypUG8ZGc&t=359s) · [6:13](https://www.youtube.com/watch?v=hdwypUG8ZGc&t=373s)
 
 The [role study](ROLE_CONCEALMENT.md) found no advantage in hiding Ambessa's lane in this game. It suggested another question. Could Cloud9 guarantee a familiar finish with a river plan while also denying a Liquid plan? A positive result below means only that the specified [map checks](WAVE.md) passed. No judgment about the actual draft or its coaches follows.
