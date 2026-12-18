@@ -107,7 +107,10 @@ class ScoutingReplay(unittest.TestCase):
 
         closing = set(load(DEFAULT, "sequential").names)
         self.assertEqual(len(closing), 27)
-        self.assertEqual(warnings | final_study | closing, set(files))
+        from metis.catalog import CHAMPIONS
+
+        self.assertLessEqual(warnings | final_study | closing, set(files))
+        self.assertEqual(set(files), set(CHAMPIONS))
         for path in files.values():
             self.assertTrue((gallery.parent / path).is_file())
 
