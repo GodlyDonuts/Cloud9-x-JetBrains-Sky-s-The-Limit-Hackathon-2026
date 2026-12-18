@@ -4,6 +4,12 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 17 December · Could Liquid write down both remaining picks?
+
+The [fixed-response search](SCRIPTS.md) takes away Liquid’s opportunity to read Cloud9’s pair and rejects any response whose intended last name can be stolen. At June’s Annie ban, crediting Jax as a start against the four lets three ordered responses cover all 137 legal Cloud9 bans. A second implementation recovered the same working orders in every ban class under five rules. **Forbid previously unseen Liquid pairs and coverage falls to one ban.** This is a planning stress, with no evidence the opponent had that preparation.
+
+The [roster exception search](SALVAGE.md) found no rescue even after granting all 12 additions backed by current-player starts in the local window. With both top-lane engage tags, adding jungle Gragas makes Jax the only covering ban. Blaber had played it in 2023, checked after the search. That evidence stays separate from recent starts. Withdraw his ability to protect the retreat and the proposed line fails. The broader river alternatives are sensitive to two tags each. All results are conditional and exploratory.
+
 ## 17 December · Does the shortlist travel? Can we call a pair even earlier?
 
 [Two new retrospective tests](CHALLENGE.md) after the first trial, with one family of eight comparisons. Locked before scoring 279 whole series in 2026 LCK CL and NACL. Turn 17 replicated, **253/745 against 183/745** for the best registered control, team in role. The lower bound on the gain was +4.86 percentage points. Ignore neither the 492 misses nor the 59 games where only the simpler rule of those two succeeded. Holding a third name on 725 openings and using it only after a denial would catch 27 more. This costs another preparation each time. The [source review](CHALLENGE_ORDER.md) found 43 conflicts between the schedule and actual draft display. Removing all affected series still left 226 hits against 170.

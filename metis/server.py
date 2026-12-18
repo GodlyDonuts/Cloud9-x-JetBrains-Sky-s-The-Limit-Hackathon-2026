@@ -109,6 +109,10 @@ def api(route, config):
         from .scripts import api as scripts
 
         return scripts(config)
+    if route == "/api/wave-salvage":
+        from .salvage import api as salvage
+
+        return salvage(config)
     if route == "/api/wave-record":
         from .draft import REPLAYS
         from .wave import freeze
