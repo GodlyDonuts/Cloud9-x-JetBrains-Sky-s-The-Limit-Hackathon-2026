@@ -39,6 +39,7 @@ The following are separate adaptations of **ChainCC. League of Legends esports
 match dataset (accessed 2026-12-17)** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [Open downloads](https://chaincc.lol/free/data) · [Collection and transformation notes](https://chaincc.lol/about/methodology).
 
+- `morgan.json` contains 2025 LCK top appearances by Morgan at HANJIN BRION. We validated whole series, projected the date, opponent, patch, game references and champion, and removed scores and outcomes. [Identity checks and reproduction](../../docs/MORGAN_DATA.md).
 - `playoffs.json` reconstructs and filters 17 later Cloud9 pick and ban sequences, retaining game references, group keys and dates. `tools/playoffs.py` also compares earlier ordering.
 - `../public/reserves.json` joins 2026 team and player records, reconstructs series and publishes ranked scouting summaries plus scored outcomes. `../public/control.json` adds a conditional reference distribution for one-offs.
 - `../public/replication.json` groups 2025 team and player records, reranks at four cutoffs and aggregates eligible appearances and coverage in Korea and China.

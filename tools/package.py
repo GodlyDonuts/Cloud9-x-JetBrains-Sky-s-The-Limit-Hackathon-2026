@@ -18,6 +18,7 @@ ROOT_FILES = {
     "metis/open/lcs.json",
     "metis/open/playoffs.json",
     "metis/open/players.json",
+    "metis/open/morgan.json",
     "metis/open/release-weights.json",
     "metis/open/releases.json",
     "metis/open/release-inputs.json",
