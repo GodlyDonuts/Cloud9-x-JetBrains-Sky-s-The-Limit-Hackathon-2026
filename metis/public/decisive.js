@@ -100,7 +100,7 @@ function opening(ctx, d) {
  ${tag('June 2026　 /　 Counterfactual draft')}
  ${figures('Who stops <br><em>Qiyana?</em>')}
  <p>Blaber played her in Korea. His top laner took Rumble both times. Here, Rumble is locked.</p>
- <p>Give Blaber Qiyana and let Liquid add one role from the league. ${failed.length === 1 ? 'One fourth pick leaves Cloud9 without an answer.' : failed.length ? number(failed.length, 'fourth pick') + ' leave Cloud9 without an answer.' : 'Cloud9 now has a plan for every fourth pick.'}</p>
+ <p>Give Blaber Qiyana and stress-test the draft with one extra Liquid role from the LCS sample. ${failed.length === 1 ? 'One fourth pick leaves Cloud9 without an answer.' : failed.length ? number(failed.length, 'fourth pick') + ' leave Cloud9 without an answer.' : 'Cloud9 now has a plan for every fourth pick.'}</p>
  <div class="qeActions">${main(ctx, 'qeFourth', failed.length ? 'Reveal the pick' : 'Test a fourth pick', failed[0] || 'Maokai')}${label(ctx, 'qeHistory', 'Why Qiyana?')}</div>
  </div></div>`
 }
@@ -168,7 +168,7 @@ function pressured(ctx, d, s) {
  ${ctx.button('qePairs', double(row.pair) + title(names(row.pair)) + ctx.icon('down', 15), 'plain qeSelection')}
  <p>${explain}</p>
  <div class="qeActions">${action}${next}</div>
- <div class="qeActions qeExtra">${label(ctx, 'qeDetail', 'See the proof')}${label(ctx, 'qeNotice', 'Reveal their last early')}</div>
+ <div class="qeActions qeExtra">${label(ctx, 'qeDetail', 'See the proof')}${label(ctx, 'qeNotice', 'Reveal their last early')}${label(ctx, 'qeQualifier', 'Check the April qualifier')}</div>
  </div></div>`
 }
 
@@ -225,7 +225,7 @@ function rehearsal(ctx, s) {
   return `<div class="qeStage qeTrain">
  ${picture('Neeko', '', ['CoreJJ　 /　 Liquid in June'])}
  <div class="qeCopy">
- ${tag('Scrim test　 /　 June position')}
+ ${tag('Scrim test　 /　 LCS role stress test')}
  ${figures(current ? 'Two plans.<br><em>No Qiyana.</em>' : 'Keep <em>Neeko</em><br>out of range.')}
  <p>${current ? `The four must deny her an engage. Spotting her disguise alone is insufficient. One clean start and we restore the original ${baseline.rehearsal.size}-plan menu.` : `Can the four deny Neeko an engage without calling top back? Test the cost of counting her out of the fight.`}</p>
  <div class="qeActions">${main(ctx, 'qeVeto', current ? 'Restore Neeko' : 'Deny her engage', current ? 'none' : 'neeko')}
@@ -233,7 +233,7 @@ function rehearsal(ctx, s) {
  </div></div>
  <div class="qePractice">
  <div class="qeSignalHead"><div><strong>${quantity(d)}</strong> fourth picks covered · ${m.size} plans</div>
- ${label(ctx, 'qeDrill', 'Set up the drill')}</div>
+ <div class="qeActions qePracticeActions">${label(ctx, 'qeDrill', 'Set up the drill')}${label(ctx, 'qeQualifier', 'Check the April qualifier')}</div></div>
  <div class="qeProgram">${play}</div>
  <div class="qeBase"><span>${unsolved.length ? 'No plan against ' + unsolved.map(title).join(', ') + ' fourth.' : 'Every fourth has a reply under this ruling.'} ${m.options} minimum menus.</span>
  ${ctx.button('qeExport', 'Save practice sheet ' + ctx.icon('book', 15), 'plain')}</div></div>
@@ -322,6 +322,51 @@ function lore(ctx, d, r) {
  <p>Start with Malphite. Check whether Qiyana can threaten a wall and Malphite can force separately. Galio requires an ally to join. ${link('https://ddragon.leagueoflegends.com/cdn/16.11.1/data/en_US/champion/Qiyana.json', 'Spell data')}</p>
  ${main(ctx, 'qePage', 'Play the wider test', 1)}</div>`
 }
+const qualifierCases = [
+  { scenario: 'both-qiyana', ban: 'Maokai', fourth: 'Wukong', label: 'Ban Maokai · Wukong fourth' },
+  { scenario: 'both-qiyana', ban: 'Gragas', fourth: 'Maokai', label: 'Ban Gragas · Maokai fourth' },
+  { scenario: 'gragas-qiyana', ban: 'Maokai', fourth: 'Gragas', label: 'Allow Liquid jungle Gragas' },
+  { scenario: 'poppy-qiyana', ban: 'Maokai', fourth: 'Gragas', label: 'Allow Liquid jungle Poppy' },
+]
+function qualifierNotes(ctx, q, i, detail) {
+  if (!q) return '<p role="status">Checking the earlier competition pools…</p>'
+  const { scenarios, testedBans } = q
+  const poolRows = [
+    ['LCS only', 'lcs'],
+    ['Add Cloud9’s earlier non-LCS games', 'cloud9'],
+    ['Add Liquid’s earlier qualifier games', 'liquid'],
+    ['Add both teams’ earlier non-LCS games', 'both'],
+    ['Both teams + Liquid jungle Gragas permission', 'gragas'],
+    ['Both teams + Liquid jungle Poppy permission', 'poppy'],
+  ]
+  const featured = scenarios['both-qiyana']
+  const preferred = q.survivingPlans.find((plan) => names(plan.pair) === names(RIVER))
+  const split = (key) => {
+    const row = scenarios[key]
+    return row.winningCount === 1 ? title(row.winningBans[0]) + ' only' : row.winningCount + ' / ' + testedBans
+  }
+  const pairs = detail?.routes.filter((r) => r.holds) || []
+  const menu = detail?.counterMenus[0] || []
+  return `<div class="qeInfo">
+ ${tag('Observed · EWC qualifier · 28 Apr 2026')}
+ <h3>Liquid already played Maokai.</h3>
+ <p>Josedeodo played Maokai jungle with Morgan on Gnar in game three against FlyQuest. Liquid lost. The draft model uses the player roles. ${link(q.source, 'Qualifier game record')}</p>
+ <hr>${tag('Modeled · Same June locks and draft order')}
+ <h3>Ban Maokai with Blaber’s Qiyana.</h3>
+ <p>With Blaber’s Qiyana permission, ${scenarios['lcs-qiyana'].winningCount} of ${testedBans} legal bans covered every Liquid fourth in the LCS-only pool. Adding the earlier games leaves ${title(featured.winningBans[0])} as the sole answer. Of the ${q.history.S.length} Liquid qualifier games, only the April 28 game changes the legal endings when added on its own.</p>
+ <table class="qePoolTable"><caption>Cloud9 bans covering all legal Liquid fourths</caption>
+ <thead><tr><th scope="col">Evidence used</th><th scope="col">Without Qiyana</th><th scope="col">With Qiyana</th></tr></thead>
+ <tbody>${poolRows.map(([label, key]) => `<tr><th scope="row">${label}</th><td>${split(key)}</td><td>${split(key + '-qiyana')}</td></tr>`).join('')}</tbody></table>
+ <p>After banning Maokai, ${title(names(preferred.pair))} covers ${preferred.answers.length} fourth picks with the river call. Rehearse the top and jungle entrances and check whether both can threaten the backline before Liquid resets. If staff grant Liquid either extra jungle role below, test Gragas fourth before allocating that practice time.</p>
+ <div class="qeSwitches" role="group" aria-label="Qualifier draft cases">${qualifierCases.map((c, n) => `<button class="plain" data-do="qeQualifierCase" data-val="${n}" aria-pressed="${n === i}">${c.label} ${ctx.icon('arrow', 15)}</button>`).join('')}</div>
+ ${detail ? `<section class="qeQualifierCase" aria-label="Selected qualifier case">
+ <h4 tabindex="-1">Ban ${title(detail.ban)} · ${title(detail.fourth)} fourth</h4>
+ ${pairs.length ? `<p>${number(pairs.length, 'plan')} ${pairs.length === 1 ? 'covers' : 'cover'} all legal last picks for the selected pair.</p>
+ <ul>${pairs.map((r) => `<li>${title(names(r.pair))} · ${long[r.mode]} · ${number(r.lasts.length, 'legal last pick')}</li>`).join('')}</ul>` : `<p>One smallest Liquid menu is <strong>${title(menu.join(' and '))}</strong>. Liquid chooses between those last picks after Cloud9 locks its two champions.</p>
+ <ul>${menu.map((pick) => `<li>${title(pick)} last · ${detail.enemy[pick].map((roles) => title(roles.Top) + ' top and ' + title(roles.Jungle) + ' jungle').join(' or ')}</li>`).join('')}</ul>`}
+ </section>` : ''}
+ </div>`
+}
 function rules(ctx, d) {
   return `<div class="qeInfo"><p>Change one assumption. Cloud9 must still answer every legal last pick after the same visible fourth. The search repeats for every fourth pick.</p>
  <div class="qeSwitches">${Object.entries(variants)
@@ -403,7 +448,7 @@ function proof(ctx, d, row) {
      return `<div>${medallion(champ)}<span>${k}</span><b>${use[k][champ] || 0} / ${d.prior.F}</b></div>`
    })
    .join('')}</div>
- <p>Matching player starts before June 13. ${role && role.champion === 'Maokai' ? `Josedeodo on jungle Maokai has ${role.playerStarts} in the ${d.prior.S} earlier Liquid games. ${link('https://leaguerecords.com/championships/msi/2024/7/1', 'Earlier MSI start')}` : ''}</p>
+ <p>Matching LCS player starts before June 13. ${role && role.champion === 'Maokai' ? `Josedeodo on jungle Maokai has ${role.playerStarts} in the ${d.prior.S} earlier Liquid LCS games. In the April EWC qualifier he played Maokai jungle with Morgan on Gnar. ${link('https://gol.gg/game/stats/78545/page-fullstats/', 'Qualifier game')}` : ''}</p>
  <hr>${tag('Liquid　 /　 ' + title(d.fourth) + ' fourth')}
  <h3>${number(available.length, 'last pick')}</h3>
  <p>${common.length ? title(common.join(' or ')) + ' can stop every plan with these champions.' : row.holds ? 'Each legal last leaves the selected plan available.' : 'Liquid must also know the map call to force this stop.'} ${modes.length > 1 ? number(modes.length, 'plan') + ' share these exact picks.' : ''}</p>
@@ -499,7 +544,7 @@ function windowNotes(ctx, h) {
   return `<div class="qeInfo">
  ${tag('ChainCC　 /　 14 Jun – 04 Oct 2026')}
  <h3>One overlap.</h3>
- <p>Of ${h.eligible} top and jungle assignments available across both test bans, these four stop both Malphite + Qiyana and Galio + Qiyana without taking any of them. No pair appeared in the ${h.earlier} earlier Liquid games.</p>
+ <p>Of ${h.eligible} top and jungle assignments available across both test bans, these four stop both Malphite + Qiyana and Galio + Qiyana without taking any of them. No flagged pair appeared in the ${h.earlier} earlier Liquid LCS games. In April, qualifier opponent FlyQuest faced Josedeodo’s Maokai with Gnar top, a different pairing. ${link('https://gol.gg/game/stats/78545/page-fullstats/', 'Qualifier game')}</p>
  <div class="qeGridRows">${h.pairs.map((p) => `<div>${medallion(p.top)}${medallion(p.jungle)}<b>${h.games.filter((g) => g.top === p.top && g.jungle === p.jungle).length} / ${h.total.games}</b></div>`).join('')}</div>
  <p>The October example was known when the comparison was scoped. The same five played all ${h.total.games} games. Draft opportunities, bans and opponents differ. A missing pair may have been unavailable.</p>
  <h3>What else appeared?</h3>
@@ -512,6 +557,8 @@ function windowNotes(ctx, h) {
    .join('')}</div>
  <p>${link('https://chaincc.lol/free/data', 'ChainCC · CC BY 4.0')} · Player roles matched to team files by game ID. Public review only.</p>
  <details><summary>Every game in order</summary><div class="qeSwitches">${h.games.map((g, i) => ctx.button('qeGame', `<span>${ctx.date(g.at).replace(' 2026', '')} · ${g.foe} G${g.game}<small>${title(g.top)} + ${title(g.jungle)}</small></span>${g.won ? 'Win' : 'Loss'} ${ctx.icon('arrow', 15)}`, 'plain', i)).join('')}</div></details>
+ <details><summary>Post-window evidence · Worlds, 16 Oct 2026</summary>
+ <p>Blaber played Qiyana jungle with Thanatos on Rumble top in Worlds Play-In game one. Cloud9 won the game and lost the series 1–3 to FURIA. This observed start came after the October 4 review window. It used Rumble, who is locked in the June exercise. ${link('https://roamreport.gg/league-of-legends/matches/worlds-cloud9-furia-16-10-2026/g/1', 'Worlds game record')}</p></details>
  </div>`
 }
 
@@ -561,6 +608,7 @@ function exportText(s) {
     'Proposed exercise · first 14 actions observed · no outcome estimate',
     'Liquid bans Annie, Cloud9 ban ' + d.ban + '. Blaber may jungle on Qiyana.',
     'Liquid can add one of ' + d.grants.length + ' earlier league roles. ' + rationale.none,
+    'Before booking Qiyana practice, check docs/QUALIFIER.md. Maokai is the only ban covering every fourth with both teams’ earlier non-LCS evidence and Blaber’s Qiyana permission. Adding Liquid jungle Gragas or Poppy separately removes that guarantee.',
     'Ruling · ' + variants[d.veto] + '. ' + (d.veto === 'none' ? '' : rationale[d.veto]),
     '',
     quantity(d) +
@@ -596,7 +644,8 @@ export function decisiveDesk({ api, active, render, show, close, ctx, focus, sav
     loading = false,
     problem,
     s,
-    archives
+    archives,
+    qualifier
   function paint(move = true) {
     if (!active()) return
     render()
@@ -654,6 +703,27 @@ export function decisiveDesk({ api, active, render, show, close, ctx, focus, sav
     s.page = page
     paint()
   }
+  async function openQualifier(i = null) {
+    const key = ++version
+    const heading = 'Earlier competition pools'
+    const current = () =>
+      active() && key === version && document.querySelector('dialog[open] #dialogTitle')?.textContent === heading
+    show(heading, qualifierNotes(ctx, i === null ? qualifier : null), true)
+    try {
+      qualifier ??= await api('qualifier')
+      let detail = null
+      if (i !== null) {
+        const { scenario, ban, fourth } = qualifierCases[i]
+        detail = await api('qualifier', { scenario, ban, fourth })
+      }
+      if (current()) {
+        show(heading, qualifierNotes(ctx, qualifier, i, detail), true)
+        if (detail) document.querySelector('.qeQualifierCase h4').focus()
+      }
+    } catch (error) {
+      if (current()) show(heading, `<p role="alert">${ctx.esc(error.message)}</p>${label(ctx, 'qeQualifier', 'Retry qualifier analysis')}`, true)
+    }
+  }
   async function act(key, v) {
     if (key === 'qeReset') {
       close()
@@ -684,6 +754,10 @@ export function decisiveDesk({ api, active, render, show, close, ctx, focus, sav
       }
       case 'qePairs':
         return show('Cloud9 finishes', pairs(ctx, d), true)
+      case 'qeQualifier':
+        return openQualifier()
+      case 'qeQualifierCase':
+        return openQualifier(Number(v))
       case 'qeAsk':
       case 'qeNotice':
         return show('The cost of waiting', notice(ctx, d, key === 'qeAsk' ? v : null), true)

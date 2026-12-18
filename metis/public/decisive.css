@@ -127,6 +127,16 @@ button:hover>.qeTip,button:focus-visible>.qeTip{display:block}
 .qePracticeLine.plain{font-size:clamp(15px,1.26cqw,19px);gap:11px;border-block:1px solid var(--sep);min-height:80px}
 .qePracticeLine strong{font:460 31px/1 var(--display);min-width:1em;text-align:right}
 .qePractice .qeBase{border-block:none;padding-top:0;min-height:48px}
+.qePracticeActions{margin-top:0;gap:8px 18px}
+.qePoolTable{width:100%;table-layout:fixed;border-collapse:collapse;color:#d7dfe3;font:500 14px/1.35 var(--ui)}
+.qePoolTable caption{text-align:left;color:var(--gold);font-weight:650;padding-bottom:8px}
+.qePoolTable th,.qePoolTable td{min-width:0;white-space:normal;padding:8px 5px;border-bottom:1px solid var(--sep);text-align:left}
+.qePoolTable th:first-child{width:56%}
+.qePoolTable td{text-align:center;font-variant-numeric:tabular-nums}
+.qePoolTable thead th:not(:first-child){text-align:center}
+.qeQualifierCase{padding:16px 0 0;color:#d7dfe3;line-height:1.55}
+.qeQualifierCase h4{font-size:21px;margin:0 0 9px;color:var(--gold)}
+.qeQualifierCase ul{padding-left:22px}
 .qeInfo h3{font:450 clamp(30px,4.35vw,51px)/1.08 var(--display);letter-spacing:-.035em;margin:15px 0 19px}
 .qeInfo .qeKicker{color:var(--gold);margin-block:10px;font-size:11px}
 .qeInfo>p,.qeInfo details p{line-height:1.55;color:#d7dfe3;font-size:16px;text-wrap:pretty;margin:12px 0 18px}
