@@ -1,3 +1,5 @@
+import { changePressure } from './relay-pressure.js'
+import { pressure, counterPick, targets, counterProof } from './relay-counter.js'
 import { film, filmNotes, historyOfPair } from './relay-film.js'
 import { clockCase, exampleClock, decisionClock } from './relay-clock.js'
 import {
@@ -38,6 +40,9 @@ const newDesk = () => ({
   moves: [],
   page: 0,
   phase: 'early',
+  target: 'Pantheon',
+  fixed: false,
+  intent: 'reserve',
   reverse: false,
   clip: 0,
   clipMap: 0,
@@ -129,6 +134,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     if (scope(line) !== scope(s.line))
       s.plan = { ...blank(), budget: s.plan.budget, priority: s.plan.priority }
     Object.assign(s, cleanTrial, { line }, edits)
+    if (!clockCase(line)) s.fixed = false
   }
   async function go(opts, which, select = null) {
     const id = ++revision
@@ -167,26 +173,28 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     document
       .querySelectorAll('.rlChapters button')
       .forEach((n) =>
-        +n.dataset.val === (s.page === 5 ? 0 : s.page === 6 ? 4 : s.page)
+        +n.dataset.val === (s.page === 5 || s.page === 7 ? 0 : s.page === 6 ? 4 : s.page)
           ? n.setAttribute('aria-current', 'page')
           : n.removeAttribute('aria-current'),
       )
     const body = () =>
-      s.page === 6
-        ? film(ctx, s)
-        : s.page === 1
-          ? tree(ctx, s)
-          : s.page === 2
-            ? rift(ctx, s)
-            : s.page === 3
-              ? isStudy(s.line)
-                ? rehearsal(ctx, s, records)
-                : prep(ctx, s, records)
-              : s.page === 4
-                ? lastPick(ctx, s)
-                : s.page === 5
-                  ? timepiece(ctx, s)
-                  : wheel(ctx, onWheel(s))
+      s.page === 7
+        ? pressure(ctx, s)
+        : s.page === 6
+          ? film(ctx, s)
+          : s.page === 1
+            ? tree(ctx, s)
+            : s.page === 2
+              ? rift(ctx, s)
+              : s.page === 3
+                ? isStudy(s.line)
+                  ? rehearsal(ctx, s, records)
+                  : prep(ctx, s, records)
+                : s.page === 4
+                  ? lastPick(ctx, s)
+                  : s.page === 5
+                    ? timepiece(ctx, s)
+                    : wheel(ctx, onWheel(s))
     return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
@@ -241,18 +249,36 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
   }
   function openOrder(value, page = 4) {
     const [fourth, last] = value.split('|')
-    const recipe = decisionClock(s.line).proof?.rows.find((t) => t.f === fourth)
+    const recipe = decisionClock(s.line, undefined, s.fixed).proof?.rows.find((t) => t.f === fourth)
     return go({ ...params(), fourth }, { page, clip: 0, clipMap: 0, plan: blank() }, () => {
       const pool = resolve(s)
       const chosen = pool.lineups.find((f) => f.key === recipe?.key) || pool.five
       if (chosen) Object.assign(s, select(s, 'open', null, chosen))
-      if (last) Object.assign(s, select(s, recipe ? 'rule' : 'react', last))
+      if (s.fixed) {
+        // Demonstrate a fixed instruction losing before offering to wait.
+        const mode = recipe?.lasts[0]?.call || (chosen?.river ? 'river' : 'side')
+        Object.assign(s, select(s, mode, last || null))
+      } else if (last) Object.assign(s, select(s, recipe ? 'rule' : 'react', last))
     })
+  }
+  function contest(edits = {}) {
+    const { bans, ...settings } = changePressure(s, edits)
+    return go({ ...params(0), bans }, { ...settings, page: 7, plan: blank(), reverse: false })
   }
   function enter(page) {
     if (page === 0 && clockCase(s.line)) {
       const phase =
-        s.page === 5 ? (s.phase === 'program' ? 'late' : s.phase) : s.page === 1 ? s.phase : 'program'
+        s.page === 7
+          ? s.phase
+          : s.page === 5
+            ? s.phase === 'program'
+              ? s.fixed
+                ? 'early'
+                : 'late'
+              : s.phase
+            : s.page === 1
+              ? s.phase
+              : 'program'
       return local({ page: 5, phase })
     }
     if (page === 4) {
@@ -325,9 +351,53 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         }
         return go({ case: s.scene }, { page: 1 })
       case 'rlOpenClock':
-        return go(exampleClock(), { page: 5, phase: 'early', reverse: false, plan: blank() })
+        return go(exampleClock(), { page: 5, phase: 'early', fixed: true, reverse: false, plan: blank() })
+      case 'rlPressure':
+        return local({
+          page: 7,
+          phase: s.phase === 'program' ? (s.fixed ? 'early' : 'late') : s.phase,
+          intent: 'reserve',
+          target: s.line.bans[3],
+        })
+      case 'rlCounterExit':
+        return local({ page: 5, phase: s.phase, fixed: s.phase === 'early' })
+      case 'rlCounterOpen':
+        return local({ page: 5, phase: 'program', fixed: s.phase === 'early' })
+      case 'rlLater':
+        return local({ page: 5, phase: 'program', fixed: false })
+      case 'rlCounterWhen':
+        return local({ phase: value, fixed: value === 'early' }, false)
+      case 'rlCounterProof':
+        return show('Count the replies', counterProof(ctx, s), true)
+      case 'rlCounterPick':
+        return show('Try another ban', counterPick(ctx, s, +value), true)
+      case 'rlCounterTargets':
+        return show('What must we protect?', targets(ctx, s, value), true)
+      case 'rlCounterGoal': {
+        const [intent, target] = value.split('|')
+        return contest({ intent, target, follow: true })
+      }
+      case 'rlCounterSave':
+        return go(exampleClock(s.line.case, value, null, s.line.bans), {
+          page: 5,
+          phase: 'program',
+          fixed: s.phase === 'early',
+          plan: blank(),
+          reverse: false,
+        })
+      case 'rlCounterSet': {
+        const [i, v] = value.split('|')
+        return contest({ index: +i, value: v })
+      }
+      case 'rlCounterRule':
       case 'rlClockRule':
-        return go(exampleClock(value, s.line.bans[3], null), {
+        if (s.page === 7)
+          return go(exampleClock(value, s.line.bans[3], null, s.line.bans), {
+            page: 7,
+            reverse: false,
+            plan: blank(),
+          })
+        return go(exampleClock(value, s.line.bans[3], null, s.line.bans), {
           page: 5,
           phase: s.page === 5 ? s.phase : 'program',
           reverse: false,
@@ -358,8 +428,12 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
           [ks, 'Pantheon'].includes(d.bans[3]) &&
           preferred !== d.bans[3]
         )
-          return go(exampleClock(d.case, preferred), { phase: value, reverse: false })
-        return local({ phase: value }, false)
+          return go(exampleClock(d.case, preferred, null, d.bans), {
+            phase: value,
+            fixed: value === 'early',
+            reverse: false,
+          })
+        return local({ phase: value, fixed: value === 'early' }, false)
       }
       case 'rlReverse':
         return local({ reverse: value === '1' }, false)
@@ -367,9 +441,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         return local({ page: 5, phase: 'program' })
       case 'rlInspectBan':
       case 'rlClockBan':
-        return go(exampleClock(s.line.case, value, null), {
+        return go(exampleClock(s.line.case, value, null, s.line.bans), {
           page: 5,
           phase: key === 'rlInspectBan' ? s.phase : 'program',
+          fixed: s.phase === 'program' ? s.fixed : s.phase === 'early',
           reverse: false,
           plan: blank(),
         })
@@ -394,7 +469,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlBring':
         return changeStudy({ ...params(), goal: 'react' }, 'open', null, s.detail ? resolve(s).five : null)
       case 'rlChooseCall':
-        return local(select(s, value), false)
+        return local(
+          value === 'react' ? { fixed: false, ...select({ ...s, fixed: false }, value) } : select(s, value),
+          false,
+        )
       case 'rlMSI':
         return show('Last pick on stage', observedLast(ctx), true)
       case 'rlWitnessLast':
@@ -402,7 +480,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlOppose':
         return local(select(s, s.call === 'open' ? 'react' : s.call, value), false)
       case 'rlWait':
-        return local(select(s, s.call === 'rule' ? 'rule' : 'react', value), false)
+        return local(
+          { fixed: false, ...select({ ...s, fixed: false }, s.call === 'rule' ? 'rule' : 'react', value) },
+          false,
+        )
       case 'rlBlock':
         return changeStudy({ ...params(), case: value }, 'react', 'Poppy', resolve(s).five)
       case 'rlLineups':
@@ -451,7 +532,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlCell':
         return show('Choose a rehearsal', cellDialog(ctx, s, value))
       case 'rlDrillLast':
-        return local({ page: 2, ...select(s, 'react', value) })
+        return local({
+          page: 2,
+          ...select(s, s.fixed && ['river', 'side'].includes(s.call) ? s.call : 'react', value),
+        })
       case 'rlDrill':
         return drill(tryCard(s, current(s), +value))
       case 'rlPlayCell': {
@@ -585,6 +669,15 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         const [i, name] = value.split('|')
         const opts = params(+i)
         opts.bans.push(name)
+        if (s.page === 5) {
+          // A clock edit is a controlled experiment. Leave later choices
+          // alone until the first collision, then let the tree continue.
+          for (const n of s.line.bans.slice(+i + 1)) {
+            if (opts.bans.includes(n)) break
+            opts.bans.push(n)
+          }
+          return go(opts, { page: 5, detail: false, reverse: false, plan: blank() })
+        }
         return go(opts, { page: 1, detail: false })
       }
       case 'rlTrials':

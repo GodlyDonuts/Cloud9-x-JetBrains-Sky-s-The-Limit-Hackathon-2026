@@ -134,7 +134,9 @@ export function resolve(s) {
   // instruction optimized for this single row, especially if both pass.
   // Preserve the convention in the roster, map, drill and exported notes.
   if (clockCase(s.line) && !s.plan.tests.length && !s.plan.veto.length) {
-    const recipe = decisionClock(s.line).proof?.rows.find((r) => r.f === s.line.fourth && r.key === five.key)
+    const recipe = decisionClock(s.line, undefined, s.fixed).proof?.rows.find(
+      (r) => r.f === s.line.fourth && r.key === five.key,
+    )
     if (recipe && recipe.lasts.every((o) => five[o.call]?.ready && !five[o.call].lost.includes(o.last))) {
       five.read = new Map(recipe.lasts.map((o) => [o.last, o.call]))
       const river = recipe.lasts.filter((o) => o.call === 'river')
@@ -184,7 +186,9 @@ export function exerciseSet(view, budget) {
   const { five } = view
   const rows = view.rows.filter((r) => r.ready)
   const options = artOrder(five.lasts).map((n) => {
-    const hold = calls.filter((m) => five[m]?.ready && !five[m].lost.includes(n))
+    const hold = (five.commit ? [five.commit] : calls).filter(
+      (m) => five[m]?.ready && !five[m].lost.includes(n),
+    )
     const condition = hold.length === 2 ? 'both' : hold[0] || 'gap'
     const mode = at(five, n, five.read ? 'rule' : 'react').mode
     const ruled = rows.flatMap((r, i) => (r.lost.includes(n) ? [i] : []))

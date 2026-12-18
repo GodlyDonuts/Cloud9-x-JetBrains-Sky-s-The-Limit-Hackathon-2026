@@ -4,6 +4,16 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · Can they ban two mids?
+
+[Ban pressure](BAN_PRESSURE.md). We deliberately tried to disprove the one-turn gain. Of 2,685,480 legal sequences at turns 13–15, 110,952 permit more final bans when the map call waits. The headline 1 → 136 is rare, appearing on 792. After Annie and Gragas specifically it holds on 132 of 138 replies. A uniform sample cannot predict Liquid’s choices.
+
+The targeted version is stronger. At turn 12, reserving Pantheon at 16 survives every later eligible reply after 4 first bans before the last pick and 137 after it, out of 139. Annie and Taliyah in either order defeat it even with hindsight. Neither removes a role-supported Liquid finish. The same counts for the unsupported Aatrox show why target value needs its own evidence.
+
+A shorter Poppy denial survives all 19,320 reachable histories. At 14 take Poppy if available or Gragas otherwise. At 16 prefer Gragas then Maokai. Reverse on Taliyah. If both gone, any ban works. Matched fixed priorities fail twice and four times. The rule survives adding Morgan’s Poppy role. It fails when K’Sante gets both jobs. After Annie, the two single objections already have disjoint safe 14s even with no target. We started searching alternatives at turn 11.
+
+`python3 -m tools.verify_pressure --all --client` compared 47,776 distinct blocked sets in all eleven variants against the browser code and the direct role checker at both deadlines. See also `tests/test_pressure.py`. These are post-hoc combinatorial findings. No future labels, scrim success or team preference are inferred.
+
 ## 18 December UTC · Who else has hit the same crossing?
 
 [The second arrival](THE_CROSSING.md). Rank the opposing draft in each of the 108 public starts by Yeon and CoreJJ together. For each legal order that actually needs the last pick, consider the closest opposing five by champion in role. Use similarity and recency to select a film lead after fitting the rule. No game results enter that search. Flipping all 108 outcomes leaves the selected branch unchanged.

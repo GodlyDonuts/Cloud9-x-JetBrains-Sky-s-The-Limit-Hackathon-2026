@@ -2,6 +2,8 @@
 
 **A conditional trade.** If Cloud9 can wait until Liquid locks its final champion to name a map plan, the staff may be able to spend its last ban on Josedeodo’s Pantheon. If they need to commit one pick earlier, ban Morgan’s K’Sante. If they doubt the assumptions below, keep the earlier commitment or reopen the draft.
 
+**Try to break the opening.** The [test across all earlier bans](BAN_PRESSURE.md) exposes a pair of counters that defeats the Pantheon plan even with hindsight. It also finds a short alternative for taking Poppy off the board.
+
 ## Use the order Liquid has played
 
 In [the public 2026 window](RELAY.md), Team Liquid selected second on 49 recorded maps. This counts the second draft seat, irrespective of physical map side. At turn 20 its pick went to top 26 times, support 10, mid 8, bot 3 and jungle 2. In nine drafts where the final two champions went to top and jungle, jungle came first eight times, including two games against Cloud9 on June 13. The other ordering happened against T1 on June 28. In game one Liquid's final ban was Poppy. In game two she was its final pick.

@@ -37,9 +37,21 @@ for (let i = 0; i < 180; i++) {
   equal(best?.length ?? Infinity, goal)
 }
 function validateClock(data) {
-  const at = performance.now()
+  const prior = decisionClock(data, undefined, true)
+  equal(!!prior.proof, data.clock.early.includes(data.bans[3]))
+  if (prior.proof) {
+    equal(
+      prior.proof.rows.every((row) => !row.wait),
+      true,
+    )
+    equal(
+      prior.cues.every((c) => !c.name || c.where === 'fourth'),
+      true,
+    )
+  }
+  const liveTime = performance.now()
   const r = decisionClock(data)
-  bookTimes.push(performance.now() - at)
+  bookTimes.push(performance.now() - liveTime)
   const ban = data.bans[3]
   equal(!!r.proof, data.path[3].keeps)
   equal(!!r.proof && !r.waits.length, data.clock.early.includes(ban))

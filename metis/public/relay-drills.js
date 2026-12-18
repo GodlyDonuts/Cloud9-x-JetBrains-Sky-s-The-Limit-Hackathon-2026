@@ -37,6 +37,8 @@ function target(s, five, { n, condition: cue, mode }) {
   const enemy = s.line.enemies[n].tools
   const a = five[mode].a
   let work
+  if (cue === 'gap' && five.commit)
+    return 'The fixed call fails. Practice calling it off. If the team can wait for the final pick, retest with the other call.'
   if (cue === 'gap')
     return 'Neither call passes. Test the bailout. Recall the solo laner before first contact or yield the objective. Do not assume a clean reset.'
   if (cue === 'both')
@@ -79,15 +81,33 @@ function target(s, five, { n, condition: cue, mode }) {
   }
   return work
 }
-const examine = (s) => {
+function exerciseView(s) {
   const v = resolve(s)
+  if (!s.fixed || !v.five || !['river', 'side'].includes(v.call)) return v
+  const t = v.five[v.call]
+  // Keep the staff's commitment through practice and export. Evidence
+  // for another call cannot be used to rescue a fixed one.
+  const five = {
+    ...v.five,
+    commit: v.call,
+    base: v.call,
+    flip: [],
+    lost: t.lost,
+    hits: t.hits,
+    can: t.ready ? [v.call] : [],
+    read: new Map(t.lasts.map((n) => [n, v.call])),
+  }
+  return { ...v, five }
+}
+const examine = (s) => {
+  const v = exerciseView(s)
   if (!v.five?.can.length) return null
   const res = exerciseSet(v, s.plan.budget)
   const script = res.choices.map((choice) => ({ ...choice, work: target(s, v.five, choice) }))
   return { v, res, script }
 }
 export function drillSettings(ctx, s) {
-  const v = resolve(s),
+  const v = exerciseView(s),
     plan = s.plan
   const stock = resolve({ ...s, plan: blank() }).lineups.find((f) => f.key === v.five?.key)
   const tests = Object.entries(flags).filter(([k]) => {
@@ -116,7 +136,7 @@ export function drillSettings(ctx, s) {
  ${
    v.five
      ? `<h3>${v.five.hits} / ${v.five.lasts.length} <em>last picks.</em></h3>
- <p>${pair(v.five.pair)} with a late call covers ${stock.hits} before these changes. The tree and its bans stay fixed. <b>${v.complete.length} of ${v.lineups.length} lineups</b> cover every remaining pick after your edits.</p>`
+ <p>${pair(v.five.pair)} with ${v.five.commit ? 'a fixed call' : 'a late call'} covers ${v.five.commit ? stock[v.five.commit].hits : stock.hits} before these changes. The tree and its bans stay fixed. <b>${v.five.commit ? v.lineups.filter((f) => f[v.five.commit]?.ready && !f[v.five.commit].lost.length).length : v.complete.length} of ${v.lineups.length} lineups</b> cover every remaining pick after your edits.</p>`
      : '<p>No available lineup.</p>'
  }
  ${toggles}
@@ -141,7 +161,7 @@ export function rehearsal(ctx, s, records) {
   const poster = script
     .map(
       (o) =>
-        `<button class="plain rlPrint" data-do="rlDrillLast" data-val="${o.n}" data-face="${o.n}">${face(o.n)}<span>${caps(condition[o.condition])}<b>${title(o.n)}${next}</b></span></button>`,
+        `<button class="plain rlPrint" data-do="rlDrillLast" data-val="${o.n}" data-face="${o.n}">${face(o.n)}<span>${caps(five.commit && o.condition !== 'gap' ? 'Fixed call' : condition[o.condition])}<b>${title(o.n)}${next}</b></span></button>`,
     )
     .join('')
   const settings = s.plan.tests.length + s.plan.veto.length
@@ -151,7 +171,7 @@ export function rehearsal(ctx, s, records) {
  ${plain(ctx, 'rlLineups', pair(five.pair) + ' ' + chevron)}
  <div class="rlTrailEnd">${plain(ctx, 'rlJournal', count(records.length, 'recorded rep') + ' ' + chevron)}</div></div>
  <div class="rlPortfolio"><div class="rlBrief">
-   ${rule('Turn 20　 /　 Rehearsal')}
+   ${rule(five.commit ? 'Turn 19　 /　 Fixed call' : 'Turn 20　 /　 Rehearsal')}
    ${lead(words[n] + ' <em>' + (n === 1 ? 'test.' : 'tests.') + '</em>')}
    <p aria-live="polite"><b>${brief(v)}</b> ${short}${res.types} of ${res.total} distinct responses in this block.</p>
    <div class="rlConstraint"><span>Scrim limit</span><div class="rlAlternates" role="group" aria-label="Scrim limit">${[1, 2, 3].map((k) => `<button class="plain" data-do="rlBudget" data-val="${k}" aria-pressed="${s.plan.budget === k}">${k}</button>`).join('')}</div></div>
@@ -200,7 +220,7 @@ function pack(s) {
     ['Assumptions', sourceNames[d.case] + ' · ' + count(d.locks.length, 'series lock')],
   ]
   const rules = caption(d.case) + ' ' + inputs(s.plan) + '.'
-  const policy = brief(v)
+  const policy = (f.commit ? 'Call before the last pick. ' : '') + brief(v)
   const coverage = `${f.hits} / ${f.lasts.length}`
   const details = `${count(s.plan.budget, 'scrim')} available. Test ${res.types} of ${res.total} distinct responses. These picks beat ${res.count} of ${res.rows.length} eligible fixed instructions across the available lineups.`
   const groups = ['river', 'side', 'gap'].flatMap((m) => {
@@ -254,7 +274,7 @@ export function drillText(s) {
   ].join('\n')
 }
 export function drillPaper(s) {
-  if (!resolve(s).five?.can.length) return ''
+  if (!exerciseView(s).five?.can.length) return ''
   const { squad, draft, script, policy, rules, coverage, details, groups, caution, film } = pack(s)
   return `<article id="coachSheet" class="rlPrintPage ${script.length > 2 ? 'dense' : ''}">
  <div class="sheetbrand"><span><img src="${asset('mark.svg')}" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>

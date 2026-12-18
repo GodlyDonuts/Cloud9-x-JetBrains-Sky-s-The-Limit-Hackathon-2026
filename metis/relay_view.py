@@ -203,21 +203,23 @@ def clock_inputs(branch, selected, mask):
     The client uses this smaller, symmetric edge list to synthesize a
     verbal cue across all 17/20 orders. No recommended call is embedded.
     """
-    orders = branch.fourths(mask)
-    return dict(
-        early=branch.policy("either").options(selected[:3]),
-        routes=[
-            [r.pair, r.mode, r.seats, r.tags]
-            for r in branch.routes
-            if not mask & r.denied
-        ],
-        edges=[
-            [f, n, tools]
-            for f in orders
-            for n, tools in sorted(branch.lasts[f].items())
-            if n > f and not mask & branch.codes[n]
-        ],
-    )
+    available = dict(routes=[], edges=[])
+    removed = dict(routes=[], edges=[])
+    for r in branch.routes:
+        group = removed if mask & r.denied else available
+        group["routes"].append([r.pair, r.mode, r.seats, r.tags])
+    for f, endings in branch.lasts.items():
+        for n, tools in sorted(endings.items()):
+            if n <= f:
+                continue
+            group = removed if mask & (branch.codes[f] | branch.codes[n]) else available
+            group["edges"].append([f, n, tools])
+    # Reconstitute the pre-ban game for the adversarial turn-13 search.
+    # Each pair and assignment is sent once. No historical statistics or
+    # policy choices are needed to compute a targeted denial.
+    if (branch.opener, branch.third) == ("Sejuani", "Ezreal"):
+        available["removed"] = removed
+    return dict(early=branch.policy("either").options(selected[:3]), **available)
 
 
 @lru_cache(maxsize=12)

@@ -3,12 +3,17 @@
 // commitments are respected, including one fixed five for each fourth.
 // No opponent ordering is assigned a frequency.
 import { blank, compare, unit, usable } from './relay-budget.js'
-export const exampleClock = (variant = 'pin', ban = "K'Sante", fourth = 'Xin Zhao') => ({
+export const exampleClock = (
+  variant = 'pin',
+  ban = "K'Sante",
+  fourth = 'Xin Zhao',
+  prefix = ['Annie', 'Gragas', 'Kennen'],
+) => ({
   case: variant,
   opener: 'Sejuani',
   third: 'Ezreal',
   goal: 'react',
-  bans: ['Annie', 'Gragas', 'Kennen', ban],
+  bans: [...prefix.slice(0, 3), ban],
   ...(fourth ? { fourth } : {}),
 })
 export const clockCase = (d) =>
@@ -17,7 +22,8 @@ export const clockCase = (d) =>
   d.opener === 'Sejuani' &&
   d.third === 'Ezreal' &&
   d.goal === 'react' &&
-  d.bans.slice(0, 3).join('|') === 'Annie|Gragas|Kennen'
+  d.mid === 'Viktor' &&
+  !!d.clock?.removed
 
 const bit = (i) => 1n << BigInt(i)
 const has = (mask, code) => !!(mask & code)
@@ -176,7 +182,7 @@ export function instruction(cue, f, n) {
   return flag ? cue.yes : cue.yes === 'side' ? 'river' : 'side'
 }
 
-function proofFor(table, result) {
+function proofFor(table, result, fixed) {
   const { takes, menu, cue } = result
   const orders = []
   const rows = table.states.map((x) => {
@@ -186,7 +192,7 @@ function proofFor(table, result) {
       .map((n) => {
         const river = !has(r.river.loss, table.code.get(n)),
           side = !has(r.side.loss, table.code.get(n))
-        const call = cue ? instruction(cue, x.f, n) : river ? 'river' : 'side'
+        const call = cue ? instruction(cue, x.f, n) : (fixed ? !r.river.loss : river) ? 'river' : 'side'
         if (!(call === 'river' ? river : side)) throw Error('The instruction does not cover this last pick.')
         const order = { fourth: x.f, last: n, call, river, side, key: r.key }
         orders.push(order)
@@ -219,10 +225,13 @@ function proofFor(table, result) {
   }
 }
 
-export function decisionClock(d, plan = blank()) {
+export function decisionClock(d, plan = blank(), fixed = false) {
   const table = compile(d, plan)
-  const blocked = table.states.filter((x) => !x.ready.length)
   const waits = table.states.filter((x) => x.ready.length && !x.immediate).map((x) => x.f)
+  // Under the earlier deadline we may choose the call from the fourth,
+  // but cannot choose a different instruction from any possible last.
+  if (fixed) for (const x of table.states) x.ready = x.ready.filter((r) => !r.river.loss || !r.side.loss)
+  const blocked = table.states.filter((x) => !x.ready.length)
   const base = { names: table.names, blocked, waits }
   if (!table.names.length || blocked.length) return { ...base, proof: null }
   const best = assignments(table, null)
@@ -238,7 +247,7 @@ export function decisionClock(d, plan = blank()) {
   const constant = matches.length > 0
   if (!constant) {
     for (const name of table.names)
-      for (const where of ['either', 'fourth', 'last'])
+      for (const where of fixed ? ['fourth'] : ['either', 'fourth', 'last'])
         for (const m of ['side', 'river']) tryCue(name, where, m)
   }
   matches.sort((a, b) => a.menu.length - b.menu.length)
@@ -247,6 +256,6 @@ export function decisionClock(d, plan = blank()) {
     minimum: best.menu.length,
     constant,
     cues: matches.map((m) => m.cue),
-    proof: proofFor(table, matches[0] || best),
+    proof: proofFor(table, matches[0] || best, fixed),
   }
 }

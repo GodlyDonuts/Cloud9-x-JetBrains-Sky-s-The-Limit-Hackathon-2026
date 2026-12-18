@@ -67,7 +67,7 @@ export function clockRules(ctx, s) {
  <h3>Can K’Sante <em>start?</em></h3>
  <p>Holding all 15 actions fixed, <b>${d.clock.early.length}</b> of ${d.path[3].available} bans work with the call locked before Liquid’s fifth. <b>${d.path[3].holds.length}</b> work if the call can wait. Select a test to rerun both searches.</p>
  ${conditions.map((k) => `<button class="plain rlSetting ${k === d.case ? 'active' : ''}" aria-pressed="${d.case === k}" data-do="rlClockRule" data-val="${k}"><span>${k === 'pin' ? 'Base · ' + sourceNames[k] : sourceNames[k]}<small>${edits[k]}</small></span>${k === d.case ? '<b>Active</b>' : next}</button>`).join('')}
- <h4>Can one champion do both jobs?</h4>
+ ${s.page === 5 ? `<div class="rlActions">${plain(ctx, 'rlClockWhy', 'How it works ' + chevron)}${plain(ctx, 'rlPressure', 'Attack the bans ' + next)}</div>` : ''}<h4>Can one champion do both jobs?</h4>
  <p>In ${link('https://ddragon.leagueoflegends.com/cdn/16.11.1/data/en_US/champion/KSante.json', 'Riot’s June spell data')}, K’Sante can pull with a charged Q and displace with W before All Out. Test him at the entrance to river. Can he turn on the four when Jax leaves? Can he instead stop Jax when all five commit? The tests ask about different situations. He never has to do both at once.</p>
  <p>Each test is relative to the base. Changes apply to both teams where relevant and reset local practice edits. Jax and Ambessa count as initiators. ${caption(d.case)}</p>
  <p>Morgan’s Poppy evidence is from 2024. Josedeodo’s 2026 sample is one game at MSI. A start is evidence of a pick, never proof of readiness.</p>
@@ -161,7 +161,9 @@ function headline(s, a) {
     const evidence = players.sort((a, b) => b.starts - a.starts)[0]
     return [
       gap + ' more<br><em>' + (gap === 1 ? 'choice.' : 'choices.') + '</em>',
-      'Keep our five locked. Make the call after Liquid’s last pick and we can ban ' +
+      (short.includes(n)
+        ? 'We can already ban '
+        : 'Lock our five, then wait for their last pick to call the map. That frees us to ban ') +
         title(n) +
         '. ' +
         (evidence?.starts
@@ -223,7 +225,7 @@ export function timepiece(ctx, s) {
       .join('')}
    </div>
    <div class="rlTimeActions">${nextAction}${sub}</div>
-   <div class="rlTimeModel">${plain(ctx, 'rlClockRules', ctx.icon('settings', 16) + (key === 'pin' ? 'K’Sante · peel only' : sourceNames[key]) + ' ' + chevron)}${plain(ctx, 'rlClockWhy', 'How it works ' + chevron)}</div>
+   <div class="rlTimeModel">${plain(ctx, 'rlClockRules', ctx.icon('settings', 16) + (key === 'pin' ? 'K’Sante · peel only' : sourceNames[key]) + ' ' + chevron)}${early ? plain(ctx, 'rlClockWhy', 'How it works ' + chevron) : plain(ctx, 'rlPressure', 'Can Liquid stop us? ' + next)}</div>
  </div>
  ${instrument(ctx, s, item)}
  </div>
@@ -259,7 +261,7 @@ export function namedBans(ctx, s) {
   return `<div class="rlPaper">${rule('Cloud9　 /　 Turn 16')}
  <h3>${allowed.length} of ${legal.length} <em>covered.</em></h3>
  <p>Preview any ban. With the five locked, “Before” commits to a call before Liquid picks last. “After” lets the instruction change after the reveal.</p>
- <p>Starts use the 2026 sample and show the most recorded Liquid player in the allowed roles. A dash means no eligible player in this exercise. Many legal bans do nothing.</p>
+ <p>Starts use the 2026 sample and show the most recorded Liquid player in the allowed roles. A dash means no eligible player in this exercise. Many legal bans do nothing. The priority of a target remains a staff decision.</p>
  <div class="rlNamed head"><span>Ban</span><span>Starts</span><span>Before</span><span>After</span></div>
  ${buttons}
  </div>`
@@ -302,7 +304,7 @@ export function rationale(ctx, s) {
     item = stage(s)
   return `<div class="rlPaper">${rule('Decision test　 /　 16–20')}
  <h3>Five locked. <em>One call.</em></h3>
- <p>Use the first ten actions from June 13 on the new rosters. Take Sejuani instead of Twisted Fate. Keep Liquid’s Ezreal. The three bans here are a test. In June they were Gnar, Renekton and Jayce.</p>
+ <p>Use the first ten actions from June 13 on the new rosters. Take Sejuani instead of Twisted Fate. Keep Liquid’s Ezreal. At turns 13 to 15 in June, the bans were Gnar, Renekton and Jayce. Change any of the three here. Later choices stay in place until a champion is repeated.</p>
  <p>For each of ${item.legal.length} legal bans, let Liquid take any supported fourth. Pick two on Cloud9, assign the five roles and prepare the jobs for each available call. Every possible last pick must have an answer.</p>
  <div class="rlProofRow"><b>Declare the map call before the last pick</b><span>${item.short.length} bans</span></div>
  <div class="rlProofRow"><b>Wait to see Liquid’s last pick</b><span>${item.late.length} bans</span></div>
@@ -310,7 +312,7 @@ export function rationale(ctx, s) {
  <p>Each tick is a legal ban in alphabetical order, clockwise from the top. Lit ticks preserve a call by the selected deadline. Banning an unused champion can leave the entire position unchanged. A pass says nothing about winning the fight.</p>
  <p>${caption(d.case)} ${edits[d.case]}</p>
  <p>Rehearse off stage. The ${link('https://cdn.sanity.io/files/dsfx7636/news_live/5f4a00d2b4d9c76e2944d1d207f33abb4d0ce55a.pdf#page=33', '2026 LCS rulebook')} gave teams 60 seconds to trade after picks and bans and called for coaches to leave with five seconds left. Check current event rules.</p>
- <div class="rlActions">${cta(ctx, 'rlClockRules', 'Attack the assumptions')}${plain(ctx, 'rlPattern', 'Observed drafts ' + next)}</div>
+ <div class="rlActions">${cta(ctx, 'rlPressure', 'Attack the bans')}${plain(ctx, 'rlClockRules', 'Change the rules ' + next)}${plain(ctx, 'rlPattern', 'Observed drafts ' + next)}</div>
  </div>`
 }
 
@@ -392,7 +394,16 @@ function grid(ctx, s, report) {
 function breakView(ctx, s, b) {
   const d = s.line
   const attack = b.blocked.find((x) => x.killers.length) || b.blocked[0]
-  const ban = d.path[3].holds[0]
+  const ban = s.fixed ? d.clock.early[0] : d.path[3].holds[0]
+  const timingOnly = s.fixed && d.path[3].holds.includes(d.bans[3])
+  if (timingOnly)
+    return `<div class="rlBrokenClock">
+   <div>${rule('Fixed call　 /　 ' + title(d.bans[3]) + ' banned')}${lead('Too<br><em>early.</em>')}
+   <p>Liquid can force a change of plan after ${phrase(b.waits)}. Pick a fourth to test the early call, or let Cloud9 wait one more turn.</p>
+   <div class="rlTimeActions">${cta(ctx, 'rlLater', 'Wait one pick')}${plain(ctx, 'rlClockProof', 'See the proof ' + next)}</div>
+   <div class="rlTimeModel">${ban ? plain(ctx, 'rlClockBan', 'Ban ' + title(ban) + ' instead ' + next, ban) : plain(ctx, 'rlClockRules', 'Review rules ' + chevron)}</div></div>
+   <div class="rlLosses ${b.blocked.length > 2 ? 'rlCrowded' : ''}">${b.blocked.map((r) => plain(ctx, 'rlUseOrder', face(r.f) + `<span>${caps('Liquid · 17')}<b>${title(r.f)} ${next}</b><small>Call after last</small></span>`, r.f + '|', 'rlLoss')).join('')}</div>
+  </div>`
   const read =
     attack &&
     (attack.killers.length
@@ -410,7 +421,7 @@ function breakView(ctx, s, b) {
 }
 export function program(ctx, s) {
   const d = s.line,
-    book = decisionClock(d),
+    book = decisionClock(d, undefined, s.fixed),
     p = book.proof
   const closest = relatedOrder(s, book)
   const sample =
@@ -431,14 +442,14 @@ export function program(ctx, s) {
         ? 'Bring<br><em>five.</em>'
         : 'Play<br><em>side.</em>'
   return `<section class="rlScript">
- <div class="rlTrail">${plain(ctx, 'rlTiming', back + ' Ban ' + title(d.bans[3]), 'late')}
+ <div class="rlTrail">${plain(ctx, 'rlTiming', back + ' Ban ' + title(d.bans[3]), s.fixed ? 'early' : 'late')}
  ${plain(ctx, 'rlClockRules', ctx.icon('settings', 16) + sourceNames[d.case] + ' ' + chevron)}
- <div class="rlTrailEnd">${plain(ctx, 'rlPattern', 'Observed drafts ' + chevron)}</div></div>
+ <div class="rlTrailEnd">${plain(ctx, 'rlPressure', 'Attack the bans ' + next)}</div></div>
  ${
    p
      ? `<div class="rlAcross">
  <div class="rlScriptLead">
-   ${rule('Cloud9　 /　 ' + count(p.scripts.length, 'lineup'))}
+   ${rule((s.fixed ? 'Before last' : 'After last') + '　 /　 ' + count(p.scripts.length, 'lineup'))}
    ${lead(header)}
    <p>${plans(p)} <b>${directions(d, p)}</b></p>
    <div class="rlTimeActions">${cta(ctx, 'rlUseOrder', 'Face ' + title(sample), sample + '|')}${plain(ctx, 'rlClockProof', 'Why it works ' + next)}</div>
@@ -454,21 +465,29 @@ export function program(ctx, s) {
 
 export function scriptProof(ctx, s) {
   const d = s.line,
-    b = decisionClock(d),
+    b = decisionClock(d, undefined, s.fixed),
     p = b.proof
+  if (!p && s.fixed && d.path[3].holds.includes(d.bans[3]))
+    return `<div class="rlPaper">${rule('Commitment　 /　 Turn 19')}
+    <h3>${count(b.waits.length, 'fourth')} <em>force a wait.</em></h3>
+    <p>For every lineup we try fixing the river call, then the side call. After each of these fourth picks Liquid can see that decision and choose a final champion that stops it. These are the only fourths where no early call holds.</p>
+    ${b.blocked.map((r) => `<div class="rlProofRow">${plain(ctx, 'rlUseOrder', champ(r.f) + next, r.f + '|')}<b>${count(r.legal, 'possible last')}</b></div>`).join('')}
+    <p>A later call works for this ban. It never changes Cloud9’s picks or player assignments.</p>
+    <div class="rlActions">${cta(ctx, 'rlLater', 'Wait one pick')}</div>
+   </div>`
   if (!p)
     return `<div class="rlPaper">${rule('Failures　 /　 After ' + title(d.bans[3]))}
  <h3>${count(b.blocked.length, 'fourth')} <em>break cover.</em></h3>
  <p>For each Liquid pick at 17, try every eligible Cloud9 lineup and both calls. These fourths have no complete answer. A common counter remains legal whichever pair Cloud9 chooses.</p>
  ${b.blocked.map((r) => `<div class="rlProofRow">${plain(ctx, 'rlUseOrder', champ(r.f) + next, r.f + '|' + (r.killers[0] || ''))}<b>${r.killers.length ? format(r.killers) + ' last' : 'Depends on the lineup'}</b></div>`).join('')}
- ${d.case === 'pin-both' ? `<h4>The two-ban limit</h4><p>Leave Annie and Kennen banned. Liquid can end on K’Sante → Maokai, Maokai → Poppy or K’Sante → Poppy. Those three threats alone need two bans. Gragas → Xin Zhao shares no champion with them. It costs a third ban.</p>` : ''}
+ ${d.case === 'pin-both' && ['Annie', 'Kennen'].every((n) => d.bans[0] === n || d.bans[2] === n) ? `<h4>The two-ban limit</h4><p>Leave Annie and Kennen banned. Liquid can end on K’Sante → Maokai, Maokai → Poppy or K’Sante → Poppy. Those three threats alone need two bans. Gragas → Xin Zhao shares no champion with them. It costs a third ban.</p>` : ''}
  <p>${edits[d.case]} Selecting a fourth opens a local test. Some lineups cannot be fielded at all.</p>
  ${plain(ctx, 'rlClockNames', 'Try another ban ' + next)}</div>`
   return `<div class="rlPaper">${rule('Last two picks　 /　 ' + title(d.bans[3]) + ' banned')}
  <h3>${p.total} <em>orders.</em></h3>
  <p>${count(d.clock.edges.length, 'possible pair')} for Liquid in either order. Cloud9 may take a champion between those picks. The chosen lineups leave <b>${p.total} of ${2 * d.clock.edges.length}</b> orders legal. Each is tested once. These are possible drafts, not observed games.</p>
  <p><b>${directions(d, p)}</b> ${p.either} orders permit either call. The instruction is a convention for those, subject to coach judgment.</p>
- <p>${b.minimum === 1 ? 'One five can cover every reply.' : 'The smallest menu needs ' + count(b.minimum, 'lineup') + '.'} ${b.constant ? 'A constant call passes.' : b.cues.length ? 'We tested both call directions for each champion in the fourth slot, last slot or either slot. ' + count(b.cues.length, 'test') + ' passed.' : 'No constant or single-name call covers all orders.'} Each test may choose the best available five after each fourth. The lineup stays fixed through the last.</p>
+ <p>${b.minimum === 1 ? 'One five can cover every reply.' : 'The smallest menu needs ' + count(b.minimum, 'lineup') + '.'} ${b.constant ? 'A constant call passes.' : b.cues.length ? (s.fixed ? 'We tested both directions for each champion in the fourth slot. ' : 'We tested both call directions for each champion in the fourth slot, last slot or either slot. ') + count(b.cues.length, 'test') + ' passed.' : 'No constant or single-name call covers all orders.'} Each test may choose the best available five after each fourth. The lineup stays fixed through the last.</p>
  ${p.scripts.map((x, i) => `<h4>${num(i + 1)}　${pair(x.pair)}</h4><p>${format(x.key.split('|'))}<br>After ${format(x.after)}.</p>`).join('')}
  <p>${b.waits.length ? 'After ' + phrase(b.waits) + ', every early call has a counter.' : 'No fourth requires waiting.'} Select any fourth to try its last picks.</p>
  ${p.rows.map((r) => `<div class="rlProofRow">${plain(ctx, 'rlUseOrder', champ(r.f) + next, r.f + '|')}<span>${pair(r.pair)}</span><b>${r.wait ? 'Read last' : r.lasts[0].call === 'river' ? 'River' : 'Side'}　·　${r.lasts.length}</b></div>`).join('')}

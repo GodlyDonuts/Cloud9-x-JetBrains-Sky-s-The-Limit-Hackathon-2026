@@ -33,6 +33,7 @@ export const brief = (view) => {
   const word = (m) => (m === 'river' ? 'fight river' : 'play side')
   const neutral = word(five.base)
   const start = neutral[0].toUpperCase() + neutral.slice(1)
+  if (five.commit && !five.hits) return 'The fixed call fails against every remaining pick.'
   if (!five.hits) return 'Neither call passes against any remaining pick.'
   if (five.lost.length)
     return (
