@@ -307,7 +307,7 @@ def exercise_wave(page, action, close, capture):
         page.evaluate("scrollTo(0,0)")
         capture(what)
 
-    expect(main).to_contain_text("Which ban breaks Cloud9?")
+    expect(main).to_contain_text("Which ban breaks both plans?")
     expect(main).to_contain_text("9 ways to finish")
     expect(page.locator("nav [aria-current=page]")).to_have_attribute("href", "#wave")
     check_contact(page)
@@ -500,6 +500,39 @@ def exercise_wave(page, action, close, capture):
     expect(main).not_to_contain_text("Staff only")
     click("Reset")
     check_layout("match")
+    for w, h in (
+        (320, 640),
+        (390, 844),
+        (731, 740),
+        (1121, 720),
+        (1440, 900),
+        (1920, 1080),
+    ):
+        page.set_viewport_size(dict(width=w, height=h))
+        page.evaluate("scrollTo(0,0)")
+        assert page.evaluate("""() => {
+          const choices=[...document.querySelectorAll('.wvCandidate')]
+          return choices.length===3&&choices.every(e=>e.getBoundingClientRect().bottom<=innerHeight &&
+            e.scrollWidth<=e.clientWidth+1)&&document.documentElement.scrollWidth<=innerWidth
+        }"""), (w, h)
+    page.set_viewport_size(dict(width=1366, height=768))
+    candidates = main.locator(".wvCandidate")
+    river = main.locator(".plan.river .wvTallyText")
+    side = main.locator(".plan.side .wvTallyText")
+    candidates.nth(0).hover()
+    expect(side).to_have_text("0 of 3 left")
+    expect(river).to_have_text("6 of 6 left")
+    capture("cut-side")
+    page.mouse.move(2, 2)
+    expect(side).to_have_text("3 finishes")
+    candidates.nth(1).focus()
+    expect(river).to_have_text("3 of 6 left")
+    candidates.nth(2).focus()
+    expect(river).to_have_text("2 of 6 left")
+    expect(side).to_have_text("3 of 3 left")
+    click("First", "Pantheon")
+    expect(main).to_contain_text("25 of 27 Cloud9 bans")
+    click("Reset")
     click("Map", 1)
     expect(page.locator(".wvMap .rift>image")).to_have_attribute(
         "href", "riot/map11.png"

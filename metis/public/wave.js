@@ -1,5 +1,6 @@
 import {callNotes,callSheet,contact,contactReady,filmSources,playedFilm,split} from './contact.js'
 import {atlas,portrait} from './map.js'
+import {gallery} from './riot/gallery.js'
 import {plates} from './riot/index.js'
 import {topPanel,checkTops,testable} from './wave-challenge.js'
 import {notebook} from './wave-notebook.js'
@@ -55,8 +56,7 @@ function mast(ctx,s){
       <div class="inkDate">LCS playoffs<i></i>${date(g.at)}<i></i>Game ${g.game}<i></i>Patch ${d.patch}</div>
       <div class="inkControls">
         <a class="fcPortal" href="#read">Forecast the last pick ${icon('arrow',14)}</a>
-        <a class="swPortal" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
-        ${button('wvHistory',d.locked.length+' locked','plain')}
+        ${button('wvHistory',d.locked.length+' prior-game locks','plain')}
         ${button('wvRules',icon('book',16)+' Draft rules','plain')}
         ${s.phase?button('wvReset',icon('reset',15)+' Start over','plain'):button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain')}
       </div>
@@ -64,6 +64,18 @@ function mast(ctx,s){
     <h1 class="srOnly">Cloud9 vs Team Liquid · The last two bans</h1>
     <div class="inkFixture">${team('Cloud9',d.us)}<em>vs</em>${team(d.opponent,d.them)}</div>
   </div>`
+}
+
+function nextStudies(ctx){
+  const topics=[
+    ['read','fcMobile','Forecast the last pick','Test a two-name shortlist on unseen endings.'],
+    ['switch','swMobile','The Xin Zhao switch','Keep the opening. Change Liquid’s ban.'],
+    ['last','','Read Liquid’s fourth pick','How much does a familiar pairing tell you?'],
+    ['returns','rtPortal','Worlds · Read the bans','Could last game’s ban be Karmine’s next pick?']
+  ]
+  return `<div class="wvFurther" role="group" aria-label="Related studies">${topics.map(([to,style,title,detail])=>
+    `<a href="#${to}" class="${style}"><span>${title} ${ctx.icon('arrow',16)}</span><small>${detail}</small></a>`
+  ).join('')}</div>`
 }
 
 function timeline(ctx,s){
@@ -75,13 +87,15 @@ function timeline(ctx,s){
    [16,'C9 ban',s.phase>0?s.second:'','wvSeconds'],
    [17,'TL pick',s.phase>0?s.fourth:'','wvPicks']
   ]
-  return `<div class="wvTimeline" aria-label="Decision timeline">
+  return `<div class="wvTape">
+    <div class="wvTapeKey"><span>Recorded</span><span>Your draft <i>·</i> Model</span></div>
+    <div class="wvTimeline" aria-label="Decision timeline">
     ${steps.map(([n,labelText,c,trigger])=>{
       const active=n===(s.phase===0?15:s.phase===1?15:s.phase===2?16:17)
       const inside=`<div>${c?glyph(c):'<span class="wvVacant"></span>'}<span><small>${n} · ${labelText}</small><b>${c?label(c):n===15?'Choose':'Open'}</b></span></div>`
       return c||active?ctx.button(trigger,inside,'plain wvStep '+(active?'current':'')+(n===15?' divide':'')):`<span class="wvStep unknown">${inside}</span>`
     }).join('')}
-  </div>`
+  </div></div>`
 }
 
 function layers(which){
@@ -160,7 +174,7 @@ function baseMap(ctx,s){
     const muting=selected!==null&&idx!==selected
     return `<button class="plan ${k} ${muting?'wvMuted':''}" data-do="wvRoute" data-val="${idx}">
       <span class="planTitre"><b class="routeId">${idx?'B':'A'}</b> ${idx?'Top lane':'Lower river'}</span>
-      <span class="planname">${names[k]}</span><span class="duo">${subtitle} ${ctx.icon('arrow',14)}</span>
+      <span class="planname">${names[k]}</span><span class="duo"><span class="wvTallyText">${subtitle}</span> ${ctx.icon('arrow',14)}</span>
     </button>`
   }
   return `<div class="wvMap ${s.layer?'plane':''}">
@@ -177,6 +191,25 @@ function option(ctx,key,name,subtitle,v=name){
   return ctx.button(key,`${glyph(name)}<span>${label(name)}<small>${subtitle}</small></span>${ctx.icon('arrow',18)}`,'wvOption',v)
 }
 
+// A ban can remove a champion immediately or make a later counter possible.
+// Preview only the first mechanism. The search below handles the second.
+const branches=(d,c,mode)=>d.inventory.filter(p=>p.mode===mode&&!p.pair.includes(c)).length
+function peek(root,d,champion){
+  const board=root.querySelector('.wvMain.step0')
+  if(!board||!d)return
+  for(const mode of Object.keys(names)){
+    const label=board.querySelector(`.plan.${mode} .wvTallyText`)
+    if(!label)continue
+    const full=branches(d,'',mode)
+    const left=branches(d,champion,mode)
+    label.textContent=champion?`${left} of ${full} left`:count(full,'finish','finishes')
+    board.classList.toggle(mode+'Cut',Boolean(champion)&&left===0)
+  }
+  const note=board.querySelector('.wvLegendBar>span')
+  if(champion)note.dataset.ban=champion
+  else delete note.dataset.ban
+}
+
 function start(ctx,s){
   const {button,icon}=ctx
   const d=s.studies.default
@@ -184,15 +217,22 @@ function start(ctx,s){
   const exposure=c=>d.inventory.filter(p=>p.pair.includes(c)).length
   const featured=d.choices.map(r=>r.name).sort((a,b)=>exposure(b)-exposure(a)||a.localeCompare(b))
     .slice(0,3).sort((a,b)=>(top(d,'F',a)?.starts||0)-(top(d,'F',b)?.starts||0))
-  return `<div class="eyebrow">Play Team Liquid　/　Turn 15</div>
-    <h2>Which ban <em>breaks</em> Cloud9?</h2>
-    <p>Cloud9 has ${d.routes} ways to finish. Find the one ban that lets Liquid force a gap, whatever Cloud9 bans next.</p>
-    <div class="wvOptions">${featured.map(c=>{
-      const h=top(d,'F',c)
-      return option(ctx,'wvFirst',c,h?`${h.player} · ${count(h.starts,'prior start')}`:'Outside the Cloud9 pool')
-    }).join('')}</div>
-    <div class="wvEnds">${button('wvFirsts','All '+d.legal+' ban effects '+icon('arrow',16),'textlink')}
-    ${button('wvFind','Show me','textlink')}</div>`
+  const proposed=featured.map(c=>{
+    const h=top(d,'F',c)
+    const detail=h?`${h.player} · ${count(h.starts,'start')}`:'Outside pool'
+    const losses=Object.keys(names).map(k=>count(branches(d,'',k)-branches(d,c,k),names[k]+' finish',names[k]+' finishes')).join(' and ')
+    return `<button class="wvCandidate" data-do="wvFirst" data-val="${c}">
+      <span class="wvEtching"><img src="riot/${gallery[c]}" alt=""></span>
+      <span class="srOnly">Ban </span><b>${c}</b> <small>${detail}</small>
+      <span class="srOnly">Removes ${losses} before the reply.</span>
+    </button>`
+  })
+  return `<div class="eyebrow">Ban for Team Liquid　/　Turn 15</div>
+    <h2>Which ban <em>breaks</em> both plans?</h2>
+    <p>Cloud9 has ${d.routes} ways to finish. Stop their river fight and top push, whatever they ban next.</p>
+    <div class="wvTriptych">${proposed.join('')}</div>
+    <div class="wvEnds">${button('wvFirsts','All '+d.legal+' ban effects '+icon('arrow',15),'textlink')}
+    ${button('wvFind','Find the forcing ban '+icon('arrow',15),'textlink')}</div>`
 }
 
 function railChart(ctx,s){
@@ -232,9 +272,12 @@ function afterBan(ctx,s){
   const base=s.studies.default
   const opening=record(base,s.first)
   if(a.count){
+    const immediate=base.inventory.filter(p=>p.pair.includes(s.first))
+    const removed=Object.keys(names).map(k=>[k,immediate.filter(p=>p.mode===k).length]).filter(([,n])=>n)
+    const cuts=removed.map(([k,n])=>`${n===branches(base,'',k)?'all ':''}${n} ${k==='side'?'side':'river'}`).join(' and ')
     return `<div class="eyebrow">You banned ${label(s.first)}</div>
     <h2>Cloud9 has <em>${a.count===1?'one reply.':'options.'}</em></h2>
-    <p>${a.count} of ${a.total} final ban choices cover every modeled fourth pick. ${a.safe.includes(s.second)?`Banning ${label(s.second)} leaves ${count(survivors.length,'answer')} to ${s.fourth}.`:`Try ${label(a.safe[0])} instead of ${label(s.second)}.`}</p>
+    <p>${cuts?`That cuts ${cuts} ${immediate.length===1?'finish':'finishes'}. `:'No finish drops immediately. '}${a.count===1?'Only one of '+a.total+' Cloud9 bans covers':a.count+' of '+a.total+' Cloud9 bans cover'} every modeled fourth pick. ${a.safe.includes(s.second)?`Banning ${label(s.second)} leaves ${count(survivors.length,'answer')} to ${s.fourth}.`:`Try ${label(a.safe[0])} instead of ${label(s.second)}.`}</p>
     <div class="wvActions">
       ${button('wvFind','Find the forcing ban '+icon('arrow'),'primary')}
       ${button('wvFirsts','Try another Liquid ban','textlink')}
@@ -540,6 +583,15 @@ function auditPage(ctx,data){
 export function matchStudy(host){
   const {api,show,render,close,context,active,focusHeading,fail}=host
   let s=initial(),pending,busy=false,checks,results,attempts,dispute
+  const root=document.getElementById('main')
+  for(const type of ['pointerover','pointerout','focusin','focusout']){
+    root.addEventListener(type,event=>{
+      const tile=event.target.closest?.('.wvCandidate')
+      if(!tile||tile.contains(event.relatedTarget)||event.pointerType==='touch')return
+      const selected=type.endsWith('out')?'':tile.dataset.val
+      peek(root,s.studies.default,selected)
+    })
+  }
   const fetchData=(variant,first,second,fourth)=>api('wave',{variant,first,second,fourth})
   async function load(k){
     return s.studies[k]??=(await fetchData(k))
@@ -556,6 +608,7 @@ export function matchStudy(host){
     if(!active())return
     render()
     if(move){
+      host.notify()
       const target=document.querySelector('.wvPaper h2,.wvNotebook h2,.ocHead h1')
       if(target)focusHeading(target)
       const pane=document.querySelector('.wvMain,.wvNotebook')
@@ -594,14 +647,12 @@ export function matchStudy(host){
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
         ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
-        ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):'<a href="#last">Call the last pick '+icon('arrow',15)+'</a>'}
-        <a href="#returns" class="rtPortal">Worlds · Read the bans ${icon('arrow',15)}</a>
-        <a class="fcMobile" href="#read">Forecast the last pick ${icon('arrow',14)}</a>
-        <a class="swMobile" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
+        ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):''}
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
         ${button('wvLab','Open Draft lab '+icon('arrow',15),'plain',s.studies.default.id)}
       </div>
+      ${nextStudies(ctx)}
       <footer><span>MĒTIS　 /　 Match study</span>${button('about','Sources & assumptions　↗','plain')}</footer>
     </article>${inBook?attempts.sheet():''}`
   }

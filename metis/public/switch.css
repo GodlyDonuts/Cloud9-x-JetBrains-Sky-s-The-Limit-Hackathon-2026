@@ -202,16 +202,10 @@ button.swReply[aria-pressed=true],button.swReply:hover{color:var(--gold)}
  .swKey span{font-size:12px}
 }
 
-.swPortal,.lpUnder>a.swPortal,.wvFoot .swMobile{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--gold);font:500 14px var(--ui);min-height:30px}
-.swPortal:hover,.lpUnder>a.swPortal:hover,.wvFoot .swMobile:hover{text-decoration:underline;text-underline-offset:4px}
-.wvFoot .swMobile{display:none}
+.swPortal,.lpUnder>a.swPortal{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--gold);font:500 14px var(--ui);min-height:30px}
+.swPortal:hover,.lpUnder>a.swPortal:hover{text-decoration:underline;text-underline-offset:4px}
 .lpUnder>a.swPortal{margin-left:auto}
 .lpUnder>a.swPortal+a{margin-left:0}
 @media(max-width:1100px){
- .wvMast .swPortal{display:none}
- .wvFoot .swMobile{display:inline-flex}
  .lpUnder>a.swPortal{margin-left:0}
-}
-@media(max-width:480px){
- .wvFoot .swMobile,.wvFoot a[href="#last"]{font-size:12px}
 }

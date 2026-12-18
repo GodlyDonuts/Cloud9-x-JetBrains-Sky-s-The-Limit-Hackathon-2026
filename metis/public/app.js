@@ -97,9 +97,9 @@ const signs=['A','B']
 let seatHistory=[],blind=false, answer=null, M,D,audit,C={},R,reply=null,view=null,busy=false,revision=0,report,transfer,tipTimer
 let tab='archive',budget=60,drillPriority='balance',draftQuery='',horizon=1,customRoster=['Top','Jungle','Mid','Bot','Support']
 let poolSeat='F',poolRole='Top',poolFilter='',traitName='',pending,privateReport=false
-function notify(message) {
+function notify(message='') {
   clearTimeout(tipTimer); status.textContent=message
-  tipTimer=setTimeout(()=>status.textContent='',4200)
+  if(message)tipTimer=setTimeout(()=>status.textContent='',4200)
 }
 async function api(route,body={}) {
   const response=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -1142,6 +1142,7 @@ function incomingReplay(){
   return allCases().find(g=>g.id===Number(fragment[1]))
 }
 window.addEventListener('hashchange',event=>{
+  notify()
   dialog.close()
   const replay=incomingReplay()
   if(replay){action('case',String(replay.id)).catch(fail);return}

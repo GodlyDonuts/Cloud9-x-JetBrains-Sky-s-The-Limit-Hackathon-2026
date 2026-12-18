@@ -1,6 +1,6 @@
 # What is a mid wave worth in draft?
 
-Open [Match study](http://127.0.0.1:8765/#wave) after starting the local server. Take Team Liquid's seat in game three of the June 13 LCS lower final. Try **Wukong**, then **Annie**. Inspect a line in the table. Widen Cloud9's pool. Try clearing mid before rotating. Check why banning Gragas matters, then take Wukong fourth. Change who can force contact and send a surviving pair to practice.
+Open [Match study](http://127.0.0.1:8765/#wave) after starting the local server. Take Team Liquid's seat in game three of the June 13 LCS lower final. Use the pointer or Tab to preview which finishes a ban removes before the reply. Choose **Pantheon**, then **Wukong**, then **Annie**. On a phone, tap a champion to see both the direct loss and the reply. Inspect a line in the table. Widen Cloud9's pool. Try clearing mid before rotating. Check why banning Gragas matters, then take Wukong fourth. Change who can force contact and send a surviving pair to practice.
 
 The recommendation is to spend one 30-minute block testing a timing dependency. The model cannot demonstrate that the timing works in play. We selected this draft **after** looking at it. This is a retrospective case study. No coach endorsement, historical prediction or win estimate is implied.
 
@@ -25,7 +25,8 @@ The search retains complete role assignments. In June the nine initial plans eac
 | Check | Result under the stated rule |
 | --- | --- |
 | Roles after turn 14 | 77 Cloud9 pairs and 90 Liquid pairs. Six river and three side plans meet Cloud9's initial jobs. |
-| Liquid bans Wukong | Cloud9 has one covering ban, Xin Zhao. |
+| Liquid bans Pantheon | All three side finishes disappear. Cloud9 has 25 covering bans out of 27. |
+| Liquid bans Wukong | Three river finishes disappear. Cloud9 has one covering ban, Xin Zhao. |
 | Liquid bans Annie | Only this one of 28 distinct ban effects leaves no covering response. All 27 remaining Cloud9 ban effects fail. |
 | Cloud9 bans anything except Wukong after Annie | Wukong fourth is the only uncovered pick for each of those 26 effects. |
 | Cloud9 bans Wukong after Annie | Liquid can pick Gragas or another of 18 uncovered fourth picks. |

@@ -1,14 +1,13 @@
 /* The last word. Two predictions become one observed answer. */
 .fcDesk,.fcNotes{--fcPaper:#f1e9d8;--fcBlue:#112336;--fcBrown:#765327;--fcGold:#f2d296;--fcFrost:#8ad2e3;--fcRust:#ff9983;--fcRule:#364252}
-.fcPortal,.wvFoot .fcMobile{color:var(--gold);display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:30px;font:500 14px var(--ui)}
-.wvFoot .fcMobile{display:none}
+.fcPortal{color:var(--gold);display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:30px;font:500 14px var(--ui)}
 .fcMast,.fcFoot,.fcMast a,.fcFoot a,.fcButtons,.fcRank,.fcTiny,.fcSlot,.fcStrike,.fcSquad,.fcMine,.fcPaper .primary,.fcOriginal>div,.fcPaper .fcActions>a,.fcCompare label,.fcSupport>div,.fcDiff,.fcScales,.fcButtons a{display:flex;align-items:center}
 .fcMast{min-height:60px;gap:clamp(15px,1.7vw,30px);padding-block:9px}
 .fcMast>span,.fcTiny,.fcClub>span,.fcOriginal>span,.fcOriginal small,.fcRank strong,.fcMethods small,.fcTurn>span:not(.lpUnit){font:11px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .fcMast>span{margin-right:auto;color:var(--gold);padding-left:clamp(15px,1.7vw,30px);border-left:1px solid var(--fcRule)}
 .fcMast a,.fcMast button.plain,.fcFoot a,.fcFoot button.plain,.fcFoot>span,.fcButtons button.plain,.fcTest button.plain,.fcGuess button.plain{font:500 14px var(--ui);min-height:30px;gap:7px;color:var(--muted);text-decoration:none}
-.fcMast .fcTestLink,.fcMast a:hover,.fcFoot a:hover,.fcFoot button.plain:hover,.fcMast button.plain:hover,.fcButtons button.plain:hover,.fcGuess button.plain:hover,.fcPortal:hover,.wvFoot .fcMobile:hover{color:var(--gold)}
-.fcMast .fcTestLink:hover,.fcPortal:hover,.wvFoot .fcMobile:hover{text-decoration:underline;text-underline-offset:4px}
+.fcMast .fcTestLink,.fcMast a:hover,.fcFoot a:hover,.fcFoot button.plain:hover,.fcMast button.plain:hover,.fcButtons button.plain:hover,.fcGuess button.plain:hover,.fcPortal:hover{color:var(--gold)}
+.fcMast .fcTestLink:hover,.fcPortal:hover{text-decoration:underline;text-underline-offset:4px}
 .fcFixture{font:550 clamp(15px,1.22vw,20px)/1.3 var(--ui)}
 .fcFixture em,.fcChoose em{font:italic 1.16em var(--display);color:var(--gold);margin:0 .18em}
 .fcStage,.fcBlind{display:grid;grid-template-columns:minmax(0,1fr) clamp(367px,33%,590px);border-block:1px solid var(--line);min-height:clamp(410px,56svh,640px)}
@@ -104,7 +103,7 @@ button.fcPanel.plain.p1{margin-left:-11%;clip-path:polygon(19.83% 0,100% 0,100% 
 @keyframes fcReturn{from{opacity:.6;transform:scale(1.06)}}
 @keyframes fcRecede{from{filter:grayscale(0) brightness(1)}}
 @keyframes fcSet{from{opacity:.4;transform:translateY(-7px)}}
-@media(max-width:1390px){.wvMast .fcPortal{display:none}.wvFoot .fcMobile{display:inline-flex}}
+@media(max-width:1120px){.wvMast .fcPortal{display:none}}
 
 /* Every counted map keeps its place when the coach filters the result. */
 .fcStudy{border-block:1px solid var(--fcRule);display:grid;grid-template-columns:1.12fr 1fr .77fr;align-items:center;padding:clamp(21px,3.2svh,44px) 0}
