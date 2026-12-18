@@ -39,6 +39,12 @@ def supported_openings():
 
 
 def api(route, config):
+    if route == "/api/closing":
+        from .closing_view import api as replay
+        return replay(config)
+    if route == "/api/anticipate":
+        from .anticipate import api as anticipate
+        return anticipate(config)
     if route == "/api/travel":
         from .travel import api as travel
 

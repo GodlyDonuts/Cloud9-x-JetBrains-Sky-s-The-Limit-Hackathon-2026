@@ -73,6 +73,16 @@ class LocalBuildTests(unittest.TestCase):
         self.assertEqual(json.loads(self.request("/api/reveal", {})[1])["actions"][0], "Naafiri")
         self.assertNotIn("winner", s)
 
+    def test_final_pick_boundary(self):
+        for data, status in (({}, 200), ({"key": []}, 400), ({"stage": -1}, 400)):
+            self.assertEqual(self.request("/api/closing", data)[0], status)
+        self.assertEqual(self.request("/api/anticipate", {})[0], 400)
+        self.assertEqual(self.request("/api/anticipate", {"config": []})[0], 400)
+        self.assertEqual(self.request("/open/closing-results.json")[0], 404)
+        self.assertEqual(self.request("/open/closing-history.json")[0], 404)
+        self.assertEqual(self.request("/open/closing-lcs.json")[0], 404)
+        self.assertNotIn("answer", json.loads(self.request("/api/closing", {})[1]))
+
     def test_alternate_seat(self):
         status, b = self.request("/api/solve", {"first": "Team Liquid"})
         self.assertEqual(status, 200)

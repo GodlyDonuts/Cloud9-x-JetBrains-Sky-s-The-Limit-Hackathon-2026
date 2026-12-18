@@ -139,3 +139,16 @@ separate adaptation under [CC BY-SA 3.0](https://creativecommons.org/licenses/by
 of the same ChainCC 2025 team table and Leaguepedia fixture metadata. See the
 [ordered action cross-check](../../docs/CLOSING_ORDER.md) for source agreement,
 coverage, exclusions and limitations. There are no video frames in these files.
+
+`closing-history.json` and `closing-lcs.json` are separate adaptations under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They combine
+[ChainCC. League of Legends esports match dataset](https://chaincc.lol/free/data/),
+team and player tables from 2024–26, retrieved December 17, 2026 Eastern under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the `lcs.json`
+and `playoffs.json` sources credited above. Those include LoL-Draft v2026.08
+by DeusExMachina1993 and Leaguepedia contributors. Changes include joining
+games to their draft seats, replacing handles with internal integers in the
+history, reconstructing Fearless exclusions, applying an earlier model and
+attaching the observed endings only after ranking. See the
+[Cloud9 replay notes](../../docs/CLOSING_LCS.md) for coverage and limitations.
+External video links are editorial references to the LCS broadcasts.
