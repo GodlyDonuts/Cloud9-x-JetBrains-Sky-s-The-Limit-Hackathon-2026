@@ -57,6 +57,15 @@ export const scenes = {
   'early-ksante': 'K’Sante',
 }
 export const sourceNames = {
+  ...Object.fromEntries(
+    Array.from({ length: 32 }, (_, i) => [
+      'fifth-' + i,
+      'Annie · ' +
+        (i & 1 ? 'Skarner' : 'two starts') +
+        (i & 16 ? ' + Lillia' : '') +
+        (i & 14 ? ' · ' + i : ''),
+    ]),
+  ),
   full: '2026 · two starts',
   signal: 'Poppy jungle · Xin initiates',
   pin: 'Poppy can pin',
@@ -120,6 +129,19 @@ export const cutoffs = {
     'https://www.leagueoflegends.com/en-ph/news/dev/tldw-season-1-2027-dev-update---lol-website-article-lollol27-s1225r001/',
 }
 export function caption(q) {
+  if (q.startsWith('fifth-')) {
+    const i = Number(q.slice(6))
+    return [
+      'Two 2026 starts per role. Liquid can play Poppy in both roles. Xin Zhao and Poppy can start or peel.',
+      i & 1 ? 'Josedeodo can take Skarner.' : '',
+      i & 2 ? 'Allow his older Nidalee.' : '',
+      i & 4 ? 'Exclude Challengers and promotion games.' : '',
+      i & 8 ? 'K’Sante only peels.' : 'K’Sante can also start.',
+      i & 16 ? 'Allow Blaber’s Lillia.' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+  }
   if (q === 'pin-no-poppy')
     return 'Two starts per player and role. Xin Zhao can start or stop a fight. Remove the exception for Josedeodo’s Poppy.'
   if (q.startsWith('pin-'))

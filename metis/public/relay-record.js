@@ -20,11 +20,12 @@ import {
 } from './relay-ui.js'
 import { current, label } from './relay-prep.js'
 import { flags, hit, calls, supplied } from './relay-budget.js'
-import { assignment } from './relay-rift.js'
+import { assignment, entryDrill } from './relay-rift.js'
 import { route } from './relay-route.js'
 
 const describe = (p) => p.tests.map((k) => flags[k][0]).join(' · ') || 'No execution changes'
 const status = ['Unseen', 'Yes', 'No']
+const conditions = ['Baseline', 'Yunara ahead, starters behind', 'Annie Flash spent']
 function criteria(p, s) {
   if (s.page === 8) {
     const { watch } = inspectCrossing(s.wall)
@@ -43,6 +44,16 @@ function criteria(p, s) {
     ]
   }
   const { t, a, river, name } = p
+  if (entryDrill(p)) {
+    const jungle = title(a.mapping.Jungle)
+    return [
+      ['Were terrain, waves, vision, resources, cooldowns and opponent form matched across both trials?'],
+      ['Did Annie draw a visible defensive response before ' + jungle + ' committed?', 'annie'],
+      ['Could Yunara enter safely after Annie started?'],
+      ['Did ' + jungle + ' draw a visible defensive response before Annie committed?'],
+      ['Could Yunara enter safely in the reverse order?'],
+    ]
+  }
   const rows = []
   if (river) {
     rows.push(['Did all five arrive before contact?'])
@@ -74,11 +85,22 @@ export function repDialog(ctx, s, records) {
     { d, t, last } = p
   const questions = criteria(p, s)
   const drill = s.page === 8
+  const matched = entryDrill(p)
   return `<div class="rlPaper">
  ${rule('Staff observation　 /　 ' + (drill ? 'Client test' : modeTitle[t.mode]))}
  ${drill ? `<h3>Test <em>${inspectCrossing(s.wall).watch.id}.</em></h3><p>${wallNote(s.wall)}</p>` : `<h3>${pair(t.pair)} <em>into ${pair([d.fourth, last])}.</em></h3>`}
  <p>Record only what you observed. Mark uncertainty as unseen. Reps stay in this tab until refresh. Download them before leaving.</p>
  <div class="rlChecksForm">
+ ${
+   matched
+     ? `<fieldset><legend>Matched trial conditions</legend><div>${conditions
+         .map(
+           (text, i) =>
+             `<label><input type="radio" name="rlEntryConditions" value="${i}" ${i ? '' : 'checked'}><span>${text}</span></label>`,
+         )
+         .join('')}</div></fieldset>`
+     : ''
+ }
  ${questions
    .map(
      ([question], i) => `<fieldset><legend>${question}</legend>
@@ -103,6 +125,8 @@ export function record(s) {
     node.scrollIntoView({ block: 'nearest' })
     return
   }
+  const setting = document.querySelector('input[name="rlEntryConditions"]:checked')
+  const changes = s.page === 8 ? wallNote(s.wall) : describe(s.plan)
   return {
     hash: route(s),
     date: new Date().toISOString(),
@@ -114,7 +138,7 @@ export function record(s) {
       pair([d.fourth, last]),
     mapping: format(s.data.roles.map((r) => a.mapping[r])),
     position: sourceNames[d.case] + ' · ' + pair([d.opener, d.third]) + ' · ' + format(d.bans),
-    changes: s.page === 8 ? wallNote(s.wall) : describe(s.plan),
+    changes: setting ? conditions[+setting.value] + ' · ' + changes : changes,
     summary,
     note: document.querySelector('#rlNote').value.trim().slice(0, 240),
     failed: summary.some((row) => row.result === 2),

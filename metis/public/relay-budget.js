@@ -7,6 +7,7 @@ export const flags = {
   shove: ['Shove spent', 'Remove Taliyah’s exit credit for the four.'],
   root: ['Root late', 'Remove Zyra’s exit credit for the four.'],
   leap: ['No Jax engage', 'Withhold Jax as a starter for Cloud9 only.'],
+  annie: ['Annie follows only', 'Remove Annie’s independent start for Cloud9.'],
   follow: [
     'Zyra follows only',
     'Zyra needs an ally’s setup. Remove her independent start, keeping her exit.',
@@ -30,7 +31,11 @@ export const usable = (seat, plan) => {
 export function supplied(mode, credits, tests) {
   return credits.filter((n) =>
     mode === 'river'
-      ? !((n === 'Jax' && tests.includes('leap')) || (n === 'Zyra' && tests.includes('follow')))
+      ? !(
+          (n === 'Jax' && tests.includes('leap')) ||
+          (n === 'Zyra' && tests.includes('follow')) ||
+          (n === 'Annie' && tests.includes('annie'))
+        )
       : !((n === 'Zyra' && tests.includes('root')) || (n === 'Taliyah' && tests.includes('shove'))),
   )
 }

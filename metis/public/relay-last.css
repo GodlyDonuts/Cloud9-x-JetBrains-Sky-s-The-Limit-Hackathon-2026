@@ -681,7 +681,7 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
 .rlDirections {
   padding: 12px 1.5% 18px;
 }
-.rlDirections button.plain {
+.rlDirections :is(button.plain, .rlFirstCue) {
   display: grid;
   grid-template-columns: auto 220px 1fr auto;
   gap: 20px;
@@ -696,14 +696,41 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   font-weight: 470;
   line-height: 1.45;
 }
-.rlDirections button + button {
+.rlDirections :is(button, .rlFirstCue) + :is(button, .rlFirstCue) {
   border-top: 1px solid var(--rlGlass);
+}
+.rlFirstContact .rlDirections p {
+  color: #c0ccd9;
+  font-size: clamp(15px, 1vw, 20px);
+  line-height: 1.52;
+  margin: 0.5em 0;
+}
+.rlFirstContact .rlDirections a {
+  color: var(--rlGold);
+  white-space: nowrap;
+}
+.rlFirstContact .rlPrint.plain {
+  display: flex;
+  cursor: default;
+  text-shadow: 0 1px 10px #050b15;
+}
+.rlFirstContact .rlPrint:hover img {
+  transform: none;
+}
+.rlFirstContact .rlPrint:before {
+  background: linear-gradient(transparent 28%, rgba(9, 14, 24, 0.79) 82%, #0a101a);
+}
+.rlFirstContact .rlPrint[data-face='Annie'] img {
+  object-position: 75% 32%;
+}
+.rlFirstContact .rlPrint[data-face='Wukong'] img {
+  object-position: 64% 30%;
 }
 .rlDirections b {
   color: var(--rlIvory);
   font-weight: 610;
 }
-.rlDirections button > span:first-child {
+.rlDirections :is(button, .rlFirstCue) > span:first-child {
   font: 500 13px var(--mono);
   color: var(--rlGold);
 }
@@ -732,11 +759,11 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   }
 }
 @media (max-width: 760px) {
-  .rlDirections button.plain {
+  .rlDirections :is(button.plain, .rlFirstCue) {
     grid-template-columns: auto 1fr auto;
     gap: 6px 10px;
   }
-  .rlDirections button > span:nth-child(3) {
+  .rlDirections :is(button, .rlFirstCue) > span:nth-child(3) {
     grid-column: 2/-1;
   }
   .rlDirections button svg {

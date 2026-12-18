@@ -1,3 +1,7 @@
+import { startFifth, adjustFifth, normalize, replay } from './fifth-play.js'
+import { fifthView } from './relay-fifth.js'
+import { inspectFifth } from './fifth-notes.js'
+import { fifthCase } from './fifth-solver.js'
 import { wall, bindWall, adjustWall, wallProof, wallTrial } from './relay-wall.js'
 import { canPin, presetPin } from './relay-cross.js'
 import { changePressure } from './relay-pressure.js'
@@ -49,6 +53,7 @@ const newDesk = () => ({
   clip: 0,
   clipMap: 0,
   wall: null,
+  fifth: startFifth(),
   spin: null,
   line: null,
   gallery,
@@ -145,7 +150,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       s.plan = { ...blank(), budget: s.plan.budget, priority: s.plan.priority }
     if (scope(line) !== scope(s.line)) s.wall = null
     Object.assign(s, cleanTrial, { line }, edits)
-    if (!clockCase(line)) s.fixed = false
+    if (!clockCase(line) && !fifthCase(line)) s.fixed = false
   }
   async function go(opts, which, select = null) {
     const id = ++revision
@@ -188,27 +193,30 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
           ? n.setAttribute('aria-current', 'page')
           : n.removeAttribute('aria-current'),
       )
+    document.title = 'MĒTIS · ' + (s.page === 9 || fifthCase(s.line) ? 'The fifth pair' : 'The missing ban')
     const body = () =>
-      s.page === 8
-        ? wall(ctx, s)
-        : s.page === 7
-          ? pressure(ctx, s)
-          : s.page === 6
-            ? film(ctx, s)
-            : s.page === 1
-              ? tree(ctx, s)
-              : s.page === 2
-                ? rift(ctx, s)
-                : s.page === 3
-                  ? isStudy(s.line)
-                    ? rehearsal(ctx, s, records)
-                    : prep(ctx, s, records)
-                  : s.page === 4
-                    ? lastPick(ctx, s)
-                    : s.page === 5
-                      ? timepiece(ctx, s)
-                      : wheel(ctx, onWheel(s))
-    return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
+      s.page === 9
+        ? fifthView(ctx, s)
+        : s.page === 8
+          ? wall(ctx, s)
+          : s.page === 7
+            ? pressure(ctx, s)
+            : s.page === 6
+              ? film(ctx, s)
+              : s.page === 1
+                ? tree(ctx, s)
+                : s.page === 2
+                  ? rift(ctx, s)
+                  : s.page === 3
+                    ? isStudy(s.line)
+                      ? rehearsal(ctx, s, records)
+                      : prep(ctx, s, records)
+                    : s.page === 4
+                      ? lastPick(ctx, s)
+                      : s.page === 5
+                        ? timepiece(ctx, s)
+                        : wheel(ctx, onWheel(s))
+    return `<div class="rlShell${s.page === 9 ? ' fpShell' : ''}">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
     revision++
@@ -278,7 +286,22 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     const { bans, ...settings } = changePressure(s, edits)
     return go({ ...params(0), bans }, { ...settings, page: 7, plan: blank(), reverse: false })
   }
+  function usePair(page, chosen) {
+    const v = replay(s.data, s.fifth)
+    const row = chosen === undefined ? v.fallback : v.rows[chosen]
+    return go(v.config, { page, detail: page === 1, fixed: true, plan: blank() }, () => {
+      const group = resolve(s)
+      const wanted =
+        row && group.lineups.find((x) => x.mapping.Top === row.c.top && x.mapping.Jungle === row.c.jungle)
+      if (row?.ready && (!wanted || !wanted.river || wanted.river.lost.length))
+        throw Error('The two draft solvers disagree. Reopen the position.')
+      const last = wanted?.lasts.includes(v.last) ? v.last : null
+      Object.assign(s, select(s, 'river', last, wanted))
+    })
+  }
   function enter(page) {
+    if (page === 9) return local({ page, line: null, fixed: false, plan: blank(), ...cleanTrial })
+    if (s.page === 9 && [1, 2, 3, 4].includes(page)) return usePair(page)
     if (page === 0 && clockCase(s.line)) {
       const phase =
         s.page === 7
@@ -350,6 +373,55 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     if (key !== 'rlRetry' && !s.data) {
       await start()
       if (!s.data) return
+    }
+    if (s.page === 9) {
+      const events = {
+        rlFScene: 'scene',
+        rlFSwap: 'swap',
+        rlFMenu: 'menu',
+        rlFBit: 'bit',
+        rlFRepair: 'repair',
+        rlFPlay: 'play',
+        rlFReset: 'reset',
+        rlFRelax: 'relax',
+        rlFRaise: 'raise',
+        rlFVote: 'vote',
+        rlFTime: 'time',
+        rlFFocus: 'focus',
+        rlFLast: 'last',
+      }
+      const inspect = {
+        rlBoard: 'draft',
+        rlPosition: 'proof',
+        rlFifthDraft: 'draft',
+        rlFifthProof: 'proof',
+        rlFifthMenu: 'menu',
+        rlEditTurn: 'turn',
+        rlDuo: 'duo',
+        rlFifthSettings: 'settings',
+        rlFifthSources: 'sources',
+        rlFifthRoster: 'roster',
+        rlFifthAlternatives: 'alternatives',
+      }
+      if (Object.hasOwn(events, key)) {
+        const fifth = adjustFifth(s.data, s.fifth, events[key], value)
+        return local({ fifth }, s.fifth.page !== fifth.page || key === 'rlFMenu')
+      }
+      if (Object.hasOwn(inspect, key)) {
+        const [heading, content, wide = true] = inspectFifth(ctx, s, inspect[key], value)
+        return show(heading, content, wide)
+      }
+      if (key === 'rlFBest') {
+        const r = replay(s.data, s.fifth)
+        const fifth = adjustFifth(s.data, s.fifth, 'scene', 'fix')
+        // Keep the coach's Liquid picks and bans, and restore Cloud9's
+        // certified response. An illegal downstream choice is replayed.
+        const custom = fifth.custom.map((v, i) => ([2, 4].includes(i) ? null : v))
+        return local({ fifth: normalize(s.data, { ...fifth, custom, mode: r.short ? 'short' : 'add' }) })
+      }
+      if (key === 'rlFField') return usePair(+value)
+      if (key === 'rlFTrain') return usePair(2, +value)
+      if (key === 'rlRestart') return local({ fifth: startFifth() })
     }
     switch (key) {
       case 'rlRetry':
@@ -531,7 +603,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlRisk':
         return setRisk(value)
       case 'rlMaps':
-        return show('Terrain', keyDialog(ctx))
+        return show('Terrain', keyDialog(ctx, s))
       case 'rlMapMode': {
         if (isStudy(s.line)) return local(select(s, value, assignment(s)?.last), false)
         const chosen = pickCall(s.line, value, s.plan, assignment(s)?.a)
@@ -651,11 +723,20 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         return show('Change a rule', tests(ctx, s), true)
       case 'rlCase': {
         const records = s.data.cases[value]
-        const opener = value.startsWith('tf') ? 'Twisted Fate' : 'Taliyah'
+        const opener = value.startsWith('fifth-')
+          ? 'Annie'
+          : value.startsWith('tf')
+            ? 'Twisted Fate'
+            : 'Taliyah'
         const row = records[opener],
           third = row.replies.includes(s.line?.third) ? s.line.third : 'Ezreal'
         return go(
-          { case: value, opener, third, goal: ['pin', 'signal'].includes(value) ? 'react' : 'both' },
+          {
+            case: value,
+            opener,
+            third,
+            goal: ['pin', 'signal'].includes(value) || value.startsWith('fifth-') ? 'react' : 'both',
+          },
           { page: 1, detail: false },
         )
       }

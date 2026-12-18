@@ -1,5 +1,7 @@
 // Replay only public assumptions and actions. Never put scrim notes in
 // a URL, browser storage or a request to the loopback server.
+import { readFifth, writeFifth } from './fifth-play.js'
+import { fifthCase } from './fifth-solver.js'
 import { canPin, presetPin } from './relay-cross.js'
 import { blank, flags, unit } from './relay-budget.js'
 import { scenes, A, G } from './relay-ui.js'
@@ -8,7 +10,7 @@ import { pickCall } from './relay-rift.js'
 import { feature, agenda, isStudy, select } from './relay-response.js'
 import { exampleClock, clockCase } from './relay-clock.js'
 import { frames } from './relay-film.js'
-const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock', 'film', 'pressure', 'wall']
+const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock', 'film', 'pressure', 'wall', 'fifth']
 const omit = (params, k, value, base) => {
   if (value !== base) params.set(k, value)
 }
@@ -27,9 +29,10 @@ export function route(s) {
     omit(q, 'attack', s.spin.bans[2], 'Kennen')
   }
   const d = s.line
-  if (s.page !== 0 && d) {
+  if (s.page === 9 || (s.page && fifthCase(d))) writeFifth(q, s.fifth)
+  if (s.page !== 0 && s.page !== 9 && d) {
     q.set('case', d.case)
-    if (s.fixed && clockCase(d)) q.set('fixed', '1')
+    if (s.fixed && (clockCase(d) || fifthCase(d))) q.set('fixed', '1')
     if (s.wall)
       q.set('wall', ['angle', 'radius', 'move', 'tolerance', 'watch'].map((k) => s.wall[k]).join(','))
     if (s.page === 7) {
@@ -67,7 +70,7 @@ export function route(s) {
   }
   return '#relay' + (s.page ? '/' + routes[s.page] : '') + (q.toString() ? '?' + q : '')
 }
-export const currentHash = () => location.hash || '#relay'
+export const currentHash = () => location.hash || '#relay/fifth'
 export function install(s, lastPage, historyStep = false) {
   const hash = route(s)
   if (hash !== currentHash()) {
@@ -103,6 +106,7 @@ export async function recover(fragment, data, query) {
     spin = await query({ case: scene, bans: forced })
   }
   if (!page) return { page, spin, scene, moves }
+  if (page === 9) return { page, spin, scene, moves, fifth: readFifth(q, data) }
   const opts = q.has('case')
     ? {
         case: q.get('case'),
@@ -127,7 +131,9 @@ export async function recover(fragment, data, query) {
   // Limit the browser view to the comparison grid. The solver API also
   // permits free experiments beyond the published set.
   const test = data.cases[opts.case]
-  const opener = opts.opener || (opts.case.startsWith('tf') ? 'Twisted Fate' : 'Taliyah')
+  const opener =
+    opts.opener ||
+    (opts.case.startsWith('fifth-') ? 'Annie' : opts.case.startsWith('tf') ? 'Twisted Fate' : 'Taliyah')
   if (
     !own(data.cases, opts.case) ||
     !own(test, opener) ||
@@ -165,7 +171,7 @@ export async function recover(fragment, data, query) {
   const seat = range(q.get('seat'), 0, (row?.seats.length || 0) - 1, choice?.seat || 0)
   const last = row?.lasts.includes(q.get('last')) ? q.get('last') : null
   const call = isStudy(line) && agenda.includes(q.get('call')) ? q.get('call') : 'open'
-  const fixed = clockCase(line) && q.get('fixed') === '1'
+  const fixed = (clockCase(line) || fifthCase(line)) && q.get('fixed') === '1'
   const selection =
     page === 6 || page === 8
       ? select({ line, trial, seat, last, plan, fixed }, call === 'open' ? 'react' : call, last || "K'Sante")
@@ -182,6 +188,7 @@ export async function recover(fragment, data, query) {
   return {
     page,
     fixed,
+    ...(fifthCase(line) ? { fifth: readFifth(q, data) } : {}),
     wall,
     clip: range(q.get('frame'), 0, frames.length - 1, 0),
     clipMap: range(q.get('chart'), 0, 1, 0),

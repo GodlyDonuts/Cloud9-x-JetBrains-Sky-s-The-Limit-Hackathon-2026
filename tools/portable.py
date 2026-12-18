@@ -175,6 +175,7 @@ def illustrations():
         "mark.svg",
         "astrolabe.webp",
         "decision.webp",
+        "diptych.webp",
         "board.webp",
         "survey.webp",
         "riot/map11.png",
@@ -232,7 +233,7 @@ def build():
     body = body.replace("All studies", "Field guide")
     mark = data_url("mark.svg")
     body = body.replace('src="mark.svg"', f'src="{mark}"')
-    header = header.replace("Match study", "The missing ban")
+    header = header.replace("Match study", "The fifth pair")
     study = freeze()
     art = illustrations()
 

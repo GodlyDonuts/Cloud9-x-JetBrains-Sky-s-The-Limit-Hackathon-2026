@@ -22,10 +22,13 @@ import {
   sourceNames,
   modeTitle,
   caption,
+  link,
 } from './relay-ui.js'
 import { crossing, faces, pastFor } from './relay-recall.js'
 import { route } from './relay-route.js'
 import { brief, locked } from './relay-last.js'
+import { fifthCase } from './fifth-solver.js'
+import { assignment, entryDrill } from './relay-rift.js'
 
 const condition = { both: 'Either call', river: 'Only river', side: 'Only side', gap: 'No cover' }
 const words = ['', 'One', 'Two', 'Three']
@@ -113,7 +116,14 @@ export function drillSettings(ctx, s) {
     plan = s.plan
   const stock = resolve({ ...s, plan: blank() }).lineups.find((f) => f.key === v.five?.key)
   const tests = Object.entries(flags).filter(([k]) => {
-    const names = { shove: 'Taliyah', root: 'Zyra', leap: 'Jax', follow: 'Zyra', bench: 'Zyra' }
+    const names = {
+      shove: 'Taliyah',
+      root: 'Zyra',
+      leap: 'Jax',
+      follow: 'Zyra',
+      bench: 'Zyra',
+      annie: 'Annie',
+    }
     return (
       plan.tests.includes(k) ||
       v.rows.some((row) =>
@@ -148,6 +158,10 @@ export function drillSettings(ctx, s) {
  </div>`
 }
 export function rehearsal(ctx, s, records) {
+  if (fifthCase(s.line)) {
+    const p = assignment(s)
+    if (p && entryDrill(p)) return firstContact(ctx, s, records, p)
+  }
   const data = examine(s)
   if (!data)
     return `<section class="rlEmpty">${rule('Practice　 /　 Locked five')}${lead('No <em>eligible call.</em>')}<p>The selected lineup cannot meet the practice settings. Choose a different five or adjust the test.</p><div class="rlActions">${cta(ctx, 'rlPage', 'Last pick', 4)}${plain(ctx, 'rlSettings', 'Review assumptions ' + chevron)}</div></section>`
@@ -196,6 +210,106 @@ export function rehearsal(ctx, s, records) {
  ${locked(ctx, s, v)}
  </section>`
 }
+
+function firstContact(ctx, s, records, p) {
+  const { d, t, a, last } = p
+  const drill = entryDrill(p)
+  const faces = ['Annie', a.mapping.Jungle].map(
+    (c, i) =>
+      `<div class="rlPrint plain" data-face="${c}">${face(c)}<span>${caps(i ? 'Rep B' : 'Rep A')}<b>${title(c)} first</b></span></div>`,
+  )
+  return `<section class="rlProgram rlReps rlFirstContact">
+ <div class="rlTrail">
+  ${plain(ctx, 'rlPage', back + ' On the Rift', 2)}
+  ${plain(ctx, 'rlMatch', 'Liquid · ' + format([d.third, d.fourth, last]) + ' ' + chevron)}
+  <div class="rlTrailEnd">${plain(ctx, 'rlJournal', count(records.length, 'recorded rep') + ' ' + chevron)}</div>
+ </div>
+ <div class="rlPortfolio"><div class="rlBrief">
+  ${rule('River drill　 /　 ' + pair(t.pair))}
+  ${lead('First <em>contact.</em>')}
+  <p>Who can draw Liquid’s first defensive response while the other starter holds? Run both orders with the same setup. Give Yunara a safe entry in each.</p>
+  <div class="rlChecks">
+   <button class="plain rlRisk" data-do="rlRisk" data-val="annie" aria-pressed="${s.plan.tests.includes('annie')}">${flags.annie[0]}</button>
+   ${plain(ctx, 'rlSettings', 'Practice assumptions ' + chevron)}
+  </div>
+  <div class="rlActions">${plain(ctx, 'rlNotes', 'Record matched trials ' + next)}</div>
+ </div><div class="rlProofArt">
+  <div class="rlPrints">${faces.join('')}</div>
+  <div class="rlProofFooter"><div aria-live="polite"><strong>${drill.coverage}</strong><div>${caps('Modeled last picks covered')}</div></div>${cta(ctx, 'rlHand', 'Coach sheet')}</div>
+ </div></div>
+ <div class="rlDirections">
+  ${drill.turns
+    .map(
+      ([, label, instruction], i) =>
+        `<div class="rlFirstCue"><span>${num(i + 1)}</span><b>${label}</b><span>${instruction}</span></div>`,
+    )
+    .join('')}
+  <div class="rlFirstCue"><span>${num(4)}</span><b>Change resources</b><span>${drill.repeat}</span></div>
+  <p><b>Stop condition.</b> ${drill.stop}</p>
+  ${
+    drill.precedent
+      ? `<p><b>Public records.</b> ${drill.precedent}
+    ${link('https://gol.gg/game/stats/78154/page-fullstats/', 'LYON vs Shopify')} ·
+    ${link('https://gol.gg/game/stats/78578/page-fullstats/', 'Nongshim vs Hanwha Life')}</p>`
+      : ''
+  }
+ </div>
+ </section>`
+}
+
+function entryPack(s) {
+  const p = assignment(s)
+  if (!p) return null
+  const drill = entryDrill(p)
+  if (!drill) return null
+  const { a, d, enemy, last, t } = p
+  const squad = s.data.roles
+    .map((r, i) => s.data.players.Cloud9[i] + ' · ' + title(a.mapping[r]))
+    .join('　/　')
+  const versus = format(s.data.roles.map((r) => enemy.seats[0][r]))
+  const drafts = [
+    ['Turns 11–12', 'C9 Annie · TL ' + title(d.third)],
+    ['Bans 13–16', 'TL first · ' + d.bans.map(title).join(' → ')],
+    ['Turns 17–19', 'TL ' + title(d.fourth) + ' · C9 ' + format(t.pair)],
+    ['Turn 20 rehearsal', title(last) + ' · legal lasts ' + format(t.lasts)],
+  ]
+  const caution =
+    'Proposed scrim on the June 13, 2026 board with 2027 roles. Model coverage counts legal last picks. ' +
+    'Record only visible responses and safe entries. Leave unclear actions unseen. See docs/FIFTH.md.'
+  return { ...drill, squad, versus, drafts, caution, changes: inputs(s.plan) }
+}
+
+function entryHand(ctx, pack) {
+  return `<div class="rlPaper">${rule('Cloud9　 /　 Proposed river drill')}
+ <h3>First <em>contact.</em></h3>
+ <div class="rlActions">${cta(ctx, 'rlPrint', 'Print or save PDF')}${plain(ctx, 'rlTake', 'Download text ' + next)}${plain(ctx, 'rlLink', 'Copy replay ' + next)}</div>
+ <p><b>Cloud9</b> · ${pack.squad}<br><b>Liquid</b> · ${pack.versus}</p>
+ ${pack.drafts.map(([k, v]) => `<div class="rlProofRow"><span>${k}</span><b>${v}</b></div>`).join('')}
+ <p><b>${pack.signal}.</b> ${pack.changes}.</p>
+ ${pack.turns.map(([k, , v]) => `<h4>${k}</h4><p>${v}</p>`).join('')}
+ <h4>Change resources</h4><p>${pack.repeat}</p>
+ <h4>Stop condition</h4><p>${pack.stop}</p>
+ ${pack.precedent ? `<h4>Public records</h4><p>${pack.precedent}</p>` : ''}
+ <p>${pack.caution}</p>
+ </div>`
+}
+
+function entryPaper(pack) {
+  return `<article id="coachSheet" class="rlPrintPage">
+ <div class="sheetbrand"><span><img src="${asset('mark.svg')}" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>
+ <div class="sheethead"><h2>First <em>contact.</em></h2><div><b>${pack.coverage}</b>　<small>Modeled lasts covered</small></div></div>
+ <p><b>Cloud9</b> · ${pack.squad}<br><b>Liquid</b> · ${pack.versus}</p>
+ <div class="rlPrintDraft">${pack.drafts.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ <p>${pack.changes}.</p>
+ <div class="sheetkey"><small>Matched trials　 /　 Lower river</small><small>Fixed five　 /　 Patch 26.11</small></div>
+ ${pack.turns.map(([k, , v]) => `<section class="rlPrintCard"><h3>${k}</h3><p>${v}</p></section>`).join('')}
+ <section class="rlPrintGuide"><h3>Change resources</h3><p>${pack.repeat}</p><p><b>Stop condition.</b> ${pack.stop}</p>
+ ${pack.precedent ? `<p><b>Public records.</b> ${pack.precedent}</p>` : ''}</section>
+ <section class="sheetNotes"><small>Observed answer / Yunara entry</small><div></div><div></div></section>
+ <div class="sheetend"><div class="sheetSign"><span>Staff call</span><span>Keep</span><span>Retest</span><span>Drop</span><span>Initials　 __________</span></div>
+ <p>${pack.caution}</p></div>
+ </article>`
+}
 export function drillScore(ctx, s) {
   const { res, script, v } = examine(s)
   const names = script.map((o) => o.n)
@@ -238,6 +352,8 @@ function pack(s) {
   return { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin }
 }
 export function drillHand(ctx, s) {
+  const entries = fifthCase(s.line) && entryPack(s)
+  if (entries) return entryHand(ctx, entries)
   const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
   return `<div class="rlPaper">
  ${rule('Cloud9　 /　 Game 03　 /　 Last pick')}
@@ -255,6 +371,25 @@ export function drillHand(ctx, s) {
  </div>`
 }
 export function drillText(s) {
+  const entries = fifthCase(s.line) && entryPack(s)
+  if (entries) {
+    return [
+      'MĒTIS    /    CLOUD9 × TEAM LIQUID    /    FIRST CONTACT',
+      entries.signal,
+      'Cloud9   ' + entries.squad,
+      'Liquid   ' + entries.versus,
+      ...entries.drafts.map(([k, v]) => k + '   ' + v),
+      entries.changes,
+      '',
+      ...entries.turns.map(([k, , v]) => k + '   ' + v),
+      entries.repeat,
+      entries.stop,
+      entries.precedent,
+      '',
+      entries.caution,
+      'Replay fragment   ' + route(s),
+    ].join('\n')
+  }
   const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
   return [
     'MĒTIS    /    CLOUD9 × TEAM LIQUID    /    LAST PICK',
@@ -278,6 +413,8 @@ export function drillText(s) {
   ].join('\n')
 }
 export function drillPaper(s) {
+  const entries = fifthCase(s.line) && entryPack(s)
+  if (entries) return entryPaper(entries)
   if (!exerciseView(s).five?.can.length) return ''
   const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
   let figure = ''

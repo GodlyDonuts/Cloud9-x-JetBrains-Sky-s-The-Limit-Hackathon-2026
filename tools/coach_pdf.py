@@ -36,25 +36,17 @@ def render(path, scenario, budget):
         page.set_default_timeout(6000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(
-            server
-            + (
-                "#relay/wall"
-                if scenario == "wall"
-                else "#relay/clock?phase=program"
-                if scenario == "clock"
-                else "#relay/last"
-                if scenario == "last-pick"
-                else "#relay/practice"
-                if scenario == "relay"
-                else "#infernal"
-                if scenario == "infernal"
-                else "#wave"
-                if scenario in ("wave", "contact")
-                else "#lab"
-            ),
-            wait_until="networkidle",
-        )
+        starts = {
+            "wall": "#relay/wall",
+            "clock": "#relay/clock?phase=program",
+            "last-pick": "#relay/last",
+            "relay": "#relay/practice",
+            "fifth": "#relay/fifth",
+            "infernal": "#infernal",
+            "wave": "#wave",
+            "contact": "#wave",
+        }
+        page.goto(server + starts.get(scenario, "#lab"), wait_until="networkidle")
 
         def click(key, v=None):
             where = "dialog" if page.locator("dialog[open]").count() else "main"
@@ -79,6 +71,25 @@ def render(path, scenario, budget):
                 expect(page.locator("#coachSheet")).to_contain_text("7 / 7")
             else:
                 expect(page.locator("#coachSheet")).to_contain_text("34 / 36")
+        elif scenario == "fifth":
+            click("rlFScene", "try")
+            click("rlFScene", "fix")
+            click("rlFField", "2")
+            expect(page.locator("main .rlField")).to_contain_text("Jayce")
+            click("rlPage", "3")
+            sheet = page.locator("#coachSheet")
+            for cue in (
+                "First contact",
+                "3 / 3",
+                "Skarner",
+                "Frog · Jayce",
+                "Blaber · Wukong",
+                "Annie first",
+                "Wukong first",
+                "+2,257",
+                "−1,137",
+            ):
+                expect(sheet).to_contain_text(cue)
         elif scenario == "infernal":
             if budget and budget != 15:
                 raise ValueError("The Infernal drill takes 15 minutes.")
@@ -168,19 +179,25 @@ def render(path, scenario, budget):
         )
         if scenario in RELAY:
             numbers = [budget] if budget else [1, 2, 3]
+        elif scenario == "fifth":
+            numbers = [None]
         elif scenario in ("wave", "contact"):
             numbers = [30]
         elif scenario == "infernal":
             numbers = [15]
         for number in numbers:
-            destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
+            destination = (
+                path
+                if budget or scenario == "fifth"
+                else path.with_name(f"{scenario}-{number}.pdf")
+            )
             page.emulate_media(media="screen")
             if scenario in RELAY:
                 click("rlBudget", str(number))
                 expect(
                     page.locator("main .rlConstraint button[aria-pressed=true]").first
                 ).to_have_text(str(number))
-            elif scenario not in ("wave", "contact", "infernal"):
+            elif scenario not in ("wave", "contact", "infernal", "fifth"):
                 page.select_option("#budget", str(number))
             page.emulate_media(media="print")
             expect(page.locator("#coachSheet")).to_be_visible()
@@ -196,7 +213,8 @@ def render(path, scenario, budget):
             print(f"{destination} · {pages} page(s)", flush=True)
             if pages != 1:
                 unit = "slots" if scenario in RELAY else "minutes"
-                errors.append(f"{scenario} at {number} {unit} spans {pages} pages")
+                limit = f" at {number} {unit}" if number else ""
+                errors.append(f"{scenario}{limit} spans {pages} pages")
         browser.close()
         if errors:
             raise AssertionError(errors)
@@ -220,6 +238,7 @@ if __name__ == "__main__":
             "contact",
             "infernal",
             *RELAY,
+            "fifth",
             "all",
         ],
         default="repair",
@@ -236,10 +255,11 @@ if __name__ == "__main__":
         opts.slots
         and opts.scenario not in RELAY
         or opts.minutes
-        and opts.scenario in RELAY
+        and opts.scenario in (*RELAY, "fifth")
     ):
         cli.error(
-            "Use --slots for relay, last-pick, clock or wall and --minutes for the archive."
+            "Use --slots for relay, last-pick, clock or wall and --minutes for the archive. "
+            "The fifth sheet uses a fixed protocol."
         )
     if opts.scenario == "all":
         for scenario in (
@@ -257,6 +277,9 @@ if __name__ == "__main__":
             *RELAY,
         ):
             render(opts.path / "sheet.pdf", scenario, None)
+        render(opts.path / "fifth.pdf", "fifth", None)
+    elif opts.scenario == "fifth":
+        render(opts.path, opts.scenario, None)
     elif opts.scenario in RELAY:
         render(opts.path, opts.scenario, opts.slots or 2)
     else:
