@@ -157,3 +157,10 @@ External video links are editorial references to the LCS broadcasts.
 adaptation of the public inputs above. It applies the frozen weights to each
 opening, preserving candidate order and six groups of weighted terms in a
 compressed representation. See [score comparisons](../../docs/CLOSING_MARGIN.md).
+
+The `first-pair-weights.json` coefficients are fitted on the public 2024–25
+[ChainCC. League of Legends esports match dataset](https://chaincc.lol/free/data/),
+accessed December 17, 2026 Eastern under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The transformation uses the development fixtures, builds within-club candidate
+pairs, derives earlier role and frequency features and fits a ranking model.
+The [fit lock](../../docs/CHALLENGE_LOCK.md) details selection and limitations.
