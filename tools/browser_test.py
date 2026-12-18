@@ -751,6 +751,8 @@ def check_last(page, action, close, capture):
     finally:
         page.set_viewport_size(viewport)
         page.remove_listener("request", watch)
+    page.locator('nav [href="#wave"]').click()
+    expect(main.locator(".waveStudy")).to_be_visible()
 
 
 def check_partners(page, action, close, capture):
