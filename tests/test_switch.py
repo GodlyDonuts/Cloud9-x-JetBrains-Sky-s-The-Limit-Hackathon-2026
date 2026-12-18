@@ -14,14 +14,14 @@ from tools import verify_switch
 class SwitchTest(unittest.TestCase):
     def test_exhaustive_public_board(self):
         legal, _, effects, result, whole = verify_switch.calculate()
-        self.assertEqual((len(legal), effects), (139, 379))
+        self.assertEqual((len(legal), effects), (138, 379))
         for objective in OBJECTIVES:
             d = api("/api/switch", {"objective": objective})
             self.assertEqual(len(d["arms"]), 28)
             other = set(legal) - {g["name"] for g in d["arms"]}
             rows, matched = result[objective]
             for group in d["arms"]:
-                self.assertEqual(group["eligible"], 138)
+                self.assertEqual(group["eligible"], 137)
                 for name in other if group["name"] == "Other" else [group["name"]]:
                     eligible = sorted(
                         (set(group["groups"]) - {"Other"})
@@ -52,9 +52,9 @@ class SwitchTest(unittest.TestCase):
         switch = r["reversals"][0]
         self.assertEqual(len(r["reversals"]), 1)
         self.assertEqual(switch["need"], ["Annie"])
-        self.assertEqual([switch["banCount"], switch["needCount"]], [134, 1])
+        self.assertEqual([switch["banCount"], switch["needCount"]], [133, 1])
         self.assertEqual(len(switch["ban"]), 23)
-        self.assertEqual(groups["Other"]["count"], 112)
+        self.assertEqual(groups["Other"]["count"], 111)
         for name in ("K'Sante", "Gragas", "Wukong", "Xin Zhao", "Annie"):
             self.assertNotIn(name, switch["ban"])
         self.assertEqual(groups["Gragas"]["optimal"], 2)

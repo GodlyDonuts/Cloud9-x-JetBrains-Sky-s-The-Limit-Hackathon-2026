@@ -4,7 +4,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .catalog import CHAMPIONS, ROLES
+from .catalog import ROLES
+from .patches import roster
 from .lab import DEFAULT
 from .partners import evidence, mapped_pair, records
 from .wave import OTHER, VARIANTS, load, threats
@@ -64,7 +65,7 @@ def exact_books(options, target):
 class Hinge:
     def __init__(self, study):
         self.x = study
-        self.legal = [c for c in CHAMPIONS if c not in study.locked]
+        self.legal = [c for c in sorted(roster(study.s["patch"])) if c not in study.locked]
         self.neutrals = [c for c in self.legal if c not in study.codes]
         self.examples = list(dict.fromkeys(study.neutral + self.neutrals))
         self.history = records(study.s["scouts"]["F"])

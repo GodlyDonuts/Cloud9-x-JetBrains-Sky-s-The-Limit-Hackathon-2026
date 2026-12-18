@@ -155,7 +155,11 @@ def calculate():
         )
     )
     blocked = set(state["locked"] + games[-1])
-    legal = sorted(set(CHAMPIONS) - blocked)
+    # Independently reconstruct the featured 26.11 public roster. Riot's
+    # 16.11.1 manifest contains every catalog name except Locke.
+    if state["patch"] != "26.11":
+        raise AssertionError("This independent check is tied to the June draft.")
+    legal = sorted(set(CHAMPIONS) - {"Locke"} - blocked)
     active = set()
     for seat in "FS":
         for pair in completions(picks(games[-1], seat), state["pools"][seat], blocked):

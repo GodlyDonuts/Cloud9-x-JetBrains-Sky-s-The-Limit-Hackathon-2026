@@ -53,7 +53,7 @@ class Verification:
             {c for pair in ends["S"] for c in pair},
         )
         self.names = sorted(relevant)
-        self.filler = sorted(set(CHAMPIONS) - denied - relevant)
+        self.filler = sorted(set(CHAMPIONS) - set(state["unreleased"]) - denied - relevant)
         # Bans outside the modeled plan and reply pools are interchangeable.
         # At most four distinct such bans fit into the four remaining turns.
         self.bans = [1 << i for i in range(len(self.names) + min(4, len(self.filler)))]

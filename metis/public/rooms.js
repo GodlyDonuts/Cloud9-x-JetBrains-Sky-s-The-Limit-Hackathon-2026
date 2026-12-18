@@ -33,7 +33,7 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R,seatHistory}
   const i=match.length, locked=new Set(D.locked), used=new Set(match)
   const seat=M.seats[i],isPick=M.picks.includes(i)
   const bans=match.filter((_,j)=>!M.picks.includes(j))
-  const available=M.champions.filter(c=>!locked.has(c)&&!used.has(c))
+  const available=M.champions.filter(c=>!D.unreleased.includes(c)&&!locked.has(c)&&!used.has(c))
   const turn=(j)=>`${M.seats[j]}${M.picks.filter(x=>x<=j&&M.seats[x]===M.seats[j]).length}`
   const actor=seat=>seat==='F'?D.first:(D.first==='Cloud9'?D.scouts.S.team:'Cloud9')
   const strip=(k,prior)=>{

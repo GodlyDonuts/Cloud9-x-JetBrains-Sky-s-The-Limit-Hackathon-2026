@@ -104,7 +104,7 @@ class ExitAuditTests(unittest.TestCase):
         # All names outside this union are absent from any role completion.
         # Replacing the neutral representative with any distinct neutral leaves every check unchanged.
         material = set().union(*ours, *theirs)
-        neutral = sorted(set(CHAMPIONS) - material - taken)
+        neutral = sorted(set(CHAMPIONS) - {"Locke"} - material - taken)
         self.assertEqual(policy["material"], sorted(material))
         self.assertEqual(policy["neutrals"], neutral)
         self.assertEqual(policy["prefix"], prefix)

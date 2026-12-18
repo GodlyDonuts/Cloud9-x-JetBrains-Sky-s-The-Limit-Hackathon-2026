@@ -5,6 +5,7 @@ from functools import lru_cache
 from itertools import combinations
 
 from .catalog import CHAMPIONS, LANES, ROLES, TAGS
+from .patches import unavailable
 from .draft import (
     ARCHIVE,
     REPLAYS,
@@ -86,6 +87,9 @@ def context(config):
     ):
         raise ValueError("Choose a cutoff no later than the evidence window.")
     patch = ARCHIVE[-1]["patch"] if prospective else case["patch"]
+    unreleased = unavailable(patch)
+    if any(unreleased.intersection(game) for game in games):
+        raise ValueError("This draft uses a champion unavailable on its patch.")
     past = history(before, patch if config.get("patchOnly") else None)
     minimum = config.get("minimum", 2)
     if type(minimum) is not int or minimum not in (1, 2, 3, 4, 5):
@@ -123,6 +127,8 @@ def context(config):
                     if changes.get(c)
                     or role_evidence(scouts[seat]["games"], role, c)["counts"]["forced"]
                 ]
+        if unreleased.intersection(c for names in pools[seat].values() for c in names):
+            raise ValueError("This role pool includes a champion unavailable on the patch.")
     tags = TAGS.copy()
     for name, values in config.get("traits", {}).items():
         if (
@@ -164,6 +170,7 @@ def context(config):
         maximum=maximum,
         priorSeats=prior_seats(index) if historical else [],
         patch=patch,
+        unreleased=sorted(unreleased),
         side=side,
         minimum=minimum,
         id=index,

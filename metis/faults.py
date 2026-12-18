@@ -8,7 +8,8 @@ from itertools import combinations
 from pathlib import Path
 
 from .book_audit import CONTRACT, DESTINATION as BOOK_AUDIT, TARGET
-from .catalog import CHAMPIONS, ROLES
+from .catalog import ROLES
+from .patches import roster
 from .draft import completions, picks, snapshot, validate
 from .lab import context
 from .playbook import meets, subbits
@@ -72,7 +73,7 @@ class FaultWindow:
             raise ValueError("The archived cards must match the frozen opening.")
         self.names = sorted(set().union(*self.required, *(p["pair"] for p in self.cards)))
         self.codes = {c: 1 << i for i, c in enumerate(self.names)}
-        self.neutral = sorted(set(CHAMPIONS) - set(self.names) - self.taken)
+        self.neutral = sorted(roster(base["patch"]) - set(self.names) - self.taken)
         if len(self.neutral) < 4:
             raise ValueError("Need four distinct neutral representatives.")
         self.bans = [sum(bits) for k in range(5) for bits in combinations(self.codes.values(), k)]

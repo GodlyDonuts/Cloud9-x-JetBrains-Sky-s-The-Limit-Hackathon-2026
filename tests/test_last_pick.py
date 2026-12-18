@@ -78,7 +78,7 @@ class LastPick(TestCase):
             ["Lee Sin", "Nocturne"],
         )
         self.assertEqual(
-            rows["Shen"]["at20"], dict(seen=17, open=13, chosen=2, locked=2, earlier=2)
+            rows["Shen"]["at20"], dict(seen=17, unreleased=0, open=13, chosen=2, locked=2, earlier=2)
         )
         self.assertEqual(rows["Shen"]["priorBans"], 3)
         self.assertEqual(len(rows["Shen"]["lateBans"]), 3)
@@ -88,9 +88,13 @@ class LastPick(TestCase):
         orig = REPLAYS[DEFAULT]["actions"][:19]
         old = deepcopy(snapshot(DEFAULT))
         original = replay({})
-        self.assertEqual(len(original["bans"]), 135)
+        self.assertEqual(len(original["bans"]), 134)
         valid = []
         for name in CHAMPIONS:
+            if name == "Locke":
+                with self.assertRaises(ValueError):
+                    replay({"ban": name})
+                continue
             board = old[:-1] + [orig[:15] + [name] + orig[16:]]
             try:
                 validate(board)
@@ -137,7 +141,8 @@ class LastPick(TestCase):
                             if x["series"] == g["series"] and x["game"] == g["game"]
                         )
                         if (
-                            any(c == x["actions"][j] for x in earlier for j in PICKS)
+                            (c == "Locke" and g["patch"] < "26.13")
+                            or any(c == x["actions"][j] for x in earlier for j in PICKS)
                             or c in active[:19]
                         ):
                             continue
@@ -147,7 +152,7 @@ class LastPick(TestCase):
                     self.assertEqual(counts["open"], opportunities)
                     self.assertEqual(counts["chosen"], chosen)
                     self.assertEqual(
-                        counts["open"] + counts["locked"] + counts["earlier"],
+                        counts["open"] + counts["locked"] + counts["earlier"] + counts["unreleased"],
                         counts["seen"],
                     )
 

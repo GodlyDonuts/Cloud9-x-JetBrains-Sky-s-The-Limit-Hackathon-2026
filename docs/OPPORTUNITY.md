@@ -6,15 +6,16 @@ For each champion, each admitted game contributes exactly one state. Check the t
 
 | State | What the record shows |
 | --- | --- |
+| Unreleased | The [Riot patch roster](ROSTERS.md) did not include this champion. |
 | Locked | Either team picked the champion in an earlier game of this series. Open the source game and turn to see who picked it. |
 | Used before our first turn | Either team had already banned or picked the champion in the current game. |
 | Chosen | The selected team used a ban or pick on the champion during this phase. |
 | Removed during the phase | The other team banned or picked the champion between the selected team's first and last turns. The selected team had some time to act before the removal. |
 | Available at our last turn | The champion was still on the board when the selected team finished the phase. |
 
-A chosen-versus-not-chosen count compares **chosen** with **available at our last turn**. The other three states stay visible in the game total. A phase containing consecutive actions still counts at most once for a champion. Prior picks lock across seats and UTC dates within a series. Bans clear at the next game and locks clear at the next series.
+A chosen-versus-not-chosen count compares **chosen** with **available at our last turn**. The other four states stay visible in the game total. A phase containing consecutive actions still counts at most once for a champion. Prior picks lock across seats and UTC dates within a series. Bans clear at the next game and locks clear at the next series.
 
-The archive shows draft actions. Availability here means the recorded actions and prior locks leave the champion unused at that point. Patch-level champion enablement, bugs, player pools and live draft intentions are outside the archive's evidence. Choosing a champion in one phase depends on how the draft reached those turns. These counts describe that history and cannot estimate a future choice probability. Whole series must qualify for the underlying evidence window, including the six-hour buffer. The held-out playoff replay never contributes observations.
+The archive shows draft actions. Availability here means the public roster includes that champion and the recorded actions and prior locks leave the champion unused at that point. Tournament-specific disables, bugs, player pools and live draft intentions are outside the archive's evidence. Choosing a champion in one phase depends on how the draft reached those turns. These counts describe that history and cannot estimate a future choice probability. Whole series must qualify for the underlying evidence window, including the six-hour buffer. The held-out playoff replay never contributes observations.
 
 ## Two results to inspect
 

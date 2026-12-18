@@ -7,7 +7,8 @@ fourth pick. Use the separate partner search to examine that earlier decision.
 
 from __future__ import annotations
 
-from .catalog import CHAMPIONS, ROLES
+from .catalog import ROLES
+from .patches import roster
 from .draft import PICKS, REPLAYS, SEATS, picks, snapshot, validate
 from .lab import DEFAULT, context
 from .partners import Closing, DRAFTS, evidence
@@ -100,6 +101,7 @@ def last_available(opportunity, name):
     rows = opportunity["champions"][name]["history"]
     return dict(
         seen=len(rows),
+        unreleased=sum(s[0] == "unreleased" for s in rows),
         open=sum(s[0] == "available" or s[1] == 19 and s[0] == "chosen" for s in rows),
         chosen=sum(s[:2] == ("chosen", 19) for s in rows),
         locked=sum(s[0] == "locked" for s in rows),
@@ -184,7 +186,7 @@ def slate(state, allow_bans=False):
         # All variants share the earlier picks and banned champions through
         # turn 15. Test any replacement not in conflict with those 18 names.
         used = set(state["locked"]) | set(prefix[:15] + prefix[16:])
-        out["bans"] = [c for c in CHAMPIONS if c not in used]
+        out["bans"] = [c for c in sorted(roster(state["patch"])) if c not in used]
         out["recorded"] = False
     return out
 

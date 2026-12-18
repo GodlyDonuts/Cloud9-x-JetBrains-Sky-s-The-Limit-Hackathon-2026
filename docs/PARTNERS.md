@@ -18,7 +18,7 @@ Liquid had also just banned Shen three games in succession against FlyQuest. Ver
 
 [Reveal the answer](https://www.youtube.com/watch?v=SO-B2H9Pko4&t=337s). The public record has Shen. The hypothesis came from inspecting this series. A separate response for the last pick lets a new user make a blind call. It does not turn the discovery into a historical prediction.
 
-**Would you replace the Jax ban?** Hold actions 17–19 fixed. Swapping Shen in releases Jax, who has three earlier Morgan starts including two last picks. The slate still has six names. There are 135 replacements including the original given this constraint. Rewind to action 16 and allow all later choices to change and there are 138 legal choices including the original. The difference matters.
+**Would you replace the Jax ban?** Hold actions 17–19 fixed. Swapping Shen in releases Jax, who has three earlier Morgan starts including two last picks. The slate still has six names. There are 134 replacements including the original given this constraint. Rewind to action 16 and allow all later choices to change and there are 137 legal choices including the original. The difference matters.
 
 ## Can we pick both of their tops?
 
@@ -36,4 +36,4 @@ The one witnessed branch is a **hypothetical Wukong** fourth pick in this same d
 
 Change the last two bans to Annie and Gragas in [the timing study](WAVE.md). One of 60 pairs still takes both. All six remaining answers break the assignment. Three passing pairs with Xin Zhao have no joint starts in the assigned roles. Each leaves at least one familiar Liquid partner. Let Ambessa start a fight and only one pair passes. Credit Jax and none pass. A player can be familiar in a role while the closing pair is new.
 
-`tests/test_partners.py` reconstructs legal roles via permutations. `tests/test_last_pick.py` poisons turn 20, checks all 135 controlled bans, and reconstructs availability from the earlier game records at both gates across 43 cases. See [public sources](../metis/open/NOTICE.md) and [eligibility](OPPORTUNITY.md). Pair overlap says nothing about unseen practice or intent.
+`tests/test_partners.py` reconstructs legal roles via permutations. `tests/test_last_pick.py` poisons turn 20, checks all 134 controlled bans, and reconstructs availability from the earlier game records at both gates across 43 cases. See [public sources](../metis/open/NOTICE.md) and [eligibility](OPPORTUNITY.md). Pair overlap says nothing about unseen practice or intent.

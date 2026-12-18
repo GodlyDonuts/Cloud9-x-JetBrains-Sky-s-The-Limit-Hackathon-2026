@@ -43,6 +43,8 @@ class OpportunityTests(unittest.TestCase):
                             mine = turns[seat][phase]
                             self.assertEqual((game["firstTurn"], game["lastTurn"]), (mine[0], mine[-1]))
                             expected = ("available", mine[-1])
+                            if name == "Locke" and row["patch"] < "26.13":
+                                expected = ("unreleased", None)
                             for older in ARCHIVE:
                                 if older["series"] == row["series"] and older["game"] < row["game"]:
                                     for t in picks:
@@ -64,6 +66,7 @@ class OpportunityTests(unittest.TestCase):
                                 "game": number,
                                 "chosen": counts[number, "chosen"],
                                 "notChosen": counts[number, "available"],
+                                "unreleased": counts[number, "unreleased"],
                                 "locked": counts[number, "locked"],
                                 "before": counts[number, "before"],
                                 "removed": counts[number, "removed"],
@@ -79,10 +82,10 @@ class OpportunityTests(unittest.TestCase):
 
         c9, tl = facts(ours), facts(theirs)
         self.assertEqual(Counter(status for status, _ in c9.values()), {
-            "before": 17, "chosen": 2, "available": len(CHAMPIONS) - 19,
+            "before": 17, "chosen": 2, "unreleased": 1, "available": len(CHAMPIONS) - 20,
         })
         self.assertEqual(Counter(status for status, _ in tl.values()), {
-            "before": 16, "chosen": 2, "removed": 2, "available": len(CHAMPIONS) - 20,
+            "before": 16, "chosen": 2, "removed": 2, "unreleased": 1, "available": len(CHAMPIONS) - 21,
         })
         self.assertEqual(c9["Nami"], ("available", 18))
         self.assertEqual(tl["Bard"], ("removed", 18))
@@ -134,7 +137,7 @@ class OpportunityTests(unittest.TestCase):
         self.assertEqual(set(empty["champions"]), set(CHAMPIONS))
         self.assertEqual(empty["champions"]["Annie"]["history"], [])
         self.assertEqual(empty["champions"]["Annie"]["byGame"][-1], {
-            "game": 5, "chosen": 0, "notChosen": 0, "locked": 0, "before": 0, "removed": 0,
+            "game": 5, "chosen": 0, "notChosen": 0, "unreleased": 0, "locked": 0, "before": 0, "removed": 0,
         })
 
         original = deepcopy(self.prospective)

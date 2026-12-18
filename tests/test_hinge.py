@@ -15,10 +15,10 @@ from metis.partners import DRAFTS
 class HingeTests(TestCase):
     def test_book_with_no_new_pair_takes_two_cards(self):
         result = hinge.api({"first": "Jayce", "second": "Xin Zhao"})
-        self.assertEqual(len(result["legal"]["first"]), 139)
-        self.assertEqual(len(result["legal"]["second"]), 138)
-        self.assertEqual(sum(r["count"] for r in result["incoming"]), 139)
-        self.assertEqual(sum(r["count"] for r in result["final"]), 138)
+        self.assertEqual(len(result["legal"]["first"]), 138)
+        self.assertEqual(len(result["legal"]["second"]), 137)
+        self.assertEqual(sum(r["count"] for r in result["incoming"]), 138)
+        self.assertEqual(sum(r["count"] for r in result["final"]), 137)
         self.assertEqual([r["name"] for r in result["final"] if r["playedPlanCount"]], ["Xin Zhao"])
         row = result["row"]
         self.assertEqual((row["fourths"], row["gaps"], row["playedGaps"]), (17, [], []))
@@ -101,14 +101,15 @@ class HingeTests(TestCase):
         result = hinge.api({"first": "Other", "second": "Other"})
         row = result["row"]
         self.assertNotEqual(row["first"], row["second"])
-        self.assertEqual(sum(r["count"] for r in result["final"]), 138)
+        self.assertEqual(sum(r["count"] for r in result["final"]), 137)
         literal = hinge.api({"first": row["first"], "second": row["second"]})
         self.assertEqual(literal["row"], row)
         switched = hinge.api({"first": "Other", "second": row["first"]})
         self.assertNotEqual(switched["row"]["first"], switched["row"]["second"])
         x = wave.load(DEFAULT, "sequential")
-        self.assertEqual(set(result["legal"]["first"]), set(CHAMPIONS) - x.locked)
+        self.assertEqual(set(result["legal"]["first"]), set(CHAMPIONS) - {'Locke'} - x.locked)
         for bad in [
+            {"first": "Locke"}, {"first": "Jayce", "second": "Locke"},
             {"first": "Gnar"}, {"first": "Jayce", "second": "Jayce"},
             {"first": row["first"], "second": row["first"]}, {"second": "Jayce"},
             {"fourth": "Ambessa"}, {"first": ["Jayce"]}, {"variant": "unknown"},

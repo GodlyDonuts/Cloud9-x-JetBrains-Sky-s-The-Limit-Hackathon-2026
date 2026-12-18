@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from .catalog import CHAMPIONS, LANES, ROLES
+from .patches import roster
 
 SEATS = "FSFSFSFSSFFSSFSFSFFS"
 PICKS = (6, 7, 8, 9, 10, 11, 16, 17, 18, 19)
@@ -95,7 +96,7 @@ def scout(team, past):
         if seat == "S":
             fourth[ours[3]] += 1
             slots.update(
-                set(CHAMPIONS)
+                roster(g["patch"])
                 - set(g["actions"][:16])
                 - {
                     c

@@ -12,7 +12,7 @@ from functools import reduce
 from operator import or_
 from math import comb
 from .draft import completions, picks
-from .catalog import CHAMPIONS
+from .patches import roster
 from .search import _plans, evaluate, features
 
 
@@ -58,7 +58,7 @@ class Window:
         universe = set().union(*enemy, *(p["pair"] for p in self.plans))
         self.names = {1 << i: c for i, c in enumerate(sorted(universe))}
         self.codes = {c: b for b, c in self.names.items()}
-        self.neutral = sorted(set(CHAMPIONS) - universe - self.taken)
+        self.neutral = sorted(roster(s["patch"]) - universe - self.taken)
         if len(self.neutral) < 4 or len(universe) > 37:
             raise ValueError("This ban tree is too wide for a live proof. Narrow the player pools.")
         self.enemy = dict(sorted(enemy.items()))

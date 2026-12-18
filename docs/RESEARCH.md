@@ -8,7 +8,8 @@ This register follows the decision through the studies. Results describe their o
 
 | Test | Result | Decision |
 | --- | --- | --- |
-| [Ban him. Keep him.](SWITCH.md) | One champion reversal across 19,182 ordered ban pairs under sequential clearance. It vanishes with no practice cost. | Fix Wukong fourth and vary Liquid’s ban. Challenge the Twisted Fate role and the extra peel. |
+| [Version audit](ROSTERS.md) | A late addition to the catalog inflated the June ban count by one. All twelve historical rosters now match Riot’s patch manifests. | Reject pre-release actions, remove them from availability counts and rerun both optimizers. |
+| [Ban him. Keep him.](SWITCH.md) | One champion reversal across 18,906 ordered ban pairs under sequential clearance. It vanishes with no practice cost. | Fix Wukong fourth and vary Liquid’s ban. Challenge the Twisted Fate role and the extra peel. |
 | [The fourth partner](PARTNERS.md) | All three previous tops paired with Naafiri were gone before Liquid took her. Two starts on Shen both came last. Trading the Jax ban for Shen reopens a top with three starts. | Preserve the price of the switch. The public case prompted the question. |
 | [Pick both of their tops](PARTNERS.md#can-we-pick-both-of-their-tops) | Among 309 modeled fourth picks, one left two known partners that Cloud9 could field together in previously played roles. None under same-seat evidence. The passing side assignments left some partner open. | Treat denial as an option with a cost. Keep the failed Wukong example. |
 | [One more point of damage](INFERNAL.md#how-much-error-can-the-call-survive) | At the derived minimum split only 3,716 whole starting HP passes Smite then Rend. One extra early point of true damage admits Vi. One extra starting HP leaves 0.71 HP. | One exact split is too fragile to recommend. Measure both endpoints before crediting a finish. No packet has been validated in the client. |

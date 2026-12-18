@@ -722,7 +722,7 @@ def check_last(page, action, close, capture):
     capture("turn-twenty")
     press("Swap", "Shen")
     expect(main.locator("h1")).to_contain_text("Jax is open")
-    expect(main.locator("#lpBan option")).to_have_count(135)
+    expect(main.locator("#lpBan option")).to_have_count(134)
     expect(main).to_contain_text("Opens Jax. Removes Shen.")
     capture("ban-shen")
     page.locator("#lpBan").select_option(label="Gragas")

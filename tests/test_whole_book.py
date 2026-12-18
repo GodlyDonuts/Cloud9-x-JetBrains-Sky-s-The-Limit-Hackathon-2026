@@ -63,7 +63,7 @@ class WholeBookTests(TestCase):
 
     def test_featured_minima_against_exhaustive_menus(self):
         result = whole_book.api({})
-        self.assertEqual((result["incomingCount"], result["effectCount"]), (139, 28))
+        self.assertEqual((result["incomingCount"], result["effectCount"]), (138, 28))
         self.assertEqual(result["proof"]["baseFrontier"], 427)
         self.assertEqual((result["minimumBook"]["plans"], result["minimumBook"]["newPairs"]), (3, 2))
         self.assertEqual((result["book"]["plans"], result["book"]["newPairs"]), (4, 1))
@@ -109,18 +109,18 @@ class WholeBookTests(TestCase):
             for card in selected:
                 self.assertTrue(check(selected - {card}))
 
-    def test_policy_replays_all_139_literal_bans(self):
+    def test_policy_replays_all_138_literal_bans(self):
         result = whole_book.api({})
         model = hinge.cached(DEFAULT, "sequential")
         x = model.x
         rows = {r["first"]: r for r in result["book"]["policy"]}
         cards = {c["id"]: c for c in result["cards"]}
-        self.assertEqual(sum(r["count"] for r in rows.values()), 139)
+        self.assertEqual(sum(r["count"] for r in rows.values()), 138)
         self.assertEqual(rows["Annie"]["secondChoices"], ["Gragas"])
         self.assertEqual(rows["Wukong"]["secondChoices"], ["Gragas"])
         self.assertEqual(rows["Jayce"]["secondChoices"], ["Gragas", "Xin Zhao"])
         self.assertEqual(rows["Jayce"]["playedSecondChoices"], ["Xin Zhao"])
-        for literal_first in set(CHAMPIONS) - x.locked:
+        for literal_first in set(CHAMPIONS) - {"Locke"} - x.locked:
             row = rows[model.effect(literal_first)]
             first, second = model.concrete(literal_first, row["second"])
             self.assertNotEqual(first, second)

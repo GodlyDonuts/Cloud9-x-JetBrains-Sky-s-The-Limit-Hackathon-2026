@@ -118,7 +118,7 @@ function scout(ctx, s, name) {
     selected
       ? `<div class="lpRecord">
     <h3>${plate(name)}</h3>
-    <p>${selected.at20.locked} series locks and ${selected.at20.earlier} earlier actions left ${name} open ${selected.at20.open} times. Liquid took ${name} last ${selected.at20.chosen} time${selected.at20.chosen === 1 ? '' : 's'}.</p>
+    <p>${selected.at20.unreleased ? selected.at20.unreleased + ' games predate the champion. ' : ''}${selected.at20.locked} series locks and ${selected.at20.earlier} earlier actions left ${name} open ${selected.at20.open} times. Liquid took ${name} last ${selected.at20.chosen} time${selected.at20.chosen === 1 ? '' : 's'}.</p>
     ${selected.starts.map((g) => `<div class="lpLog"><span>${when(g)} · ${team(g.vs)} G${g.game}</span><span>Pick ${g.turns[name]}</span><span>Jungle　${plate(g.teammates.Jungle)}</span></div>`).join('')}
     ${selected.lateBans.length ? `<h4>Liquid’s own late bans of ${name}</h4>${selected.lateBans.map((g) => `<div class="lpLog"><span>${when(g)} · ${team(g.vs)} G${g.game}</span><span>Ban ${g.turns[name]}</span><span>${g.seat === 'S' ? 'Second' : 'First'} selection</span></div>`).join('')}` : ''}
     ${!s.reveal && shown.some((r) => r.name === selected.name) ? button('lpChoose', 'Call ' + name + ' ' + icon('arrow', 15), 'primary', name) : ''}

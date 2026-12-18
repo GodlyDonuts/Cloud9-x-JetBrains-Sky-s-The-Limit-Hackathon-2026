@@ -496,7 +496,8 @@ function roster(){
 function pools(){
   const scout=D.scouts[poolSeat], role=poolRole
   const active=D.pools[poolSeat][role], fixed=firstSix(poolSeat)
-  const names=M.champions.filter(c=>c.toLowerCase().includes(poolFilter.toLowerCase())).sort((a,b)=>Number(active.includes(b))-Number(active.includes(a))||(scout.counts[b]||0)-(scout.counts[a]||0))
+  const released=M.champions.filter(c=>!D.unreleased.includes(c))
+  const names=released.filter(c=>c.toLowerCase().includes(poolFilter.toLowerCase())).sort((a,b)=>Number(active.includes(b))-Number(active.includes(a))||(scout.counts[b]||0)-(scout.counts[a]||0))
   show('Edit assumptions',`<div class="row tabs">${['F','S'].map(s=>button('poolSeat',D.scouts[s].team,poolSeat===s?'active':'',s)).join('')}</div>
     <p>${scout.games.length} earlier games in ${new Set(scout.games.map(g=>g.series)).size} series. ${D.playerMinimum?'Use earlier player assignments in each role. Opening picks must qualify for a role but skip the team minimum.':'The catalog includes plausible lanes without an earlier player record. Opening picks skip the team minimum.'} Explicit edits override the filters.</p>
     <div class="fields"><label>Before UTC<input id="before" type="date" max="${D.maximum}" min="2000-01-01" value="${D.before}"></label><label>Team minimum<select id="minimum">${choices([1,2,3,4,5],D.minimum)}</select></label><label>Patch filter<select id="patch"><option>All earlier</option><option ${C.patchOnly?'selected':''}>${D.patch} only</option></select></label></div>
@@ -506,11 +507,11 @@ function pools(){
     <h3 class="subhead">Role pool · ${active.length} allowed</h3>
     <div class="row tabs">${M.roles.map((r,i)=>button('role',esc(customRoster[i]===r||poolSeat==='S'?r:customRoster[i]+' · '+r),role===r?'active':'',r)).join('')}</div>
     ${poolSeat==='F'?`<label>Optional name on practice brief · ${role}<input maxlength="24" id="player" value="${esc(customRoster[M.roles.indexOf(role)])}"></label>`:''}
-    <label>Find a champion<input type="search" id="filter" value="${esc(poolFilter)}" placeholder="Search all ${M.champions.length} champions"></label>
+    <label>Find a champion<input type="search" id="filter" value="${esc(poolFilter)}" placeholder="Search all ${released.length} champions"></label>
     <p class="mininote">Numbers show earlier games by ${scout.lineup[role]||'the player'} in this role / all team picks. An asterisk marks an opening pick.</p>
     <div class="poolgrid">${names.map(c=>`<label><input type="checkbox" data-champ="${c}" ${active.includes(c)?'checked':''}><span>${c}</span><small>${fixed.includes(c)?'* ':''}${scout.played[role][c]||0}/${scout.counts[c]||0}</small></label>`).join('')}</div>
     <h3 class="subhead">Champion mechanics · both teams</h3>
-    <select id="traitName" aria-label="Champion mechanics">${choices(M.champions,traitName)}</select>
+    <select id="traitName" aria-label="Champion mechanics">${choices(released,traitName)}</select>
     <div class="taglist">${['start','zone','anchor','side','move','clear','reset','reach'].map(t=>`<label><input type="checkbox" data-tag="${t}" ${D.tags[traitName].includes(t)?'checked':''}>${t}</label>`).join('')}</div>
     <p>Changes recompute immediately. Approving a champion for one role leaves its other roles untouched.</p>
     <div class="sticky row">${button('close','Done','primary')}${button('resetPools','Reset assumptions')}<span>${R?.plans?R.floor+' / 5 floor':D.defense?D.defense.recommended?'Defense available':'No supported defense':R?.reason?'No fork':''}</span></div>`,true)

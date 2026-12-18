@@ -30,6 +30,7 @@ def fixture():
     }
     base = dict(
         games=[prefix],
+        patch="26.17",
         first="Cloud9",
         locked=set(),
         pools=pools,

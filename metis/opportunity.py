@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 
 from .catalog import CHAMPIONS
+from .patches import unavailable
 from .draft import ARCHIVE, PICKS, SEATS, validate
 
 _PHASES = ((0, 6), (6, 12), (12, 16), (16, 20))
@@ -12,7 +13,7 @@ _TURNS = {
     for seat in ("F", "S")
 }
 _GAME_IDS = {(g["series"], g["game"]): i for i, g in enumerate(ARCHIVE)}
-_COUNT_FIELDS = {"locked": "locked", "before": "before", "chosen": "chosen", "removed": "removed"}
+_COUNT_FIELDS = {"unreleased": "unreleased", "locked": "locked", "before": "before", "chosen": "chosen", "removed": "removed"}
 
 
 def report(state, bench, phase, seat=None):
@@ -49,7 +50,11 @@ def report(state, bench, phase, seat=None):
             if seat is None or game["seat"] == seat:
                 turns = _TURNS[phase, game["seat"]]
                 first, last = turns[0], turns[-1]
-                states = prior.copy()
+                absent = unavailable(game["patch"])
+                if absent.intersection(draft):
+                    raise ValueError("Recorded draft includes a champion absent from the patch.")
+                states = {name: ("unreleased", None) for name in absent}
+                states.update(prior)
                 states.update({champion: ("before", turn) for turn, champion in enumerate(draft[:first])})
                 states.update({
                     draft[turn]: ("chosen" if turn in turns else "removed", turn)
@@ -67,7 +72,7 @@ def report(state, bench, phase, seat=None):
     champions = {
         name: {
             "byGame": [
-                dict(game=number, chosen=0, notChosen=counts[number], locked=0, before=0, removed=0)
+                dict(game=number, chosen=0, notChosen=counts[number], unreleased=0, locked=0, before=0, removed=0)
                 for number in range(1, 6)
             ],
             "history": [("available", game["lastTurn"]) for game in games],

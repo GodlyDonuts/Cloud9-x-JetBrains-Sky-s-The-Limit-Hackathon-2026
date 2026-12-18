@@ -7,7 +7,8 @@ from itertools import combinations, permutations, product
 import json
 from pathlib import Path
 
-from .catalog import CHAMPIONS, ROLES
+from .catalog import ROLES
+from .patches import roster
 from .draft import picks, snapshot, validate
 from .lab import context
 from .playbook import Window
@@ -179,7 +180,7 @@ class ExitWitness:
             for seat, opened in zip("FS", (ours, theirs))
         )
         self.material = sorted(set().union(*(pair for pair, _ in my_ends + their_ends)))
-        self.neutrals = sorted(set(CHAMPIONS) - taken - set(self.material))
+        self.neutrals = sorted(roster(state["patch"]) - taken - set(self.material))
         self.cards = defaultdict(list)
         for pair, champs in my_ends:
             tags = self.count(champs)
