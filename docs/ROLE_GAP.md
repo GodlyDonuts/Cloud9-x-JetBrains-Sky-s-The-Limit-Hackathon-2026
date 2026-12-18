@@ -8,6 +8,12 @@ Each proposed repair adds a specific champion to a specific role in the declared
 
 The diagnostic covers the current picks through turn 20. It says whether those picks can be seated. The separate Fearless reserve check covers future games, and the draft search covers completions and opponent replies. Draft legality, roster choices and the cutoff are established before this calculation.
 
+## Try it
+
+In [Series room](http://127.0.0.1:8765/#series), open **2 lineups** for Cloud9. **Next** moves Twisted Fate from Thanatos top to APA mid while Yunara and Lulu keep their roles. The count covers distinct role assignments for the visible picks. It makes no promise about future completions. Select any pick to [inspect earlier draft opportunities](OPPORTUNITY.md).
+
+Return to the same board. Give Liquid **Aatrox** on turn 17. Open **1 gap**. The prior Liquid window shows one Aatrox jungle start by Josedeodo and zero for Morgan top. Both miss the two-pick team threshold. **Test** temporarily approves the named role in the working draft. Check the start count. It stays unchanged. **Undo test** is available while this is still the latest edit, including after reopening the drawer. A later draft update keeps the pool edit. Use **Edit pools** to revise it or **Restore replay** to clear all changes. Saved series include approved exceptions.
+
 ## Run and verify
 
 Run the focused suite from the repository root with Python 3.10 or later.

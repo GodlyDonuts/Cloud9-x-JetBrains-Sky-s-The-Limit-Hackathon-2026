@@ -1,3 +1,4 @@
+import {benchReview} from './seating.js'
 import {allocate,requiredDrill,recordText,runSheet,practiceLineups} from './rehearsal.js'
 import {portrait} from './map.js'
 import {evidence} from './repertoire.js'
@@ -46,15 +47,18 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R,seatHistory}
       <p>${prior?'These picks stay locked for both teams.':'Bans expire at the end of this game.'}</p>
     </details>`
   }
-  const team=seat=>`<div class="lineup"><div class="eyebrow">${actor(seat)+(seat==='F'?' · First':' · Second')}</div>
-    ${M.picks.filter(j=>M.seats[j]===seat).map(j=>`<div class="slot ${i===j?'due':''}"><span>${turn(j)}</span>${match[j]?portrait(match[j])+match[j]:i===j?'Your turn':'—'}</div>`).join('')}</div>`
+  const team=seat=>{
+    const preview=benchReview(D,seat,{button,icon})
+    return `<div class="lineup">${preview.header}
+    ${M.picks.filter(j=>M.seats[j]===seat).map(j=>`<div class="slot ${i===j?'due':''}"><span>${turn(j)}</span>${match[j]?preview.row(match[j]):i===j?'Your turn':'—'}</div>`).join('')}</div>`
+  }
   return `<section class="room series"><div class="roomtop"><div>${title('Hard Fearless · Game '+D.games.length,i===20?'Draft complete':`${actor(seat)} to ${isPick?'pick':'ban'}`,i===20?'Both teams lose all ten picks for later games. Bans expire.':'Turn '+(i+1)+' of 20 · Cloud9 on '+D.side+' side · Draft order is independent of map side.')}</div>
     <div class="row">${D.prospective?`<label>Opponent<select id="newOpponent">${choices(M.teams,D.scouts.S.team)}</select></label>`:''}<label>First selection<select id="first">${choices(['Cloud9',D.scouts.S.team],D.first)}</select></label><label>Cloud9 side<select id="mapSide">${choices(['red','blue'],D.side)}</select></label>${i||D.games.length>1?button('undo',icon('back')+' Undo'):''}${button('clear','New series')}${button('restore',D.prospective?'Return to replay':'Restore replay')}</div></div>
     <div class="boardroom"><div><div class="lineups">${team('F')}${team('S')}</div>
     <div class="bans"><h3 class="subhead">Current bans · ${bans.length} / 10</h3>${bans.length?strip(D.games.length-1,false):'<p>No bans yet</p>'}
     <h3 class="subhead">Shared series locks · ${locked.size}</h3>${D.locked.length?D.games.slice(0,-1).map((g,k)=>strip(k,true)).join(''):'<p>No earlier games</p>'}
     <div class="row">${button('history','View turn order '+icon('arrow',14),'textlink')}${[16,17].includes(i)?button('workPartners','Trace draft partners '+icon('arrow',14),'textlink'):''}${i>=12&&D.first==='Cloud9'?button('book','Test the second bans '+icon('arrow',14),i===12?'primary':''):''}</div></div></div>
-    <div class="picker">${i===20?`<h3>What’s left?</h3>
+    <div class="picker"><div class="rgPrior"><div class="eyebrow">${i===20?'Before the next game':'Draft board'}</div>${button('rgHistory','Was it available? '+icon('arrow',15),'plain')}</div>${i===20?`<h3>What’s left?</h3>
       ${D.games.length<5?`<p>Try to fill every role on both teams without repeating a champion. This checks current pool depth before future bans.</p>
       <label>Additional games<select id="horizon">${choices(Array.from({length:5-D.games.length},(_,i)=>i+1),horizon)}</select></label>
       <div class="row">${button('reserve','Test reserves','primary')}${button('advance','Next game '+icon('arrow'))}</div>`:'<p>End of a five-game planning window. Start a new series to release all picks.</p>'}

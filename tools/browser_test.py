@@ -1240,6 +1240,85 @@ def check_travel(page, action, close, capture):
     page.locator('nav [href="#wave"]').click()
 
 
+def check_seating(page, action, close, capture):
+    """Keep legal picks, observed roles and reversible permissions distinct."""
+    drawer, main = page.locator("dialog"), page.locator("main")
+    def press(k, value=None, area="dialog"):
+        action("rg"+k, value, area).click()
+
+    def fit():
+        previous = page.viewport_size
+        try:
+            for w in (320, 390, 560, 680, 810, 925, 1140, 1366, 1630):
+                page.set_viewport_size(dict(width=w, height=800))
+                assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&
+                [...document.querySelectorAll('.rgHead,.lineup,.rgReview,.rgOptions,.rgFlow,.rgRemedies,.opportunity,dialog[open]')].every(a=>a.scrollWidth<=a.clientWidth+2)"""), w
+        finally:
+            page.set_viewport_size(previous)
+
+    def opportunity(field):
+        return drawer.locator(f'.opportunity [name="{field}"]')
+
+    expect(main.locator(".rgInspect").first).to_contain_text("2 lineups")
+    press("Open","F","main")
+    expect(drawer.locator(".rgCurrent")).to_have_count(3)
+    expect(drawer.locator(".rgOther")).to_have_count(1)
+    expect(drawer.locator(".rgPosition").first).to_contain_text("Twisted Fate")
+    fit()
+    capture("two-live-roles")
+    press("Shift","F-1")
+    expect(drawer.locator(".rgPosition").nth(2)).to_contain_text("Twisted Fate")
+    press("History","F-2")
+    for name, value in [("champion","Twisted Fate"),("bench","F"),("phase","1"),("game","3")]:
+        expect(opportunity(name)).to_have_value(value)
+    expect(drawer.locator(".opp-record")).to_be_visible()
+    close()
+    action("draft","Aatrox","main").click()
+    expect(main.locator(".rgHead.rgMissing")).to_contain_text("1 gap")
+    press("Open","S","main")
+    expect(drawer).to_contain_text("Aatrox has no approved role")
+    expect(drawer.locator(".rgRemedies>div")).to_have_count(2)
+    expect(drawer.locator(".rgEdge").first).to_contain_text("Morgan · 0 prior starts")
+    fit()
+    capture("role-gap")
+    press("Apply","S-0")
+    expect(drawer.locator(".rgPosition").first).to_contain_text("Aatrox")
+    expect(drawer.locator(".rgPill").last).to_contain_text("0 starts · Edited")
+    expect(drawer).to_contain_text("No starts added")
+    close()
+    press("Open","S","main")
+    press("Undo","S")
+    expect(drawer).to_contain_text("Aatrox has no approved role")
+    close()
+    action("undo", None, "main").click()
+    expect(main.locator(".rgHead.rgMissing")).to_have_count(0)
+    page.fill("#draftSearch", "orianna")
+    press("History",None,"main")
+    for name,value in [("champion","Orianna"),("bench","S"),("phase","3"),("game","3")]:
+        expect(opportunity(name)).to_have_value(value)
+    expect(drawer.locator(".opp-score")).to_contain_text("No comparable drafts")
+    expect(drawer.locator(".opp-game")).to_have_count(10)
+    drawer.locator(".opp-game.opp-locked").first.click()
+    expect(drawer.locator(".opp-record")).to_contain_text("Lock source")
+    expect(drawer.locator(".opp-record h4")).to_be_focused()
+    drawer.locator("[data-opp-back]").click()
+    expect(drawer.locator(".opp-game[aria-pressed=true]")).to_be_focused()
+    opportunity("champion").select_option("Jarvan IV")
+    opportunity("phase").select_option("1")
+    expect(drawer.locator(".opp-kicker").first).to_contain_text("Opening picks")
+    capture("opportunities")
+    fit()
+    opportunity("seat").select_option("F")
+    expect(drawer.locator(".opp-record-meta")).to_contain_text("First seat")
+    opportunity("game").select_option("5")
+    expect(drawer.locator(".opp-context")).to_contain_text("1 draft")
+    opportunity("seat").select_option("S")
+    expect(drawer.locator(".opp-context")).to_contain_text("0 drafts")
+    expect(drawer.locator(".opp-record")).not_to_be_visible()
+    close()
+    page.fill("#draftSearch","")
+
+
 def check_infernal(page, action, close, capture):
     """The result stays hidden until a call or an explicit skip."""
     main, drawer = page.locator("main"), page.locator("dialog")
@@ -1652,6 +1731,7 @@ def exercise(page, origin, screenshots):
     action("reset").click()
     expect(main).to_contain_text("Team Liquid")
     navigate("series")
+    check_seating(page, action, close, capture)
     expect(page.locator(".spent")).to_have_count(3)
     page.locator(".spent summary").nth(1).click()
     expect(page.locator(".spent[open]")).to_contain_text("Rakan")

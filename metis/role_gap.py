@@ -20,6 +20,7 @@ def _bench(names, pools, scout):
     feasible = [set() for _ in names]
     cost = len(names)
     additions = set()
+    placements = []
 
     # The draft has at most five picks per team. Enumerating injective
     # placements checks at most 120 cases and also exposes every live flex.
@@ -35,6 +36,8 @@ def _bench(names, pools, scout):
             cost = len(missing)
             additions.clear()
         if not missing:
+            if names:
+                placements.append(list(placement))
             for roles, role in zip(feasible, placement):
                 roles.add(role)
         elif len(missing) == cost:
@@ -65,6 +68,7 @@ def _bench(names, pools, scout):
         picks=names,
         supported=cost == 0,
         roles=roles,
+        placements=placements,
         cost=cost,
         repairs=repairs,
         repairCount=len(additions),

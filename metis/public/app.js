@@ -1,3 +1,5 @@
+import {openOpportunity} from './opportunity.js'
+import {seatReview} from './seating.js'
 import {matchStudy} from './wave.js'
 import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
@@ -586,6 +588,49 @@ function downloadText(name,content){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}))
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+// An approval is a reversible model edit. The snapshot can only be restored
+// while it still describes this exact draft, never across later draft changes.
+let trialSeat=null
+async function roleAction(key,value){
+  const [bench,pos]=String(value||'').split('-'),g=D.gap[bench]
+  const current=()=>trialSeat?.after===C && trialSeat.bench===bench
+  const panel=(index=0)=>show('Role assignments',seatReview({D,C,M,button,icon,esc},bench,index,current()),true)
+  if(key==='rgHistory'){
+    const champion=g?.picks[Number(pos)]
+    const i=champion?match().indexOf(champion):match().length
+    const phase=i<6?0:i<12?1:i<16?2:3
+    const searched=draftQuery&&M.champions.find(c=>championQuery(c)===draftQuery)
+    const seed={champion:champion||searched||undefined,bench:g?bench:'S',phase,game:D.games.length}
+    if(!seed.champion)seed.open=M.champions.filter(name=>!D.locked.includes(name)&&!match().includes(name)&&!D.unreleased.includes(name))
+    return openOpportunity({api,show,dialog,esc,config:C,D,M,seed})
+  }
+  if(!g?.picks.length)return
+  if(key==='rgOpen')return panel()
+  if(key==='rgShift')return panel(Number(pos))
+  if(key==='rgEdit'){
+    poolSeat=bench
+    poolRole=g.slots[0]||g.roles[g.picks[0]]?.[0]||'Top'
+    return action('pools')
+  }
+  if(key==='rgApply'){
+    const before=structuredClone(C),next=structuredClone(C)
+    next.edits??={}
+    next.edits[bench]??={}
+    for(const edge of g.repairs[Number(pos)]){
+      next.edits[bench][edge.role]??={}
+      next.edits[bench][edge.role][edge.champion]=true
+    }
+    await update(next,null,true)
+    if(C!==next||page()!=='series')return
+    trialSeat={before,after:next,bench}
+    if(dialog.open)panel()
+  }
+  if(key==='rgUndo'&&current()){
+    const before=trialSeat.before
+    await update(before,null,true)
+    if(C===before&&page()==='series'&&dialog.open)panel()
+  }
+}
 async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
@@ -593,6 +638,7 @@ async function action(key,value) {
   if(/^tr[A-Z]/.test(key)&&page()==='travel')return traveller.act(key,value)
   if(/^pb[A-Z]/.test(key)&&page()==='prep')return prepared.act(key,value)
   if(/^sw[A-Z]/.test(key)&&page()==='switch')return pivots.act(key,value)
+  if(/^rg[A-Z]/.test(key)&&page()==='series')return roleAction(key,value)
   if(key==='workPartners')return partners.start('series','Series room',{config:C})
   if(/^pt[A-Z]/.test(key)&&page()==='partners')return partners.act(key,value)
   if(/^lp[A-Z]/.test(key)&&page()==='last')return last.act(key,value)

@@ -31,6 +31,10 @@ This register follows the decision through the studies. Results describe their o
 
 [The timing challenge](TRAVEL.md#would-they-show-top-fourth) began as an objection to our own transfer study. Reserving Gwen for turn 20 restored the original one-new-pair minimum in 16 of 16 subsets under the original exit rule. The second implementation matched every tied optimum in the 96 primary and 48 follow-up scenarios. In the two closest historical drafts, Liquid took jungle before top twice. Broaden the filter and they took top fourth in three of ten. This weakens any story that early Gwen is likely. It gives the coach a specific pre-scrim question and a reason to keep a repair available. Neither the added timing check nor the retrospective draft filter was preregistered.
 
+## 17 December · A missing pick is not always a pass
+
+At the fresh-series September 1 cutoff, earlier Team Liquid G3 opening picks show Jarvan IV three times in thirteen games. Six prior series locks and four current drafts remove him before Liquid can act. All three remaining chances were choices from first selection. [Inspect a different denominator](OPPORTUNITY.md). A separate [role test](ROLE_GAP.md) enumerates every joint assignment for the visible picks and can expose the smallest group with too few shared roles. A proposed exception updates the working pool and keeps historical counts unchanged.
+
 ## Prediction attempts and negative results
 
 | Question | Evaluation and disposition |

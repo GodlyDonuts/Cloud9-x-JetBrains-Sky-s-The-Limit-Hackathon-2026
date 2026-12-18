@@ -45,6 +45,8 @@ The draft record through turn 14 is observed. Later branches are conditional sea
 
 | Question | Open | Evidence |
 | --- | --- | --- |
+| Can we field the picks on this board? | Series room → lineup count or role gap | [Role assignments and approval tests](docs/ROLE_GAP.md) |
+| Did they pass or was the pick unavailable? | Series room → Was it available? | [Draft evidence](docs/OPPORTUNITY.md) |
 | Which opponent should we prepare for? | Series room → Match → Start fresh, or choose a recorded game | [Hard Fearless](docs/SERIES.md) · [Later games](docs/CARRY.md) |
 | What can the other team infer before the last picks? | Draft lab → Match → Study the Ornn flex | [Unrevealed roles](docs/VISIBLE.md) · [Second selection](docs/DEFENSE.md) |
 | What breaks if practice loses 15 minutes? | Draft lab → Rewind bans → Test their one-offs | [Minimum book](docs/BOOK_AUDIT.md) · [Rehearsal](docs/REHEARSAL.md) |

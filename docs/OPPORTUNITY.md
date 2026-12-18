@@ -17,6 +17,12 @@ A chosen-versus-not-chosen count compares **chosen** with **available at our las
 
 The archive shows draft actions. Availability here means the public roster includes that champion and the recorded actions and prior locks leave the champion unused at that point. Tournament-specific disables, bugs, player pools and live draft intentions are outside the archive's evidence. Choosing a champion in one phase depends on how the draft reached those turns. These counts describe that history and cannot estimate a future choice probability. Whole series must qualify for the underlying evidence window, including the six-hour buffer. The held-out playoff replay never contributes observations.
 
+## Use the drawer
+
+In [Series room](http://127.0.0.1:8765/#series) choose **Was it available?**. The view opens for the opponent, the current game and draft phase. An exact champion search carries over even for a locked pick. Otherwise the initial champion has the most choices at this phase among the champions still on the board, with alphabetical ties. Pick a game in the strip to inspect the opponent, turn and source, including an earlier game responsible for a lock. Keyboard users can return to the strip from the detail.
+
+Opening an assignment and selecting its champion instead starts on that team's actual pick phase. Changing any of the five filters keeps your working draft intact. The app makes no external request for this view.
+
 ## Two results to inspect
 
 With the fresh Series room cutoff on **September 1, 2026**, all patches and both historical seats, Cloud9 picked **Orianna** during opening picks in **3 of 22 G1 drafts**. In 15 games she was used before Cloud9 opened picks. The opponent removed her during the phase in three more, leaving **three picks and one pass**. The pass was August 16 against FlyQuest, when Orianna remained unused through Cloud9's opening picks. Cloud9's second-seat split contains two picks and zero passes among six games, with four prior removals.

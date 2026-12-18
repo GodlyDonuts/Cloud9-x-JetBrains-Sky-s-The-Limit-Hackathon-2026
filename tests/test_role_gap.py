@@ -58,7 +58,7 @@ class RoleGapTests(unittest.TestCase):
         for bench, team in zip("FS", ("Cloud9", "Team Liquid")):
             self.assertEqual(
                 diagnose(pool)[bench],
-                dict(team=team, picks=[], roles={}, supported=True, cost=0, repairs=[],
+                dict(team=team, picks=[], roles={}, placements=[], supported=True, cost=0, repairs=[],
                      repairCount=0, witness=[], slots=[]),
             )
 
@@ -73,6 +73,9 @@ class RoleGapTests(unittest.TestCase):
             "Lulu": ["Mid"], "Yunara": ["Top"], "Twisted Fate": ["Jungle", "Support"],
         })
         self.assertEqual((result["cost"], result["repairs"], result["repairCount"]), (0, [], 0))
+        self.assertEqual(result["placements"], [
+            ["Mid", "Top", "Jungle"], ["Mid", "Top", "Support"],
+        ])
 
     def test_explicit_approval_changes_support_but_does_not_create_observations(self):
         rejected = context({"edits": {"F": {"Support": {"Lulu": False}}}})
@@ -94,6 +97,7 @@ class RoleGapTests(unittest.TestCase):
         result = diagnose(self.state)["F"]
         self.assertFalse(result["supported"])
         self.assertEqual(result["roles"], {})
+        self.assertEqual(result['placements'], [])
         self.assertEqual(result["witness"], self.names)
         self.assertEqual(result["slots"], ["Top", "Jungle"])
         self.assertEqual((result["cost"], result["repairCount"]), (1, 9))
