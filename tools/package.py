@@ -106,6 +106,31 @@ def make_archive(files):
     return data
 
 
+def batch_files(revision, names):
+    """Read only the selected commit blobs. Consume by byte size, even for images."""
+    queries = b"".join(f"{revision}:{name}\n".encode() for name in names)
+    output = subprocess.check_output(
+        ["git", "cat-file", "--batch"], cwd=ROOT, input=queries
+    )
+    return read_batch(names, io.BytesIO(output))
+
+
+def read_batch(names, data):
+    files = {}
+    for name in names:
+        fields = data.readline().split()
+        if len(fields) != 3 or fields[1] != b"blob" or not fields[2].isdigit():
+            raise ValueError(f"Missing file in commit: {name}")
+        size = int(fields[2])
+        body = data.read(size)
+        if len(body) != size or data.read(1) != b"\n":
+            raise ValueError(f"Incomplete file in commit: {name}")
+        files[name] = body
+    if data.read(1):
+        raise ValueError("Unexpected bytes in committed file batch")
+    return files
+
+
 def pack(output):
     if output.suffix.lower() != ".zip":
         raise ValueError("Choose a .zip output path.")
@@ -113,7 +138,7 @@ def pack(output):
     source = git("show", f"{rev}:metis/assets.py")
     names = git("ls-tree", "-r", "--name-only", rev).decode().splitlines()
     included = selected(names, public(source))
-    binary = make_archive({name: git("show", f"{rev}:{name}") for name in included})
+    binary = make_archive(batch_files(rev, included))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(binary)
     print(

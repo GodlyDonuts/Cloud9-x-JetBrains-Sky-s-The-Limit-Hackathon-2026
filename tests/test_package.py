@@ -7,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 from metis.assets import PUBLIC
-from tools.package import REQUIRED, make_archive, public, selected
+from tools.package import REQUIRED, make_archive, public, read_batch, selected
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +51,18 @@ class PackageTests(unittest.TestCase):
             for row in z.read("metis-lab/SHA256SUMS").decode().splitlines():
                 digest, name = row.split("  ")
                 self.assertEqual(hashlib.sha256(z.read("metis-lab/" + name)).hexdigest(), digest)
+
+    def test_batched_blobs_allow_binary_newlines_and_empty_files(self):
+        frames = b"123 blob 5\n\x00\nb\n\xff\n456 blob 0\n\n"
+        names = ["binary", "empty"]
+        self.assertEqual(
+            read_batch(names, io.BytesIO(frames)),
+            {"binary": b"\x00\nb\n\xff", "empty": b""},
+        )
+        for invalid in (frames[:-1], frames[:-9], frames + b"x", b"123 missing\n",
+                        b"123 commit 5\nabcd\n\n", b"123 blob -1\n"):
+            with self.assertRaises(ValueError):
+                read_batch(names, io.BytesIO(invalid))
 
     def test_refuse_sensitive_material_before_writing(self):
         with self.assertRaises(ValueError):
