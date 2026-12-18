@@ -18,6 +18,7 @@ from .catalog import LANES, ROLES
 from .draft import completions, history, validate
 from .patches import roster
 from .players import PLAYERS
+from .rescue_menu import attach_menus
 from .wave import Study, plans, threats
 
 FIRST = "Annie"
@@ -444,6 +445,11 @@ def report(variant, permit, reset, start):
             r["play"]["pair"],
         )
     )
+    policy = attach_menus(
+        audit, extra, sessions, first=FIRST, second="Jax", fourth="Wukong"
+    )
+    if covered != (policy["minimum"] is not None):
+        raise AssertionError("Fixed assignment menus disagree with fourth-pick coverage.")
     evidence = [p for p in audit.candidates if audit.evidence(p)["starts"]]
     return dict(
         variant=variant,
@@ -461,6 +467,7 @@ def report(variant, permit, reset, start):
         covered=covered,
         responses=table,
         drills=sessions,
+        policy=policy,
         witnesses=audit.witness("Jax", extra) if covered else {},
         # Preserve the failed pair when the coach withdraws reset credit.
         probe=[
