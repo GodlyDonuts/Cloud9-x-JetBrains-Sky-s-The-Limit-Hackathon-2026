@@ -113,6 +113,10 @@ def api(route, config):
         from .salvage import api as salvage
 
         return salvage(config)
+    if route == "/api/wave-counter":
+        from .response_test import api as counter
+
+        return counter(config)
     if route == "/api/wave-record":
         from .draft import REPLAYS
         from .wave import freeze

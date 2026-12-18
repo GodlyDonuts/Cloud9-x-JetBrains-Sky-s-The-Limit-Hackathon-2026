@@ -2,6 +2,8 @@
 
 **Check Gragas with Blaber before committing practice time.** This is a staff exception to the local pool. It is worth testing if both Jax and Ambessa can start against the four and the team still wants a side plan after the hypothetical Annie ban. Those assumptions close [the original line](SCRIPTS.md). Do not infer that Cloud9 trained this pick or could execute it in 2026.
 
+**Adversarial check.** [One comparable permission for Liquid](COUNTER.md) breaks the response. Probe Gragas jungle on both sides before adopting the play.
+
 ## Why this role
 
 The 43 earlier Cloud9 games in the local window include **zero** starts by Blaber on Gragas. The earlier LCS records used by this test contain **zero** jungle Gragas starts across the league. A subsequent, separate check of older public sources confirms Blaber played Gragas in two LCS Spring 2023 games with opposite outcomes. See [EG vs Cloud9](https://gol.gg/game/stats/47129/page-game/), [the broadcast](https://www.youtube.com/watch?v=jEd9P8myNjQ), [CLG vs Cloud9](https://gol.gg/game/stats/47609/page-game/) and [his Spring match list](https://gol.gg/players/player-matchlist/1634/season-ALL/split-ALL/tournament-LCS%20Spring%202023/). We checked those games **after finding the option**. They never alter historical counts. Old professional experience makes the role a question for the player. It establishes nothing about pathing, current form or patch 26.11.

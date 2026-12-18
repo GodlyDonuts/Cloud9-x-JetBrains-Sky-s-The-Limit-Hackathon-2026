@@ -4,6 +4,10 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 17 December · What if Liquid can reach back too?
+
+The [opposing permission audit](COUNTER.md) defeats the two-line Gragas repair. Adding jungle Gragas to Liquid’s pool turns an existing fourth into a role trap. Cloud9 has three answers to known top, one to known jungle and zero if Liquid chooses after Cloud9 shows its pair. Liquid needs only K’Sante or Naafiri as the closer, based on visible champions alone. A separate Kennen top permission restores a fixed Wukong then Kennen denial. In either case no Cloud9 ban after Annie covers. These uses are hypothetical. We checked older player appearances only after the search. Removing individual ability credits can reverse the result.
+
 ## 17 December · Could Liquid write down both remaining picks?
 
 The [fixed-response search](SCRIPTS.md) takes away Liquid’s opportunity to read Cloud9’s pair and rejects any response whose intended last name can be stolen. At June’s Annie ban, crediting Jax as a start against the four lets three ordered responses cover all 137 legal Cloud9 bans. A second implementation recovered the same working orders in every ban class under five rules. **Forbid previously unseen Liquid pairs and coverage falls to one ban.** This is a planning stress, with no evidence the opponent had that preparation.
