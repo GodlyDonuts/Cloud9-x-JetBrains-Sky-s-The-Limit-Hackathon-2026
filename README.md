@@ -33,6 +33,8 @@ Choose **[Forecast the last pick](http://127.0.0.1:8765/#read)** in Match Study.
 
 The [435-game test](http://127.0.0.1:8765/#read/test) puts both sides of the comparison on screen. The frozen ranking hit **167/435** against **140/435** for the strongest of four registered baselines. Choose **Role only** to open one of the 44 games where that baseline beat the model. Use **Try a blind draft** to name two champions before the suggestions appear.
 
+In the [2026 replication](http://127.0.0.1:8765/#read/retest), MĒTIS caught **253/745 last picks against 183/745** for the best registered control. It missed 492. Choose **A third name?** to see the preparation cost and open a different Shen surprise. Choose **Before the bans** for the failed pre-series pair study, tied at 64/558. Both were retrospective. [Study and examples](docs/CHALLENGE.md) · [Check disputed draft orders](docs/CHALLENGE_ORDER.md) · Verify offline with `python3 -m metis.challenge_check`.
+
 The [Cloud9 rehearsal](docs/CLOSING_LCS.md) is separate. MĒTIS caught just 10 of 43 opposing last picks. Rehearse the shortlist first and keep testing every credible alternative. [Decision protocol](docs/CLOSING_PROTOCOL.md) · [Results and limits](docs/CLOSING.md) · [Score breakdown](docs/CLOSING_MARGIN.md) · [Post-hoc checks](docs/CLOSING_STRESS.md)
 
 ## A ban that changes sides

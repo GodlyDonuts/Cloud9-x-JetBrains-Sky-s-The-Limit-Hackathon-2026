@@ -108,14 +108,20 @@ def api(query):
     if set(query) - {"mode", "key", "stage"}:
         raise ValueError("Unsupported replay option.")
     lines, visit, results = tables()
-    if mode in ("ledger", "menu") and set(query) != {"mode"}:
+    from .challenge_view import replication
+
+    if mode in ("ledger", "menu", "retest") and set(query) != {"mode"}:
         raise ValueError("Select either the archive or a single replay.")
     if mode == "ledger":
         return results
+    if mode == "retest":
+        return dict(**replication()[2], c9=results["c9"])
     if mode == "menu":
-        return dict(cases=visit)
+        return dict(cases=visit + replication()[1])
     key = query.get("key", DEFAULT_KEY)
     stage = query.get("stage", 0)
+    if type(key) is str and key.startswith("r"):
+        lines, visit, results = replication()
     if (
         mode not in ("draft", "call")
         or (mode == "call" and stage != 0)
@@ -168,6 +174,8 @@ def api(query):
     if stage == 2:
         from .closing_margin import ranked
 
+        if key.startswith("r"):
+            result["public"] = record["row"]["ref"]
         result["answer"] = record["end"][-1]
         order = ranked(key)
         result["rank"] = (

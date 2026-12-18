@@ -2,7 +2,18 @@
 import { portrait } from './map.js'
 import { artwork, club, label } from './partners.js'
 import { link } from './proof.js'
-import { testPage, testNote, testMethod, selectedGame, gameList, filters } from './closing-ledger.js'
+import {
+  testPage,
+  testNote,
+  testMethod,
+  selectedGame,
+  gameList,
+  filters,
+  filterLabel,
+  thirdName,
+  seatReview,
+  pairEvidence,
+} from './closing-ledger.js'
 
 const names = {
   model: 'MĒTIS',
@@ -29,7 +40,30 @@ const short = (name) =>
     'Isurus Estral': 'IE',
     Disguised: 'DSG',
     Leviatan: 'LEV',
+    'Apex Mission Impossible': 'AMI',
+    'BNK FEARX Youth': 'BFX',
+    'Blue Otter': 'BO',
+    'CCG Esports': 'CCG',
+    'Citadel Gaming': 'CTD',
+    'Contingent Esports': 'CNT',
+    Conviction: 'CVN',
+    'Cupid Esports': 'CUP',
+    'DN SOOPers Challengers': 'DNS',
+    'Dorado Gaming': 'DOR',
+    'Dplus Kia Challengers': 'DK',
+    'Gen.G Global Academy': 'GEN',
+    'HANJIN BRION Challengers': 'BRO',
+    'Hanwha Life Esports Challengers': 'HLE',
+    'KT Rolster Challengers': 'KT',
+    'Kiwoom DRX Challengers': 'DRX',
+    'Maryville University': 'MU',
+    'Nongshim Esports Academy': 'NS',
+    Supernova: 'SN',
+    'T1 Esports Academy': 'T1A',
+    'University of Mississippi': 'OM',
+    'Winthrop University': 'WU',
   })[name] || club(name)
+const repeated = (d) => ['LCKC', 'NACL'].includes(d.league)
 const readable = (name) =>
   ({ 'Team Liquid': 'Liquid', 'Shopify Rebellion': 'Shopify' })[name] ||
   (name.length > 14 ? short(name) : name)
@@ -56,7 +90,7 @@ function mast({ button, icon, date }, d) {
  <div class="fcFixture" title="${d.teams.join(' vs ')}">${first(d)} <em>vs</em> ${opp(d)}</div>
  <span>${d.league}　/　${date(d.day)}　/　G${d.game}　/　${d.row.patch}</span>
  ${button('fcMenu', 'Change draft ' + icon('down', 15), 'plain')}
- <a class="fcTestLink" href="#read/test">435-game test ${icon('arrow', 15)}</a>
+ <a class="fcTestLink" href="${repeated(d) ? '#read/retest' : '#read/test'}">${repeated(d) ? '745-game repeat' : 'Test results'} ${icon('arrow', 15)}</a>
  </div>`
 }
 function board({ icon, button }, d) {
@@ -87,7 +121,7 @@ function facts(ctx, d) {
  ${d.film ? link(d.film, 'Watch this turn') : ''}
  ${d.stage > 0 ? button('fcRewind', icon('reset', 15) + ' Replay', 'plain') : ''}
  ${d.options ? '' : button('fcSave', 'Save notes', 'plain')}
- ${d.league === 'LCS' ? '<span>Retrospective · Cloud9</span>' : '<span>Held-out league · 2025</span>'}
+ ${d.league === 'LCS' ? '<span>Retrospective · Cloud9</span>' : repeated(d) ? '<span>Retrospective · 2026</span>' : '<span>Held-out league · 2025</span>'}
  ${d.options ? '' : button('fcBlind', 'Try a blind draft ' + icon('arrow', 15), 'textlink')}
  </div>`
 }
@@ -147,7 +181,7 @@ function paper(ctx, d, mine) {
   const go = (label, key = 'fcAdvance', value = '') =>
     button(key, label + icon('arrow', 18), 'primary', value)
   if (!current) {
-    over = 'Model　/　Turn 17　/　' + roleName[d.row.role] + ' likely'
+    over = 'Model　/　Turn 17　/　' + roleName[d.row.role] + ' inferred'
     title = 'Two <em>names.</em>'
     description = `${them} just locked <strong>${partner}</strong>. Before ${us}’s final two picks, MĒTIS calls ${them}’s last.`
     action = go('Reveal ' + us + '’s picks')
@@ -247,7 +281,7 @@ function methods(ctx, d, live = false) {
    .join('')}</div>
  ${d.between?.length ? `<p>Struck through · taken by ${first(d)}.</p>` : ''}
  <p>MĒTIS weights 60 features including prior player roles, matchups and ban history. Recent role uses 42-day pick counts in the role inferred from the four locked champions. Team in role uses the team’s own starts there this year. Recent field and Team picks ignore the role.</p>
- <div class="fcButtons">${button('fcCompare', 'Compare two ranks ' + icon('arrow', 15), 'primary')}${button('fcModel', 'Check earlier picks', 'plain')}${!live ? '<a href="#read/test">All 435 games</a>' : ''}</div>
+ <div class="fcButtons">${button('fcCompare', 'Compare two ranks ' + icon('arrow', 15), 'primary')}${button('fcModel', 'Check earlier picks', 'plain')}${live ? '' : repeated(d) ? '<a href="#read/retest">All 745 games</a>' : '<a href="#read/test">All 435 games</a>'}</div>
  </div>`
 }
 function model(ctx, d, live) {
@@ -270,6 +304,7 @@ function model(ctx, d, live) {
  <h3>With ${last} locked.</h3>
  <p>MĒTIS tests the 120 ways to assign four champions to five roles. Earlier role and pick orders give each assignment a different weight. The ranking also uses player history, bans and earlier pairings.</p>
  ${local}
+ ${repeated(d) ? `<p>${d.redFirst ? 'Red' : 'Blue'} picked first. The public draft display agrees.${d.seat === 'disputed' ? ' The separate schedule field disagrees on this game.' : d.seat === 'blank' ? ' The separate schedule field was blank.' : ''} See docs/CHALLENGE_ORDER.md.</p>` : ''}
  <div class="tablewrap"><table class="fcEvidence"><thead><tr><th>Champion</th><th>Team</th><th>Field</th><th>With ${last}</th><th>Abroad</th><th>Last</th></tr></thead>
  <tbody>${[...new Set(Object.keys(names).flatMap((k) => n.tips[k]))]
    .map(
@@ -345,7 +380,9 @@ function note(ctx, d, mine) {
     '',
     'Do not replace a name taken at 18 or 19. Check every other credible reply before practice.',
     'History before ' + n.cutoff + ' UTC · weights ' + n.version,
-    'No outcome estimate. Sources and limits in docs/CLOSING.md and metis/open/NOTICE.md.',
+    'No outcome estimate. Sources and limits in docs/' +
+      (repeated(d) ? 'CHALLENGE' : 'CLOSING') +
+      '.md and metis/open/NOTICE.md.',
     d.film || null,
     'Replay · #read/' + d.key,
   ]
@@ -357,7 +394,7 @@ function picker(ctx, cases, blind) {
   const { button, icon, date } = ctx
   return `<div class="fcChoose">
  <div class="fcButtons">${button('fcMenu', 'See the forecast', !blind ? 'active' : '')}${button('fcBlind', 'Call it blind', blind ? 'active' : '')}</div>
- <p>${blind ? 'Name one or two champions before seeing any suggestions.' : 'Open any ranked game at turn 17.'} Cloud9 games use the 2026 rehearsal. LCP and LTA South use the 2025 trial.</p>
+ <p>${blind ? 'Name one or two champions before seeing any suggestions.' : 'Open any ranked game at turn 17.'} Cloud9 games use the 2026 rehearsal. LCP and LTA South use the 2025 trial. LCK CL and NACL use the 2026 replication.</p>
  <input type="search" class="fcSearch" id="fcFind" placeholder="Find a team, league or date" aria-label="Find a draft">
  <div class="fcCaseList">${cases
    .map(
@@ -416,6 +453,8 @@ function search(input) {
 }
 const locationKey = () => location.hash.split('/').slice(1).join('/')
 export function readDesk({ ctx, api, active, render, show, close, fail, save, focus, working }) {
+  const studies = new Map(),
+    isStudy = (key) => key === 'test' || key === 'retest'
   let d,
     ledger,
     menu,
@@ -446,13 +485,14 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
     const root = document.querySelector('#main')
     root.setAttribute('aria-busy', 'true')
     try {
-      const result =
-        key === 'test'
-          ? ledger || (await api('closing', { mode: 'ledger' }))
-          : await api('closing', { mode: manual ? 'call' : 'draft', ...(key ? { key } : {}), stage })
+      const result = isStudy(key)
+        ? studies.get(key) || (await api('closing', { mode: key === 'test' ? 'ledger' : 'retest' }))
+        : await api('closing', { mode: manual ? 'call' : 'draft', ...(key ? { key } : {}), stage })
       if (id !== requestId || origin !== at) return
-      if (key === 'test') ledger = result
-      else d = result
+      if (isStudy(key)) {
+        studies.set(key, result)
+        ledger = result
+      } else d = result
       problem = ''
       if (active() && origin === locationKey()) paint()
     } catch (e) {
@@ -471,6 +511,13 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
     problem = ''
     mine = []
     d = null
+    if (isStudy(at)) {
+      if (ledger !== studies.get(at)) {
+        current = ''
+        filter = 'all'
+      }
+      ledger = studies.get(at)
+    }
     const manual = at.startsWith('call/')
     load(manual ? at.slice(5) : at, 0, manual)
   }
@@ -482,7 +529,7 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
     }
     if (problem && !d)
       return `<p class="load">${ctx.esc(problem)}　${ctx.button('fcRetry', 'Retry')}　<a href="#read">Return to the study</a></p>`
-    if (key === 'test' && ledger) return testPage(ctx, ledger, filter, current) + tail(ctx)
+    if (isStudy(key) && ledger) return testPage(ctx, ledger, filter, current) + tail(ctx)
     if (!d) return '<p class="load">Reconstructing turn 17…</p>'
     return d.options ? challenge(ctx, d, mine) : page(ctx, d, mine)
   }
@@ -550,7 +597,7 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
     const frame = node.closest('.fcScroll')
     const box = node.getBoundingClientRect()
     const visible = frame.getBoundingClientRect()
-    if (box.right > visible.right - 4 || box.left < visible.left + 4) {
+    if (box.right > visible.right - 4 || box.left < visible.left + 26) {
       frame.scrollLeft += box.left - (visible.left + visible.width / 2)
     }
     if (select) node.focus({ preventScroll: true })
@@ -614,16 +661,23 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
       case 'fcSave':
         return save('metis-turn17-' + d.key + '.txt', note(ctx, d, mine))
       case 'fcTestNote':
-        return save('metis-435.txt', testNote(ledger))
+        return save('metis-' + ledger.ledger.length + '.txt', testNote(ledger))
       case 'fcTestMethod':
         return wide('What counted?', testMethod(ctx, ledger))
+      case 'fcThird':
+        return wide('Prepare a reserve', thirdName(ctx, ledger))
+      case 'fcSeats':
+        return wide('First pick', seatReview(ctx, ledger))
+      case 'fcPairs':
+        return wide('Before the series', pairEvidence(ctx, ledger, value))
       case 'fcFilter':
+        close()
         if (!filters[value]) return
         filter = value
         moveTo('')
         return
       case 'fcBrowse':
-        return wide(filters[filter], gameList(ctx, ledger, filter))
+        return wide(filterLabel(ledger, filter), gameList(ctx, ledger, filter))
       case 'fcStep':
         moveTo(selectedGame(ledger, filter, current, Number(value)).ref)
         return

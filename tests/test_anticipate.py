@@ -92,8 +92,8 @@ class BlindView(TestCase):
 
     def test_each_ranked_opening_is_playable_and_consistent(self):
         menu = closing_view.api({"mode": "menu"})["cases"]
-        self.assertEqual(len(menu), 498)
-        self.assertEqual(len({v["key"] for v in menu}), 498)
+        self.assertEqual(len(menu), 1223)
+        self.assertEqual(len({v["key"] for v in menu}), 1223)
         for v in menu:
             self.assertFalse({"answer", "hits", "tips", "between"}.intersection(v))
         data = closing_view.api({"mode": "ledger"})
@@ -123,6 +123,74 @@ class BlindView(TestCase):
         )
         self.assertEqual(data["summary"]["pooled"]["n"], sum(tally.values()))
         self.assertTrue(data["summary"]["passes"])
+
+    def test_replication_uses_its_own_strongest_control(self):
+        track = closing_view.api({"mode": "retest"})
+        self.assertEqual(track["baseline"], "comfort")
+        self.assertEqual(
+            track["pairs"]["hits"]["foreign"], track["pairs"]["hits"]["model"]
+        )
+        witness = track["pairs"]["examples"]["alone"]
+        self.assertEqual(witness["evidence"]["pair"], ["Xin Zhao", "Yunara"])
+        self.assertEqual(witness["hits"], ["model"])
+        self.assertEqual(
+            witness["ref"], closing_view.api({"key": witness["key"]})["row"]["ref"]
+        )
+        self.assertEqual(
+            track["pairs"]["examples"]["missed"]["evidence"]["pair"], ["Corki", "Ryze"]
+        )
+        self.assertEqual(track["cost"]["model"]["added"], 27)
+        tally = Counter()
+        for r in track["ledger"]:
+            tally["model" in r["hits"], "comfort" in r["hits"], bool(r["key"])] += 1
+            if r["key"] is None:
+                self.assertFalse(r["hits"])
+                self.assertTrue(r["issue"])
+                continue
+            case = closing_view.api({"key": r["key"], "stage": 2})
+            self.assertEqual(case["teams"][1], r["opponent"])
+            self.assertEqual(case["published"], 745)
+            self.assertEqual(case["seat"], r["seat"])
+            self.assertEqual(case["row"]["ref"], r["ref"])
+            self.assertEqual(
+                set(r["hits"]),
+                {
+                    m
+                    for m, tips in case["row"]["tips"].items()
+                    if case["answer"] in tips
+                },
+            )
+        self.assertEqual(
+            tally,
+            {
+                (True, False, True): 129,
+                (False, True, True): 59,
+                (True, True, True): 124,
+                (False, False, True): 413,
+                (False, False, False): 20,
+            },
+        )
+
+    def test_replication_stages_and_blind_boundary(self):
+        blind = closing_view.api({"key": "r722", "mode": "call"})
+        self.assertTrue({"Alistar", "Shen", "Seraphine"}.issubset(blind["options"]))
+        self.assertFalse(
+            {"tips", "between", "answer", "rank", "next", "film"}
+            & (set(blind) | set(blind["row"]))
+        )
+        for stage in range(3):
+            r = closing_view.api({"key": "r722", "stage": stage})
+            self.assertEqual(r["row"]["tips"]["model"], ["Seraphine", "Alistar"])
+            self.assertNotIn("reserves", r)
+            self.assertEqual("answer" in r, stage == 2)
+            self.assertEqual("between" in r, stage >= 1)
+        self.assertEqual((r["answer"], r["rank"]), ("Shen", 3))
+        self.assertEqual(r["between"], ["Seraphine", "Caitlyn"])
+        self.assertIsNone(closing_view.api({"key": "r144", "stage": 2})["rank"])
+        with self.assertRaises(ValueError):
+            closing_view.api({"key": "r745"})
+        with self.assertRaises(ValueError):
+            closing_view.api({"mode": "retest", "key": "r1"})
 
     def test_calls_hide_model_names_and_answers(self):
         blind = closing_view.api({"mode": "call"})
