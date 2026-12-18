@@ -43,7 +43,7 @@ export function contact(bits){
 }
 
 export function contactReady(s){
-  if(!s.data?.line||s.phase<3)return false
+  if(s.proof||!s.data?.line||s.phase<3)return false
   const a=s.data.line.answers.find(p=>p.id===s.index)||s.data.line.answers[0]
   if(!a?.works||a.mode!=='side'||a.assignments[0].mover!=='Twisted Fate')return false
   const o=a.trials.find(t=>t.last===s.last)||a.trials[0]

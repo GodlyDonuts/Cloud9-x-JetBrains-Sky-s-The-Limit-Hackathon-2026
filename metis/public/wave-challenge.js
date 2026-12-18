@@ -15,7 +15,8 @@ export function testable(a){
 // survivor must also be in the baseline set.
 export async function checkTops(s,bits,query){
   const changed=names.filter((_,i)=>bits&(1<<i))
-  const data=await query(rules[bits],s.first,s.second,s.fourth)
+  const variant=s.method==='yunara_clear'?(bits?'yunara_'+rules[bits]:'yunara_clear'):rules[bits]
+  const data=await query(variant,s.first,s.second,s.fourth)
   const plans=s.data.line.answers.filter(testable).map(base=>{
     const ref=data.line.answers.find(result=>result.mode===base.mode&&action(result)===action(base))
     if(!ref)throw Error('Cannot match the last pick across assumptions.')
@@ -38,7 +39,31 @@ export async function checkTops(s,bits,query){
   const holds=plans.filter(p=>!p.miss)
   const shortlist=new Set(plans.flatMap(p=>p.trials.filter(t=>t.failed).map(t=>t.last)))
   const all=data.line.answers.filter(a=>a.works)
-  return {changed,plans,holds,shortlist,bits,all}
+  return {variant,changed,plans,holds,shortlist,bits,all}
+}
+
+// Only promote the challenge if a proposed credit can actually change a
+// terminal. The larger table remains available on the other matchups.
+export function interactive(s,a){
+  if(!a||s.fromPrep||!testable(a)||!['sequential','yunara_clear'].includes(s.method))return false
+  const plans=s.data.line.answers.filter(testable)
+  return names.every(c=>plans.some(p=>p.trials.some(t=>t.last===c)))
+}
+
+export function topSwitches(ctx,s){
+  const bits=s.ruling?.bits||0
+  return `<div class="wvObjection">
+    <div class="wvChallengeTitle">
+      <span>Who can force the fight?</span>
+      ${ctx.button('wvDuel','Full test '+ctx.icon('arrow',15),'plain')}
+    </div>
+    <div class="wvCredit" role="group" aria-label="Count these top laners as engage">${names.map((c,i)=>{
+      const chosen=Boolean(bits&(1<<i))
+      return `<button data-do="wvCredit" data-val="${i}" aria-pressed="${chosen}">
+        ${portrait(c)}<span>${c}</span><span class="srOnly"> can start with ${spell[i]}</span><b>${chosen?'On':'Off'}</b>
+      </button>`
+    }).join('')}</div>
+  </div>`
 }
 
 export function topPanel(ctx,s,result){
@@ -73,6 +98,7 @@ export function topPanel(ctx,s,result){
     </table></div>
     <p class="wvCrossKey"><span>○ Holds</span><span>× Short on peel</span><span>– Already picked</span></p>
     ${holds.length?`<div class="wvPairs">${holds.map(p=>button('wvAdopt',`<span>${p.base.pair.map(portrait).join('')}<b>${action(p.base)}</b></span><small>Use pair ${icon('arrow',15)}</small>`,'plain side',p.base.id)).join('')}</div>`:''}
+    ${!all.length&&(bits&2)&&s.first==='Annie'&&s.second==='Gragas'&&s.fourth==='Wukong'&&interactive(s,plans[0]?.base)?button('wvApplyTest','Show the forced finish '+icon('arrow'),'primary'):''}
     <p>Each row fixes a pair before Liquid reveals its last pick. Only side plans with Twisted Fate rotating are shown. ${all.length-holds.length>0?'Other plans may pass under the alternate tags.':''}</p>
     <div class="row">${bits?button('wvToggleTop','Reset both spells','plain','reset'):''}${button('wvChecks','Read the abilities','textlink')}${button('wvStress','All rule tests','textlink')}</div>`
 }

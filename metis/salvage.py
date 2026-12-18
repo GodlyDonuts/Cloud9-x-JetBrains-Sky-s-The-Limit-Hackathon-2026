@@ -449,7 +449,9 @@ def report(variant, permit, reset, start):
         audit, extra, sessions, first=FIRST, second="Jax", fourth="Wukong"
     )
     if covered != (policy["minimum"] is not None):
-        raise AssertionError("Fixed assignment menus disagree with fourth-pick coverage.")
+        raise AssertionError(
+            "Fixed assignment menus disagree with fourth-pick coverage."
+        )
     evidence = [p for p in audit.candidates if audit.evidence(p)["starts"]]
     return dict(
         variant=variant,
@@ -468,6 +470,16 @@ def report(variant, permit, reset, start):
         responses=table,
         drills=sessions,
         policy=policy,
+        lastTools={
+            pick: {
+                last: audit.enemy[pick, last]
+                for last in audit.partners[pick]
+                if last != "Jax"
+            }
+            for pick in table
+        }
+        if covered
+        else {},
         witnesses=audit.witness("Jax", extra) if covered else {},
         # Preserve the failed pair when the coach withdraws reset credit.
         probe=[

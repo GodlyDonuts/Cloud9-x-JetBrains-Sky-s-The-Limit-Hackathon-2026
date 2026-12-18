@@ -2,7 +2,9 @@ import {callNotes,callSheet,contact,contactReady,filmSources,playedFilm,split} f
 import {atlas,portrait} from './map.js'
 import {gallery} from './riot/gallery.js'
 import {plates} from './riot/index.js'
-import {topPanel,checkTops,testable} from './wave-challenge.js'
+import {ledgerPairs,precommit,proofDecision,proofFigure,scriptBook} from './wave-proof.js'
+import {topPanel,topSwitches,interactive,checkTops,testable} from './wave-challenge.js'
+import {choose,drillPicker,fourthProof,grant,reserveDecision,reserveFigure,timingCase,trials} from './wave-rescue.js'
 import {notebook} from './wave-notebook.js'
 import {videoLink,link} from './proof.js'
 
@@ -42,7 +44,7 @@ const finalPick=s=>{
 }
 const sec=(d,k)=>d.final.find(r=>r.name===k)
 const top=(d,seat,c)=>d.history[c]?.[seat]?.[0]
-const initial=()=>({phase:0,layer:0,method:'default',first:'',second:'',fourth:'',last:'',index:null,focus:null,ruling:null,lens:null,frame:5,angle:0,bits:split,call:null,studies:{},data:null})
+const initial=()=>({phase:0,layer:0,method:'default',first:'',second:'',fourth:'',last:'',index:null,focus:null,ruling:null,proof:null,ruleAnchor:null,reserve:null,lens:null,frame:5,angle:0,bits:split,call:null,studies:{},data:null})
 
 function mast(ctx,s){
   const {button,icon,date,M}=ctx
@@ -80,12 +82,13 @@ function nextStudies(ctx){
 
 function timeline(ctx,s){
   const d=s.studies.default
+  const display=s.reserve||s.proof?.test
   const steps=[
    [13,'TL ban',d.prefix[12],'wvHistory'],
    [14,'C9 ban',d.prefix[13],'wvHistory'],
    [15,'TL ban',s.first,'wvFirsts'],
-   [16,'C9 ban',s.phase>0?s.second:'','wvSeconds'],
-   [17,'TL pick',s.phase>0?s.fourth:'','wvPicks']
+   [16,'C9 ban',s.phase>0?display?.second||display?.ban||s.second:'',s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvSeconds'],
+   [17,'TL pick',s.phase>0?display?.fourth||s.fourth:'',s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvPicks']
   ]
   return `<div class="wvTape">
     <div class="wvTapeKey"><span>Recorded</span><span>Your draft <i>·</i> Model</span></div>
@@ -386,6 +389,9 @@ function finish(ctx,s){
   const p=play?.assignments[0]
   const failed=last?.reasons.length
   const ruled=s.ruling?.changed?.length>0
+  const quick=interactive(s,play)
+  const noneTogether=quick&&data.line.answers.filter(a=>a.works).every(a=>a.past.length===0)
+  const denial=ruled&&s.ruling.holds.length===1&&s.ruling.changed.find(c=>play.pair.includes(c))
   if(!play||!play.works){
     return `<div class="eyebrow">Liquid took ${s.fourth}</div><h2>No complete <em>answer.</em></h2>
      <p>${play?`${pair(play)} is available. ${last.last} ${failed?'stops it.':'passes this test, but another last pick breaks the plan.'}`:'No admitted finish remains against this choice.'}</p>
@@ -393,14 +399,15 @@ function finish(ctx,s){
   }
   return `<div class="eyebrow">Liquid took ${s.fourth}　/　Turn 17</div>
     <h2>${ruled?`${s.ruling.holds.length} <em>${s.ruling.holds.length===1?'pair holds.':'pairs hold.'}</em>`:consistent?`${count(fourth.answers,'pair')}.<br><em>One ${top(data,'F',fourth.required[0])?.role==='Jungle'?'jungler':'constant'}.</em>`:`${count(fourth.answers,'answer')} <em>${fourth.answers===1?'remains.':'remain.'}</em>`}</h2>
-    <p>${ruled?`Counting ${s.ruling.changed.join(' and ')} as engage. `:consistent?`Each needs ${fourth.required[0]}. `:''}${p.mode==='side'?`Send ${p.solo} top. ${p.holder===p.mover?p.holder+' clears mid, then moves.':p.holder+' holds mid while '+p.mover+' rotates.'}`:'Group five toward lower river. Keep one engage in reserve.'}</p>
+    <p>${denial?`Take ${denial} to deny Liquid that engage. `:ruled?`Counting ${s.ruling.changed.join(' and ')} as engage. `:consistent?`Each needs ${fourth.required[0]}. `:''}${p.mode==='side'?`${noneTogether&&!ruled?'None of these pairs appeared in Cloud9’s earlier games. ':'Send '+p.solo+' top. '}${p.holder===p.mover?p.holder+' clears mid, then moves.':p.holder+' holds mid while '+p.mover+' rotates.'}`:'Group five toward lower river. Keep one engage in reserve.'}</p>
     <div class="wvInspect">
       ${button('wvPairs',`<span><small>Cloud9 · 18–19</small><b>${pair(play)}</b></span>${icon('down',17)}`,'plain')}
-      ${button('wvLasts',`<span><small>Liquid · 20 · ${play.trials.length} choices</small><b>${last.last}</b></span>${icon('down',17)}`,'plain')}
+      ${button('wvLasts',`<span><small>Liquid · 20${quick?`<span class="srOnly"> · ${play.trials.length} choices</span>`:` · ${play.trials.length} choices`}</small><b>${last.last}</b></span>${icon('down',17)}`,'plain')}
     </div>
+    ${quick?topSwitches(ctx,s):''}
     <div class="wvActions">
       ${p.mode==='side'&&p.mover==='Twisted Fate'?button('wvDrill','Test the timing '+icon('arrow'),'primary'):button('wvRow','Inspect the finish '+icon('arrow'),'primary',play.id)}
-      ${testable(play)?button('wvDuel',ruled?'Review their engage':'Can their top force a fight?','textlink'):button('wvStress','Challenge the assumptions','textlink')}
+      ${quick?'':testable(play)?button('wvDuel',ruled?'Review their engage':'Can their top force a fight?','textlink'):button('wvStress','Challenge the assumptions','textlink')}
       ${contactReady(s)?button('wvOcean','See the actual river setup','textlink'):button('wvPicks','Try another fourth pick','textlink')}
     </div>`
 }
@@ -626,16 +633,18 @@ export function matchStudy(host){
     if(s.lens==='film')return playedFilm(ctx,s)
     if(s.lens==='call')return callSheet(ctx,s)
     const inBook=s.phase===4
-    const right=[start,afterBan,clocks,finish]
+    const reserve=s.lens==='reserve'
+    const right=[start,afterBan,clocks,reserve?reserveDecision:s.proof?proofDecision:finish]
     const noPass=s.phase===3&&!activeLine(s)?.works
-    const art=[baseMap,railChart,contrast,noPass?failures:baseMap]
+    const art=[baseMap,railChart,contrast,reserve?reserveFigure:s.proof?proofFigure:noPass?failures:baseMap]
+    const focus=reserve?' rcStudy':s.proof?' prStudy':s.phase===3&&interactive(s,activeLine(s))?' prQuick':''
     return `<article class="waveStudy">
       ${mast(ctx,s)}
-      ${inBook?attempts.page(ctx):`<div class="wvMain step${s.phase}">
+      ${inBook?attempts.page(ctx):`<div class="wvMain step${s.phase}${focus}">
        <div class="wvStage">
          ${art[s.phase](ctx,s)}
          <div class="wvLegendBar">
-           <span>${s.phase===0||s.phase===3&&!noPass?(s.layer===1?'Riot map 11':s.layer===2?'Overhead model':'Terrain model')+' · proposed routes':'Model · first 14 actions observed'}</span>
+           <span>${reserve?'Model · Annie and Jax banned':s.proof?'Model · fixed Liquid picks':s.phase===0||s.phase===3&&!noPass?(s.layer===1?'Riot map 11':s.layer===2?'Overhead model':'Terrain model')+' · proposed routes':'Model · first 14 actions observed'}</span>
            ${s.fromPrep?button('wvReturn',icon('back',15)+' Back to plans','plain'):s.phase?button('wvBack',icon('back',15)+' Back','plain'):button('wvRules','How the two plans work '+icon('arrow',15),'plain')}
          </div>
        </div>
@@ -646,8 +655,8 @@ export function matchStudy(host){
       ${timeline(ctx,s)}`}
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
-        ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
-        ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):''}
+        ${s.phase&&!s.reserve&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
+        ${s.phase===3&&!s.proof?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):''}
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
         ${button('wvLab','Open Draft lab '+icon('arrow',15),'plain',s.studies.default.id)}
@@ -673,7 +682,7 @@ export function matchStudy(host){
     if(phase===2&&second!=='Other'&&sec(data,'Other')?.failures.includes(fourth)){
       almost=await fetchData(key,first,'Other',fourth)
     }
-    return {phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,call:null,lens:null,bits:split,angle:0,fromPrep:false}
+    return {phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,proof:null,ruleAnchor:null,reserve:null,call:null,lens:null,bits:split,angle:0,fromPrep:false}
   }
   async function decide(...args){
     Object.assign(s,await buildDecision(...args))
@@ -709,6 +718,31 @@ export function matchStudy(host){
       }))
     }
     display('Challenge the assumptions',robustness(context(),checks),true)
+  }
+
+  // Preserve the coach’s actual choices across a temporary denial, even
+  // when the strongest reply under the new assumption changes the pair.
+  async function credit(bits){
+    const trial=await checkTops(s,bits,fetchData)
+    const anchor=s.ruleAnchor||{index:activeLine(s).id,last:finalPick(s).last}
+    let proof=null,move
+    if(trial.holds.length){
+      move=trial.holds.find(p=>p.base.id===anchor.index)||trial.holds[0]
+    }else if((bits&2)&&!trial.all.length&&s.first==='Annie'&&s.second==='Gragas'&&s.fourth==='Wukong'){
+      proof=await precommit(api,trial.variant,s.second)
+    }else{
+      dispute=trial
+      display('Can their top force a fight?',topPanel(context(),s,dispute),true)
+      return
+    }
+    if(move){
+      s.index=move.base.id
+      s.last=move.trials.some(t=>t.last===anchor.last)?anchor.last:''
+    }
+    const changedView=!!s.proof!==!!proof
+    Object.assign(s,{ruling:bits?trial:null,proof,ruleAnchor:bits?anchor:null,call:null})
+    close()
+    paint(changedView)
   }
 
   async function act(key,value){
@@ -754,7 +788,9 @@ export function matchStudy(host){
         case 'wvReset':close();s={...initial(),studies:s.studies,layer:s.layer};paint(true);break
         case 'wvReturn':location.hash='prep';break
         case 'wvBack':
-          if(s.phase===4){s.phase=3;paint(true)}
+          if(s.phase===4){s.phase=3;if(s.reserve)s.lens='reserve';paint(true)}
+          else if(s.reserve){s.reserve=null;s.lens=null;paint(true)}
+          else if(s.proof){await credit(0);break}
           else if(s.phase===3)await decide(s.first,s.method,modeOrder.slice(2).includes(s.method)?2:1,s.second,s.fourth)
           else if(s.phase===2)await decide(s.first,'default',1)
           else {s={...initial(),studies:s.studies,layer:s.layer};paint(true)}
@@ -773,10 +809,39 @@ export function matchStudy(host){
           display('Possible finishes',routeChoices(ctx,s,key==='wvRoute'?+value?'side':'river':null),false);break
         case 'wvPair':
           if(s.ruling){host.notify('The new pair uses the original engage tags.');s.ruling=null}
-          s.index=+value;s.last='';s.call=null;close();paint();break
+          s.index=+value;s.last='';s.call=null;s.ruleAnchor=null;s.proof=null;close();paint();break
         case 'wvLasts':display('Last counterpick',matchups(ctx,s),true);break
         case 'wvLast':s.last=value;s.call=null;close();paint();break
         case 'wvRow':display('Inspect a finish',rowStudy(ctx,s,+value));break
+        case 'wvCredit':await credit(value==='reset'?0:(s.ruling?.bits||0)^(1<<Number(value)));break
+        case 'wvApplyTest':await credit(dispute.bits);break
+        case 'wvReserve':
+          s.reserve=await grant(api,s)
+          s.lens='reserve';close();paint(true);break
+        case 'wvTryGrant':case 'wvGrant':{
+          const next=await grant(api,s,value)
+          const change=s.reserve.covered!==next.covered
+          s.reserve=next
+          close();paint(change);break
+        }
+        case 'wvTrials':display('After the Jax ban',trials(ctx,s),true);break
+        case 'wvBranch':display(value+' fourth',fourthProof(ctx,s,value),true);break
+        case 'wvSelectDrill':case 'wvPin':
+          if(key==='wvPin')s.reserve=choose(s.reserve,+value,s.reserve.last)
+          display('Hold the draft fixed',drillPicker(ctx,s),true);break
+        case 'wvDrillLast':
+          s.reserve=choose(s.reserve,s.reserve.which,value)
+          close();paint(true);break
+        case 'wvRunGrant':
+          attempts=notebook(host,timingCase(s))
+          s.phase=4;s.lens=null
+          close();paint(true);break
+        case 'wvLedgerPairs':display('All role-complete pairs',ledgerPairs(ctx,s),true);break
+        case 'wvScriptBook':display('Can Cloud9 ban its way out?',scriptBook(ctx,s),true);break
+        case 'wvTryBan':{
+          s.proof=await precommit(api,s.ruling.variant,value)
+          close();paint(true);break
+        }
         case 'wvDuel':case 'wvToggleTop':{
           const bits=key==='wvDuel'?s.ruling?.bits||0:value==='reset'?0:dispute.bits^(1<<Number(value))
           dispute=await checkTops(s,bits,fetchData)
@@ -787,7 +852,7 @@ export function matchStudy(host){
           const plan=dispute.holds.find(p=>p.base.id===+value)
           if(!plan)throw Error('Select a pair that passes the revised peel test.')
           s.index=plan.base.id;s.last=''
-          s.ruling=dispute.bits?dispute:null;s.call=null
+          s.ruling=dispute.bits?dispute:null;s.call=null;s.proof=null;s.ruleAnchor=null
           close();paint(true);break
         }
         case 'wvFlip':{
@@ -797,7 +862,12 @@ export function matchStudy(host){
           const a=activeLine(s)
           const move=data.line.answers.find(r=>r.works&&pair(r)===pair(a)&&r.mode===a.mode)
           if(!move)throw Error('This pair does not cover all last picks with that timing.')
-          Object.assign(s,{method:alt,data,index:move.id})
+          const next={...s,method:alt,data,index:move.id,call:null,ruleAnchor:null}
+          if(s.ruling){
+            next.ruling=await checkTops(next,s.ruling.bits,fetchData)
+            if(!next.ruling.holds.some(r=>r.base.id===move.id))throw Error('The alternate clear does not hold with these engage credits.')
+          }
+          Object.assign(s,next)
           paint()
           break
         }

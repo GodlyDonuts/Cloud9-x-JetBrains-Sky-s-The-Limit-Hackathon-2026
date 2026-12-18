@@ -84,7 +84,7 @@ function bars(row){
 }
 
 export function notebook(host,caseData){
-  const {d,play,alternative,last,fourth,first,second,changed,possible,plan}=caseData
+  const {d,play,alternative,last,fourth,first,second,changed,possible,plan,exception='',permissions}=caseData
   const timed=plan?.kind==='react'
   const mapping=play.assignments[0].mapping
   const solo=play.assignments[0].solo
@@ -93,7 +93,7 @@ export function notebook(host,caseData){
   const options=[...play.assignments,...alternative.assignments].filter(same)
   if(!options.some(o=>o.holder==='Yunara'&&o.mover==='Twisted Fate')||
      !options.some(o=>o.holder==='Twisted Fate'&&o.mover==='Twisted Fate'))throw Error('No matched timing test for this finish.')
-  const key=JSON.stringify([d.id,d.prefix,first,second,fourth,last.last,mapping,last.enemy,d.cutoff,changed,plan?.bits,plan?.angle])
+  const key=JSON.stringify([d.id,d.prefix,first,second,fourth,last.last,mapping,last.enemy,d.cutoff,changed,plan?.bits,plan?.angle,permissions])
   if(!logs.has(key))logs.set(key,[])
   const rows=logs.get(key)
   const blind=timed?readTest(host,JSON.stringify([d.id,d.prefix,first,second,fourth,last.last,mapping,last.enemy,d.cutoff,changed,plan.bits]),plan):null
@@ -105,7 +105,7 @@ export function notebook(host,caseData){
   const a=`Yunara clears mid and moves to her exit. Twisted Fate uses Destiny to join river.`
   const b=`Twisted Fate clears the same wave, then uses Destiny. Yunara groups early.`
   const safety=`Set a deadline. Move it up if they engage earlier. All four must be set${timed?' with the right call':''} before it. Require ${solo} to crash top into ${duel} and both groups to escape${possible?' through the second Cyclone':''}. Review ties.`
-  const ruling=[changed.length?'Count '+changed.join(' and ')+' as engage if left open.':'',possible&&duel==='Jax'?'Assume Jax cannot force the four.':''].filter(Boolean).join(' ')
+  const ruling=[exception,changed.length?'Count '+changed.join(' and ')+' as engage if left open.':'',possible&&duel==='Jax'?'Assume Jax cannot force the four.':''].filter(Boolean).join(' ')
   const direction=(plan?'Announce the entry for A and B. '+callText(plan):
      (play.tools.reset.join(' + ')||'The four')+' must peel '+(last.tools.start.join(' + ')||'the first engage')+'. Verify range and cooldowns.')
   const context=[ruling,direction].filter(Boolean).join(' ')

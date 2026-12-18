@@ -52,6 +52,12 @@ Default display order prefers the stronger minimum player evidence among passing
 
 The [Riot ability data](https://ddragon.leagueoflegends.com/cdn/16.11.1/data/en_US/champion/XinZhao.json) describes abilities. The kit labels are our assumptions. For example, Xin cannot knock away his challenged target with Crescent Guard. The count does not establish range, ultimate availability, control immunity, target selection, communication or sufficient time to leave. A tie in tool count is a reason to rehearse.
 
+## When both top laners can start a fight
+
+With Wukong fourth after the Annie and Gragas bans, toggle Ambessa and Jax. Inspect the zero in the center of the portraits to see all 60 Cloud9 pairs, including the 40 that never meet a setup requirement. Change Cloud9’s ban to see how [three ordered Liquid responses](SCRIPTS.md) cover all 137 literal choices. Returning to the original engage rules restores the starting pair. These searches assume the opposing side is willing to field the proposed pair. A stricter co-start requirement covers only one ban.
+
+Use **Test Gragas jungle** to switch the final Cloud9 ban to Jax. The [conditional repair](SALVAGE.md) opens with Blaber’s role permission off. Try it, then remove his ability to peel. Inspect a champion in the strip to see the corresponding fourth and remaining last picks. When all fourths have replies, choose a matched trial against Wukong. The notebook records the exception and retains its own log for the selected roster, last pick, engage assumptions and permissions.
+
 ## How unusual was the example?
 
 The 43 Cloud9 first-selection windows include the later playoff replays with September 1 scouting freezes. Twenty-eight leave at least one team without a five under these filters. Preserve those as unavailable. The baseline covers eight of 43 windows in seven series, or eight of 15 with both lineups. Each wave variant covers nine of 43 in seven series. They agree on coverage status in every window. The June game is the only change. Widening Cloud9's team gate also covers nine but changes a different window, case 203 against LYON. The two approaches would send coaches to different replays. No frequency inference follows from a selected case.
