@@ -164,3 +164,11 @@ accessed December 17, 2026 Eastern under [CC BY 4.0](https://creativecommons.org
 The transformation uses the development fixtures, builds within-club candidate
 pairs, derives earlier role and frequency features and fits a ranking model.
 The [fit lock](../../docs/CHALLENGE_LOCK.md) details selection and limitations.
+
+`challenge-forecasts.json` adapts the public 2024–26 ChainCC tables under
+CC BY 4.0 and [Leaguepedia contributors' schedule](../../docs/CHALLENGE_CALENDAR.md)
+under CC BY-SA 3.0. It also uses the outside league filters and checks
+described under `closing-history.json`. The transformed ledger with ordered
+opening records and derived model rankings is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+See [the forecast record](../../docs/CHALLENGE_FORECASTS.md). Accessed
+December 17, 2026 Eastern. No endorsement is implied.
