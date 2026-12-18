@@ -1,5 +1,6 @@
 // Positions here are proposed decisions. No trajectories from the played
 // match are mixed into the exercise. All views use the same landmarks.
+import { canPin } from './relay-cross.js'
 import { crossing, faces, pastFor } from './relay-recall.js'
 import { atlas } from './map.js'
 import {
@@ -311,6 +312,7 @@ export function rift(ctx, s) {
   const { d, t, a, last, river, risk, tested, lost, name } = p
   const { turns, go, stop, signal } = orderFor(ctx, p)
   const indexed = d.goal === 'react' && last === s.last && pastFor(s, last)?.annotated
+  const wallTest = canPin(d, a.mapping, last)
   const idx = s.step
   const edits = river ? ['leap', 'follow'] : ['shove', 'root']
   const heading = !tested.eligible
@@ -357,7 +359,7 @@ export function rift(ctx, s) {
      <p>${!tested.eligible ? 'This assignment is excluded. Change the practice settings or find a different lineup.' : !stop ? brief : river ? 'Hold the entry. Check the first engage and Liquid’s answer before committing Yeon.' : 'Recall ' + name(a.solo) + ' from top or concede the objective. Avoid a four-player fight here.'}</p>
      <button data-do="rlMatch" class="plain rlVerdict ${stop ? 'failed' : ''}"><span><b>${sides[0]}</b><i>vs</i><b>${sides[1]}</b> ${chevron}</span><span>${tested.eligible ? (stop ? signal : t.lasts.length - lost.length + ' of ' + count(t.lasts.length, 'last pick') + ' covered') : 'Assignment excluded'}</span></button>
      <div class="rlAlter">${chips}${a.holder && t.seats.length > 1 ? plain(ctx, 'rlSeatMenu', 'Wave · ' + name(a.holder) + ' ' + chevron) : ''}</div>
-     <div class="rlActions">${cta(ctx, 'rlPage', 'Plan practice', 3)}${indexed ? plain(ctx, 'rlFilm', 'April tape ' + next) : a.mapping.Mid === 'Taliyah' ? plain(ctx, 'rlOctober', 'October tape ' + next) : plain(ctx, 'rlMatch', 'Roles & tools ' + next)}</div>
+     <div class="rlActions">${wallTest ? cta(ctx, 'rlWall', 'Test the wall') + plain(ctx, 'rlPage', 'Plan practice ' + next, 3) : cta(ctx, 'rlPage', 'Plan practice', 3) + (indexed ? plain(ctx, 'rlFilm', 'April tape ' + next) : a.mapping.Mid === 'Taliyah' ? plain(ctx, 'rlOctober', 'October tape ' + next) : plain(ctx, 'rlMatch', 'Roles & tools ' + next))}</div>
     </div>
     <div class="rlMap">
      <div class="rlAtlas">${atlas(null, 'blue', null, s.layer, '', plot(p, idx))}</div>

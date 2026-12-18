@@ -1,3 +1,4 @@
+import { wallNote, inspectCrossing } from './relay-cross.js'
 import { crossing, faces } from './relay-recall.js'
 import { asset } from './asset.js'
 // Coach observations stay in tab memory and are never sent to the solver.
@@ -24,7 +25,23 @@ import { route } from './relay-route.js'
 
 const describe = (p) => p.tests.map((k) => flags[k][0]).join(' · ') || 'No execution changes'
 const status = ['Unseen', 'Yes', 'No']
-function criteria(p) {
+function criteria(p, s) {
+  if (s.page === 8) {
+    const { watch } = inspectCrossing(s.wall)
+    return [
+      ['Did the same charge miss natural terrain without Wall?'],
+      ['Did Wall finish forming without displacing anyone?'],
+      ['Was Heroic Charge uninterrupted through contact with ' + watch.id + '?'],
+      [
+        watch.contact && !watch.initialContact
+          ? 'Did ' + watch.id + ' receive the predicted wall stun and second hit?'
+          : watch.initialContact
+            ? 'Could ' + watch.id + ' start inside the band without displacement?'
+            : 'Did ' + watch.id + ' avoid a stun as expected?',
+      ],
+      ['Did a lateral control miss the wall?'],
+    ]
+  }
   const { t, a, river, name } = p
   const rows = []
   if (river) {
@@ -55,10 +72,11 @@ function criteria(p) {
 export function repDialog(ctx, s, records) {
   const p = assignment(s),
     { d, t, last } = p
-  const questions = criteria(p)
+  const questions = criteria(p, s)
+  const drill = s.page === 8
   return `<div class="rlPaper">
- ${rule('Staff observation　 /　 ' + modeTitle[t.mode])}
- <h3>${pair(t.pair)} <em>into ${pair([d.fourth, last])}.</em></h3>
+ ${rule('Staff observation　 /　 ' + (drill ? 'Client test' : modeTitle[t.mode]))}
+ ${drill ? `<h3>Test <em>${inspectCrossing(s.wall).watch.id}.</em></h3><p>${wallNote(s.wall)}</p>` : `<h3>${pair(t.pair)} <em>into ${pair([d.fourth, last])}.</em></h3>`}
  <p>Record only what you observed. Mark uncertainty as unseen. Reps stay in this tab until refresh. Download them before leaving.</p>
  <div class="rlChecksForm">
  ${questions
@@ -74,7 +92,7 @@ export function repDialog(ctx, s, records) {
 export function record(s) {
   const p = assignment(s),
     { d, t, a, last } = p
-  const summary = criteria(p).map(([q, job], i) => ({
+  const summary = criteria(p, s).map(([q, job], i) => ({
     q,
     job,
     result: +document.querySelector(`input[name="rep${i}"]:checked`).value,
@@ -88,10 +106,15 @@ export function record(s) {
   return {
     hash: route(s),
     date: new Date().toISOString(),
-    title: modeTitle[t.mode] + ' · ' + pair(t.pair) + ' into ' + pair([d.fourth, last]),
+    title:
+      (s.page === 8 ? 'Wall · ' + inspectCrossing(s.wall).watch.id : modeTitle[t.mode]) +
+      ' · ' +
+      pair(t.pair) +
+      ' into ' +
+      pair([d.fourth, last]),
     mapping: format(s.data.roles.map((r) => a.mapping[r])),
     position: sourceNames[d.case] + ' · ' + pair([d.opener, d.third]) + ' · ' + format(d.bans),
-    changes: describe(s.plan),
+    changes: s.page === 8 ? wallNote(s.wall) : describe(s.plan),
     summary,
     note: document.querySelector('#rlNote').value.trim().slice(0, 240),
     failed: summary.some((row) => row.result === 2),
@@ -124,7 +147,7 @@ export function journal(ctx, s, records) {
   return `<div class="rlPaper">${rule('Staff notes　 /　 Current tab')}
   <h3>${records.length} recorded <em>${records.length === 1 ? 'rep' : 'reps'}.</em></h3>
   <p>These are your observations across drafts. The model stays unchanged until you edit an assumption. Refresh clears this journal.</p>
-  <div class="rlActions">${records.length ? cta(ctx, 'rlLogFile', 'Download notes') : ''}${s.page === 2 ? plain(ctx, 'rlNotes', 'Record a rep ' + next) : plain(ctx, 'rlPage', 'Open the Rift ' + next, 2)}</div>
+  <div class="rlActions">${records.length ? cta(ctx, 'rlLogFile', 'Download notes') : ''}${[2, 8].includes(s.page) ? plain(ctx, 'rlNotes', 'Record a rep ' + next) : plain(ctx, 'rlPage', 'Open the Rift ' + next, 2)}</div>
   ${list}</div>`
 }
 export function journalText(records) {

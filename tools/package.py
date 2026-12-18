@@ -46,6 +46,8 @@ ROOT_FILES = {
     "tools/portable.mjs",
     "tools/portable-solver.mjs",
     "tools/verify_portable.mjs",
+    "tools/verify_pressure.mjs",
+    "tools/verify_pin.mjs",
 }
 REQUIRED = (ROOT_FILES - {"LICENSE", "LICENSE.md"}) | {
     "metis/assets.py",

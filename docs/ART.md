@@ -6,6 +6,10 @@ The field guide uses three distinct sources of spatial information. Always read 
 - **Terrain survey.** The topographic reference uses [Gao et al.](MOVEMENT.md) navigation cells, building sites and fixed objective locations. It illustrates gaps in sampled positions. Its elevation is artistic. MĒTIS never calls these samples a collision map or uses the shape to resolve a replay.
 - **Illustrated relief.** [Angled](../metis/public/board.webp), [overhead](../metis/public/survey.webp) and [river detail](../metis/public/ocean.webp) orthographic views with different levels of detail, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
 
+## The wall plate
+
+The [wall test](WALL.md) switches to a mathematical drawing because mapping these invented points onto a lane would imply observed positions. [The plate](../metis/public/relay-scope.js) draws the same cone, offset band, worst source and first contact that the solver returns. Tick spacing on the ruler is 100 units. The disk shows the starting uncertainty. An outer arc shows aim error, while the inner cyan arc shows separation. The paired ink version on the printout uses the same scale on both sides.
+
 ## The brass table
 
 The opening graphic is a proof of a constraint. Its [Blender frame](../tools/astrolabe.py) is an original 1,956 × 1,932 relief with five apertures. It contains no champions or draft data. The browser sets the [live diagram](../metis/public/relay-wheel.js) into it. Each tick around the outside corresponds to one of the 139 names available after Liquid bans Ambessa. A lit link identifies two picks Liquid can use together to stop every supported river finish under the specified threat. Poppy connects both top and jungle options. The coach can preview which links a ban would remove, then commit and test the full draft tree.

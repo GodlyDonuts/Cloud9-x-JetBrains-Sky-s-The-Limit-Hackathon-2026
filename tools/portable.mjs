@@ -45,6 +45,7 @@ function mount(study) {
     <p><b>Attack the bans</b>　On the clock select <b>Wait one pick</b>, then <b>Can Liquid stop us?</b> Try Taliyah. Return and choose <b>Deny Poppy</b> to test a new priority.</p>
     <p><b>02　Draft tree</b>　Change either third pick, any ban or the role evidence. Select a fourth pick to see which plans survive <em>every</em> supported last pick.</p>
     <p><b>03　Last pick</b>　Start an alternate opening with Sejuani. Lock the five, call early and let Liquid try to beat it. Then wait for their last pick.</p>
+    <p><b>Wall test</b>　On the Rift, try Taliyah mid against Poppy. Rotate the wall, widen Poppy’s possible starting area and find a backstep for both players. This is a synthetic setup. Record a rep only after an in-client test.</p>
     <p><b>April tape</b>　After the Pantheon ban face Poppy fourth and K’Sante last. Step between eight observations. The markers show approximate zones from a different game. Video links are optional.</p>
     <p><b>04　The Rift</b>　Rehearse a call. Withhold a spell to see how it breaks. These are proposed steps, with no claim about a fight’s outcome.</p>
     <p><b>05　Practice</b>　Set a lineup budget. Choose a missed call to find another lineup. Print the coach sheet or save a replay.</p>

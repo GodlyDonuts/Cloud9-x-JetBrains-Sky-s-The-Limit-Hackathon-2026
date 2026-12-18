@@ -1,3 +1,5 @@
+import { wall, bindWall, adjustWall, wallProof, wallTrial } from './relay-wall.js'
+import { canPin, presetPin } from './relay-cross.js'
 import { changePressure } from './relay-pressure.js'
 import { pressure, counterPick, targets, counterProof } from './relay-counter.js'
 import { film, filmNotes, historyOfPair } from './relay-film.js'
@@ -46,6 +48,7 @@ const newDesk = () => ({
   reverse: false,
   clip: 0,
   clipMap: 0,
+  wall: null,
   spin: null,
   line: null,
   gallery,
@@ -81,6 +84,13 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
   const records = []
   previewOrbit(active)
   previewOrders(active)
+  bindWall(
+    ctx,
+    () => (active() && s.page === 8 ? s : null),
+    () => {
+      address = install(s, lastPage)
+    },
+  )
   const query = (q) => api('relay', q)
   const paint = (move = false, write = true) => {
     if (!active()) return
@@ -133,6 +143,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
   function setLine(line, edits) {
     if (scope(line) !== scope(s.line))
       s.plan = { ...blank(), budget: s.plan.budget, priority: s.plan.priority }
+    if (scope(line) !== scope(s.line)) s.wall = null
     Object.assign(s, cleanTrial, { line }, edits)
     if (!clockCase(line)) s.fixed = false
   }
@@ -173,28 +184,30 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     document
       .querySelectorAll('.rlChapters button')
       .forEach((n) =>
-        +n.dataset.val === (s.page === 5 || s.page === 7 ? 0 : s.page === 6 ? 4 : s.page)
+        +n.dataset.val === (s.page === 5 || s.page === 7 ? 0 : s.page === 6 ? 4 : s.page === 8 ? 2 : s.page)
           ? n.setAttribute('aria-current', 'page')
           : n.removeAttribute('aria-current'),
       )
     const body = () =>
-      s.page === 7
-        ? pressure(ctx, s)
-        : s.page === 6
-          ? film(ctx, s)
-          : s.page === 1
-            ? tree(ctx, s)
-            : s.page === 2
-              ? rift(ctx, s)
-              : s.page === 3
-                ? isStudy(s.line)
-                  ? rehearsal(ctx, s, records)
-                  : prep(ctx, s, records)
-                : s.page === 4
-                  ? lastPick(ctx, s)
-                  : s.page === 5
-                    ? timepiece(ctx, s)
-                    : wheel(ctx, onWheel(s))
+      s.page === 8
+        ? wall(ctx, s)
+        : s.page === 7
+          ? pressure(ctx, s)
+          : s.page === 6
+            ? film(ctx, s)
+            : s.page === 1
+              ? tree(ctx, s)
+              : s.page === 2
+                ? rift(ctx, s)
+                : s.page === 3
+                  ? isStudy(s.line)
+                    ? rehearsal(ctx, s, records)
+                    : prep(ctx, s, records)
+                  : s.page === 4
+                    ? lastPick(ctx, s)
+                    : s.page === 5
+                      ? timepiece(ctx, s)
+                      : wheel(ctx, onWheel(s))
     return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
@@ -452,6 +465,19 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         return openOrder(value)
       case 'rlFilmOrder':
         return openOrder(value, 6)
+      case 'rlWall': {
+        const p = assignment(s)
+        if (!p || !canPin(s.line, p.a.mapping, p.last)) return
+        return local({ page: 8, last: p.last, wall: s.wall || presetPin() })
+      }
+      case 'rlWallEdit':
+        return local({ wall: adjustWall(s.wall, value) }, false)
+      case 'rlWallWatch':
+        return local({ wall: { ...s.wall, watch: +value } }, false)
+      case 'rlWallProof':
+        return show('The wall test', wallProof(ctx, s), true)
+      case 'rlWallTrial':
+        return show('Client controls', wallTrial(ctx, s), true)
       case 'rlFilm':
         return local({ page: 6, clip: 0, clipMap: 0 })
       case 'rlAdvanceFilm':
@@ -699,6 +725,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
             s.page === 2 ||
               s.page === 4 ||
               s.page === 6 ||
+              s.page === 8 ||
               (s.page === 3 && isStudy(s.line)) ||
               (s.page === 1 && s.detail)
               ? assignment(s)

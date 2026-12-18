@@ -1,5 +1,6 @@
 // Replay only public assumptions and actions. Never put scrim notes in
 // a URL, browser storage or a request to the loopback server.
+import { canPin, presetPin } from './relay-cross.js'
 import { blank, flags, unit } from './relay-budget.js'
 import { scenes, A, G } from './relay-ui.js'
 import { pickCall } from './relay-rift.js'
@@ -7,7 +8,7 @@ import { pickCall } from './relay-rift.js'
 import { feature, agenda, isStudy, select } from './relay-response.js'
 import { exampleClock, clockCase } from './relay-clock.js'
 import { frames } from './relay-film.js'
-const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock', 'film', 'pressure']
+const routes = ['', 'tree', 'rift', 'practice', 'last', 'clock', 'film', 'pressure', 'wall']
 const omit = (params, k, value, base) => {
   if (value !== base) params.set(k, value)
 }
@@ -29,6 +30,8 @@ export function route(s) {
   if (s.page !== 0 && d) {
     q.set('case', d.case)
     if (s.fixed && clockCase(d)) q.set('fixed', '1')
+    if (s.wall)
+      q.set('wall', ['angle', 'radius', 'move', 'tolerance', 'watch'].map((k) => s.wall[k]).join(','))
     if (s.page === 7) {
       omit(q, 'phase', s.phase, 'late')
       omit(q, 'target', s.target, 'Pantheon')
@@ -111,7 +114,7 @@ export async function recover(fragment, data, query) {
       }
     : page === 7
       ? exampleClock('pin', 'Pantheon', null)
-      : page === 6
+      : page === 6 || page === 8
         ? exampleClock('pin', 'Pantheon', 'Poppy')
         : page === 5
           ? exampleClock('pin', ['late', 'program'].includes(q.get('phase')) ? 'Pantheon' : "K'Sante")
@@ -120,7 +123,7 @@ export async function recover(fragment, data, query) {
             : page === 1
               ? { case: 'full' }
               : { case: 'early', bans: data.practice.bans, fourth: G }
-  if (page === 5 || page === 4 || page === 6 || page === 7 || q.get('late') === '1') opts.goal = 'react'
+  if ([4, 5, 6, 7, 8].includes(page) || q.get('late') === '1') opts.goal = 'react'
   // Limit the browser view to the comparison grid. The solver API also
   // permits free experiments beyond the published set.
   const test = data.cases[opts.case]
@@ -164,14 +167,22 @@ export async function recover(fragment, data, query) {
   const call = isStudy(line) && agenda.includes(q.get('call')) ? q.get('call') : 'open'
   const fixed = clockCase(line) && q.get('fixed') === '1'
   const selection =
-    page === 6
+    page === 6 || page === 8
       ? select({ line, trial, seat, last, plan, fixed }, call === 'open' ? 'react' : call, last || "K'Sante")
       : page === 4
         ? select({ line, trial, seat, last, plan, fixed }, call, last)
         : { trial, seat, last, call }
+  if (
+    page === 8 &&
+    !canPin(line, line.trials[selection.trial]?.seats[selection.seat]?.mapping, selection.last)
+  )
+    throw Error('Needs Taliyah mid against Poppy.')
+  const [angle, radius, move, tolerance, watch] = q.get('wall')?.split(',').map(Number) || []
+  const wall = q.has('wall') || page === 8 ? presetPin({ angle, radius, move, tolerance, watch }) : null
   return {
     page,
     fixed,
+    wall,
     clip: range(q.get('frame'), 0, frames.length - 1, 0),
     clipMap: range(q.get('chart'), 0, 1, 0),
     reverse: page === 5 && q.get('order') === 'top',

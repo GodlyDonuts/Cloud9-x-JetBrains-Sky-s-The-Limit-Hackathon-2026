@@ -1,3 +1,5 @@
+import { inkPlate } from './relay-scope.js'
+import { canPin, wallNote, inspectCrossing } from './relay-cross.js'
 import { asset } from './asset.js'
 import { exerciseSet, resolve } from './relay-response.js'
 import { blank, flags } from './relay-budget.js'
@@ -230,12 +232,13 @@ function pack(s) {
   const film = script.some(({ n }) => pastFor(s, n)?.annotated)
     ? 'Film prompt · TL vs Shopify, April 11 G2, 27:06–27:16. Change the angle of K’Sante’s arrival. Different lineups. Liquid won.'
     : ''
+  const pin = s.wall && script.some(({ n }) => canPin(d, f.mapping, n)) ? wallNote(s.wall) : ''
   const caution =
     'Model only. Game 3 on June 13, 2026 with announced 2027 rosters. Check all cooldowns and paths on your patch. For preparation off stage. No observed outcomes or win estimates.'
-  return { squad, draft, script, policy, rules, coverage, details, groups, caution, film }
+  return { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin }
 }
 export function drillHand(ctx, s) {
-  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film } = pack(s)
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
   return `<div class="rlPaper">
  ${rule('Cloud9　 /　 Game 03　 /　 Last pick')}
  <h3>${coverage} <em>covered.</em></h3>
@@ -244,7 +247,7 @@ export function drillHand(ctx, s) {
  ${draft.map(([k, v]) => `<div class="rlProofRow"><span>${k}</span><b>${v}</b></div>`).join('')}
  <p>${rules}</p>
  ${script.map((o, i) => `<h4>${num(i + 1)}　${heading(o)}</h4><p>${o.work}</p>`).join('')}
- ${film ? `<p>${film}</p>` : ''}
+ ${film ? `<p>${film}</p>` : ''}${pin ? `<p>${pin}</p>` : ''}
  <h4>Liquid last</h4>
  <p>${groups.join('<br>')}</p>
  <p>${details}</p>
@@ -252,7 +255,7 @@ export function drillHand(ctx, s) {
  </div>`
 }
 export function drillText(s) {
-  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film } = pack(s)
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
   return [
     'MĒTIS    /    CLOUD9 × TEAM LIQUID    /    LAST PICK',
     'June 13 draft on patch 26.11. Legal final picks covered   ' + coverage,
@@ -267,6 +270,7 @@ export function drillText(s) {
     details,
     ...script.flatMap((o, i) => ['', num(i + 1) + '   ' + heading(o), o.work]),
     '',
+    ...(pin ? [pin, ''] : []),
     ...(film ? [film, 'https://www.youtube.com/watch?v=Ay2SUAxvr8o&t=2204s', ''] : []),
     caution,
     'See docs/LAST_CALL.md for the rules and counterexamples. Staff notes stay in the journal.',
@@ -275,8 +279,18 @@ export function drillText(s) {
 }
 export function drillPaper(s) {
   if (!exerciseView(s).five?.can.length) return ''
-  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film } = pack(s)
-  return `<article id="coachSheet" class="rlPrintPage ${script.length > 2 ? 'dense' : ''}">
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution, film, pin } = pack(s)
+  let figure = ''
+  if (pin && script.length <= 2) {
+    const w = s.wall
+    const reset = w.angle !== 0 || w.move !== 0
+    const first = { ...w, angle: 0, move: 0, radius: reset ? w.radius : w.radius ? 0 : 70 }
+    figure = `<section class="rlInkPair">
+    ${inkPlate(inspectCrossing(first), (reset ? 'Straight' : 'Test') + ' ±' + first.radius)}
+    ${inkPlate(inspectCrossing(w), 'Drill ±' + w.radius)}
+    <p>Solid dot · target　 /　 Diamond · end of push　 /　 Dashed circle · Poppy’s possible starts</p></section>`
+  }
+  return `<article id="coachSheet" class="rlPrintPage ${script.length > 2 || pin ? 'dense' : ''}">
  <div class="sheetbrand"><span><img src="${asset('mark.svg')}" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>
  <div class="sheethead"><h2>The last <em>pick.</em></h2><div><b>${coverage}</b>　<small>Covered</small></div></div>
  <p>${squad}</p>
@@ -284,7 +298,8 @@ export function drillPaper(s) {
  <p>${rules}</p>
  <div class="sheetkey"><small>Liquid last → Cloud9 call</small><small>Fixed five　 /　 Patch 26.11</small></div>
  ${script.map((o, i) => `<section class="rlPrintCard"><h3>${num(i + 1)}　${heading(o)}</h3><p>${o.work}</p></section>`).join('')}
- <section class="rlPrintGuide"><h3>${policy}</h3><p>${groups.join('　 /　 ')}</p><p>${details}</p>${film ? `<p>${film}</p>` : ''}</section>
+ <section class="rlPrintGuide"><h3>${policy}</h3><p>${groups.join('　 /　 ')}</p><p>${details}</p>${film ? `<p>${film}</p>` : ''}${pin ? `<p>${pin}</p>` : ''}</section>
+ ${figure}
  <div class="sheetend"><div class="sheetSign"><span>Staff call</span><span>Keep</span><span>Retest</span><span>Drop</span><span>Initials　 __________</span></div>
  <p>${caution} See docs/LAST_CALL.md.</p></div>
  </article>`

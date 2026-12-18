@@ -4,6 +4,12 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · How much room does Loki need?
+
+[Our wall, their pin](WALL.md) connects the recorded comparison to a separate synthetic charge test. With exact sight a level wall gives Yeon 53 units in the starting drill. A 70-unit uncertainty radius admits a Poppy pin. The closest tenth-degree correction to reach a +25 target fails with a 2° aim error. A centered −9° command passes. At ±250 no angle clears the duo until they move. With the aim error included the smallest tested backstep is 75 units.
+
+The full verification exposed a floating-point boundary at exactly 25 and prompted a new exact-contact regression. All 140,811 control tuples now pass the independent check. Two player guides support the cross-spell premise. Uniform wall width, point targeting and the patch-specific collision still require client work. The April game does not supply this evidence.
+
 ## 18 December UTC · Can they ban two mids?
 
 [Ban pressure](BAN_PRESSURE.md). We deliberately tried to disprove the one-turn gain. Of 2,685,480 legal sequences at turns 13–15, 110,952 permit more final bans when the map call waits. The headline 1 → 136 is rare, appearing on 792. After Annie and Gragas specifically it holds on 132 of 138 replies. A uniform sample cannot predict Liquid’s choices.

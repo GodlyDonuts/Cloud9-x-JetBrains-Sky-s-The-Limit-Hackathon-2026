@@ -1,0 +1,521 @@
+/* Geometry is drawn in game units. Size only the labels and controls here. */
+.rlWall {
+  container: wallwidth / inline-size;
+}
+.rlWallRoom {
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  align-items: center;
+  gap: 2.7%;
+  min-height: min(920px, calc(100svh - 378px));
+  padding: clamp(18px, 3svh, 43px) 0;
+}
+.rlWallType {
+  padding-left: 3%;
+}
+.rlWallType h1 {
+  font: 465 clamp(62px, min(7.1vw, 11.2svh), 142px) / 0.95 var(--rlType);
+  margin: clamp(17px, 2.2svh, 33px) 0 clamp(17px, 3svh, 38px);
+  letter-spacing: -0.06em;
+}
+.rlWallSignal p {
+  font-size: clamp(17px, 1.43vw, 24px);
+  line-height: 1.42;
+  margin: 0;
+  color: #f0f1ec;
+  max-width: 22em;
+  text-wrap: pretty;
+  letter-spacing: -0.009em;
+}
+.rlWallSignal .rlWallHint {
+  color: var(--rlGold);
+  font-size: clamp(16px, 1.17vw, 21px);
+  margin-top: 1.7svh;
+  max-width: 24em;
+}
+.rlWallActions,
+.rlWallIndex,
+.rlWallEnd,
+.rlWallEnd > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2vw, 44px);
+  flex-wrap: wrap;
+}
+.rlWallEnd {
+  justify-content: space-between;
+  color: #bbc7d4;
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 55px;
+  border-bottom: 1px solid var(--rlGlass);
+}
+.rlWallEnd b {
+  font-weight: 580;
+}
+.rlWallActions {
+  margin-top: clamp(18px, 3.2svh, 38px);
+}
+.rlWallIndex {
+  margin-top: 1.2svh;
+}
+.rlWallIndex .rlText,
+.rlWallEnd .rlText {
+  font-size: 14px;
+  color: var(--rlAsh);
+}
+.rlWallEnd .rlText:last-child {
+  color: var(--rlGold);
+}
+.rlWallLens {
+  width: min(100%, max(640px, calc(148svh - 680px)));
+  justify-self: center;
+  container-type: inline-size;
+  align-self: center;
+}
+.rlWallPlate {
+  position: relative;
+  aspect-ratio: 2140/1510;
+  user-select: none;
+  isolation: isolate;
+}
+.rlWallPlate:active {
+  cursor: grabbing;
+}
+.rlWallPlate::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 3.8cqw #070e1f,
+    inset 0 0 0 1px #a4bfd36b;
+  z-index: 1;
+}
+.rlWallPlate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rlWallPlate > * {
+  pointer-events: none;
+}
+.rlWallPlate .rlArmDrag {
+  position: absolute;
+  inset: 20% 0 3% 62%;
+  cursor: ns-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+.rlWallPlate .pinDegrees {
+  font: 470 43px var(--mono);
+  fill: #f7dab0;
+}
+.rlWallPlate .pinName {
+  font: 620 53px var(--ui);
+  letter-spacing: 0.01em;
+  paint-order: stroke;
+  stroke: #0b1c2e;
+  stroke-width: 15px;
+  stroke-linejoin: round;
+}
+.rlWallPlate .pinMeasure {
+  font: 510 53px var(--mono);
+  fill: var(--rlGold);
+}
+.rlWallPlate .pinScale {
+  font: 500 42px var(--mono);
+  letter-spacing: 3.6px;
+}
+.rlWallPlate .pinScale:not([fill]) {
+  fill: #e4daca;
+}
+.rlLens {
+  transform: translate(-50%, -50%);
+  display: grid;
+  position: absolute;
+  width: 5.8%;
+  aspect-ratio: 1;
+  border: 0.25cqw solid var(--rim);
+  border-radius: 50%;
+  background: #091525;
+  box-shadow:
+    0 0 0 0.34cqw #07101d,
+    0 0 0 0.45cqw var(--rim),
+    0 4px 1.1cqw #030910;
+  place-items: center;
+}
+.rlLens .portrait {
+  width: 91%;
+  height: 91%;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: none;
+}
+.rlLens.isPivot {
+  width: 7.4%;
+}
+.rlWallVerdict,
+.rlWallVerdict > div,
+.rlWallVerdict button.plain {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(14px, 2.8cqw, 32px);
+}
+.rlWallVerdict {
+  font: 500 clamp(11px, 1.65cqw, 16px) var(--mono);
+  color: var(--rlAsh);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.rlWallVerdict button.plain {
+  gap: 1.7cqw;
+  font: 540 clamp(14px, 2.45cqw, 20px) var(--ui);
+  background: none;
+  color: var(--rlIvory);
+  border-radius: 0;
+  padding: 0;
+  min-height: 48px;
+  position: relative;
+}
+.rlWallVerdict button.plain:after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  inset: auto 0 0;
+}
+.rlWallVerdict button[aria-pressed='true']:after {
+  background: var(--rlGold);
+}
+.rlWallVerdict button:hover:after {
+  background: white;
+}
+.rlWallVerdict button.plain b {
+  font: 500 clamp(14px, 2.3cqw, 19px) var(--mono);
+  color: #9ee5ff;
+}
+.rlWallVerdict button.plain .danger {
+  color: #ff9d84;
+}
+.rlWallVerdict button.plain .thin {
+  color: var(--rlGold);
+}
+.rlWallKnobs {
+  border-block: 1px solid var(--rlGlass);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4%;
+  padding: clamp(14px, 2.4svh, 32px) 0 clamp(4px, 1svh, 17px);
+}
+.rlWallKnob {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  color: #dce3ec;
+}
+.rlWallKnob > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  font: 510 clamp(15px, 1.28cqw, 20px) / 1.25 var(--ui);
+  letter-spacing: -0.01em;
+}
+.rlWallKnob b {
+  color: var(--rlGold);
+  font: 520 clamp(14px, 1.2cqw, 19px) var(--mono);
+  white-space: nowrap;
+}
+.rlWallKnob input[type='range'] {
+  display: block;
+  width: 100%;
+  color: #eac48f;
+  cursor: ew-resize;
+  min-width: 0;
+  height: 36px;
+  appearance: none;
+  accent-color: var(--rlGold);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.rlWallKnob input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #566477;
+}
+.rlWallKnob input::-moz-range-track {
+  height: 2px;
+  background: #566477;
+}
+.rlWallKnob input::-webkit-slider-thumb {
+  appearance: none;
+  transform: rotate(45deg);
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  background: #ffda9b;
+  border: 2px solid #e8b972;
+  outline: 3px solid #0a0e18;
+  border-radius: 0;
+  margin-top: -5.5px;
+}
+.rlWallKnob input::-moz-range-thumb {
+  transform: rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #ffda9b;
+  border: 2px solid #e8b972;
+  outline: 3px solid #0a0e18;
+  border-radius: 0;
+}
+.rlWallKnob input:hover {
+  box-shadow: inset 0 -1px var(--rlGold);
+}
+.rlWallKnob input:focus-visible {
+  outline: 2px solid #fff3cf;
+  outline-offset: 1px;
+}
+@container wallwidth (max-width:1080px) {
+  .rlWallActions,
+  .rlWallIndex {
+    gap: 14px;
+  }
+  .rlWallActions .rlCta {
+    padding: 12px 15px;
+    gap: 13px;
+    min-height: 46px;
+  }
+  .rlWallType h1 {
+    font-size: 7.65cqw;
+  }
+  .rlWallKnobs {
+    gap: 2.5%;
+  }
+  .rlWallIndex .rlText {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlWallSignal .rlWallHint {
+    font-size: 15px;
+  }
+  .rlWallRoom {
+    grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+  }
+  .rlWallType {
+    padding: 0;
+  }
+}
+@container wallwidth (max-width:850px) {
+  .rlWallType .rlKicker {
+    display: none;
+  }
+  .rlWallType h1 {
+    font-size: 8.5cqw;
+    margin: 0 0 17px;
+  }
+  .rlWallSignal p {
+    font-size: 16px;
+  }
+  .rlWallActions,
+  .rlWallIndex {
+    gap: 8px 14px;
+  }
+  .rlWallIndex {
+    margin-top: 7px;
+  }
+  .rlWallActions {
+    margin-top: 16px;
+  }
+  .rlWallActions .rlText,
+  .rlWallIndex .rlText {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlWallIndex .rlText {
+    min-height: 34px;
+  }
+  .rlWallActions .rlCta {
+    font-size: 14px;
+    min-height: 42px;
+    padding: 9px 13px;
+  }
+  .rlWallActions .rlCta svg,
+  .rlWallActions .rlText svg {
+    display: none;
+  }
+  .rlWallKnobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 7%;
+  }
+  .rlWallEnd {
+    gap: 4px;
+    padding-top: 10px;
+  }
+  .rlWallEnd > div {
+    justify-content: space-between;
+    flex: 1 1 100%;
+  }
+}
+@container wallwidth (max-width:670px) {
+  .rlWallRoom {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+  }
+  .rlWallType {
+    width: 100%;
+  }
+  .rlWallType .rlKicker {
+    display: flex;
+    font-size: 10px;
+  }
+  .rlWallType h1 {
+    font-size: min(11.3cqw, 61px);
+    margin: 12px 0;
+    line-height: 1.05;
+  }
+  .rlWallType h1 br {
+    display: none;
+  }
+  .rlWallType h1 em {
+    margin-left: 0.16em;
+  }
+  .rlWallSignal p,
+  .rlWallSignal .rlWallHint {
+    max-width: none;
+    text-wrap: pretty;
+  }
+  .rlWallSignal .rlWallHint {
+    margin-top: 8px;
+  }
+  .rlWallActions {
+    gap: 20px;
+  }
+  .rlWallActions .rlCta {
+    gap: 10px;
+    font-size: 15px;
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .rlWallActions .rlCta svg {
+    display: block;
+  }
+  .rlWallActions .rlText {
+    font-size: 14px;
+  }
+  .rlWallType .rlWallIndex {
+    gap: 26px;
+    margin-top: 3px;
+  }
+  .rlWallPlate .pinName {
+    font-size: 64px;
+  }
+  .rlWallPlate .pinScale {
+    font-size: 47px;
+  }
+  .rlWallPlate .pinMeasure {
+    font-size: 58px;
+  }
+  .rlWallPlate .pinDegrees {
+    font-size: 50px;
+  }
+  .rlWall .rlTrail {
+    gap: 10px;
+  }
+  .rlWall .rlTrail > .rlText:nth-child(2) {
+    display: none;
+  }
+  .rlWallKnob > span,
+  .rlWallKnob b {
+    font-size: 14px;
+  }
+}
+@container wallwidth (max-width:400px) {
+  .rlWallKnob > span {
+    flex-wrap: wrap;
+    gap: 2px 9px;
+  }
+  .rlWallKnob > span b {
+    flex: 1 1 100%;
+  }
+  .rlWallActions .rlCta svg {
+    display: none;
+  }
+  .rlWallKnob {
+    gap: 0;
+  }
+}
+@container (max-width:540px) {
+  .rlWallVerdict > span:last-child {
+    display: none;
+  }
+  .rlWallVerdict > span:first-child {
+    font-size: 10px;
+    max-width: 8em;
+  }
+  .rlWallVerdict {
+    gap: 4px;
+  }
+}
+@container (max-width:312px) {
+  .rlWallVerdict button.plain,
+  .rlWallVerdict button.plain b {
+    font-size: 13px;
+  }
+  .rlWallVerdict > div {
+    gap: 8px;
+  }
+  .rlWallVerdict > span:first-child {
+    max-width: 7em;
+    font-size: 9px;
+  }
+}
+@media print {
+  #coachSheet .rlInkPair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6mm;
+    border-top: 0.4pt solid #91734b;
+    margin: 0 0 2.5mm;
+    padding-top: 1.8mm;
+    break-inside: avoid;
+  }
+  .rlInkPair figure {
+    margin: 0;
+  }
+  .rlInkPair figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 8pt var(--mono);
+    color: #4c341a;
+  }
+  .rlInkPair figcaption b {
+    font:
+      570 9pt Hanken,
+      sans-serif;
+  }
+  .rlInkPair svg {
+    width: 100%;
+    display: block;
+    height: 39mm;
+  }
+  .rlInkPair svg text {
+    fill: #142332;
+    font:
+      530 88px Hanken,
+      sans-serif;
+  }
+  #coachSheet .rlInkPair p {
+    grid-column: 1/-1;
+    text-align: center;
+    font:
+      7.8pt Hanken,
+      sans-serif;
+  }
+}

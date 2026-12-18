@@ -25,7 +25,7 @@ def example_server():
             t.join()
 
 
-RELAY = ("relay", "last-pick", "clock")
+RELAY = ("relay", "last-pick", "clock", "wall")
 
 
 def render(path, scenario, budget):
@@ -39,7 +39,9 @@ def render(path, scenario, budget):
         page.goto(
             server
             + (
-                "#relay/clock?phase=program"
+                "#relay/wall"
+                if scenario == "wall"
+                else "#relay/clock?phase=program"
                 if scenario == "clock"
                 else "#relay/last"
                 if scenario == "last-pick"
@@ -60,7 +62,13 @@ def render(path, scenario, budget):
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
         if scenario in RELAY:
-            if scenario == "clock":
+            if scenario == "wall":
+                click("rlWallEdit", "restore")
+                click("rlWallEdit", "250")
+                click("rlWallEdit", "restore")
+                page.locator(".rlChapters [data-do=rlPage][data-val='3']").click()
+                expect(page.locator("#coachSheet")).to_contain_text("Aim −11°")
+            elif scenario == "clock":
                 click("rlUseOrder", "Poppy|K'Sante")
                 expect(page.locator(".rlMedal")).to_contain_text("Team rule")
                 page.locator(".rlChapters [data-do=rlPage][data-val='3']").click()
@@ -231,7 +239,7 @@ if __name__ == "__main__":
         and opts.scenario in RELAY
     ):
         cli.error(
-            "Use --slots for relay, last-pick or clock and --minutes for the archive."
+            "Use --slots for relay, last-pick, clock or wall and --minutes for the archive."
         )
     if opts.scenario == "all":
         for scenario in (
