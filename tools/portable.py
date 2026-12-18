@@ -1,4 +1,4 @@
-"""Assemble the four-chapter opponent study into a single offline HTML file."""
+"""Assemble the opponent study into a single offline HTML file."""
 
 import argparse
 from base64 import b64encode
@@ -178,6 +178,9 @@ def portraits(study):
     for board, _, routes, replies in study["studies"].values():
         names.update(routes)
         names.update(replies)
+        for block in replies.values():
+            for first, last, *_ in pool[block]:
+                names.update((first, last))
         names.update(pool[board]["picks"]["F"])
         for ids in routes.values():
             for route in pool[ids]:

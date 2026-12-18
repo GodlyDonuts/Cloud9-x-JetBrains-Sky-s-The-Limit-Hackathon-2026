@@ -20,6 +20,7 @@ import {
 
 const groups = [
   ['Third pick search', ['full', 'zyra', 'flex']],
+  ['Last pick', ['signal', 'pin']],
   ['Poppy roles and early bans', ['jungle', 'top', 'early', 'early-gragas', 'early-ksante']],
   [
     'Player evidence',
@@ -84,8 +85,10 @@ export function boardDialog(ctx, s, mode, finish = null) {
     d?.opener || 'Taliyah',
     d?.third || 'Ezreal',
     ...(mode === 'wheel' ? (d?.bans || ['Ambessa']).slice(0, s.moves.length === 2 ? 4 : 3) : d.bans),
-    ...(mode === 'line' && s.page !== 3 && d?.fourth ? [d.fourth] : []),
-    ...(finish ? [...finish.t.pair, finish.last] : []),
+    ...(mode === 'line' && (s.page !== 3 || finish) && d?.fourth ? [d.fourth] : []),
+    ...(finish
+      ? [...finish.t.pair, ...((s.page === 4 || s.page === 3) && s.call === 'open' ? [] : [finish.last])]
+      : []),
   ]
   const early = prefix[4] !== 'Akali'
   const teams = 'FSFSFSFSSFFSSFSFSFFS'
@@ -135,6 +138,7 @@ export function position(ctx, s) {
  <details open><summary>What is being tested?</summary>
  <p>Cloud9’s coach described a plan to use Twisted Fate to help Ambessa pressure Shen, avoiding Liquid’s stronger grouped fight. Keep the old opening through Yunara, then try the new players. Loki’s 2026 record has no Twisted Fate games. His three Taliyah games were losses.</p>
  <p>After Liquid’s fourth pick, Cloud9 must be able to choose a different finish for each plan. One fixed role assignment for each must pass all of Liquid’s remaining fifth picks. Every ban can use any unspent champion on the June patch. Picks require a role-complete lineup. Empty pools earn no guarantee.</p>
+ <p>Last pick starts a separate exercise at turn 11. Cloud9 locks all five champions and their roles, then can wait until Liquid shows its fifth to choose between two prepared calls. This allows either instruction to have counters, provided no remaining pick stops them both.</p>
  <p>An extra test asks if one identical five can carry both calls. A score measures options under assumptions, never fight results, opponent intent or deception in play.</p></details>
  <details><summary>The two map tests</summary><p><b>River fight</b> takes two initiators and area control. Initiators must outnumber enemy resets, or divers must outnumber frontliners. Count Jax and Ambessa as initiators for both teams.</p>
  <p><b>Side pressure</b> sends one top or mid duelist away. The four must still clear a wave, rotate and have at least one exit per enemy initiation. Permit the same player to clear and then move. Cooldowns, terrain, duels and gold need a live test.</p></details>

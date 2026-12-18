@@ -25,6 +25,9 @@ def example_server():
             t.join()
 
 
+RELAY = ("relay", "last-pick")
+
+
 def render(path, scenario, budget):
     path.parent.mkdir(parents=True, exist_ok=True)
     with example_server() as server, sync_playwright() as p:
@@ -36,7 +39,11 @@ def render(path, scenario, budget):
         page.goto(
             server
             + (
-                "#infernal"
+                "#relay/last"
+                if scenario == "last-pick"
+                else "#relay/practice"
+                if scenario == "relay"
+                else "#infernal"
                 if scenario == "infernal"
                 else "#wave"
                 if scenario in ("wave", "contact")
@@ -50,7 +57,14 @@ def render(path, scenario, budget):
             field = "" if not v else f'[data-val="{v}"]'
             page.locator(f"{where} [data-do={key}]{field}").first.click()
 
-        if scenario == "infernal":
+        if scenario in RELAY:
+            if scenario == "last-pick":
+                click("rlChooseCall", "react")
+                page.locator(".rlChapters [data-do=rlPage][data-val='3']").click()
+                expect(page.locator("#coachSheet")).to_contain_text("7 / 7")
+            else:
+                expect(page.locator("#coachSheet")).to_contain_text("34 / 36")
+        elif scenario == "infernal":
             if budget and budget != 15:
                 raise ValueError("The Infernal drill takes 15 minutes.")
             click("inCall", "0")
@@ -59,7 +73,9 @@ def render(path, scenario, budget):
             click("inRaise")
             click("inEdge")
             click("inStress", "1")
-            expect(page.locator(".inProbe b")).to_have_text(["Exposed", "Pass", "Short"])
+            expect(page.locator(".inProbe b")).to_have_text(
+                ["Exposed", "Pass", "Short"]
+            )
             click("inPractice")
             expect(page.locator(".inPractice")).to_contain_text("One order passes")
             expect(page.locator("#coachSheet")).to_contain_text("passes only at 3,716")
@@ -135,14 +151,21 @@ def render(path, scenario, budget):
         numbers = (
             [budget] if budget else range(15, 61 if scenario == "repair" else 91, 15)
         )
-        if scenario in ("wave", "contact"):
+        if scenario in RELAY:
+            numbers = [budget] if budget else [1, 2, 3]
+        elif scenario in ("wave", "contact"):
             numbers = [30]
         elif scenario == "infernal":
             numbers = [15]
         for number in numbers:
             destination = path if budget else path.with_name(f"{scenario}-{number}.pdf")
             page.emulate_media(media="screen")
-            if scenario not in ("wave", "contact", "infernal"):
+            if scenario in RELAY:
+                click("rlBudget", str(number))
+                expect(
+                    page.locator("main .rlConstraint button[aria-pressed=true]").first
+                ).to_have_text(str(number))
+            elif scenario not in ("wave", "contact", "infernal"):
                 page.select_option("#budget", str(number))
             page.emulate_media(media="print")
             expect(page.locator("#coachSheet")).to_be_visible()
@@ -180,12 +203,26 @@ if __name__ == "__main__":
             "wave",
             "contact",
             "infernal",
+            *RELAY,
             "all",
         ],
         default="repair",
     )
     cli.add_argument("--minutes", type=int, choices=range(15, 91, 15))
+    cli.add_argument(
+        "--slots",
+        type=int,
+        choices=[1, 2, 3],
+        help="Lineup or scrim limit in the roster exercises.",
+    )
     opts = cli.parse_args()
+    if (
+        opts.slots
+        and opts.scenario not in RELAY
+        or opts.minutes
+        and opts.scenario in RELAY
+    ):
+        cli.error("Use --slots for relay or last-pick and --minutes for the archive.")
     if opts.scenario == "all":
         for scenario in (
             "repair",
@@ -199,8 +236,11 @@ if __name__ == "__main__":
             "wave",
             "contact",
             "infernal",
+            *RELAY,
         ):
             render(opts.path / "sheet.pdf", scenario, None)
+    elif opts.scenario in RELAY:
+        render(opts.path, opts.scenario, opts.slots or 2)
     else:
         render(
             opts.path,

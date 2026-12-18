@@ -25,7 +25,7 @@ This is a private development build. Nothing has been submitted or published. Th
 
 ## Rebuild and check
 
-For the four-chapter edition, open `METIS.html` in a current desktop browser. The full application and both packaging commands need Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
+For the five-chapter edition, open `METIS.html` in a current desktop browser. The full application and both packaging commands need Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
 
 ```sh
 python3 -m unittest discover -s tests -q

@@ -4,7 +4,8 @@ import { blank, flags, unit } from './relay-budget.js'
 import { scenes, A, G } from './relay-ui.js'
 import { pickCall } from './relay-rift.js'
 
-const routes = ['', 'tree', 'rift', 'practice']
+import { feature, agenda, isStudy, select } from './relay-response.js'
+const routes = ['', 'tree', 'rift', 'practice', 'last']
 const omit = (params, k, value, base) => {
   if (value !== base) params.set(k, value)
 }
@@ -25,6 +26,10 @@ export function route(s) {
   const d = s.line
   if (s.page !== 0 && d) {
     q.set('case', d.case)
+    if (isStudy(d)) {
+      if (s.page !== 4) q.set('late', '1')
+      omit(q, 'call', s.call || 'open', 'open')
+    }
     omit(q, 'mid', d.mid, 'Viktor')
     omit(q, 'c9', d.opener, 'Taliyah')
     omit(q, 'tl', d.third, 'Ezreal')
@@ -88,9 +93,12 @@ export async function recover(fragment, data, query) {
         ...(q.get('c9') ? { opener: q.get('c9') } : {}),
         ...(q.has('fourth') ? { fourth: q.get('fourth') } : {}),
       }
-    : page === 1
-      ? { case: 'full' }
-      : { case: 'early', bans: data.practice.bans, fourth: G }
+    : page === 4
+      ? feature()
+      : page === 1
+        ? { case: 'full' }
+        : { case: 'early', bans: data.practice.bans, fourth: G }
+  if (page === 4 || q.get('late') === '1') opts.goal = 'react'
   // Limit the browser view to the comparison grid. The solver API also
   // permits free experiments beyond the published set.
   const test = data.cases[opts.case]
@@ -104,6 +112,7 @@ export async function recover(fragment, data, query) {
     throw Error('Unknown draft comparison.')
   const line = await query(opts)
   const accepted = new Set(line.sheet.entries.map((e) => unit(e.mapping)))
+  if (isStudy(line)) for (const t of line.trials) for (const a of t.seats) accepted.add(unit(a.mapping))
   const plan = {
     ...blank(),
     priority: q.get('priority') === 'side' ? 'side' : 'river',
@@ -113,11 +122,16 @@ export async function recover(fragment, data, query) {
   }
   const chosen = range(q.get('pair'), 0, line.trials.length - 1, null)
   const choice =
-    chosen === null && page >= 2 ? pickCall(line, 'side', plan) || pickCall(line, 'river', plan) : null
+    chosen === null && page >= 2 && page !== 4
+      ? pickCall(line, 'side', plan) || pickCall(line, 'river', plan)
+      : null
   const trial = chosen ?? choice?.trial ?? null
   const row = line.trials[trial]
   const seat = range(q.get('seat'), 0, (row?.seats.length || 0) - 1, choice?.seat || 0)
   const last = row?.lasts.includes(q.get('last')) ? q.get('last') : null
+  const call = isStudy(line) && agenda.includes(q.get('call')) ? q.get('call') : 'open'
+  const selection =
+    page === 4 ? select({ line, trial, seat, last, plan }, call, last) : { trial, seat, last, call }
   return {
     page,
     scene,
@@ -125,9 +139,7 @@ export async function recover(fragment, data, query) {
     spin,
     line,
     plan,
-    trial,
-    seat,
-    last,
+    ...selection,
     detail: !!line.fourth && q.get('end') === '1',
     step: range(q.get('stage'), 0, 2, 0),
     layer: range(q.get('view'), 0, 2, 0),

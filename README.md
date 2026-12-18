@@ -8,7 +8,7 @@ Yeon and CoreJJ used to sit across from Cloud9. Put them in Cloud9’s seats and
 
 ## Run it
 
-**Have the single-file edition?** Open `METIS.html` in a current browser. The four chapters from **The ban** through **Practice** work offline. No server or installation is needed. **Field guide** has the controls and credits. Keep the file to reopen saved positions.
+**Have the single-file edition?** Open `METIS.html` in a current browser. The five chapters from **The ban** through **Practice** work offline. No server or installation is needed. **Field guide** has the controls and credits. Keep the file to reopen saved positions.
 
 **Have the source folder?** Extract it completely. The full laboratory includes this study, earlier matches, a series room and the research archive. From the folder containing `run.py`, use Python 3.10 or newer and a modern browser.
 
@@ -30,6 +30,8 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 4. **Plan practice.** With default execution assumptions, one lineup covers 34 of 36 fourth-pick and call combinations. Two slots force a choice against Jax. Test three slots and remove the shove. Export the coach sheet or take a lineup back to the map and record a rep.
 
 This is a [roster rehearsal](docs/RELAY.md) using the announced 2027 players, 2026 starts and selected older roles on a June 2026 Fearless board. The new bot lane played that historical game **for Liquid**. The player pools and tactical rules are assumptions. Freeze the intervening picks for the early-ban test. In the draft tree, open **Quid** to see what happens if he changes his earlier pick. Inspection links are optional. Scrim entries stay in this tab until reload, separate from the replay address.
+
+**Try [Last pick](http://127.0.0.1:8765/#relay/last)** for a separate exercise. Keep Cloud9’s five locked. Compare a river commitment, a side commitment and a call after Liquid’s last pick. Put Poppy’s wall stun back in the model. In Practice, choose one to three opposing last picks and export a coach sheet. [Proof, objections and reproduction](docs/LAST_CALL.md)
 
 [Draft tree with 2026 evidence only](http://127.0.0.1:8765/#relay/tree) · [Repaired line on the Rift](http://127.0.0.1:8765/#relay/rift) · [Optimize practice](http://127.0.0.1:8765/#relay/practice) · [Experiments and limitations](docs/RESEARCH.md)
 

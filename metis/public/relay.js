@@ -1,3 +1,6 @@
+import { rehearsal, drillSettings, drillHand, drillScore, drillText, drillPaper } from './relay-drills.js'
+import { feature, isStudy, resolve, select } from './relay-response.js'
+import { lastPick, proof, clockDialog, observedLast } from './relay-last.js'
 import { tree, banDialog, pickDialog, trialsDialog, detailDialog, chooseRows } from './relay-tree.js'
 import {
   tests,
@@ -17,7 +20,7 @@ import { rift, assignment, pickCall, matchDialog, seatsDialog, october, keyDialo
 import { blank, witness, unit, usable } from './relay-budget.js'
 import { A, G, scenes, rule, champ, pair, title, cta, plain, next, chevron, redo } from './relay-ui.js'
 
-const cleanTrial = { trial: null, seat: 0, last: null, detail: false, step: 0 }
+const cleanTrial = { call: 'open', trial: null, seat: 0, last: null, detail: false, step: 0 }
 const newDesk = () => ({
   data: null,
   scene: 'flex',
@@ -142,8 +145,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     }
     document
       .querySelectorAll('.rlChapters button')
-      .forEach((n, i) =>
-        i === s.page ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'),
+      .forEach((n) =>
+        +n.dataset.val === s.page
+          ? n.setAttribute('aria-current', 'page')
+          : n.removeAttribute('aria-current'),
       )
     const body = () =>
       s.page === 1
@@ -151,9 +156,13 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         : s.page === 2
           ? rift(ctx, s)
           : s.page === 3
-            ? prep(ctx, s, records)
-            : wheel(ctx, onWheel(s))
-    return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? paper(s) : ''}`
+            ? isStudy(s.line)
+              ? rehearsal(ctx, s, records)
+              : prep(ctx, s, records)
+            : s.page === 4
+              ? lastPick(ctx, s)
+              : wheel(ctx, onWheel(s))
+    return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
     revision++
@@ -165,6 +174,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     const { case: variant, opener, third, bans, fourth, mid } = s.line
     return {
       case: variant,
+      goal: s.line.goal,
       opener,
       third,
       mid,
@@ -198,7 +208,19 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     const selected = pickCall(d, 'side', s.plan) || pickCall(d, 'river', s.plan)
     if (selected) Object.assign(s, selected)
   }
+  function changeStudy(opts, call = 'open', last, previous) {
+    return go(opts, { page: 4, ...(previous ? { plan: s.plan } : {}) }, () => {
+      const match = previous && resolve(s).lineups.find((f) => f.key === previous.key)
+      Object.assign(s, select(s, call, last, match))
+    })
+  }
   function enter(page) {
+    if (page === 4) {
+      if (!isStudy(s.line)) return changeStudy(feature())
+      return local({ page, ...select(s, s.call, s.last) })
+    }
+    if ((page === 2 || page === 3) && isStudy(s.line) && (s.trial === null || s.call === 'open'))
+      return local({ page, ...select(s, 'react') })
     if (page === 0) return local({ page })
     if (s.line) {
       if (page === 2 && s.trial === null) train()
@@ -226,7 +248,11 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     })
   }
   function settings() {
-    return show('Practice assumptions', settingsDialog(ctx, s), true)
+    return show(
+      'Practice assumptions',
+      isStudy(s.line) ? drillSettings(ctx, s) : settingsDialog(ctx, s),
+      true,
+    )
   }
   let working = false
   async function act(key, value) {
@@ -258,7 +284,31 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
           return local({ page: 1 })
         }
         return go({ case: s.scene }, { page: 1 })
+      case 'rlPickSignal':
+        return changeStudy(feature())
+      case 'rlBring':
+        return changeStudy({ ...params(), goal: 'react' }, 'open', null, s.detail ? resolve(s).five : null)
+      case 'rlChooseCall':
+        return local(select(s, value), false)
+      case 'rlMSI':
+        return show('Last pick on stage', observedLast(ctx), true)
+      case 'rlWitnessLast':
+        return local({ page: 4, ...select(s, 'react', value) })
+      case 'rlOppose':
+        return local(select(s, s.call === 'open' ? 'react' : s.call, value), false)
+      case 'rlWait':
+        return local(select(s, 'react', value), false)
+      case 'rlBlock':
+        return changeStudy({ ...params(), case: value }, 'react', 'Poppy', resolve(s).five)
+      case 'rlLineups':
+        return show('All last picks', proof(ctx, s), true)
+      case 'rlClock':
+        return show('The second bans', clockDialog(ctx, s), true)
+      case 'rlReady':
+        return local({ page: 4, ...select(s, 'open', null, resolve(s).lineups[+value]) })
       case 'rlOnMap': {
+        if (s.page === 4)
+          return local({ page: 2, ...select(s, s.call === 'open' ? 'react' : s.call, s.last) })
         const selected = chooseRows(s.line, s.trial).selected
         return local({ page: 2, trial: selected?.id ?? null, step: 0 })
       }
@@ -271,6 +321,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlMaps':
         return show('Terrain', keyDialog(ctx))
       case 'rlMapMode': {
+        if (isStudy(s.line)) return local(select(s, value, assignment(s)?.last), false)
         const chosen = pickCall(s.line, value, s.plan, assignment(s)?.a)
         if (!chosen) return
         return local(
@@ -291,9 +342,11 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlPrefer':
         return local({ plan: { ...s.plan, priority: value } }, false)
       case 'rlScore':
-        return show('Practice coverage', scoreDialog(ctx, s), true)
+        return show('Practice coverage', isStudy(s.line) ? drillScore(ctx, s) : scoreDialog(ctx, s), true)
       case 'rlCell':
         return show('Choose a rehearsal', cellDialog(ctx, s, value))
+      case 'rlDrillLast':
+        return local({ page: 2, ...select(s, 'react', value) })
       case 'rlDrill':
         return drill(tryCard(s, current(s), +value))
       case 'rlPlayCell': {
@@ -318,6 +371,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
           key === 'rlClearRisks'
             ? { ...s.plan, veto: [], tests: [] }
             : { ...s.plan, [k]: toggle(s.plan[k], value) }
+        if (s.page === 4) Object.assign(s, select(s, s.call, s.last))
         paint()
         settings()
         document.querySelector('dialog').scrollTop = keep
@@ -343,9 +397,9 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlFlag':
         return local({ page: 3, plan: { ...s.plan, tests: [...new Set([...s.plan.tests, value])] } })
       case 'rlHand':
-        return show('Coach sheet', handoff(ctx, s), true)
+        return show('Coach sheet', isStudy(s.line) ? drillHand(ctx, s) : handoff(ctx, s), true)
       case 'rlTake':
-        return save('metis-rehearsal.txt', planText(s))
+        return save('metis-rehearsal.txt', isStudy(s.line) ? drillText(s) : planText(s))
       case 'rlPrint':
         close()
         await document.fonts.ready
@@ -371,10 +425,12 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlOverview':
         return local({ detail: false })
       case 'rlShow':
-        return local({ detail: true, trial: null, last: null })
+        return local({ ...cleanTrial, detail: true })
       case 'rlTrial':
-        return local({ trial: +value, seat: 0, last: null }, false)
+        return local({ ...cleanTrial, detail: true, trial: +value }, false)
       case 'rlFinal':
+        if (s.page === 2 && isStudy(s.line))
+          return local(select(s, s.call === 'open' ? 'react' : s.call, value), false)
         return local({ last: value, trial: chooseRows(s.line, s.trial).selected.id }, false)
       case 'rlTests':
         return show('Change a rule', tests(ctx, s), true)
@@ -383,7 +439,10 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         const opener = value.startsWith('tf') ? 'Twisted Fate' : 'Taliyah'
         const row = records[opener],
           third = row.replies.includes(s.line?.third) ? s.line.third : 'Ezreal'
-        return go({ case: value, opener, third }, { page: 1, detail: false })
+        return go(
+          { case: value, opener, third, goal: ['pin', 'signal'].includes(value) ? 'react' : 'both' },
+          { page: 1, detail: false },
+        )
       }
       case 'rlPickOpener':
         return show('Cloud9 third', pickDialog(ctx, s, 'opener'), true)
@@ -402,6 +461,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         return go(
           {
             case: s.line.case,
+            goal: s.line.goal,
             opener: value,
             third: replies.includes(s.line.third) ? s.line.third : replies[0],
           },
@@ -411,7 +471,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlThird':
         return go({ ...params(0), third: value }, { detail: false })
       case 'rlSetFourth':
-        return go({ ...params(), fourth: value }, { detail: true })
+        return go({ ...params(), fourth: value }, { page: 1, detail: true })
       case 'rlAuto':
         return go(params(0), { detail: false })
       case 'rlPickBan':
@@ -420,7 +480,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         const [i, name] = value.split('|')
         const opts = params(+i)
         opts.bans.push(name)
-        return go(opts, { detail: false })
+        return go(opts, { page: 1, detail: false })
       }
       case 'rlTrials':
         return show('All available plans', trialsDialog(ctx, s.line), true)
@@ -438,7 +498,9 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
             ctx,
             s.page ? s : onWheel(s),
             s.page ? 'line' : 'wheel',
-            s.page === 2 || (s.page === 1 && s.detail) ? assignment(s) : null,
+            s.page === 2 || s.page === 4 || (s.page === 3 && isStudy(s.line)) || (s.page === 1 && s.detail)
+              ? assignment(s)
+              : null,
           ),
           true,
         )

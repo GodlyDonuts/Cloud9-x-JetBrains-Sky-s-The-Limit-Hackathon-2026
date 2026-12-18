@@ -37,11 +37,14 @@ const modeName = (r) =>
         : r.side
           ? 'Side only'
           : r.either
-            ? 'Depends on fourth'
-            : 'No guarantee'
-const cls = (r) => (r.both ? 'both' : r.river ? 'river' : r.side ? 'side' : r.either ? 'one' : 'none')
+            ? 'Depends on reply'
+            : r.react
+              ? 'Wait for last'
+              : 'No guarantee'
+const cls = (r) =>
+  r.both ? 'both' : r.river ? 'river' : r.side ? 'side' : r.either || r.react ? 'one' : 'none'
 const flags = (row, n) =>
-  Object.fromEntries(['river', 'side', 'both', 'either', 'same'].map((m) => [m, row[m].includes(n)]))
+  Object.fromEntries(['river', 'side', 'both', 'either', 'same', 'react'].map((m) => [m, row[m].includes(n)]))
 const result = (line, n) => (n ? line.fourths[n] : line.guarantees)
 const picker = (ctx, key, value, n, desc, cap, extra = '') =>
   `<button class="plain rlChoose ${extra}" data-do="${key}" data-val="${ctx.esc(value)}"><span class="rlChooseIcon">${icon(n)}</span><span><small>${desc}</small><b>${title(n)} ${chevron}</b>${cap ? `<span>${cap}</span>` : ''}</span></button>`
@@ -54,12 +57,18 @@ const turnbar = (ctx, s) => {
        total = tl ? available - holds.length : holds.length
      const cap = tl
        ? keeps
-         ? 'Both protected'
+         ? d.goal === 'react'
+           ? 'Can wait'
+           : 'Both protected'
          : total
-           ? 'Breaks a plan'
+           ? d.goal === 'react'
+             ? 'Forces gap'
+             : 'Breaks a plan'
            : 'No forcing ban'
        : keeps
-         ? 'Both protected'
+         ? d.goal === 'react'
+           ? 'Can wait'
+           : 'Both protected'
          : 'Gap remains'
      return picker(
        ctx,
@@ -83,11 +92,15 @@ function portraitStrip(ctx, s, isFourth = false) {
   const current = isFourth ? d.fourth : d.third,
     options = isFourth ? Object.keys(d.fourths) : grid.replies
   const scores = (c) => (isFourth ? d.fourths[c] : flags(grid, c))
-  const count = options.filter((c) => scores(c).both).length
+  const total = (k) => options.filter((c) => scores(c)[k]).length
+  const scoreLabel =
+    d.goal === 'react'
+      ? `Of ${options.length} replies · ${total('either')} covered before last · ${total('react')} after`
+      : `${total('both')} of ${options.length} keep both plans open`
   const action = isFourth ? 'rlSetFourth' : 'rlThird'
   return `<div class="rlFilms">
  <div class="rlFilmsHead"><div>${plain(ctx, isFourth ? 'rlPickFourth' : 'rlPickThird', 'Liquid’s ' + (isFourth ? 'fourth' : 'third') + ' pick ' + chevron)}
- <span>${count} of ${options.length} keep both plans open</span></div>
+ <span>${scoreLabel}</span></div>
  <div class="rlKey"><span class="rlSwatch both">Both</span><span class="rlSwatch river">River</span><span class="rlSwatch side">Side</span>${options.some((n) => cls(scores(n)) === 'one') ? '<span class="rlSwatch one">Depends</span>' : ''}${options.some((n) => cls(scores(n)) === 'none') ? '<span class="rlSwatch none">Neither</span>' : ''}</div></div>
  <div class="rlCast" style="--items:${options.length}" role="group" aria-label="Liquid’s supported choices. Arrow keys to move, Enter to choose.">${options
    .map((c, i) => {
@@ -117,6 +130,8 @@ function description(d) {
     return 'Swapping Akali for Maokai at five protects both calls here. Liquid can still change its third pick or replace Viktor earlier.'
   if (d.case === 'flex' && third === 'Ezreal' && opener === 'Taliyah')
     return 'With Poppy available in two roles, Liquid can stop the river plan before committing to either role. Side pressure survives.'
+  if (v.react && !v.either)
+    return 'Cloud9 can lock all five roles before the last pick. Only the call has to wait. Committing even one turn earlier lets Liquid force a gap.'
   if (v.both)
     return 'Cloud9 can wait for Liquid’s fourth pick, then choose a different finish for each plan. Each holds through the last pick.'
   if (v.river && v.side)
@@ -125,7 +140,7 @@ function description(d) {
     return 'Cloud9 can force a river option. Liquid has a legal way to take side pressure off the table.'
   if (v.side) return 'Cloud9 can preserve side pressure. Liquid can prevent a guaranteed river fight.'
   if (v.either)
-    return 'Which call survives depends on Liquid’s fourth pick. Cloud9 cannot guarantee either plan in advance.'
+    return 'Which call survives depends on Liquid’s bans or fourth pick. Cloud9 cannot guarantee either plan in advance.'
   return 'Cloud9 can’t force a covered finish for every reply. Inspect the line below to distinguish a counterexample from a gap in the evidence.'
 }
 
@@ -141,9 +156,9 @@ function duel(ctx, s) {
  ${face(name)}<span class="rlHeroLabel">${caps(move + '　/　' + team)}<strong>${title(name)} ${chevron}</strong></span></button>`
   return `<div class="rlDuel">
   <div class="rlHeroCopy">${rule('Before the second bans')}
-  ${lead(v.both ? 'Both <em>open.</em>' : v.river && v.side ? 'Decide <em>now.</em>' : v.river ? 'Only <em>river.</em>' : v.side ? 'Only <em>side.</em>' : v.either ? 'It <em>depends.</em>' : 'No <em>cover.</em>')}
+  ${lead(v.both ? 'Both <em>open.</em>' : v.river && v.side ? 'Decide <em>now.</em>' : v.river ? 'Only <em>river.</em>' : v.side ? 'Only <em>side.</em>' : v.either ? 'It <em>depends.</em>' : v.react ? 'Wait <em>one turn.</em>' : 'No <em>cover.</em>')}
   <p>${description(d)}</p>
-  <div class="rlActions">${d.fourth ? cta(ctx, 'rlShow', 'Play the ending') : plain(ctx, 'rlPickBan', 'Change bans ' + next, '0')}
+  <div class="rlActions">${d.fourth ? (d.goal === 'react' ? cta(ctx, 'rlBring', 'Play last pick') : cta(ctx, 'rlShow', 'Play the ending')) : plain(ctx, 'rlPickBan', 'Change bans ' + next, '0')}
   ${plain(ctx, 'rlTests', 'Change a rule ' + chevron)}</div></div>
   <div class="rlSpreads">${shot(d.opener, 'Cloud9', 'rlPickOpener', 11)}${shot(d.third, 'Liquid', 'rlPickThird', 12)}</div>
  </div>`
@@ -164,13 +179,16 @@ function practiceContext(ctx, s) {
   return `<div class="rlContext"><span>${note}</span>${plain(ctx, 'rlSettings', changed.join(' · ') + ' ' + chevron)}</div>`
 }
 
+function dGoalCaption(d) {
+  return d.goal === 'react' ? 'Wait for last　 /　 13–17' : 'Two plans　 /　 13–17'
+}
 export function tree(ctx, s) {
   return `<section class="rlDraft">
  ${progress(ctx, s)}
  ${practiceContext(ctx, s)}
  ${s.detail ? finals(ctx, s) : duel(ctx, s)}
  ${portraitStrip(ctx, s, s.detail)}
- <div class="rlDraftHead">${caps('Model　 /　 Turns 13–17')}${plain(ctx, 'rlAuto', 'Solve bans again ' + redo)}</div>
+ <div class="rlDraftHead">${caps(dGoalCaption(s.line))}<div class="rlSolveOptions">${s.line.trials.length ? plain(ctx, 'rlBring', 'Test last pick ' + next) : ''}${plain(ctx, 'rlAuto', 'Solve bans again ' + redo)}</div></div>
  ${turnbar(ctx, s)}
  </section>`
 }
@@ -294,9 +312,9 @@ export function banDialog(ctx, d, index) {
   )
   const correct = liquid ? entry.available - entry.holds.length : entry.holds.length
   return `<div class="rlPaper">${rule((liquid ? 'Team Liquid' : 'Cloud9') + '　 /　 turn ' + entry.turn)}
-  <h3>${correct} / ${legal.length} <em>${liquid ? 'force a gap' : 'keep both'}.</em></h3>
-  <p>${liquid ? 'Highlighted bans prevent Cloud9 from protecting both plans.' : 'Highlighted bans preserve both plans through every supported continuation.'} Choose any name. The solver responds from the next turn.</p>
-  <div class="rlGridList">${sorted.map((n) => ctx.button('rlSetBan', champ(n) + `<span class="srOnly">${entry.holds.includes(n) ? 'Both protected' : 'No guarantee'}</span>`, 'plain rlText ' + (entry.holds.includes(n) !== liquid ? 'rlProved' : ''), index + '|' + n)).join('')}</div></div>`
+  <h3>${correct} / ${legal.length} <em>${liquid ? 'force a gap' : d.goal === 'react' ? 'can wait' : 'keep both'}.</em></h3>
+  <p>${d.goal === 'react' ? (liquid ? 'Highlighted bans defeat at least one continuation even if Cloud9 waits until the last pick to call.' : 'Highlighted bans let Cloud9 guarantee a call after seeing Liquid’s last pick.') : liquid ? 'Highlighted bans prevent Cloud9 from protecting both plans.' : 'Highlighted bans preserve both plans through every supported continuation.'} Choose any name. The solver responds from the next turn.</p>
+  <div class="rlGridList">${sorted.map((n) => ctx.button('rlSetBan', champ(n) + `<span class="srOnly">${entry.holds.includes(n) ? (d.goal === 'react' ? 'Can wait' : 'Both protected') : 'No guarantee'}</span>`, 'plain rlText ' + (entry.holds.includes(n) !== liquid ? 'rlProved' : ''), index + '|' + n)).join('')}</div></div>`
 }
 export function pickDialog(ctx, s, type) {
   const d = s.line,
@@ -307,11 +325,11 @@ export function pickDialog(ctx, s, type) {
   const choices = isOurs ? Object.keys(grid) : isFourth ? Object.keys(d.fourths) : stats.replies
   const impact = (n) =>
     isOurs
-      ? grid[n].both.length + ' / ' + grid[n].replies.length
+      ? grid[n][d.goal === 'react' ? 'react' : 'both'].length + ' / ' + grid[n].replies.length
       : modeName(isFourth ? d.fourths[n] : flags(stats, n))
   return `<div class="rlPaper">${rule((isOurs ? 'Cloud9' : 'Liquid') + '　 /　 turn ' + (isOurs ? 11 : isFourth ? 17 : 12))}
  <h3>${choices.length} <em>${isOurs ? 'tested openers' : 'supported picks'}.</em></h3>
- <p>${isOurs ? 'Count Liquid third picks against which Cloud9 can retain both plans. Some sensitivity checks only rerun specific Cloud9 openers.' : 'Only champions with a role-complete finish are included. Every remaining last must be covered. A blank pool cannot count as success.'}</p>
+ <p>${isOurs ? (d.goal === 'react' ? 'Count Liquid replies with a guaranteed call if Cloud9 waits for last pick. Keep one assignment of roles after 19.' : 'Count Liquid third picks against which Cloud9 can retain both plans. Some sensitivity checks only rerun specific Cloud9 openers.') : 'Only champions with a role-complete finish are included. Every remaining last must be covered. A blank pool cannot count as success.'}</p>
  <div class="rlMenuPairs">${choices.map((n) => ctx.button(isOurs ? 'rlOpener' : isFourth ? 'rlSetFourth' : 'rlThird', champ(n) + `<span>${impact(n)}</span>`, 'plain rlCell', n)).join('')}</div>
  ${plain(ctx, 'rlTests', 'Change the rules ' + next)}</div>`
 }

@@ -85,7 +85,7 @@ import {assignmentDesk} from './repertoire.js'
 let mapLayer=0
 import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practiceText, coachSheet} from './rooms.js'
 
-const page=()=>!location.hash||/^#relay(?:\/(?:tree|rift|practice))?(?:\?.*)?$/.test(location.hash)?'relay':location.hash==='#wave/flex'?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel','may','qiyana'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash||/^#relay(?:\/(?:tree|last|rift|practice))?(?:\?.*)?$/.test(location.hash)?'relay':location.hash==='#wave/flex'?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel','may','qiyana'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const routes=['River collapse','Side pressure']
 const pick=(c,seat)=>`<span class="champ">${icon(M.lanes[c].length===1?M.lanes[c][0]:'swap',17)}${c}</span>`
 const signs=['A','B']

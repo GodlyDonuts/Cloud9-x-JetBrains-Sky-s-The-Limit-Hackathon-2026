@@ -1,0 +1,260 @@
+import { asset } from './asset.js'
+import { exerciseSet, resolve } from './relay-response.js'
+import { blank, flags } from './relay-budget.js'
+import {
+  rule,
+  title,
+  champ,
+  pair,
+  format,
+  num,
+  count,
+  plain,
+  cta,
+  chevron,
+  next,
+  back,
+  lead,
+  face,
+  caps,
+  sourceNames,
+  modeTitle,
+  caption,
+} from './relay-ui.js'
+import { route } from './relay-route.js'
+import { brief, locked } from './relay-last.js'
+
+const condition = { both: 'Either call', river: 'Only river', side: 'Only side', gap: 'No cover' }
+const words = ['', 'One', 'Two', 'Three']
+const inputs = (plan) =>
+  [...plan.tests.map((k) => flags[k][0]), ...plan.veto.map((k) => 'Excluded ' + format(k.split('|')))].join(
+    ' · ',
+  ) || 'No practice changes'
+const answer = (choice) => (choice.condition === 'gap' ? 'Stop' : modeTitle[choice.mode])
+const heading = (choice) => title(choice.n) + '　/　' + answer(choice)
+function target(s, five, { n, condition: cue, mode }) {
+  const enemy = s.line.enemies[n].tools
+  const a = five[mode].a
+  let work
+  if (cue === 'gap')
+    return 'Neither call passes. Test the bailout. Recall the solo laner before first contact or yield the objective. Do not assume a clean reset.'
+  if (cue === 'both')
+    return (
+      'Both calls pass. Start with ' +
+      modeTitle[mode].toLowerCase() +
+      '. Repeat with ' +
+      (mode === 'side' ? 'five grouped' : 'a solo push') +
+      ' and compare who is first to the wave after the reset.'
+    )
+  if (mode === 'river') {
+    const counter = enemy.reset.length
+      ? 'Make ' + title(enemy.reset[0]) + ' deny the first entry. '
+      : 'Try to punish the first entry. '
+    const top =
+      five.mapping.Top === 'Gnar'
+        ? 'Check Mega Gnar at contact. '
+        : 'Bring ' + title(five.mapping.Top) + ' to river. '
+    work = top + counter + 'Stop if the second angle is gone before Yeon can step up.'
+  } else {
+    const move = title(a.holder) + ' clears mid. ' + title(a.mover) + ' rotates. '
+    const wall =
+      n === 'Poppy' && a.mapping.Mid === 'Taliyah' ? 'Check for a pin on Weaver’s Wall before casting. ' : ''
+    const shove =
+      s.line.trials[five.side.trial].tools.reset.includes('Taliyah') && !s.plan.tests.includes('shove')
+        ? 'Save Shove. '
+        : ''
+    work =
+      title(a.solo) +
+      ' stays top. ' +
+      move +
+      shove +
+      wall +
+      'Recall the solo laner if Yeon or CoreJJ cannot leave.'
+  }
+  return work
+}
+const examine = (s) => {
+  const v = resolve(s)
+  if (!v.five?.can.length) return null
+  const res = exerciseSet(v, s.plan.budget)
+  const script = res.choices.map((choice) => ({ ...choice, work: target(s, v.five, choice) }))
+  return { v, res, script }
+}
+export function drillSettings(ctx, s) {
+  const v = resolve(s),
+    plan = s.plan
+  const stock = resolve({ ...s, plan: blank() }).lineups.find((f) => f.key === v.five?.key)
+  const tests = Object.entries(flags).filter(([k]) => {
+    const names = { shove: 'Taliyah', root: 'Zyra', leap: 'Jax', follow: 'Zyra', bench: 'Zyra' }
+    return (
+      plan.tests.includes(k) ||
+      v.rows.some((row) =>
+        k === 'split'
+          ? row.mode === 'side' && row.a.holder === row.a.mover
+          : Object.values(row.mapping).includes(names[k]),
+      )
+    )
+  })
+  const toggles = tests
+    .map(([k, [lab, desc]]) =>
+      ctx.button(
+        'rlEdit',
+        `<span>${lab}<small>${desc}</small></span><b>${plan.tests.includes(k) ? 'On' : 'Off'}</b>`,
+        'plain rlSetting ' + (plan.tests.includes(k) ? 'active' : ''),
+        k,
+      ),
+    )
+    .join('')
+  const keys = [...new Set([v.five?.key, ...plan.veto].filter(Boolean))]
+  return `<div class="rlPaper">${rule('Practice test　 /　 fixed roles')}
+ ${
+   v.five
+     ? `<h3>${v.five.hits} / ${v.five.lasts.length} <em>last picks.</em></h3>
+ <p>${pair(v.five.pair)} with a late call covers ${stock.hits} before these changes. The tree and its bans stay fixed. <b>${v.complete.length} of ${v.lineups.length} lineups</b> cover every remaining pick after your edits.</p>`
+     : '<p>No available lineup.</p>'
+ }
+ ${toggles}
+ <p>These changes affect Cloud9 only. Recheck other lineups if a switch has no effect on this one.</p>
+ ${keys.map((k) => ctx.button('rlVeto', `<span>${format(k.split('|'))}</span><b>${plan.veto.includes(k) ? 'Restore' : 'Exclude'}</b>`, 'plain rlSetting', k)).join('')}
+ <div class="rlActions">${cta(ctx, 'rlDone', 'Return')}${plain(ctx, 'rlClearRisks', 'Reset these tests')}${v.five ? plain(ctx, 'rlLineups', 'All lineups ' + next) : ''}</div>
+ </div>`
+}
+export function rehearsal(ctx, s, records) {
+  const data = examine(s)
+  if (!data)
+    return `<section class="rlEmpty">${rule('Practice　 /　 Locked five')}${lead('No <em>eligible call.</em>')}<p>The selected lineup cannot meet the practice settings. Choose a different five or adjust the test.</p><div class="rlActions">${cta(ctx, 'rlPage', 'Last pick', 4)}${plain(ctx, 'rlSettings', 'Review assumptions ' + chevron)}</div></section>`
+  const { v, res, script } = data
+  const { five } = v
+  const n = script.length
+  const left = s.plan.budget - n
+  const short = left ? count(left, 'slot') + ' unused. ' : ''
+  const show = (m) =>
+    m === 'shove'
+      ? five.side && s.line.trials[five.side.trial].tools.reset.includes('Taliyah')
+      : five.mapping.Top === 'Jax' && five.river
+  const poster = script
+    .map(
+      (o) =>
+        `<button class="plain rlPrint" data-do="rlDrillLast" data-val="${o.n}" data-face="${o.n}">${face(o.n)}<span>${caps(condition[o.condition])}<b>${title(o.n)}${next}</b></span></button>`,
+    )
+    .join('')
+  const settings = s.plan.tests.length + s.plan.veto.length
+  return `<section class="rlProgram rlReps">
+ <div class="rlTrail">
+ ${plain(ctx, 'rlPage', back + ' Last pick', 4)}
+ ${plain(ctx, 'rlLineups', pair(five.pair) + ' ' + chevron)}
+ <div class="rlTrailEnd">${plain(ctx, 'rlJournal', count(records.length, 'recorded rep') + ' ' + chevron)}</div></div>
+ <div class="rlPortfolio"><div class="rlBrief">
+   ${rule('Turn 20　 /　 Rehearsal')}
+   ${lead(words[n] + ' <em>' + (n === 1 ? 'test.' : 'tests.') + '</em>')}
+   <p aria-live="polite"><b>${brief(v)}</b> ${short}${res.types} of ${res.total} distinct responses in this block.</p>
+   <div class="rlConstraint"><span>Scrim limit</span><div class="rlAlternates" role="group" aria-label="Scrim limit">${[1, 2, 3].map((k) => `<button class="plain" data-do="rlBudget" data-val="${k}" aria-pressed="${s.plan.budget === k}">${k}</button>`).join('')}</div></div>
+   <div class="rlChecks">
+    ${['shove', 'leap']
+      .filter(show)
+      .map(
+        (k) =>
+          `<button class="plain rlRisk" data-do="rlRisk" data-val="${k}" aria-pressed="${s.plan.tests.includes(k)}">${flags[k][0]}</button>`,
+      )
+      .join('')}
+    ${plain(ctx, 'rlSettings', ctx.icon('settings', 15) + (settings ? count(settings, 'change') : 'All tests') + ' ' + chevron)}
+   </div>
+ </div>
+ <div class="rlProofArt">
+  <div class="rlPrints">${poster}</div>
+  <div class="rlProofFooter"><div><strong>${res.count} <i>/</i> ${res.rows.length}</strong><div>${caps('Fixed calls beaten')}${plain(ctx, 'rlScore', 'Why these picks? ' + chevron)}</div></div>${cta(ctx, 'rlHand', 'Coach sheet')}</div></div>
+ </div>
+ <div class="rlDirections">${script.map((o, i) => `<button class="plain" data-do="rlDrillLast" data-val="${o.n}"><span>${num(i + 1)}</span><b>${heading(o)}</b><span>${o.work}</span>${next}</button>`).join('')}</div>
+ ${locked(ctx, s, v)}
+ </section>`
+}
+export function drillScore(ctx, s) {
+  const { res, script, v } = examine(s)
+  const names = script.map((o) => o.n)
+  return `<div class="rlPaper">${rule('Stress test　 /　 ' + count(res.tested, 'set') + ' compared')}
+ <h3>${res.count} of ${res.rows.length} <em>fixed calls.</em></h3>
+ <p>We search every set of up to ${count(s.plan.budget, 'last pick')}. Test a gap first if there is one. Then maximize the number of different responses on <b>${pair(v.five.pair)}</b>. Each row below is a possible scrim.</p>
+ <p>For ties we prefer picks that defeat more distinct fixed instructions across all lineups, then fewer scrims. Remaining ties use the displayed pick order. Collisions earn no credit.</p>
+ ${res.options.map((o) => `<div class="rlProofRow">${plain(ctx, 'rlDrillLast', champ(o.n) + ' ' + next, o.n)}<span>${condition[o.condition]}${names.includes(o.n) ? ' · Selected' : ''}</span><b>${o.ruled.length} beaten</b></div>`).join('')}
+ <p>The block exposes ${res.count} different fixed instructions to a legal counterexample. Two picks can beat the same instruction. Each is counted once across the block. This measures test coverage, never scrim outcomes.</p>
+ <div class="rlActions">${plain(ctx, 'rlLineups', 'All lineups ' + next)}</div></div>`
+}
+
+function pack(s) {
+  const d = s.line,
+    { v, res, script } = examine(s)
+  const f = v.five
+  const squad = s.data.roles
+    .map((r, i) => s.data.players.Cloud9[i] + ' · ' + title(f.mapping[r]))
+    .join('　 /　 ')
+  const draft = [
+    ['11 / 12', 'C9 ' + title(d.opener) + ' · TL ' + title(d.third)],
+    ['13–16', 'TL first · ' + d.bans.map(title).join(' → ')],
+    ['17–19', 'TL ' + title(d.fourth) + ' · C9 ' + pair(f.pair)],
+    ['Assumptions', sourceNames[d.case] + ' · ' + count(d.locks.length, 'series lock')],
+  ]
+  const rules = caption(d.case) + ' ' + inputs(s.plan) + '.'
+  const policy = brief(v)
+  const coverage = `${f.hits} / ${f.lasts.length}`
+  const details = `${count(s.plan.budget, 'scrim')} available. Test ${res.types} of ${res.total} distinct responses. These picks beat ${res.count} of ${res.rows.length} eligible fixed instructions across the available lineups.`
+  const groups = ['river', 'side', 'gap'].flatMap((m) => {
+    const names = res.options.filter((o) => m === (o.condition === 'gap' ? 'gap' : o.mode)).map((o) => o.n)
+    return names.length ? [(modeTitle[m] || 'Stop') + ' · ' + format(names)] : []
+  })
+  const caution =
+    'Model only. Game 3 on June 13, 2026 with announced 2027 rosters. Check all cooldowns and paths on your patch. For preparation off stage. No observed outcomes or win estimates.'
+  return { squad, draft, script, policy, rules, coverage, details, groups, caution }
+}
+export function drillHand(ctx, s) {
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution } = pack(s)
+  return `<div class="rlPaper">
+ ${rule('Cloud9　 /　 Game 03　 /　 Last pick')}
+ <h3>${coverage} <em>covered.</em></h3>
+ <div class="rlActions">${cta(ctx, 'rlPrint', 'Print or save PDF')}${plain(ctx, 'rlTake', 'Download text ' + next)}${plain(ctx, 'rlLink', 'Copy replay ' + next)}</div>
+ <p><b>${policy}</b><br>${squad}</p>
+ ${draft.map(([k, v]) => `<div class="rlProofRow"><span>${k}</span><b>${v}</b></div>`).join('')}
+ <p>${rules}</p>
+ ${script.map((o, i) => `<h4>${num(i + 1)}　${heading(o)}</h4><p>${o.work}</p>`).join('')}
+ <h4>Liquid last</h4>
+ <p>${groups.join('<br>')}</p>
+ <p>${details}</p>
+ <p>${caution}</p>
+ </div>`
+}
+export function drillText(s) {
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution } = pack(s)
+  return [
+    'MĒTIS    /    CLOUD9 × TEAM LIQUID    /    LAST PICK',
+    'June 13 draft on patch 26.11. Legal final picks covered   ' + coverage,
+    ...draft.map((d) => d.join('   ')),
+    'History through turn 16   ' + format([...s.line.prefix, s.line.opener, s.line.third, ...s.line.bans]),
+    rules,
+    '',
+    squad,
+    policy,
+    ...groups,
+    '',
+    details,
+    ...script.flatMap((o, i) => ['', num(i + 1) + '   ' + heading(o), o.work]),
+    '',
+    caution,
+    'See docs/LAST_CALL.md for the rules and counterexamples. Staff notes stay in the journal.',
+    'Replay fragment   ' + route(s),
+  ].join('\n')
+}
+export function drillPaper(s) {
+  if (!resolve(s).five?.can.length) return ''
+  const { squad, draft, script, policy, rules, coverage, details, groups, caution } = pack(s)
+  return `<article id="coachSheet" class="rlPrintPage ${script.length > 2 ? 'dense' : ''}">
+ <div class="sheetbrand"><span><img src="${asset('mark.svg')}" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>
+ <div class="sheethead"><h2>The last <em>pick.</em></h2><div><b>${coverage}</b>　<small>Covered</small></div></div>
+ <p>${squad}</p>
+ <div class="rlPrintDraft">${draft.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ <p>${rules}</p>
+ <div class="sheetkey"><small>Liquid last → Cloud9 call</small><small>Fixed five　 /　 Patch 26.11</small></div>
+ ${script.map((o, i) => `<section class="rlPrintCard"><h3>${num(i + 1)}　${heading(o)}</h3><p>${o.work}</p></section>`).join('')}
+ <section class="rlPrintGuide"><h3>${policy}</h3><p>${groups.join('　 /　 ')}</p><p>${details}</p></section>
+ <div class="sheetend"><div class="sheetSign"><span>Staff call</span><span>Keep</span><span>Retest</span><span>Drop</span><span>Initials　 __________</span></div>
+ <p>${caution} See docs/LAST_CALL.md.</p></div>
+ </article>`
+}

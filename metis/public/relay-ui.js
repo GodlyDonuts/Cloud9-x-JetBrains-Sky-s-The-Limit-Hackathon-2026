@@ -15,7 +15,8 @@ export const icon = (c) => portrait(c)
 export const champ = (c) => `<span class="rlChampion">${portrait(c)}${title(c)}</span>`
 export const caps = (s) => `<div class="rlCaps">${s}</div>`
 export const rule = (s) => `<div class="rlKicker">${s}</div>`
-export const face = (c, alt = '') => `<img alt="${alt}" src="${asset('riot/' + gallery[c])}" draggable="false">`
+export const face = (c, alt = '') =>
+  `<img alt="${alt}" src="${asset('riot/' + gallery[c])}" draggable="false">`
 export const lead = (s) => `<h1 tabindex="-1">${s}</h1>`
 export const num = (n) => String(n).padStart(2, '0')
 export const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's')
@@ -42,9 +43,10 @@ export const modeTitle = {
   both: 'Two plans',
   either: 'At least one',
   same: 'Same five',
+  react: 'Call after last',
 }
 export const teamName = { F: 'Cloud9', S: 'Liquid' }
-export const stages = ['The ban', 'Draft tree', 'The Rift', 'Practice']
+export const stages = ['The ban', 'Draft tree', 'The Rift', 'Practice', 'Last pick']
 export const scenes = {
   flex: 'Both roles',
   top: 'Top only',
@@ -56,6 +58,8 @@ export const scenes = {
 }
 export const sourceNames = {
   full: '2026 · two starts',
+  signal: 'Poppy jungle · Xin initiates',
+  pin: 'Poppy can pin',
   zyra: 'Allow Blaber Zyra',
   top: 'Poppy top only',
   jungle: 'Poppy jungle only',
@@ -107,6 +111,11 @@ export const cutoffs = {
     'https://www.leagueoflegends.com/en-ph/news/dev/tldw-season-1-2027-dev-update---lol-website-article-lollol27-s1225r001/',
 }
 export function caption(q) {
+  if (q === 'signal' || q === 'pin')
+    return (
+      'Two 2026 starts in role. Add Josedeodo’s Poppy in jungle. Give Xin Zhao both initiation and disengage. ' +
+      (q === 'pin' ? 'Poppy can also initiate with a wall stun.' : 'Poppy is credited with disengage only.')
+    )
   if (q === 'full')
     return 'At least two 2026 starts in the assigned role for each player on both teams. Count Ambessa and Jax as engage. One player can clear then rotate.'
   if (q === 'archive')

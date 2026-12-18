@@ -1,4 +1,4 @@
-// Exact suffix solver for the four-chapter file edition.
+// Exact suffix solver for the single-file edition.
 // Each bit denotes a free champion. A complete Cloud9 route fixes player
 // assignments and jobs before the last pick. Branches are solved on demand
 // from exported role inputs, without requesting decisions from a server.

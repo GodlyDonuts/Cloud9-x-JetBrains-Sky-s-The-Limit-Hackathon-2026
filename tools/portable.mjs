@@ -42,9 +42,10 @@ function mount(study) {
     <p>Take Cloud9’s seat against Team Liquid. The draft starts in June 2026. Both sides have their announced 2027 rosters. Every change from the played game is a model exercise.</p>
     <p><b>01　The ban</b>　A link joins two champions Liquid could pick together. Cut all eight with only two bans. If you get stuck, rewind the draft.</p>
     <p><b>02　Draft tree</b>　Change either third pick, any ban or the role evidence. Select a fourth pick to see which plans survive <em>every</em> supported last pick.</p>
-    <p><b>03　The Rift</b>　Rehearse a call. Withhold a spell to see how it breaks. These are proposed steps, with no claim about a fight’s outcome.</p>
-    <p><b>04　Practice</b>　Set a lineup budget. Choose a missed call to find another lineup. Print the coach sheet or save a replay.</p>
-    <p>All four chapters run in this file. Keep it to reopen saved positions. Staff notes stay in this tab until you close or reload it. Export the journal to keep them. Source links open online only when you follow them.</p>
+    <p><b>03　Last pick</b>　Start an alternate opening with Sejuani. Lock the five, call early and let Liquid try to beat it. Then wait for their last pick.</p>
+    <p><b>04　The Rift</b>　Rehearse a call. Withhold a spell to see how it breaks. These are proposed steps, with no claim about a fight’s outcome.</p>
+    <p><b>05　Practice</b>　Set a lineup budget. Choose a missed call to find another lineup. Print the coach sheet or save a replay.</p>
+    <p>All five chapters run in this file. Keep it to reopen saved positions. Staff notes stay in this tab until you close or reload it. Export the journal to keep them. Source links open online only when you follow them.</p>
     <details><summary>Full research archive</summary><p>The separate source package includes the Fearless series room, historical scouting, match studies and independent checks. Extract it, then start <code>python3 run.py</code> from its folder.</p></details>
     <h4>Data and art</h4>
     <p>The embedded match tables are filtered and normalized from the open sources credited below, under CC BY-SA 4.0. Champion artwork and Map 11 are unmodified Riot Games Data Dragon assets. All terrain studies and the instrument are original to MĒTIS.</p>

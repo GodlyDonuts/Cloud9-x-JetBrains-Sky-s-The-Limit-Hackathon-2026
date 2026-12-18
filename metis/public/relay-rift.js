@@ -32,6 +32,7 @@ export function pickCall(line, wanted, plan, keep = null, exact = null) {
   for (const trial of line.trials)
     if (!wanted || trial.mode === wanted) {
       for (const [idx, seat] of trial.seats.entries()) {
+        if (line.goal === 'react' && keep && !same(seat.mapping, keep.mapping)) continue
         if (exact && !matchSeat(seat, exact)) continue
         const uncovered = trial.lasts.filter((c) => !compare(trial, seat, line.enemies[c].tools, plan).cover)
         const preferred = keep && same(seat.mapping, keep.mapping)
@@ -337,7 +338,7 @@ export function rift(ctx, s) {
     )
     .join('')
   return `<section class="rlField">
-  <div class="rlTrail">${plain(ctx, 'rlPage', back + sourceNames[d.case], 1)}
+  <div class="rlTrail">${plain(ctx, 'rlPage', back + (d.goal === 'react' ? 'Last pick' : sourceNames[d.case]), d.goal === 'react' ? 4 : 1)}
    ${callControls(ctx, s, p)}
    <div class="rlTrailEnd">${plain(ctx, 'rlMatch', 'Liquid · ' + pair([d.fourth, last]) + ' ' + chevron)}</div>
   </div>

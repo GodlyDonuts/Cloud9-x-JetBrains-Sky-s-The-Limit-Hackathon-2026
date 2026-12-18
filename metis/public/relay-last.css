@@ -1,0 +1,748 @@
+/* Turn twenty. Split portraits share a single dial, indexed by the
+   remaining choices and drawn from the same list as the controls. */
+.rlLastScene:before {
+  opacity: 0.32;
+  background-position: 50% 53%;
+}
+.rlLastScene:after {
+  background: linear-gradient(104deg, #0a0e18 4%, #0a0e18de 34%, #0a0e1861 80%);
+}
+.rlOpera {
+  display: grid;
+  grid-template-columns: 44fr 56fr;
+  gap: 1.6%;
+  align-items: center;
+  min-height: clamp(474px, calc(100svh - 338px), 870px);
+  padding: 0 1.4% 16px;
+}
+.rlStanza {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.rlStanza h1 {
+  font-size: clamp(60px, min(7.8vw, 11.6svh), 143px);
+  letter-spacing: -0.071em;
+  line-height: 0.98;
+  margin: clamp(16px, 2.2svh, 38px) 0 clamp(19px, 3svh, 45px);
+  font-weight: 480;
+}
+.rlAnswer {
+  display: block;
+}
+.rlLongWord {
+  font-size: 0.79em;
+}
+.rlWideWord {
+  font-size: 0.67em;
+}
+.rlStanza p {
+  max-width: 24.3em;
+  min-height: 4.24em;
+  margin: 0 4% 0 0;
+  font-size: clamp(18px, 1.46vw, 25px);
+  line-height: 1.44;
+  color: #f5f1ea;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.rlEither,
+.rlEither > div,
+.rlDecision,
+.rlLastFoot,
+.rlSolveOptions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rlEither {
+  column-gap: 20px;
+  margin: clamp(10px, 2svh, 34px) 0 clamp(15px, 2.7svh, 36px);
+}
+.rlEither > div {
+  gap: 20px;
+}
+.rlEither .rlCaps {
+  color: var(--rlAsh);
+  font-size: 11px;
+}
+.rlEither button.plain {
+  font-size: 16px;
+  font-weight: 620;
+  min-height: 40px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid #7e8793;
+  color: var(--rlIvory);
+  padding: 2px 0;
+}
+.rlEither .rlText.plain {
+  border: 0;
+  width: 34px;
+  color: var(--rlAsh);
+}
+.rlEither button.plain:hover,
+.rlEither button.plain[aria-pressed='true'] {
+  background: none;
+  color: var(--rlGold);
+  border-color: currentColor;
+}
+.rlEither button.plain[aria-pressed='true'] {
+  border-bottom-width: 3px;
+  padding-bottom: 0;
+}
+.rlDecision {
+  gap: 6px clamp(24px, 2.1vw, 44px);
+}
+.rlDecision button.rlText {
+  color: var(--rlIvory);
+}
+.rlDecision button.rlText svg {
+  color: var(--rlGold);
+}
+.rlLocket {
+  min-width: 0;
+  position: relative;
+}
+.rlPortraits {
+  margin: auto;
+  width: min(100%, 72vh);
+  position: relative;
+}
+.rlOrrery {
+  aspect-ratio: 68/43;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.rlHalo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #ecbf83;
+  stroke-width: 1.25;
+  pointer-events: none;
+  mask-image: linear-gradient(black 71%, transparent 100%);
+}
+.rlHalo g {
+  fill: #1a2027;
+  stroke-width: 1.6;
+}
+.rlHalo g.safe {
+  fill: #c89e63;
+}
+.rlHalo g.danger {
+  fill: #ef8675;
+  stroke: #ef8675;
+}
+.rlHalo g.lit {
+  fill: #fff9d1;
+  stroke: #fff9d1;
+  filter: drop-shadow(0 0 6px #f5bb66);
+}
+.rlVault {
+  position: absolute;
+  isolation: isolate;
+  inset: 9% 6% 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 76.6% 76.6% 0 0;
+  mask-image: linear-gradient(black 87%, transparent);
+}
+.rlSubject,
+.rlVault button.rlSubject {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+  background: #111a27;
+}
+.rlSubject .rlCanvasArt,
+.rlSubject .rlCanvasArt:after,
+.rlSubject img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.rlSubject .rlCanvasArt {
+  z-index: -1;
+  background: #141622;
+}
+.rlSubject .rlCanvasArt:after {
+  content: '';
+  background:
+    linear-gradient(0deg, #0a0e18 0%, #0a0e1861 23%, transparent 53%),
+    linear-gradient(90deg, #0a0e185e, transparent 36%, transparent 66%, #0a0e184f);
+}
+.rlSubject .rlCanvasArt img {
+  object-fit: cover;
+  object-position: var(--focal);
+  height: 133%;
+  top: -9%;
+  transition:
+    filter 0.4s ease,
+    transform 0.5s ease;
+}
+.rlDiptych .rlSubject img {
+  height: 152%;
+  top: -5%;
+  filter: saturate(0.83);
+}
+.rlSubject:nth-child(2) .rlCanvasArt img {
+  scale: -1 1;
+  height: 180%;
+  top: -16%;
+}
+button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
+  transform: scale(1.03);
+  filter: brightness(1.12) saturate(1.1);
+}
+.rlSubject:focus-visible .rlEngraving {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.13em;
+}
+.rlEngraving {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  bottom: 16%;
+  width: 100%;
+  font: 460 clamp(38px, 3.6vw, 71px) / 1 var(--rlType);
+  letter-spacing: -0.045em;
+  text-shadow:
+    0 2px 8px #0b1019,
+    0 2px 2px #0b1019;
+  color: var(--rlIvory);
+}
+.rlDiptych .rlEngraving {
+  font-size: clamp(27px, 2.88vw, 53px);
+}
+.rlEngraving svg {
+  width: 0.62em;
+  color: var(--rlGold);
+}
+.rlDivision {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: var(--rlGold);
+  box-shadow:
+    0 0 10px #ffce85,
+    0 0 28px #e89f61;
+  pointer-events: none;
+}
+.rlDivision svg {
+  position: absolute;
+  color: #ffedc9;
+  top: 44%;
+  width: 20px;
+  height: 34px;
+  left: -9px;
+  filter: drop-shadow(0 1px 4px #c88836);
+}
+.rlMedal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  margin: -3% 0 4px;
+}
+.rlMedal > span {
+  font: 490 clamp(24px, 2vw, 40px) / 1.1 var(--rlType);
+  letter-spacing: -0.035em;
+}
+.rlMedal em {
+  color: var(--rlGold);
+}
+.rlMedal small {
+  font: 500 clamp(14px, 1.1vw, 20px) var(--ui);
+  color: var(--rlAsh);
+  letter-spacing: 0;
+}
+.rlLastSet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
+  margin-top: 18px;
+  gap: 10px 1%;
+  position: relative;
+}
+.rlLastSet .rlRespond {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  font-size: clamp(13px, 1.02vw, 18px);
+  font-weight: 510;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--rlAsh);
+  padding: 6px 1px;
+  width: 13%;
+  min-height: calc(3.1em + clamp(42px, 3.7vw, 72px) + 14px);
+}
+.rlRespond .portrait,
+.rlLock .portrait {
+  border-radius: 100%;
+  border: 1px solid #a3977d;
+  box-shadow:
+    0 0 0 3px #0a0e18,
+    0 0 0 4px #c1a27254;
+}
+.rlLastSet .rlRespond .portrait {
+  width: clamp(42px, 3.7vw, 72px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rlRespond:hover .portrait,
+.rlRespond[aria-pressed='true'] .portrait {
+  border-color: #ffdc95;
+  box-shadow:
+    0 0 0 2px #0a0e18,
+    0 0 0 4px var(--rlGold),
+    0 0 18px #f1c68448;
+}
+.rlLastSet .rlRespond:hover,
+.rlLastSet .rlRespond[aria-pressed='true'] {
+  color: var(--rlIvory);
+}
+.rlRespond small {
+  display: block;
+  color: var(--rlGold);
+  font: 500 max(12px, 0.86em) / 1.25 var(--ui);
+}
+.rlRespond small.rlBad {
+  color: #ffa28c;
+}
+.rlLockRail {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.2fr repeat(5, 1fr) auto;
+  gap: 12px;
+  padding: clamp(16px, 2.2svh, 36px) 1.4%;
+  border-block: 1px solid var(--rlGlass);
+}
+.rlLockRail .rlText {
+  min-height: 26px;
+  color: var(--rlIvory);
+  font-size: clamp(14px, 1.05vw, 19px);
+}
+.rlLockRail .rlText svg {
+  color: var(--rlGold);
+}
+.rlLockRail .rlLock {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+.rlLock .portrait {
+  width: clamp(32px, 2.9vw, 54px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rlLock small {
+  display: block;
+  font: 500 clamp(11px, 0.78vw, 15px) / 1.65 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--rlAsh);
+}
+.rlLockRail .rlText:hover {
+  color: var(--rlGold);
+}
+.rlLastFoot {
+  justify-content: space-between;
+  padding: 8px 1.4%;
+  gap: 0 20px;
+}
+.rlLastFoot .rlText {
+  color: var(--rlAsh);
+  font-size: 14px;
+}
+.rlLastFoot .rlText:hover,
+.rlLastFoot .rlText:last-child {
+  color: var(--rlGold);
+}
+.rlCompare,
+.rlPaper button.rlCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 90px);
+  align-items: center;
+  padding: 11px 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  color: var(--rlIvory);
+  background: none;
+  border-bottom: 1px solid var(--rlGlass);
+  gap: 4px;
+  text-align: center;
+}
+.rlCompare > :first-child {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rlCompare b {
+  color: var(--rlGold);
+}
+.rlCompare small {
+  color: var(--rlAsh);
+  display: block;
+  font-size: 13px;
+  font-weight: 460;
+  white-space: normal;
+}
+.rlCompare.rlCompareHead {
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rlAsh);
+}
+.rlCompare .portrait {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  flex: none;
+}
+.rlPaper button.rlCompare:is(:hover, [aria-pressed='true']) {
+  background: #ffda9b14;
+}
+.rlPaper button.rlCompare[aria-pressed='true'] {
+  box-shadow: inset 2px 0 var(--rlGold);
+}
+.rlSolveOptions {
+  gap: 0 25px;
+}
+@media (max-width: 1190px) {
+  .rlLockRail {
+    grid-template-columns: 1.3fr repeat(5, 1fr);
+  }
+  .rlLockRail > .rlText:last-child {
+    display: none;
+  }
+  .rlEither {
+    gap: 8px 12px;
+  }
+  .rlEither > div {
+    gap: 12px;
+  }
+  .rlDecision {
+    column-gap: 15px;
+  }
+  .rlLastSet .rlRespond {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .rlOpera {
+    grid-template-columns: 45fr 55fr;
+    gap: 1%;
+    padding-inline: 0;
+  }
+  .rlStanza h1 {
+    font-size: 7.7vw;
+  }
+  .rlStanza p {
+    font-size: 17px;
+    min-height: 5.6em;
+    margin: 0;
+  }
+  .rlStanza .rlKicker {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+  .rlEither button.plain {
+    font-size: 14px;
+  }
+  .rlEither .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .rlLastSet .rlRespond {
+    min-width: 67px;
+    flex-basis: 20%;
+  }
+  .rlLockRail .rlLock {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+  .rlLock small {
+    font-size: 11px;
+  }
+  .rlLastFoot .rlText {
+    font-size: 13px;
+  }
+  .rlLockRail {
+    grid-template-columns: 1.1fr repeat(5, 1fr);
+    padding-inline: 0;
+  }
+  .rlMedal {
+    gap: 10px;
+  }
+  .rlMedal .rlCaps {
+    letter-spacing: 0.08em;
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .rlOpera {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .rlStanza {
+    display: contents;
+  }
+  .rlStanza > .rlKicker {
+    order: -3;
+    justify-content: center;
+  }
+  .rlLocket {
+    display: contents;
+  }
+  .rlPortraits {
+    order: -2;
+    width: min(92%, 430px);
+  }
+  .rlStanza div[aria-live] {
+    text-align: center;
+  }
+  .rlStanza h1 {
+    font-size: clamp(42px, 9.7vw, 68px);
+    margin: 3px auto 16px;
+  }
+  .rlStanza h1 br {
+    display: none;
+  }
+  .rlAnswer em:before {
+    content: ' ';
+  }
+  .rlStanza p {
+    min-height: 0;
+    margin: auto;
+    font-size: 17px;
+    max-width: 25em;
+  }
+  .rlEither,
+  .rlDecision {
+    justify-content: center;
+    margin: 0;
+  }
+  .rlEither button.plain {
+    font-size: 15px;
+  }
+  .rlLastSet {
+    margin: 4px 0 0;
+  }
+  .rlLastSet .rlRespond {
+    min-width: 0;
+    flex-basis: 13%;
+    font-size: 12px;
+  }
+  .rlLastSet .rlRespond .portrait {
+    width: min(8.8vw, 45px);
+  }
+  .rlLockRail {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px 2px;
+  }
+  .rlLockRail > div:first-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+  .rlLockRail .rlLock {
+    font-size: 13px;
+  }
+  .rlCompare,
+  .rlPaper button.rlCompare {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 55px);
+    padding: 10px 2px;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .rlCompare .portrait {
+    display: none;
+  }
+  .rlCompare .portrait:nth-child(2) {
+    display: none;
+  }
+  .rlCompare small {
+    font-size: 12px;
+  }
+  .rlCompare.rlCompareHead {
+    font-size: 11px;
+  }
+  .rlDraftHead {
+    flex-wrap: wrap;
+  }
+  .rlSolveOptions {
+    gap: 0 14px;
+  }
+}
+@media (max-width: 550px) {
+  .rlLastSet .rlRespond {
+    flex-basis: 22%;
+    min-height: 0;
+  }
+  .rlLastSet .rlRespond .portrait {
+    width: 42px;
+  }
+  .rlLastSet .rlRespond > span:last-child {
+    margin-top: 1px;
+  }
+  .rlEither .rlCaps {
+    display: none;
+  }
+  .rlStanza h1 {
+    font-size: 10.7vw;
+  }
+  .rlStanza p {
+    font-size: 16px;
+  }
+  .rlOpera {
+    gap: 13px;
+  }
+  .rlLock small {
+    font-size: 10px;
+  }
+  .rlLockRail .rlLock {
+    white-space: normal;
+    font-size: 12px;
+  }
+  .rlLastFoot {
+    gap: 0 8px;
+    justify-content: center;
+  }
+  .rlLastFoot .rlText {
+    font-size: 13px;
+  }
+}
+@media (max-width: 440px) {
+  .rlNavigation .rlChapters button {
+    font-size: clamp(11px, 3.28vw, 14px);
+  }
+  .rlStanza .rlKicker {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .rlCompare,
+  .rlPaper button.rlCompare {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+    font-size: 13px;
+  }
+  .rlCompare.rlCompareHead {
+    font-size: 10px;
+  }
+  .rlCompare small {
+    font-size: 11px;
+  }
+  .rlCompare > :first-child {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .rlDecision button.rlText {
+    font-size: 14px;
+  }
+}
+
+.rlReps .rlProofArt {
+  min-width: 0;
+}
+.rlReps .rlPrint[data-face='Poppy'] img {
+  object-position: 72% 24%;
+}
+.rlReps .rlPrint[data-face='Vi'] img {
+  object-position: 73% 24%;
+}
+.rlReps .rlBrief p {
+  min-height: 3em;
+}
+.rlDirections {
+  padding: 12px 1.5% 18px;
+}
+.rlDirections button.plain {
+  display: grid;
+  grid-template-columns: auto 220px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: #d7dee7;
+  font-size: clamp(15px, 1.12vw, 21px);
+  font-weight: 470;
+  line-height: 1.45;
+}
+.rlDirections button + button {
+  border-top: 1px solid var(--rlGlass);
+}
+.rlDirections b {
+  color: var(--rlIvory);
+  font-weight: 610;
+}
+.rlDirections button > span:first-child {
+  font: 500 13px var(--mono);
+  color: var(--rlGold);
+}
+.rlDirections button:hover b,
+.rlDirections button svg {
+  color: var(--rlGold);
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .rlReps .rlProofFooter {
+    gap: 10px;
+    padding-inline: 12px;
+    flex-wrap: wrap;
+  }
+  .rlReps .rlProofFooter strong {
+    font-size: 31px;
+  }
+  .rlReps .rlProofFooter > div {
+    gap: 10px;
+  }
+  .rlReps .rlProofFooter .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .rlReps .rlPrints .rlPrint b {
+    font-size: clamp(21px, 2.5vw, 31px);
+  }
+}
+@media (max-width: 760px) {
+  .rlDirections button.plain {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 10px;
+  }
+  .rlDirections button > span:nth-child(3) {
+    grid-column: 2/-1;
+  }
+  .rlDirections button svg {
+    grid-area: 1/3;
+  }
+  .rlReps .rlPrint b {
+    overflow-wrap: anywhere;
+  }
+}

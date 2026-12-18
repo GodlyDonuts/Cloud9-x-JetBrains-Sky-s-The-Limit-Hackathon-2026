@@ -68,3 +68,15 @@ python3 -m metis.relay_study --check --jobs 4
 ```
 
 The [independent checker](../tools/verify_last_call.py) starts from complete role lineups, evaluates literal sets of legal last picks and verifies both ban policies one history at a time. It uses common job labels and public role facts. Agreement tests implementation of those assumptions. No game client or private data is used.
+
+## Put it in the room
+
+[Open Last pick](http://127.0.0.1:8765/#relay/last). Before the reveal, **Full draft** shows 19 turns. Choose **River fight** or **Side pressure** to let the solver try a counter. You can override Liquid’s reply and inspect the full matrix. A gold diamond means covered, copper means a gap and the lit diamond is the current pick. **Wait for last pick** lets the player roles stay fixed and changes the assignment of tasks. Reintroduce the Poppy pin. Select any of the 17 lineups and try again. For a different draft, use **Test last pick** in the draft tree.
+
+In this study Practice budgets scrims against **last picks**, conditional on the same fourth and five. Each opponent is a proposed test. We enumerate all nonempty sets up to the selected limit. Include a gap if the lineup has one. Then maximize the number of distinct outcomes for the two prepared calls (river only, side only, either or neither), then the number of eligible fixed instructions a legal pick can refute across all lineups. A last denied by a different Cloud9 lineup cannot refute it. Prefer a smaller set and use display order to break any remaining tie. With seven choices there are 7, 28 and 63 sets under limits of one, two and three.
+
+On the Jax line, Poppy alone defeats 11 of 19 fixed instructions. Poppy with Vi defeats all 19. A third slot adds a case where either call is available. This measures distinct rehearsal conditions, without assuming how often Liquid picks each champion. Selecting a portrait opens its drill on the map. Print or export the brief, then record what happened separately. With Playwright available, reproduce the two-slot PDF using `python3 tools/coach_pdf.py /tmp/metis-tests.pdf --scenario last-pick --slots 2`.
+
+The [MSI draft order](https://pem.lol/msi/2026/matches/t1-vs-team-liquid-2026-06-28?game=2) places Poppy last after T1's Vi and Ambessa. Liquid lost. This was June 28 on patch 26.13. The model board is a different game on 26.11. The old roster and the draft order both matter. A single start is evidence to test the choice, with considerable uncertainty about today's willingness to play it.
+
+Use the application off stage. The [2026 LCS Rulebook v2.1, §§8.1–8.3](https://cdn.sanity.io/files/dsfx7636/news_live/5f4a00d2b4d9c76e2944d1d207f33abb4d0ce55a.pdf#page=33) provided a 60-second trading phase after picks and bans. Coaches left the stage with five seconds remaining. Wireless devices were restricted in the match area including during pick and ban. [§9.3](https://cdn.sanity.io/files/dsfx7636/news_live/5f4a00d2b4d9c76e2944d1d207f33abb4d0ce55a.pdf#page=35) gives the trade deadline and note removal rule. Recheck the intended event's rules. Practice the short call from memory.
