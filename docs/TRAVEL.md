@@ -33,6 +33,19 @@ Add **only** Morgan top Gwen. At turn 17, Liquid can pick Gwen before either Clo
 
 The eligible additions are Aatrox, Aurora, Cho’Gath, Fiora and Gwen. Requiring two LCK series excludes Fiora. We also checked all 32 subsets. In all 16 sets with Gwen the price rises to two. In the other 16 sets it stays at one. These comparisons are correlated model interventions, with no probabilistic interpretation.
 
+## Would they show top fourth?
+
+This follow-up was added **after** the 96 original scenarios. Keep Gwen in Morgan’s pool but withhold her on turn 17. On turn 20 she is a real available reply if Cloud9 has not picked her. Check the Wukong branch against K’Sante and Xin Zhao to see why the distinction matters. All six original four-plan minima return, including the sole one-new-pair choice, Gwen and Xin Zhao. Across the 16 subsets containing Gwen, every last-only version restores that same minimum. Both earlier-join challenges still fail. This is a sensitivity analysis of opponent permissions. No evidence establishes that Liquid would wait.
+
+In 41 of 45 earlier Liquid games, Gwen was available at the turn where Liquid locked the champion Morgan eventually played top. Count each game once, remove Fearless locks and earlier picks and bans, and use only games before the frozen series. In ten games Liquid had second selection, Gwen remained open after the bans and Morgan's eventual champion was unpicked. In three of those ten, Liquid picked that top fourth. Narrowing to the two games where the eventual jungler's champion was also unpicked, Liquid showed jungle first both times.
+
+| Prior game, UTC | Fourth | Last | Cross-check |
+| --- | --- | --- | --- |
+| 31 May · Shopify Rebellion G2 · 26.11 | [Nocturne](https://www.youtube.com/watch?v=hu45rUZfRkY&t=10040s) | [Shen](https://www.youtube.com/watch?v=hu45rUZfRkY&t=10120s) | [Post-match pick phases](https://www.reddit.com/r/leagueoflegends/comments/1tt9cva/team_liquid_alienware_vs_shopify_rebellion_lcs/) |
+| 11 May · LYON G3 · 26.09 | [Sejuani](https://www.youtube.com/watch?v=W47-pMp266Y&t=22320s) | [Jax](https://www.youtube.com/watch?v=W47-pMp266Y&t=22400s) | [Post-match pick phases](https://www.reddit.com/r/leagueoflegends/comments/1t9owt7/lyon_vs_team_liquid_alienware_lcs_2026_spring/) |
+
+The video links point to visible draft states, not lock timestamps. The seat is draft order. Blue map side need not pick first. The two examples share a closing role pattern, not the same opening champions or matchup. A flex makes intent unobservable. The role labels are retrospective in these older games, never taken from the June game's hidden finish. Treat willingness to reveal top fourth as a question for opponent prep.
+
 ## Closest repairs
 
 Start with the selected [four-plan menu](WHOLE_BOOK.md). Preserve the largest number of those assignments among the 24 minimum-cost solutions. Exactly two tie. Keep Gwen with Xin Zhao. Replace the Annie–Wukong plan with one of these pairings.
@@ -52,6 +65,7 @@ If the other four plans cannot change, add any one of those two pairs, Ambessa +
 python3 -m unittest discover -s tests -p '*travel*.py' -v
 python3 -m tools.verify_travel --all
 python3 -m tools.travel_matrix --joins
+python3 -m tools.travel_matrix --joins --timing
 ```
 
-The last command compares 96 scenarios. The independent verifier consumes the same open match facts, base assumptions and turn order. It rebuilds role assignments and legal endings, checks all possible prior-plus-one role pairs and brute-forces the small menus. The comparison requires exact agreement on both costs, every tied set of full assignments, role-pair failure sets and forcing bans. This checks implementation, and cannot independently validate the tactical assumptions. Counts are conditional on the [historical roster](ROSTERS.md). Data attribution is in the [open sources notice](../metis/open/NOTICE.md).
+The first matrix run covers 96 scenarios. Adding the timing check compares all 144. The independent verifier consumes the same open match facts, base assumptions and turn order. It rebuilds role assignments and legal endings, checks all possible prior-plus-one role pairs and brute-forces the small menus. The comparison requires exact agreement on both costs, every tied set of full assignments, role-pair failure sets and forcing bans. This checks implementation, and cannot independently validate the tactical assumptions. Counts are conditional on the [historical roster](ROSTERS.md). Data attribution is in the [open sources notice](../metis/open/NOTICE.md).

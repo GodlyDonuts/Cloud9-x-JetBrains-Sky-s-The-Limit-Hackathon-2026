@@ -8,10 +8,10 @@ from metis import travel
 from tools.verify_travel import calculate
 
 
-def certify(additions=(), join=None):
-    solver = travel.model(tuple(additions), (join,) if join else ())
+def certify(additions=(), join=None, late=False):
+    solver = travel.model(tuple(additions), (join,) if join else (), late)
     result = travel.cost(solver)
-    check = calculate(additions, engage=join)
+    check = calculate(additions, engage=join, gwen_last=late)
     for primary, independent in (("familiar", "novel"), ("compact", "size")):
         report = result[primary]
         score = (report["newPairs"], report["plans"]) if report else None
@@ -55,13 +55,17 @@ def certify(additions=(), join=None):
     return result
 
 
-def run(joins):
+def run(joins, timing=False):
     choices = travel.evidence()["extras"]
     results = Counter()
     for k in range(len(choices) + 1):
         for include in combinations(choices, k):
-            for join in joins:
-                solution = certify(include, join)
+            for join, late in (
+                (j, v)
+                for j in joins
+                for v in ([False, True] if timing and "Gwen" in include else [False])
+            ):
+                solution = certify(include, join, late)
                 score = solution["familiar"]
                 value = (
                     (score["newPairs"], score["plans"], len(score["ties"]))
@@ -69,7 +73,14 @@ def run(joins):
                     else None
                 )
                 results[
-                    join, "Gwen" in include, value, tuple(solution["defeated"])
+                    join,
+                    "20 only"
+                    if late
+                    else "17 or 20"
+                    if "Gwen" in include
+                    else "excluded",
+                    value,
+                    tuple(solution["defeated"]),
                 ] += 1
     return results
 
@@ -81,7 +92,13 @@ if __name__ == "__main__":
         action="store_true",
         help="repeat each subset with each conditional engage separately",
     )
-    rows = run([None, *travel.JOINS] if args.parse_args().joins else [None])
+    args.add_argument(
+        "--timing",
+        action="store_true",
+        help="also test every case that allows Gwen at 20 only",
+    )
+    options = args.parse_args()
+    rows = run([None, *travel.JOINS] if options.joins else [None], options.timing)
     print(
         "Extra engage | Gwen allowed | new pairs, plans, ties | forcing bans | subsets"
     )

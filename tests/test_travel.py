@@ -63,6 +63,76 @@ class TravelTests(TestCase):
         self.assertEqual(len(d["minimum"]["familiar"]["ties"]), 6)
         self.assertEqual(d["minimum"]["frontier"], 427)
 
+    def test_condition_on_availability_and_revealed_draft_order(self):
+        data = travel.evidence()
+        order = data["order"]
+        self.assertEqual(len(order["games"]), data["starts"])
+        self.assertEqual(
+            [
+                order[x]
+                for x in ["eligible", "final", "late", "at17", "paired", "topFirst"]
+            ],
+            [41, 39, 10, 3, 2, 0],
+        )
+        both = []
+        for g in order["games"]:
+            self.assertLess(g["at"], data["cutoff"])
+            self.assertEqual(
+                g["late"], g["seat"] == "S" and g["openAt17"] and g["topAt"] >= 17
+            )
+            self.assertEqual(g["both"], g["late"] and g["jungleAt"] >= 17)
+            if g["both"]:
+                self.assertEqual((g["topAt"], g["jungleAt"]), (20, 17))
+                both.append((g["reference"], g["fourth"], g["last"]))
+        self.assertEqual(
+            both,
+            [
+                ("LOLTMNT01_394402", "Nocturne", "Shen"),
+                ("LOLTMNT01_382460", "Sejuani", "Jax"),
+            ],
+        )
+
+    def test_late_gwen_can_answer_other_tops_but_cannot_preempt_c9(self):
+        q = dict(allow=["Gwen"], gwenLast=True)
+        late = travel.api({"situation": q})
+        self.assertTrue(late["gwenLast"])
+        self.assertEqual(late["minimum"], travel.api({})["minimum"])
+        self.assertEqual(late["oldGaps"], [])
+        self.assertEqual(
+            late["proof"]["passing"], [dict(Top="Gwen", Jungle="Xin Zhao")]
+        )
+
+        def hinge(fourth):
+            return travel.api(
+                dict(
+                    situation=q,
+                    kind="hinge",
+                    query=dict(first="Annie", second="Gragas", fourth=fourth),
+                )
+            )
+
+        with self.assertRaises(ValueError):
+            hinge("Gwen")
+        answers = [r for r in hinge("Wukong")["line"]["answers"] if r["works"]]
+        self.assertEqual(len(answers), 3)
+        for r in answers:
+            self.assertEqual(
+                any(v["enemy"]["Top"] == "Gwen" for v in r["trials"]),
+                "Gwen" not in r["pair"],
+            )
+        self.assertFalse(
+            travel.api(
+                dict(situation=q, kind="whole", query={"menu": late["base"]["ids"]})
+            )["tested"]["obstructions"]
+        )
+        for args in [
+            dict(gwenLast=True),
+            dict(allow=["Gwen"], gwenLast=1),
+            dict(allow=["Gwen"], gwenLast="false"),
+        ]:
+            with self.assertRaises(ValueError):
+                travel.api({"situation": args})
+
     def test_new_fourth_closes_just_one_line(self):
         q = {"allow": ["Gwen"]}
         d = travel.api({"situation": q})
@@ -169,7 +239,8 @@ class TravelTests(TestCase):
             with self.subTest(q=q), self.assertRaises(ValueError):
                 travel.api(q)
         self.assertEqual(
-            travel.controls({"allow": ["Gwen", "Aatrox"]}), (("Aatrox", "Gwen"), ())
+            travel.controls({"allow": ["Gwen", "Aatrox"]}),
+            (("Aatrox", "Gwen"), (), False),
         )
         json.dumps(travel.api({}), allow_nan=False)
 

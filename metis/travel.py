@@ -20,6 +20,74 @@ RULE = "sequential"
 PROBE = ("Annie", "Gragas", "Wukong")
 
 
+def draft_order(state):
+    """Opportunities use recorded roles in PRIOR games, never the held-out slots.
+
+    Seeing a late top pick does not prove Liquid had committed to keeping top
+    open at 17. Classify comparable earlier lineups after their games only.
+    """
+    from .draft import ARCHIVE
+    from .opportunity import report
+
+    scout = state["scouts"]["S"]
+    by_id = {(g["series"], g["game"]): g for g in scout["games"]}
+    closing = report(state, "S", 3)
+    records = []
+    for source, status in zip(
+        closing["games"], closing["champions"]["Gwen"]["history"]
+    ):
+        game = by_id[source["series"], source["game"]]
+        player, top, *_ = game["players"]["Top"]
+        if player != scout["lineup"]["Top"]:
+            continue
+        actions = ARCHIVE[source["id"]]["actions"]
+        jungler = game["players"]["Jungle"][1]
+        top_at = actions.index(top) + 1
+        jungle_at = actions.index(jungler) + 1
+        free = status[0] not in ("unreleased", "locked")
+        # A recorded Gwen pick would itself be an opportunity.
+        open_top = free and "Gwen" not in actions[: top_at - 1]
+        open_17 = free and "Gwen" not in actions[:16]
+        open_last = free and "Gwen" not in actions[: source["lastTurn"]]
+        late = source["seat"] == "S" and open_17 and top_at >= 17
+        records.append(
+            dict(
+                **{
+                    k: source[k]
+                    for k in (
+                        "at",
+                        "game",
+                        "patch",
+                        "vs",
+                        "seat",
+                        "reference",
+                        "series",
+                    )
+                },
+                top=top,
+                jungle=jungler,
+                topAt=top_at,
+                jungleAt=jungle_at,
+                openAtTop=open_top,
+                openAtLast=open_last,
+                openAt17=open_17,
+                late=late,
+                both=late and jungle_at >= 17,
+                fourth=game["picks"][3],
+                last=game["picks"][4],
+            )
+        )
+    return dict(
+        games=records,
+        eligible=sum(r["openAtTop"] for r in records),
+        late=sum(r["late"] for r in records),
+        paired=sum(r["both"] for r in records),
+        topFirst=sum(r["both"] and r["topAt"] == 17 for r in records),
+        at17=sum(r["late"] and r["topAt"] == 17 for r in records),
+        final=sum(r["openAtLast"] for r in records),
+    )
+
+
 @lru_cache(maxsize=1)
 def evidence():
     study = whole_book.cached(RULE).h.x
@@ -75,6 +143,7 @@ def evidence():
         domestic=len(team["games"]),
         starts=sum(map(len, domestic.values())),
         prior=len(profile["games"]),
+        order=draft_order(study.s),
         priorSeries=len({g["series"] for g in profile["games"]}),
         rows=rows,
         extras=[r["name"] for r in rows if r["state"] == "extra" and r["korean"]],
@@ -87,7 +156,7 @@ def evidence():
 
 
 def controls(body):
-    if not isinstance(body, dict) or set(body) - {"allow", "joins"}:
+    if not isinstance(body, dict) or set(body) - {"allow", "joins", "gwenLast"}:
         raise ValueError(
             "Choose the opponent's prior top picks and conditional engage tools."
         )
@@ -103,7 +172,11 @@ def controls(body):
             raise ValueError("Choose distinct names from the observed study.")
         return tuple(sorted(items))
 
-    return valid("allow", evidence()["extras"]), valid("joins", JOINS)
+    allow = valid("allow", evidence()["extras"])
+    late = body.get("gwenLast", False)
+    if type(late) is not bool or (late and "Gwen" not in allow):
+        raise ValueError("Allow Gwen before restricting her to the final pick.")
+    return allow, valid("joins", JOINS), late
 
 
 def identity(c):
@@ -114,12 +187,21 @@ def identity(c):
 
 
 @lru_cache(maxsize=8)
-def model(allow, joins):
+def model(allow, joins, gwen_last=False):
     base = whole_book.cached(RULE)
-    if not allow and not joins:
+    if not allow and not joins and not gwen_last:
         return base
     result = whole_book.WholeBook(
-        RULE, source=hinge.Hinge(Study(DEFAULT, RULE, extra_tops=allow, joins=joins))
+        RULE,
+        source=hinge.Hinge(
+            Study(
+                DEFAULT,
+                RULE,
+                extra_tops=allow,
+                joins=joins,
+                last_only=("Gwen",) if gwen_last else (),
+            )
+        ),
     )
     # Any fixed-menu or edit comparison by ID requires this invariant.
     if [identity(c) for c in base.h.cards] != [identity(c) for c in result.h.cards]:
@@ -264,8 +346,8 @@ def card(m, c):
     return row
 
 
-def study(allow, joins):
-    m = model(allow, joins)
+def study(allow, joins, gwen_last=False):
+    m = model(allow, joins, gwen_last)
     original = base_menu()
     proof = one_pair_proof(m)
     first, second, fourth = PROBE
@@ -309,6 +391,7 @@ def study(allow, joins):
     return dict(
         allow=allow,
         joins=joins,
+        gwenLast=gwen_last,
         evidence=evidence(),
         base=compact(base, original),
         minimum=cost(m),
@@ -345,7 +428,7 @@ def summary():
 def api(body):
     if set(body) - {"situation", "kind", "query"}:
         raise ValueError("Unknown travel study option.")
-    allow, joins = controls(body.get("situation", {}))
+    allow, joins, gwen_last = controls(body.get("situation", {}))
     query = body.get("query", {})
     kind = body.get("kind", "study")
     if (
@@ -355,13 +438,13 @@ def api(body):
     ):
         raise ValueError("This audit uses the June study and sequential clearance.")
     if kind == "whole":
-        return whole_book.api(query, source=model(allow, joins))
+        return whole_book.api(query, source=model(allow, joins, gwen_last))
     if kind == "hinge":
-        return hinge.api(query, source=model(allow, joins).h)
+        return hinge.api(query, source=model(allow, joins, gwen_last).h)
     if query:
         raise ValueError("Include a draft query only when checking a line or menu.")
     if kind == "summary":
         return summary()
     if kind == "study":
-        return study(allow, joins)
+        return study(allow, joins, gwen_last)
     raise ValueError("Choose an analysis in the player history study.")

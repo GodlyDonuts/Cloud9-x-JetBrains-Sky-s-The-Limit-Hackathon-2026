@@ -27,6 +27,10 @@ This register follows the decision through the studies. Results describe their o
 | [Hard Fearless](SERIES.md) | Feasible picks for one role can collide with requirements for other roles or teams over later games. [Seat changes](CARRY.md) alter the immediate preparation cost. | Show the exact competing slots and legal reserve options before asking for a new approval. |
 | [Practice allocation](REHEARSAL.md) | In the repaired June book, reducing 60 minutes to 45 cuts exhaustive terminal coverage from 26,539 to 23,755 states. | Show the missing card and one legal reproduction. These states have no assigned play probabilities. |
 
+## 17 December · A permission only matters if they use it in time
+
+[The timing challenge](TRAVEL.md#would-they-show-top-fourth) began as an objection to our own transfer study. Reserving Gwen for turn 20 restored the original one-new-pair minimum in 16 of 16 subsets under the original exit rule. The second implementation matched every tied optimum in the 96 primary and 48 follow-up scenarios. In the two closest historical drafts, Liquid took jungle before top twice. Broaden the filter and they took top fourth in three of ten. This weakens any story that early Gwen is likely. It gives the coach a specific pre-scrim question and a reason to keep a repair available. Neither the added timing check nor the retrospective draft filter was preregistered.
+
 ## Prediction attempts and negative results
 
 | Question | Evaluation and disposition |

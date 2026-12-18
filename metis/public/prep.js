@@ -99,7 +99,7 @@ function headline(s) {
 
 const scopeLabel = (q) =>
   'Morgan extra tops · ' +
-  (q.allow.join(', ') || 'none') +
+  (q.allow.map((n) => (n === 'Gwen' && q.gwenLast ? 'Gwen (last only)' : n)).join(', ') || 'none') +
   '　/　Join Wukong · ' +
   (q.joins.join(', ') || 'none')
 const scopeBanner = (s) =>

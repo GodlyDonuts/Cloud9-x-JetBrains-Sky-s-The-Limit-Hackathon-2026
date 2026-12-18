@@ -4,6 +4,8 @@ import { label, lineup, quantify, artwork, shortDay } from './partners.js'
 import { link } from './proof.js'
 
 const picked = (d, n = 'Gwen') => d.allow.includes(n)
+const early = (d) => picked(d) && !d.gwenLast
+const timing = (d) => (d.gwenLast ? 'Last pick only' : early(d) ? 'Fourth or last' : 'No Gwen')
 const evidence = (d, n) => d.evidence.rows.find((r) => r.name === n)
 const item = (d, i) => d.cards.find((c) => c.id === i)
 const pair = (c) => c.pair.join(' + ')
@@ -11,7 +13,7 @@ const fix = (s) => s.d.repair?.[s.budget]?.[s.choice]
 const asList = (a) => new Intl.ListFormat('en').format(a)
 const toggle = (a, x) => (a.includes(x) ? a.filter((v) => v !== x) : [...a, x])
 const chips = (ns) => ns.map((n) => label(n)).join(' + ')
-const model = (d) => ({ allow: d.allow, joins: d.joins })
+const model = (d) => ({ allow: d.allow, joins: d.joins, gwenLast: d.gwenLast })
 const alertText = (d) =>
   d.joins.length
     ? asList(d.joins) + ' can join Wukong before the four disengage.'
@@ -19,7 +21,7 @@ const alertText = (d) =>
 const methods = (s) => (s.d.allow.length ? 'Extra tops · ' + s.d.allow.length : 'Liquid starts only')
 const cite = (title, d) => `<div class="lpMeta">${title}　/　Patch ${d.evidence.patch}</div>`
 const compared = (d) =>
-  d.checks.find((r) => r.name === (d.joins.length ? 'Wukong' : picked(d) ? 'Gwen' : 'Wukong'))
+  d.checks.find((r) => r.name === (d.joins.length ? 'Wukong' : early(d) ? 'Gwen' : 'Wukong'))
 const homePlan = (d) => d.base.ids.map((i) => item(d, i)).find((c) => !c.earlier.length)
 function header(ctx, s) {
   const { button, icon } = ctx
@@ -48,7 +50,7 @@ function chart(ctx, d, key, team, year, league) {
   return button(
     'trHistory',
     `<span><b>${team}</b><small>${league} · ${year}</small></span>
-   <span class="trTape">${rail}</span>
+   <span class="trTape" title="One tick per game, oldest first">${rail}</span>
    <span class="trRead"><b>${count}<i> / ${games.length}</i></b>${icon('arrow', 14)}</span>`,
     'plain trYear',
     'Gwen',
@@ -58,29 +60,36 @@ function chart(ctx, d, key, team, year, league) {
 function canvas(ctx, s) {
   const d = s.d,
     g = evidence(d, 'Gwen'),
-    permitted = picked(d),
+    permitted = early(d),
     failed = !d.minimum.familiar
   const { button, icon } = ctx
   const head = failed
     ? 'No safe <em>exit.</em>'
     : permitted
       ? 'TL takes <em>Gwen.</em>'
-      : 'Whose <em>Gwen?</em>'
+      : d.gwenLast
+        ? 'Gwen <em>waits.</em>'
+        : 'Whose <em>Gwen?</em>'
   const text = failed
     ? alertText(d) + ' Test an earlier exit or drop the plan.'
     : permitted
       ? `Liquid can pick Gwen before Cloud9 gets a turn. That breaks the four-plan menu.`
-      : `No Gwen in ${d.evidence.domestic} Liquid games. Morgan played her ${g.korean} times in Korea.`
+      : d.gwenLast
+        ? 'Liquid saves Gwen for last. Cloud9 gets two picks to take her away.'
+        : `No Gwen in ${d.evidence.domestic} Liquid games. Morgan played her ${g.korean} times in Korea.`
   const action = failed
     ? button('trRules', 'Review the engage ' + icon('arrow', 17), 'primary')
     : permitted
       ? button('trRepair', 'Repair the menu ' + icon('arrow', 17), 'primary') +
         button('trPermit', 'Undo Gwen', 'plain trUndo', 'Gwen')
-      : button('trPermit', 'Give Morgan Gwen ' + icon('arrow', 17), 'primary', 'Gwen')
+      : d.gwenLast
+        ? button('trTiming', 'Show her fourth ' + icon('arrow', 17), 'primary', 'both') +
+          button('trPermit', 'Undo Gwen', 'plain trUndo', 'Gwen')
+        : button('trPermit', 'Give Morgan Gwen ' + icon('arrow', 17), 'primary', 'Gwen')
   return `<div class="trHero ${failed ? 'trHot' : permitted ? 'trAway' : ''}">
     <div class="trImage">${artwork(failed ? d.joins[0] : 'Gwen')}</div>
     <section class="trTitle">
-      <div class="lpMeta">${failed ? 'Model · Contest the exit' : permitted ? 'What-if　/　Liquid picks fourth' : 'Opponent study　/　Top lane'}</div>
+      <div class="lpMeta">${failed ? 'Model · Contest the exit' : permitted ? 'What-if　/　Liquid picks fourth' : d.gwenLast ? 'What-if　/　Liquid waits' : 'Opponent study　/　Top lane'}</div>
       <h1>${head}</h1><p>${text}</p>
       ${action}
     </section>
@@ -88,7 +97,7 @@ function canvas(ctx, s) {
       <div class="trCaption">${icon('Top', 18)} Morgan <small>Gwen starts</small></div>
       ${chart(ctx, d, 'local', 'Team Liquid', '2026', 'LCS')}
       ${chart(ctx, d, 'games', 'BRION', '2025', 'LCK')}
-      <div class="trMark"><i></i> One game <i></i> Gwen　<span>Oldest first</span></div>
+      <div class="trMark"><i></i> One game <i></i> Gwen ${button('trOrder', 'Fourth or last? ' + icon('arrow', 14), 'plain')}</div>
     </div>
  </div>`
 }
@@ -126,12 +135,16 @@ function outcome(ctx, s) {
     ? 'Annie breaks <em>every menu.</em>'
     : up
       ? 'One new pair <em>becomes two.</em>'
-      : 'One pair <em>fills the gaps.</em>'
+      : d.gwenLast
+        ? 'One pair <em>works again.</em>'
+        : 'One pair <em>fills the gaps.</em>'
   const sentence = failed
     ? `All ${d.cards.length} Cloud9 plans together still lose coverage. Against Wukong, ${asList(d.joins)} can add a third threat to two peel tools.`
     : up
       ? `Even with every prior pair available, one addition cannot cover all ${d.incoming} bans. Change one of the four plans or add a fifth.`
-      : `After an Annie ban, only banning Gragas covers every fourth. With one new pairing, Gwen + Xin Zhao is the only choice that survives every branch.`
+      : d.gwenLast
+        ? `The original ${b.ties.length} four-plan menus all work again. Gwen can still answer a different top on turn 20. She can’t displace Cloud9’s pick on 18 or 19.`
+        : `After an Annie ban, only banning Gragas covers every fourth. With one new pairing, Gwen + Xin Zhao is the only choice that survives every branch.`
   const main = failed
     ? button('trLine', 'Show the failed last picks ' + icon('arrow', 17), 'primary')
     : button('trProof', (up ? 'Why two pairs?' : 'Why only Gwen?') + ' ' + icon('arrow', 17), 'primary')
@@ -255,6 +268,61 @@ function chronicle(ctx, s, name, all = false) {
  </div>`
 }
 
+// This audit is retrospective. The role labels are visible only in older games.
+function order(ctx, s) {
+  const d = s.d,
+    e = d.evidence,
+    o = e.order
+  const { esc, icon } = ctx
+  const current = d.gwenLast ? 'late' : early(d) ? 'both' : 'never'
+  const option = (value, title, turns) =>
+    `<button data-do="trTiming" data-val="${value}" class="plain" aria-pressed="${current === value}">${title}<small>${turns}</small></button>`
+  const reference = {
+    LOLTMNT01_394402: ['hu45rUZfRkY', 10040, 10120],
+    LOLTMNT01_382460: ['W47-pMp266Y', 22320, 22400],
+  }
+  const films = (g) => {
+    if (!reference[g.reference]) return esc(g.reference)
+    const [id, first, last] = reference[g.reference]
+    const still = (at, text) => link('https://www.youtube.com/watch?v=' + id + '&amp;t=' + at + 's', text)
+    return still(first, 'Fourth') + '　' + still(last, 'Last')
+  }
+  const row = (g) =>
+    `<div class="trOrdinal">
+      <span><b>${esc(g.vs)} · G${g.game}</b><small>${shortDay(g.at)} UTC　/　${g.patch}</small></span>
+      <span>${label(g.fourth)}<small>${g.topAt === 17 ? 'Top' : g.jungleAt === 17 ? 'Jungle' : 'Other role'}</small></span>
+      <span>${icon('arrow', 16)}</span>
+      <span>${label(g.last)}<small>${g.topAt === 20 ? 'Top' : g.jungleAt === 20 ? 'Jungle' : 'Other role'}</small></span>
+      <small>${films(g)}</small>
+    </div>`
+  return `<div class="lpNotes trNotes trOrder">
+    <div class="lpMeta">Liquid · 2026　/　Observed order</div>
+    <h3>Would they show top fourth?</h3>
+    <p>Gwen was available when Liquid picked Morgan’s eventual champion in ${o.eligible} of ${e.starts} games. In just ${o.paired} games, Liquid picked second, Gwen was open and both top and jungle were still due after bans.</p>
+    <div class="trTwo" aria-label="Watch the fourth and last picks in the LCS broadcast">
+    ${o.games
+      .filter((g) => g.both)
+      .map(row)
+      .join('')}
+    </div>
+    <p>Liquid took jungle fourth both times. Two games can’t establish a habit. Across all ${o.late} second-pick drafts with Gwen open and top still due, Liquid showed top fourth ${o.at17} times.</p>
+    <details><summary>See all ${o.late} drafts</summary>
+      ${o.games
+        .filter((g) => g.late)
+        .map(row)
+        .join('')}
+      <p>Fourth → last is turn 17 → 20. Roles come from the eventual lineup. An earlier flex could have left more options open. Dates in UTC. ${link('https://chaincc.lol/free/data/', 'ChainCC · CC BY 4.0')}</p>
+    </details>
+    <div class="lpMeta">What-if　/　Give Liquid Gwen</div>
+    <p>Cloud9 picks twice in between. If Liquid waits, Cloud9 can take her away.</p>
+    <div class="trChoose">
+      ${option('never', 'Exclude Gwen', 'No prior TL start')}
+      ${option('late', 'Last only', 'Turn 20')}
+      ${option('both', 'Fourth or last', 'Turns 17 or 20')}
+    </div>
+   </div>`
+}
+
 function pool(ctx, s) {
   const d = s.d,
     { button, icon } = ctx
@@ -279,7 +347,7 @@ function pool(ctx, s) {
        .join('')}
   </div>
   <div class="trOptions">${button('trScope', 'All ' + e.extras.length, 'plain', 'all')}${button('trScope', 'At least two series', 'plain', 'two')}${button('trScope', 'Clear additions', 'plain', 'none')}</div>
-  <div class="trQuota" role="status">${d.minimum.familiar ? quantify(d.minimum.familiar.newPairs, 'new pair') + ' · ' + quantify(d.minimum.familiar.plans, 'plan') : 'No covering menu'} <small>${d.allow.length ? 'Morgan can also take ' + asList(d.allow) + '.' : 'Only Liquid starts count.'} ${d.joins.length ? alertText(d) : ''}</small></div>
+  <div class="trQuota" role="status">${d.minimum.familiar ? quantify(d.minimum.familiar.newPairs, 'new pair') + ' · ' + quantify(d.minimum.familiar.plans, 'plan') : 'No covering menu'} <small>${d.allow.length ? 'Morgan can also take ' + asList(d.allow) + '.' : 'Only Liquid starts count.'} ${d.gwenLast ? 'Gwen is held until last.' : ''} ${d.joins.length ? alertText(d) : ''}</small></div>
   ${button('close', 'Use this pool ' + icon('arrow', 15), 'primary')}
   ${button('trSummary', 'Compare all single additions', 'textlink')}
  </div>`
@@ -360,7 +428,7 @@ function proof(ctx, s, all = false) {
       })
       .join('')}
    </div>
-   <p>${picked(d) ? 'Once Gwen is in Morgan’s pool, Liquid can take any of these three tops first. There is no new pairing left that covers every branch.' : 'Cloud9 must pick twice after Liquid picks once. Taking Ambessa or K’Sante first removes that answer. Liquid had no earlier picks on Gwen in the scouting window, so the original model leaves her to Cloud9.'}</p>
+   <p>${d.gwenLast ? 'Liquid can take Ambessa or K’Sante fourth. Holding Gwen for last leaves her available to Cloud9 on turns 18 and 19.' : early(d) ? 'Once Gwen is in Morgan’s pool, Liquid can take any of these three tops first. There is no new pairing left that covers every branch.' : 'Cloud9 must pick twice after Liquid picks once. Taking Ambessa or K’Sante first removes that answer. Liquid had no earlier picks on Gwen in the scouting window, so the original model leaves her to Cloud9.'}</p>
    <div class="trOptions">
     ${button('trPermute', all ? 'Show the shortlist' : 'Check all ' + p.rows.length, 'plain', all ? 'short' : 'all')}
     ${button('trBans', 'Compare all bans ' + icon('arrow', 14), 'plain')}
@@ -451,7 +519,7 @@ function methodsNote(ctx, s) {
    <p>Start with a prior role appearance by each player, two earlier Cloud9 team picks and one for Liquid. Let Twisted Fate clear before leaving. A plan fixes five positions and the map jobs before the opposing last pick. Every supported last must pass.</p>
    <p>Freeze one four-plan menu with the fewest unseen pairs. Then change only allowed Liquid top picks or the threat posed alongside Wukong. All ${d.incoming} possible earlier Liquid bans are considered. After each, Cloud9 must have a reply that handles every supported fourth. A new pair means these players lack an earlier co-start in these roles. Their private practice, opponent intent and match result remain unknown.</p>
    <h4>Current assumptions</h4>
-   <p>Additional top permissions · ${asList(d.allow) || 'none'}. ${alertText(d)}</p>
+   <p>Additional top permissions · ${asList(d.allow) || 'none'}. Gwen · ${timing(d)}. ${alertText(d)}</p>
    <p>${d.minimum.familiar ? `${d.minimum.frontier} inclusion-minimal menus. ${d.minimum.familiar.ties.length} tie when minimizing new pairs and then assignments. The absolute minimum of ${d.minimum.compact.plans} plans requires ${d.minimum.compact.newPairs} new pairs.` : 'No set of eligible plans provides complete coverage.'}</p>
    <p>This is a selected case after inspection. The cross-region check uses older games and a different team. No statistical confidence or adoption claim is attached.</p>
    ${ctx.button('trHistory', 'See the records', 'primary', 'Gwen')}
@@ -483,9 +551,17 @@ export function scoutingText(s) {
     ...r.games.map(
       (g) => g.at + '    ' + g.vs + ' G' + g.game + '    patch ' + g.patch + '    ' + g.reference,
     ),
+    `Gwen available at Morgan’s eventual top pick    ${e.order.eligible} / ${e.starts} Liquid games`,
+    `Same seat, Gwen open and top still due    top fourth ${e.order.at17} / ${e.order.late}`,
+    `With both top and jungle still due    top fourth ${e.order.topFirst} / ${e.order.paired}`,
+    ...e.order.games
+      .filter((g) => g.both)
+      .map((g) => `${g.at} UTC    ${g.vs} G${g.game}    17 ${g.fourth}    20 ${g.last}    ${g.reference}`),
+    'Roles classified after the game. The examples do not establish a preference.',
     'Earlier starts justify a scouting question. Check current patch, matchup and readiness.',
     '',
     'MODEL    Allow these additional Liquid tops    ' + (asList(d.allow) || 'None'),
+    'Liquid Gwen timing    ' + timing(d),
     'Additional engage alongside Wukong    ' + (asList(d.joins) || 'None'),
     'Clear then rotate. Fixed assignments must cover every supported enemy last pick.',
     'Original four    ' + names(d.base.ids),
@@ -612,10 +688,24 @@ export function travelDesk({ api, ctx, active, render, focus, show, close, save,
     switch (k) {
       case 'trPermit':
       case 'trToggle':
-        return load({ ...controls, allow: toggle(controls.allow, v) }, k === 'trToggle' ? 'pool' : '')
+        return load(
+          { ...controls, allow: toggle(controls.allow, v), gwenLast: v !== 'Gwen' && d.gwenLast },
+          k === 'trToggle' ? 'pool' : '',
+        )
+      case 'trOrder':
+        return wide('Pick order', order(ctx, s))
+      case 'trTiming': {
+        const allow = d.allow.filter((n) => n !== 'Gwen')
+        if (v !== 'never') allow.push('Gwen')
+        return load({ ...controls, allow, gwenLast: v === 'late' })
+      }
       case 'trScope':
         return load(
-          { ...controls, allow: v === 'all' ? d.evidence.extras : v === 'two' ? d.evidence.repeated : [] },
+          {
+            ...controls,
+            gwenLast: false,
+            allow: v === 'all' ? d.evidence.extras : v === 'two' ? d.evidence.repeated : [],
+          },
           'pool',
         )
       case 'trJoin':
@@ -651,7 +741,7 @@ export function travelDesk({ api, ctx, active, render, focus, show, close, save,
         if (!s.edit)
           return wide(
             'Challenge the reply',
-            !d.minimum.familiar ? failures(ctx, s) : picked(d) ? bans(ctx, s) : proof(ctx, s),
+            !d.minimum.familiar ? failures(ctx, s) : early(d) ? bans(ctx, s) : proof(ctx, s),
           )
         const token = ++version
         const query = { first: d.proof.first, second: d.proof.second, fourth: compared(d).name }

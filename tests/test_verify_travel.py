@@ -30,6 +30,18 @@ class TravelVerificationTests(unittest.TestCase):
         cls.prior = calculate()
         cls.gwen = calculate(("Gwen",))
 
+    def test_timing_recovers_all_and_only_the_original_minima(self):
+        late = calculate(("Gwen",), gwen_last=True)
+        for objective in (
+            "novel_first",
+            "novel_ties",
+            "size_first",
+            "size_ties",
+            "one_new_failures",
+        ):
+            with self.subTest(objective=objective):
+                self.assertEqual(late[objective], self.prior[objective])
+
     def test_prior_replays_all_bans_and_preserves_exact_ties(self):
         result = self.prior
         self.assertEqual(result["ordered_bans"], 138 * 137)

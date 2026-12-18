@@ -124,7 +124,7 @@ def search(incoming, prices):
     return one, novel_score, novel_ties, short_score, short_ties
 
 
-def calculate(additions=(), *, engage=None, opponent_minimum=1):
+def calculate(additions=(), *, engage=None, opponent_minimum=1, gwen_last=False):
     """Return scores, exact assigned-card ties, and literal ban diagnostics.
 
     Both score tuples are ordered as (unseen role pairs, assigned plans).
@@ -203,8 +203,10 @@ def calculate(additions=(), *, engage=None, opponent_minimum=1):
         lasts = defaultdict(set)
         for x, y in their:
             if not banned.intersection((x, y)):
-                lasts[x].add(y)
-                lasts[y].add(x)
+                if not (gwen_last and x=='Gwen'):
+                    lasts[x].add(y)
+                if not (gwen_last and y=='Gwen'):
+                    lasts[y].add(x)
         forbidden = by_banned_champion[a] | by_banned_champion[b]
         fourths = {}
         for fourth, finals in sorted(lasts.items()):

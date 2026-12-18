@@ -149,7 +149,7 @@ class MissingPool(ValueError):
 
 
 class Study:
-    def __init__(self, index=DEFAULT, key="default", *, extra_tops=(), joins=()):
+    def __init__(self, index=DEFAULT, key="default", *, extra_tops=(), joins=(), last_only=()):
         self.key = key
         self.s = s = freeze(index, key)
         self.prefix = s["games"][-1]
@@ -217,7 +217,11 @@ class Study:
             self.enemy[a, b] = self.enemy[b, a] = resources
             self.partners[a] |= self.codes[b]
             self.partners[b] |= self.codes[a]
-        self.fourths = sorted(self.partners)
+        # Last-only permissions rule out revealing a champion at 17 but
+        # leave it in every possible final reply at 20.
+        if set(last_only) - set(extra_tops):
+            raise ValueError("Only a newly admitted top can be held until last.")
+        self.fourths = sorted(set(self.partners) - set(last_only))
         self.routes = {}
         # A single failing S5 invalidates a line. Keep excluded and failed
         # endings separate so that deleting the last response never passes.

@@ -22,6 +22,8 @@ Remove Gwen + Xin Zhao and select any of the three broken branches. **Keep the r
 
 Choose **Can Liquid take Gwen?** in the original four-plan menu. Click either season to review Morgan's recorded starts. **Give Morgan Gwen** adds a single opposing top permission. It does not add any recorded games for Liquid. Compare the other picks and switch off Gwen. With Gwen on, **Repair the menu** compares a one-plan swap with keeping everything and adding a fifth. Check the player starts and last-pick tests before choosing **Use this menu**. The new pool is carried into editing, inspection and export. Use **Engage rules** in the player study to test an earlier top join. [Full study](TRAVEL.md)
 
+In **Fourth or last?**, check the two broadcasts or expand all ten chances. **Last only** admits Morgan’s Gwen after Cloud9 has picked both champions. The original menu works. **Show her fourth** gives Liquid the chance to take her away. Reopen the order panel to remove Gwen. The other champions and engage settings stay fixed.
+
 ## Test the first call
 
 In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **Split the angles** change the entrance and watch the defenders exchange jobs. **Rehearse this call** tests the same disclosed entrance twice with different wave clears. Then choose **Run a blind test**. Pick a Destiny timing and draw a concealed attack or a decoy. Give defenders the player brief and withhold every staff view. Use their footage to decide whether the first commitment had a visible cue. [Referee procedure](CONTACT.md)
