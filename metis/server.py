@@ -117,6 +117,14 @@ def api(route, config):
         from .may_bans import api as may
 
         return may(config)
+    if route == "/api/maokai":
+        from .maokai import api as maokai
+
+        return maokai(config)
+    if route == "/api/liquid-review":
+        from .liquid_review import api as liquid_review
+
+        return liquid_review(config)
     if route == "/api/wave-counter":
         from .response_test import api as counter
 

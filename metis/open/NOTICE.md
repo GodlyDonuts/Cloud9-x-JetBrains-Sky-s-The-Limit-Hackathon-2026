@@ -39,6 +39,7 @@ The following are separate adaptations of **ChainCC. League of Legends esports
 match dataset (accessed 2026-12-17)** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [Open downloads](https://chaincc.lol/free/data) · [Collection and transformation notes](https://chaincc.lol/about/methodology).
 
+- `liquid-window.json` keeps all Team Liquid LCS and MSI games in the 2026 player file from June 14 through October 4 inclusive. MĒTIS keeps five reported player and champion assignments, UTC time, league, opponent, side, result and reference, then joins game number, first selection and pick order from the 2026 team file, and converts patch identifiers to public season numbering. [Review scope](../../docs/LIQUID_SCOPE.md) · `tools/liquid_window.py`.
 - `morgan.json` contains 2025 LCK top appearances by Morgan at HANJIN BRION. We validated whole series, projected the date, opponent, patch, game references and champion, and removed scores and outcomes. [Identity checks and reproduction](../../docs/MORGAN_DATA.md).
 - `playoffs.json` reconstructs and filters 17 later Cloud9 pick and ban sequences, retaining game references, group keys and dates. `tools/playoffs.py` also compares earlier ordering.
 - `../public/reserves.json` joins 2026 team and player records, reconstructs series and publishes ranked scouting summaries plus scored outcomes. `../public/control.json` adds a conditional reference distribution for one-offs.
