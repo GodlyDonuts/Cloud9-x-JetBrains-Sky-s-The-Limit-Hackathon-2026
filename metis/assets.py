@@ -221,6 +221,8 @@ PUBLIC = {
     "flex.json",
     "style.css",
     "app.js",
+    "shell.js",
+    "asset.js",
     "book.js",
     "book-audit.js",
     "book-audit.json",

@@ -1,3 +1,4 @@
+import { asset } from './asset.js'
 // Coach observations stay in tab memory and are never sent to the solver.
 import {
   rule,
@@ -284,7 +285,7 @@ export function paper(s) {
   const { cards, drafts, how, gaps, fail, reduced, r } = brief(s)
   const dense = r.fourths.length > 25
   return `<article id="coachSheet" class="rlPrintPage ${dense ? 'dense' : ''}">
-  <div class="sheetbrand"><span><img src="mark.svg" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>
+  <div class="sheetbrand"><span><img src="${asset('mark.svg')}" alt=""> MĒTIS</span><small>Cloud9 × Team Liquid　 /　 Game 03　 /　 Scrim proposal</small></div>
   <div class="sheethead"><h2>The missing <em>ban.</em></h2><div><b>${r.covered} / ${r.cells}</b>　<small>Calls</small></div></div>
   <p>Announced 2027 rosters · June 13, 2026 draft · Patch 26.11 · ${count(s.plan.budget, 'lineup slot')} · Favor ${s.plan.priority}.</p>
   <div class="rlPrintDraft">${drafts.map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join('')}</div>

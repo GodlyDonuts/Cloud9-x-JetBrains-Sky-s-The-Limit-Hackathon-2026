@@ -1,3 +1,4 @@
+import { asset } from './asset.js'
 import { portrait } from './map.js'
 import { gallery } from './riot/gallery.js'
 
@@ -14,7 +15,7 @@ export const icon = (c) => portrait(c)
 export const champ = (c) => `<span class="rlChampion">${portrait(c)}${title(c)}</span>`
 export const caps = (s) => `<div class="rlCaps">${s}</div>`
 export const rule = (s) => `<div class="rlKicker">${s}</div>`
-export const face = (c, alt = '') => `<img alt="${alt}" src="riot/${gallery[c]}" draggable="false">`
+export const face = (c, alt = '') => `<img alt="${alt}" src="${asset('riot/' + gallery[c])}" draggable="false">`
 export const lead = (s) => `<h1 tabindex="-1">${s}</h1>`
 export const num = (n) => String(n).padStart(2, '0')
 export const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's')

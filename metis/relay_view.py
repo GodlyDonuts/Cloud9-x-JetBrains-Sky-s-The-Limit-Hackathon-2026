@@ -78,6 +78,25 @@ def desk():
     )
 
 
+# Prioritize a short human-readable counter. Filter by the solved
+# actions first, so a displayed preference never changes the answer.
+BAN_PREFERENCE = (
+    (FIRST, "Poppy", "Xin Zhao", "Kennen", "Zyra", "Gnar"),
+    ("Poppy", "Gragas", "Maokai", "K'Sante", "Xin Zhao", "Gnar"),
+    (FOLLOW, "Zyra", "Xin Zhao", "Poppy", "Gnar", "Jax"),
+    ("Maokai", "Xin Zhao", "K'Sante", "Gragas", "Poppy", "Gnar", "Wukong"),
+)
+FOURTH_PREFERENCE = (
+    "Gragas",
+    "Poppy",
+    "K'Sante",
+    "Ambessa",
+    "Wukong",
+    "Ezreal",
+    "Maokai",
+)
+
+
 def prefer(legal, ranking):
     return next((n for n in ranking if n in legal), legal[0])
 
@@ -87,15 +106,7 @@ def continuation(branch, goal, forced):
     policy = branch.policy(goal)
     path = []
     selected = []
-    # Prioritize a short human-readable counter. Filter by the solved
-    # actions first, so a displayed preference never changes the answer.
-    preferences = (
-        (FIRST, "Poppy", "Xin Zhao", "Kennen", "Zyra", "Gnar"),
-        ("Poppy", "Gragas", "Maokai", "K'Sante", "Xin Zhao", "Gnar"),
-        (FOLLOW, "Zyra", "Xin Zhao", "Poppy", "Gnar", "Jax"),
-        ("Maokai", "Xin Zhao", "K'Sante", "Gragas", "Poppy", "Gnar", "Wukong"),
-    )
-    for i, ranking in enumerate(preferences):
+    for i, ranking in enumerate(BAN_PREFERENCE):
         eligible = [n for n in branch.free if n not in selected]
         holds = policy.options(selected)
         good = holds if i % 2 else [n for n in eligible if n not in holds]
@@ -191,7 +202,7 @@ def play(key, mid, opener, third, goal, forced, fourth):
         broken = [f for f, d in outcomes.items() if not d[goal]]
         fourth = prefer(
             broken or list(outcomes),
-            ("Gragas", "Poppy", "K'Sante", "Ambessa", "Wukong", "Ezreal", "Maokai"),
+            FOURTH_PREFERENCE,
         )
     details = ending(branch, mask, fourth) if fourth else dict(trials=[], enemies={})
     guarantees = branch.guarantees()

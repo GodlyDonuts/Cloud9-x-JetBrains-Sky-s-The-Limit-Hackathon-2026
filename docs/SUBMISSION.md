@@ -25,7 +25,7 @@ This is a private development build. Nothing has been submitted or published. Th
 
 ## Rebuild and check
 
-The application only needs Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
+For the four-chapter edition, open `METIS.html` in a current desktop browser. The full application and both packaging commands need Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
 
 ```sh
 python3 -m unittest discover -s tests -q
@@ -38,11 +38,26 @@ unpack="$(mktemp -d)"
 python3 -m zipfile -e artifacts/metis-lab.zip "$unpack"
 cd "$unpack/metis-lab"
 shasum -a 256 -c SHA256SUMS
+python3 -m tools.portable ../METIS.html
 python3 -m unittest discover -s tests -q
 python3 run.py
 ```
 
-On a separate development machine install the optional browser test dependency. The tests launch a temporary local server and check that the app itself made no external requests. The PDF test uses Chromium.
+Build the standalone file from the extracted, checksummed folder. The portable builder uses the files in its own directory tree, including the manifest-listed art, public role facts and matching solver. It works with no version-control history. Keep `METIS.html` and the corresponding source ZIP together when handing off. The page prevents network connections by policy. It contains the field guide, source notices and font licenses. Only reader-initiated links leave the study.
+
+For maintainer verification, use Node 22+ for comparison and Python with Playwright for browser tests. The first verification run samples replies for every published case and Cloud9 third, examines all five policy goals, and tries every legal first Cloud9 ban in the repaired case. The second covers all pairs of published third picks. Both remove the stored comparison after checking it and ask the JavaScript solver to recalculate its guarantees. This tests implementation agreement, not whether the tactical rules hold in play.
+
+```sh
+python3 -m tools.verify_portable ../METIS.html
+python3 -m tools.verify_portable ../METIS.html --all
+python3 -m pip install playwright==1.57.0
+python3 -m playwright install chromium webkit firefox
+python3 -m tools.portable_browser ../METIS.html --browser chromium
+python3 -m tools.portable_browser ../METIS.html --browser webkit
+python3 -m tools.portable_browser ../METIS.html --browser firefox
+```
+
+The full laboratory tests launch a temporary local server and check that the app itself made no external requests. The PDF test uses Chromium.
 
 ```sh
 python3 -m pip install playwright==1.57.0

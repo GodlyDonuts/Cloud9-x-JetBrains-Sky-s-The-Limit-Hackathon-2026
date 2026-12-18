@@ -507,6 +507,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlInspect':
         return show('Player evidence', nodeDialog(ctx, s, value))
       case 'rlArchive':
+        if (ctx.guide) return show('Field guide', ctx.guide(), true)
         return show(
           'All studies',
           `<div class="rlPaper rlLibrary">${[

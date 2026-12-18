@@ -1,10 +1,11 @@
 // Both survey views use the same world coordinates as the tactical view.
 // One unit here is 100 game units. All routes are coaching instructions.
+import {asset} from './asset.js'
 import {plates} from './riot/index.js'
 
 export function portrait(c){
   const p=plates[c]
-  return p?`<span aria-hidden="true" class="portrait" style="background-image:url(riot/champion${p[0]}.png);background-position:${p[1]/9*100}% ${p[2]*50}%"></span>`:''
+  return p?`<span aria-hidden="true" class="portrait" style="background-image:url(${asset(`riot/champion${p[0]}.png`)});background-position:${p[1]/9*100}% ${p[2]*50}%"></span>`:''
 }
 
 const lower=[98.60,44.10], middle=[75,75], solo=[43.18,138.75]
@@ -64,8 +65,9 @@ export function atlas(active,side,plans,mode=0,interaction='view',plot=null){
   const q=pt=>project(pt,mode)
   const line=routes[side==='blue'?'blue':'red']
   const layer=active===null?'both':active===0?'river':'side'
-  const art=mode===0?'<image x="136" y="9" width="1668" height="1112" href="board.webp"/>':
-    `<image x="453" y="68" width="1034" height="1034" href="${mode===1?'riot/map11.png':'survey.webp'}"/>`
+  const filename=mode===0?'board.webp':mode===1?'riot/map11.png':'survey.webp'
+  const place=mode===0?'x="136" y="9" width="1668" height="1112"':'x="453" y="68" width="1034" height="1034"'
+  const art=`<image ${place} data-plate="${filename}" href="${asset(filename)}"/>`
   const connector=mode?
     [[`M${q(solo)} H547 L449 294 H55`,'side'],[`M${q(lower)} L1310 851 H1848`,'river']]:
     [[`M${q(solo)} L400 349 H152`,'side'],[`M${q(lower)} L1500 762 H1788`,'river']]

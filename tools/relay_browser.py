@@ -45,7 +45,11 @@ def check_relay(page, action, close, capture):
     links(8)
     expect(main.locator(".rlTickset path")).to_have_count(139)
     size("missing-ban")
+    # Enter the wheel from the keyboard. Programmatic focus alone does
+    # not imply :focus-visible in Firefox after pointing at the guide.
+    page.keyboard.press("Tab")
     main.locator(".rlAxis").focus()
+    expect(main.locator(".rlAxis")).to_be_focused()
     expect(main.locator(".rlPole b")).to_have_text("Cuts 4 links")
     page.keyboard.press("Enter")
     links(4)
@@ -87,11 +91,22 @@ def check_relay(page, action, close, capture):
     expect(hero).to_contain_text("Call it off.")
     click("Risk", "follow")
     click("MapMode", "side")
-    click("Layer", 1)
-    expect(main.locator(".rlMap image")).to_have_attribute("href", "riot/map11.png")
-    click("Layer", 2)
-    expect(main.locator(".rlMap image")).to_have_attribute("href", "survey.webp")
-    click("Layer", 0)
+    for layer, filename in [(1, "riot/map11.png"), (2, "survey.webp"), (0, "board.webp")]:
+        click("Layer", layer)
+        plate = main.locator(".rlMap image")
+        expect(plate).to_have_attribute("data-plate", filename)
+        if page.url.startswith("file:"):
+            assert plate.get_attribute("href").startswith("blob:")
+        else:
+            expect(plate).to_have_attribute("href", filename)
+        assert plate.evaluate(
+            """async node => {
+                const image = new Image()
+                image.src = node.getAttribute('href')
+                await image.decode()
+                return image.naturalWidth > 0 && image.naturalHeight > 0
+            }"""
+        )
     click("Step", 2)
     expect(main.locator(".rlAtlas")).to_contain_text("Exit")
     click("Risk", "shove")

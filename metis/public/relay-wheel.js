@@ -1,3 +1,4 @@
+import { asset } from './asset.js'
 // Every bright arc is a complete opposing pair. Removing either endpoint
 // cuts the arc. The full alternating game is consulted after a coach acts.
 import {
@@ -82,7 +83,7 @@ function orbitNode(ctx, n, s, alive, spent, board) {
         : 'Ban ' + title(n) + ', ' + count + (count === 1 ? ' link' : ' links')
   const styles = `--x:${(100 * x) / 652}%;--y:${(100 * y) / 644}%;--d:${(200 * r) / 652}%;--crop:${zoom}%;--fx:${fx}%;--fy:${fy}%`
   const content = `<span class="rlMatte">
-  <span class="rlCoin" style="background-image:url(riot/${s.gallery[n]})"></span>
+  <span class="rlCoin" style="background-image:url(${asset('riot/' + s.gallery[n])})"></span>
   <span class="rlIncision"></span>
   </span>
   <span class="rlLegend"><b>${title(n)}</b><small>${cap}</small></span>`
@@ -105,7 +106,7 @@ function orbit(ctx, s) {
   }
   const seen = s.moves.length ? live.length : board.edges.length
   return `<div class="rlOrbit" role="group" aria-label="Liquid champion pairs. Choose a portrait to ban that champion. ${count(seen, 'link')} left.">
-  <div class="rlLunar"></div><img alt="" class="rlBrass" src="astrolabe.webp" draggable="false">
+  <div class="rlLunar"></div><img alt="" class="rlBrass" src="${asset('astrolabe.webp')}" draggable="false">
   <svg class="rlChart" viewBox="0 0 652 644" fill="none" aria-hidden="true">
    <defs><filter id="rlBloom" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>
    ${bounds()}${scale(board.bans, spent)}${all.map(wire).join('')}

@@ -104,7 +104,7 @@ export function boardDialog(ctx, s, mode, finish = null) {
  <p>${d?.case === 'fresh' ? 'The fresh-board control releases the earlier twenty picks.' : 'Previous bans reset. Both teams lose access to each earlier pick.'}</p>
  ${s.data.previous.map((list, i) => `<details><summary>Game ${i + 1}　/　10 picks</summary><div class="rlTiles">${list.map(champ).join('')}</div></details>`).join('')}
  <p>At turn 17 Liquid takes a fourth pick. Cloud9 takes both remaining champions before Liquid picks last. Each validated finish leaves a supported Liquid last. The order of Cloud9’s final two champions is interchangeable.</p>
- <p>${link(cutoffs.cloudgame, 'Played game')}　<a href="#wave">Open the June analysis →</a></p>
+ <p>${link(cutoffs.cloudgame, 'Played game')}　${ctx.guide ? plain(ctx, 'rlArchive', 'Field guide ' + next) : '<a href="#wave">Open the June analysis →</a>'}</p>
  </div>`
 }
 const proofSources = [

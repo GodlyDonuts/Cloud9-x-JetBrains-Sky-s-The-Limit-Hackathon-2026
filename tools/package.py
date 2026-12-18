@@ -42,6 +42,9 @@ ROOT_FILES = {
     "docs/figures/ocean.png",
     "tools/demo.json",
     "tools/narrate.mjs",
+    "tools/portable.mjs",
+    "tools/portable-solver.mjs",
+    "tools/verify_portable.mjs",
 }
 REQUIRED = (ROOT_FILES - {"LICENSE", "LICENSE.md"}) | {
     "metis/assets.py",
