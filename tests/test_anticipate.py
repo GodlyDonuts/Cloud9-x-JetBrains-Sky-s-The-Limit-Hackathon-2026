@@ -149,10 +149,19 @@ class BlindView(TestCase):
             frozen = closing_view.api(dict(mode="comparison", key=f"c{i}", a=a, b=b))
             working = anticipate.api({**current(i), "compare": [a, b]})
             self.assertEqual(working.pop("order"), sorted(frozen.pop("order")))
+            # Python 3.12 changed floating-point summation. Names, ranks and
+            # factor order are exact. Only the numeric scores get a tolerance.
+            gap = frozen.pop("gap")
+            self.assertAlmostEqual(gap, working.pop("gap"), delta=1e-12)
+            current_factors = working.pop("factors")
+            original_factors = frozen.pop("factors")
             self.assertEqual(frozen, working)
-            self.assertEqual(len(frozen["factors"]), 6)
+            self.assertEqual(len(original_factors), 6)
+            for ref, live in zip(original_factors, current_factors, strict=True):
+                self.assertEqual(ref["label"], live["label"])
+                self.assertAlmostEqual(ref["value"], live["value"], delta=1e-12)
             self.assertAlmostEqual(
-                sum(f["value"] for f in frozen["factors"]), frozen["gap"]
+                sum(f["value"] for f in original_factors), gap, delta=1e-12
             )
         self.assertEqual(frozen["rankB"], 3)
         self.assertEqual(closing_view.api(dict(key="c153", stage=2))["rank"], 3)

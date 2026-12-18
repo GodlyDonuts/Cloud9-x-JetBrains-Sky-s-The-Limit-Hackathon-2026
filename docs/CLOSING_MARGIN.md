@@ -60,3 +60,32 @@ python3 -m unittest discover -s tests -p 'test_closing_margin.py' -v
 The builder matches the complete published forecast record, including the pool hash and every shortlist, for each of the 498 rows. It also checks the complete rank and each score against a separate pass with the original score formula and round-trips every packed row without loss. The tests verify the archived ordering, the pool hash, the two frozen model names, and the score decomposition across the entire archive.
 
 The rebuild took 16.62 seconds locally and matched the bundled 3,942,917-byte file byte for byte. Its SHA-256 is `66a27e70448bdb03fe7d4ce0959411c574a16215f5ff38226f515941c2207ff8`. Compression bytes can depend on the linked liblzma version.
+
+## Reading the archive on other runtimes
+
+The original binary score rows were built with CPython 3.11 on macOS. The
+[Python 3.12 summation change](https://docs.python.org/3/library/functions.html#sum)
+affects some low-order bits of sums inside the frozen feature calculations.
+A rebuild can therefore differ in compressed bytes across interpreters.
+The shipped historical rows are read verbatim. Use the following comparison
+to check a local recomputation against them.
+
+```sh
+python3 -m tools.closing_margin /path/to/public/snapshots --check
+```
+
+This checks every candidate in order, including those below the shortlist.
+Only scores and individual group totals have an absolute tolerance of
+`1e-12`. It rejects a nonfinite difference, any name moving by even one
+place, a changed candidate set or a different stored observation. The
+separate byte-for-byte check applies to repeat builds in the original
+environment.
+
+The full local check on Python 3.10, 3.11, 3.12, 3.13 and 3.14 matched
+**67,843 candidate positions** on each interpreter. The largest absolute
+change in a total or a group was zero on the first two and `2.22e-15` on
+the other three. The test initially asserted bit identity for two comparisons
+and failed once on each of the last three versions. The revised check still
+requires exact names, order, ledger contents and rank, with the stated
+tolerance on score arithmetic. No coefficients, features, signals, prediction
+files or outcome data changed.

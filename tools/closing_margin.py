@@ -71,8 +71,12 @@ def trial_rows(snapshots, model, forecast):
     dev, _ = load(snapshots)
     target, _ = load(snapshots, targets=True)
     history = Chronology([*base, *dev, *target])
-    existing = [row for group in target if group.best_of != 1
-                for row in (opening(group, i) for i in range(len(group.maps)))]
+    existing = [
+        row
+        for group in target
+        if group.best_of != 1
+        for row in (opening(group, i) for i in range(len(group.maps)))
+    ]
     for i, (op, frozen) in enumerate(zip(existing, forecast["rows"], strict=True)):
         version = choice(model, op.cutoff)
         board = history.view(op)
@@ -89,26 +93,57 @@ def encode(rows):
     for key, values in rows.items():
         raw = b"".join(RECORD.pack(ids[c], score, *parts) for c, score, parts in values)
         # Transpose bytes to group like positions of similar numeric values.
-        planes = b"".join(raw[j::RECORD.size] for j in range(RECORD.size))
+        planes = b"".join(raw[j :: RECORD.size] for j in range(RECORD.size))
         packed = b85encode(compress(planes, format=FORMAT_RAW, filters=[FILTER]))
         data[key] = packed.decode("ascii")
         if _decode(data[key], names) != tuple(values):
             raise ValueError(f"Packed scores changed for {key}.")
     return dict(
         format=FORMAT,
-        bindings=dict(trial=FORECAST, cloud9=CLOUD9, history=INDEX, weights=WEIGHTS,
-                      groups=object_sha256(GROUPS)),
+        bindings=dict(
+            trial=FORECAST,
+            cloud9=CLOUD9,
+            history=INDEX,
+            weights=WEIGHTS,
+            groups=object_sha256(GROUPS),
+        ),
         champions=names,
         rows=data,
     )
 
 
+def check_reference(rows):
+    """Require exact candidate order, even across numeric runtime changes."""
+    from math import isfinite
+    from metis.closing_margin import _archive, _row
+
+    if set(_archive()[1]) != set(rows):
+        raise ValueError("The stored fixture inventory changed.")
+    count, worst = 0, 0.0
+    for key, actual in rows.items():
+        for new, old in zip(actual, _row(key), strict=True):
+            if new[0] != old[0]:
+                raise ValueError(f"Rank changed on {key}.")
+            for a, b in zip((new[1], *new[2]), (old[1], *old[2]), strict=True):
+                error = abs(a - b)
+                if not isfinite(error) or error > 1e-12:
+                    raise ValueError(f"Score drift on {key} for {new[0]}.")
+                worst = max(worst, error)
+            count += 1
+    return count, worst
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshots", type=Path)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument(
+        "--check", action="store_true", help="Compare all ranks to the bundled archive."
+    )
     args = parser.parse_args()
-    if args.output.exists():
+    if args.check == bool(args.output):
+        parser.error("Choose either --check or a fresh output path.")
+    if args.output and args.output.exists():
         parser.error("Use a new path to preserve the previous archive.")
     start = perf_counter()
     model = coefficients()
@@ -120,12 +155,23 @@ def main():
     trial = dict(trial_rows(args.snapshots, model, forecast))
     if len(local) != 78 or len(trial) != 420:
         raise ValueError("The replay inventory changed.")
+    if args.check:
+        count, maximum = check_reference({**local, **trial})
+        print(
+            f"{count} exact ranks across {len(local) + len(trial)} drafts. "
+            f"Largest absolute score or group change {maximum:.3g}."
+        )
+        return
     product = encode({**local, **trial})
     with args.output.open("x", encoding="utf-8") as out:
-        json.dump(product, out, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        json.dump(
+            product, out, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+        )
         out.write("\n")
-    print(f"Verified {len(local)} Cloud9 and {len(trial)} trial rows in "
-          f"{perf_counter() - start:.2f}s")
+    print(
+        f"Verified {len(local)} Cloud9 and {len(trial)} trial rows in "
+        f"{perf_counter() - start:.2f}s"
+    )
     print(f"{args.output.stat().st_size} bytes")
     print("SHA-256", file_sha256(args.output))
 
