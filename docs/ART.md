@@ -4,7 +4,7 @@ The field guide uses three distinct sources of spatial information. Always read 
 
 - **Riot map.** Unmodified [Map 11](https://ddragon.leagueoflegends.com/cdn/16.11.1/img/map/map11.png) from Riot Games [Data Dragon](https://developer.riotgames.com/docs/lol#minimaps). The official minimap is a simplified 512 × 512 image. The replay layer registers it using [community map bounds](https://hextechdocs.dev/map-data/) of (−120, −120) to (14,870, 14,980). Background landmarks can differ across patches. Distance checks run entirely in game coordinates.
 - **Terrain survey.** The topographic reference uses [Gao et al.](MOVEMENT.md) navigation cells, building sites and fixed objective locations. It illustrates gaps in sampled positions. Its elevation is artistic. MĒTIS never calls these samples a collision map or uses the shape to resolve a replay.
-- **Illustrated relief.** [Angled](../metis/public/board.webp), [overhead](../metis/public/survey.webp) and [river detail](../metis/public/ocean.webp) orthographic views of the same model, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
+- **Illustrated relief.** [Angled](../metis/public/board.webp), [overhead](../metis/public/survey.webp) and [river detail](../metis/public/ocean.webp) orthographic views with different levels of detail, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
 
 ## Identity
 
@@ -22,18 +22,31 @@ An existing cache also works offline without `--fetch`. The script verifies file
 
 ## Rebuild the field
 
-The scene is a procedural Blender rendering. The XY plane uses 100 game units per scene unit. The survey contains 12,944 occupied navigation cells. Pillars use building coordinates in the public manifest. Each pair of Nexus towers there is summarized by one position. Roads, water, Nexus centers, pit architecture, vegetation and relief are drawn for legibility. This is an original interpretation of published coordinates. Reuse is subject to the [data adaptation license](../metis/open/NOTICE.md). The browser layers run entirely from the three bundled WebP files.
+The scene is a procedural Blender rendering. The XY plane uses 100 game units per scene unit. The survey contains 12,944 occupied navigation cells. Pillars use building coordinates in the public manifest. Each pair of Nexus towers there is summarized by one position. Roads, water, Nexus centers, pit architecture, vegetation and relief are drawn for legibility. This is an original interpretation of published coordinates. Reuse is subject to the [data adaptation license](../metis/open/NOTICE.md). The four reliefs ship as static WebP images. The browser needs neither Blender nor a network connection.
+
+### A lower view of the Rift
+
+[The atlas](../tools/atlas_plate.py) builds a 650 × 650 surface, a cut shoreline, the two objective courts, 2,245 trees and a raised bridge along mid. Both [citadels](../tools/citadels.py) together use 15,006 faces. No game meshes or screenshots enter the build. Roads reflect their lanes. Trees, capstones, abutments and lamps are drawn by the artist's rules. Never estimate vision, walkable edges, structure state or a champion's path from this illustration.
+
+The oblique camera looks from (−220, −220, 174) relative to the center, across a 222 × 148 window. Orthographic projection keeps the two sides at the same scale. [The overlay](../metis/public/map.js) rotates the ground plane into that frame and uses a tighter crop around the diamond. The overhead projection spans 15,000 game units per side. The Riot view uses the independent bounds above. [Browser checks](../tools/browser_test.py) measure each of three on-screen route marks against the expected positions in all three maps. Broadcast group marks are approximate throughout. Their vertical offsets follow the camera pitch where the overview is used.
 
 After following the [movement download](MOVEMENT.md), the following isolated Python 3.11 environment reproduces the scene. The pinned render was made with Blender 4.3 Cycles on Apple Silicon. Pixel-level results may vary between processors and denoisers.
 
 ```sh
 python3.11 -m venv /tmp/metis-model
 /tmp/metis-model/bin/python -m pip install bpy==4.3.0 numpy==1.26.4 scipy==1.14.1
-/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/board.webp --width 2400 --grid 600 --samples 28
-/tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/survey.webp --width 1500 --grid 600 --samples 20 --overhead --threads 2
+/tmp/metis-model/bin/python -m tools.atlas_plate /tmp/metis-movement /tmp/board.webp --width 2640 --grid 650 --samples 34 --threads 4
+/tmp/metis-model/bin/python -m tools.atlas_plate /tmp/metis-movement /tmp/survey.webp --width 1830 --grid 650 --samples 24 --overhead --threads 3
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/ocean.webp --width 1920 --grid 832 --samples 32 --pit
 /tmp/metis-model/bin/python tools/relief.py /tmp/metis-movement /tmp/infernal.webp --width 2160 --grid 896 --samples 32 --infernal
 ```
+
+The distributed full-map renders have these SHA-256 digests.
+
+| Render | Dimensions | SHA-256 |
+|---|---|---|
+| Angled | 2640 × 1760 | `03f2c8ca369d36bf67fe8fad79657d252f65a57ae1c6df0cfc01fbea28741f50` |
+| Overhead | 1830 × 1830 | `ef1d64fcb90c9860be154d8e635d1dcd4fd185cc7694d7ff3b9121ec969d0861` |
 
 ## Earlier concept study
 

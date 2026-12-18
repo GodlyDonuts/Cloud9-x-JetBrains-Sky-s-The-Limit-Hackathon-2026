@@ -247,6 +247,43 @@ def check_probes(page):
         assert counts["real"] + counts["controls"] == len(group)
 
 
+def check_atlas(page, layer):
+    """Compare actual screen-space targets to independent camera coordinates."""
+    points = page.locator(".wvMap .rift").evaluate(
+        """
+        (svg,layer) => {
+          const box=svg.querySelector(':scope > image').getBoundingClientRect()
+          const center=(sel,X,Y)=>{
+            const mark=svg.querySelector(sel)
+            const pt=new DOMPoint(0,0).matrixTransform(mark.getScreenCTM())
+            let x,y
+            if(layer===1) {
+              x=(X+120)/14990
+              y=(14980-Y)/15100
+            } else if(layer===2) {
+              x=X/15000
+              y=1-Y/15000
+            } else {
+              // Camera is above the southwest diagonal, aimed at mid lane.
+              const pitch=174/Math.hypot(220,220,174)
+              x=.5+(X-Y)/Math.SQRT2/22200
+              y=.5+(15000-X-Y)/Math.SQRT2*pitch/14800
+            }
+            return Math.hypot(box.left+box.width*x-pt.x,box.top+box.height*y-pt.y)
+          }
+          if(box.width<100||box.height<100)throw Error('Missing map')
+          return [
+            center('.pin.river circle',9860,4410),
+            center('.pin.side circle',4318,13875),
+            center('.pin.side[transform]',7500,7500)
+          ]
+        }
+    """,
+        layer,
+    )
+    assert max(points) < 0.65, (layer, points)
+
+
 def exercise_wave(page, action, close, capture):
     """Walk the study, including discarded branches, cue checks and scope."""
     main = page.locator("main")
@@ -467,9 +504,12 @@ def exercise_wave(page, action, close, capture):
     expect(page.locator(".wvMap .rift>image")).to_have_attribute(
         "href", "riot/map11.png"
     )
+    check_atlas(page, 1)
     click("Map", 2)
     expect(page.locator(".wvMap .rift>image")).to_have_attribute("href", "survey.webp")
+    check_atlas(page, 2)
     click("Map", 0)
+    check_atlas(page, 0)
     click("History")
     expect(dialog).to_contain_text("20 champions unavailable")
     expect(dialog).not_to_contain_text("Jayce banned")

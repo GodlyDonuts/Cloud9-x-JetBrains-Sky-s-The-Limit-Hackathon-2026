@@ -1,8 +1,11 @@
-import {portrait} from './map.js'
+import {portrait,reliefPitch} from './map.js'
 import {link,video} from './proof.js'
 
 // The notes are observations at discrete frames. Pins encode named zones only.
 // The observer camera can see both teams and never recovers player vision.
+// Zone anchors were drawn on the original 660×440 overview. Both boards
+// share the same horizontal scale. Reproject their distance from the horizon.
+const vertical=Math.sin(reliefPitch)/Math.sin(Math.atan2(234,220*Math.SQRT2))
 const pins={
   pit:[251,206,38,80],lip:[275,223,32,315],river:[315,202,591,103],mid:[369,224,583,319],
   mouth:[257,237,40,274],upper:[296,177,532,80],
@@ -18,7 +21,8 @@ const lookup=m=>Object.fromEntries(Object.values(m.lineup).flat())
 const filmLink=(m,f)=>link(video(m.video,f.video),'Watch '+clock(f.video))
 function mapAt(m,f){
   const pinsText=f.groups.map(([key,side,...names])=>{
-    const [x,y,u,v]=pins[key]
+    const [x,oldY,u,v]=pins[key]
+    const y=212+(oldY-212)*vertical
     const end= u<x?u+125:u
     return `<g class="mapNote ${side}">
       <path d="M${x} ${y} L${(x+end)/2} ${v} H${end}" stroke-width="1.5"/>

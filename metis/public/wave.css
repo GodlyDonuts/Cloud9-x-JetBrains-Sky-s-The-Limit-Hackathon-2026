@@ -8,7 +8,6 @@
 .wvMain{border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(366px,30%);position:relative}
 .wvStage{display:flex;flex-direction:column;justify-content:center;position:relative;min-width:0;padding:10px 28px 37px 0}
 .wvMap{position:relative;width:100%;align-self:center}
-.wvMap .rift.carved image{filter:saturate(.69) brightness(.86)}
 .wvMap .plateTitle{bottom:4%;left:1.25%}
 .wvMap .plate .plan{color:var(--ink)}
 .wvMap .plate .plan.side{left:1.2%}

@@ -96,7 +96,10 @@ const frames=[
 const riverImage='<image href="ocean.webp" width="1200" height="800"/>'
 const zoom=([x,y])=>[600+(x-108.6)*1200/56,400-(y-49.1)*.8*1200/56]
 function frameMap(frame){
-  const location=(x,y)=>frame.wide?project([x,y]).map((n,i)=>n*.64+(i?36:-21)):zoom([x,y])
+  // Keep the observation at its recorded zone on the ground plane. The
+  // tighter overview needs slightly smaller dots for the two mid laners.
+  const location=(x,y)=>frame.wide?project([x,y]).map((n,i)=>
+    (n-(i?9:136))*(1068/1668)+(i?42:66)):zoom([x,y])
   return `<svg class="ocSurvey ${frame.wide?'ocAll':'ocPit'}" role="img" viewBox="0 0 1200 800" aria-label="${time(frame.game)}. Approximate observed zones. ${frame.copy}">
     ${frame.wide?'<image x="66" y="42" width="1068" height="712" href="board.webp"/>':riverImage}
     ${frame.marks.map(([name,x,y,a,b])=>{
@@ -108,8 +111,8 @@ function frameMap(frame){
       const path=`M${u} ${v} L${u+.54*a} ${v+b} H${u+a}`
       return `<g fill="none" stroke="${color}" stroke-width="2">
         <path d="${path}" stroke="#08131d" stroke-width="8"/><path d="${path}"/>
-        <circle cx="${u}" cy="${v}" r="${twins?28:frame.wide?14:17}" fill="#05111c"/>
-        <circle cx="${u}" cy="${v}" r="${twins?14:frame.wide?7:8}" stroke="none" fill="${color}"/>
+        <circle cx="${u}" cy="${v}" r="${twins?28:frame.wide?12:17}" fill="#05111c"/>
+        <circle cx="${u}" cy="${v}" r="${twins?14:frame.wide?6:8}" stroke="none" fill="${color}"/>
         ${twins?`<circle cx="${u}" cy="${v}" r="42" opacity=".72"/>`:''}
         <g transform="translate(${u+a} ${v+b})">
           <rect x="${-width/2}" y="${-h/2}" width="${width}" height="${h}" rx="2" fill="#06121e" stroke-width="1.5"/>

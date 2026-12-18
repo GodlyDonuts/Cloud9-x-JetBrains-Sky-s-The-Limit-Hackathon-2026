@@ -118,8 +118,8 @@ function callMap(ctx,s,live,p){
         ${trace(routePath(line.top,mode),'side',1)}
         ${trace(routePath(line.other,mode),'side',1,true)}
         ${lead(wire)}
-        ${lead(`M${x} ${y} L${x-240} 846 H52`)}
-        ${lead(`M${u} ${v} L1480 846 H1865`)}
+        ${lead(`M${x} ${y} L${x-240} ${mode?"846 H52":"762 H152"}`)}
+        ${lead(`M${u} ${v} L1480 ${mode?"846 H1865":"762 H1788"}`)}
         <g class="wvGateLine" stroke-linecap="round" fill="none">
           <path d="${gate}" stroke="#05101b" stroke-width="16"/>
           <path d="${gate}" pathLength="100" stroke="#ffdc97" stroke-width="7"/>
