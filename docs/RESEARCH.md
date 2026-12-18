@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · What can wait until turn 20?
+
+[Let Liquid pick last](LAST_CALL.md). Our first solver locked the map instruction when Cloud9 chose its final pair. That assumption hid a possible response. We added a second policy that fixes the same players and champions and allows only the choice between two prepared calls to wait. We rechecked the earlier five guarantees against the prior comparison. No existing result changed.
+
+In the first two full search grids the new option rescued zero additional third-pick pairs. In the grid with two Liquid Poppy roles and Blaber Zyra it rescued **six of 685**. We then focused on Sejuani into Gragas, removed two unused role grants, and let Xin Zhao initiate. With all later bans adversarial, waiting improves coverage from 23/24 to 24/24 supported Liquid thirds. This is a selected case. Vi can already protect river against Gragas without waiting.
+
+For one concrete ban sequence, all 19 fixed calls across 17 pairs have counters. After seeing Liquid’s jungler, the Jax and Ambessa lineups each cover 42/42 orders with a single question about Poppy. Giving her a wall pin cuts that to 36/42 and eliminates the worst-case guarantee. The [independent checker](../tools/verify_last_call.py) tested 19,043 Cloud9 replies to Liquid’s forcing bans and 19,320 ordered Liquid ban histories against Cloud9’s response. Neither implementation tests whether a fight succeeds.
+
 ## 18 December UTC · Can the four get out?
 
 [The missing ban](RELAY.md). In the December roster replay, three of 141 possible fifth turns preserve two distinct finishes against all later bans and supported picks, **conditional on unchanged turns 6–12**. Only one of 139 later bans works after the early Maokai change and Liquid’s Ambessa. Cloud9 should remove Poppy. A subsequent Kennen ban forces the Xin Zhao ban. A Zyra ban forces Cloud9 to keep Xin Zhao. A separate search checked the contingent response on 19,320 ordered Liquid ban histories. Earlier mid changes break this result.

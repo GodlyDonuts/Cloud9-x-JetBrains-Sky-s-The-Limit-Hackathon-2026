@@ -45,7 +45,7 @@ python3 run.py
 
 Build the standalone file from the extracted, checksummed folder. The portable builder uses the files in its own directory tree, including the manifest-listed art, public role facts and matching solver. It works with no version-control history. Keep `METIS.html` and the corresponding source ZIP together when handing off. The page prevents network connections by policy. It contains the field guide, source notices and font licenses. Only reader-initiated links leave the study.
 
-For maintainer verification, use Node 22+ for comparison and Python with Playwright for browser tests. The first verification run samples replies for every published case and Cloud9 third, examines all five policy goals, and tries every legal first Cloud9 ban in the repaired case. The second covers all pairs of published third picks. Both remove the stored comparison after checking it and ask the JavaScript solver to recalculate its guarantees. This tests implementation agreement, not whether the tactical rules hold in play.
+For maintainer verification, use Node 22+ for comparison and Python with Playwright for browser tests. The first verification run samples replies for every published case and Cloud9 third, examines all six policy goals, and tries every legal first Cloud9 ban in the repaired case. The second covers all pairs of published third picks. Both remove the stored comparison after checking it and ask the JavaScript solver to recalculate its guarantees. This tests implementation agreement, not whether the tactical rules hold in play.
 
 ```sh
 python3 -m tools.verify_portable ../METIS.html

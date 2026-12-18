@@ -129,6 +129,22 @@ def continuation(branch, goal, forced):
     return path, selected
 
 
+def after_last(rows):
+    """A fixed full role vector and an instruction for each surviving last."""
+    losses = {}
+    for route, live, lost in rows:
+        if not live:
+            continue
+        for seat in route.seats:
+            lineup = tuple(seat["mapping"][role] for role in ROLES)
+            calls = losses.setdefault(lineup, {})
+            other = "side" if route.mode == "river" else "river"
+            if not lost or any(not lost & x for x in calls.get(other, ())):
+                return True
+            calls.setdefault(route.mode, set()).add(lost)
+    return False
+
+
 def score(rows):
     passing = {
         mode: {r.pair for r, live, lost in rows if r.mode == mode and not lost}
@@ -149,6 +165,7 @@ def score(rows):
         side=len(side),
         both=bool(river and side and len(river | side) > 1),
         either=bool(river or side),
+        react=bool(river or side or after_last(rows)),
         same=bool(over["river"] & over["side"]),
         pairs=len({r.pair for r, live, lost in rows}),
     )

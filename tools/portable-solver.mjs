@@ -3,7 +3,7 @@
 // assignments and jobs before the last pick. Branches are solved on demand
 // from exported role inputs, without requesting decisions from a server.
 const modes = ['river', 'side']
-const goals = ['both', ...modes, 'either', 'same']
+const goals = ['both', ...modes, 'either', 'same', 'react']
 const sort = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
 const one = (n) => (n & (n - 1n)) === 0n
 const pref = (available, ranking) => ranking.find((n) => available.includes(n)) ?? available[0]
@@ -29,7 +29,8 @@ function alternatives(rows, roles) {
   for (const [route, live, lost] of rows) {
     const [, mode, seats, , pair] = route
     const candidate = [pair, live, lost]
-    if (bits(lost) > 4) continue
+    // A long loss list can still have an empty intersection with the
+    // other call. Delay the four-ban cutoff until after matching roles.
     byMode[mode].push(candidate)
     for (const { mapping } of seats) {
       const key = roles.map((r) => mapping[r]).join('|')
@@ -45,12 +46,18 @@ function alternatives(rows, roles) {
     ),
   )
   const either = compact([...river, ...side])
+  const react = compact([
+    ...either,
+    ...[...jobs.values()].flatMap((group) =>
+      group.river.flatMap((a) => group.side.map((b) => [a[0], a[1], a[2] & b[2]])),
+    ),
+  ])
   const groups = new Map()
   for (const entry of either) {
     if (!groups.has(entry[0])) groups.set(entry[0], [])
     groups.get(entry[0]).push(entry)
   }
-  return { river, side, same, either, pairs: [...groups.values()] }
+  return { river, side, same, either, react, pairs: [...groups.values()] }
 }
 function covered(candidates, blocked, wanted) {
   let found = 0n
@@ -134,7 +141,9 @@ function branch(data, study, opener, third) {
       if (bits(lost) <= 4) relevant |= pair
     }
     matchups.set(fourth, rows)
-    obligations.push([f, lasts, alternatives(rows, data.desk.roles)])
+    const groups = alternatives(rows, data.desk.roles)
+    for (const [pair] of groups.react) relevant |= pair
+    obligations.push([f, lasts, groups])
   }
   const reps = free.map((n) => code.get(n)).filter((bit) => bit & relevant)
   const blanks = free.map((n) => code.get(n)).filter((bit) => !(bit & relevant))
@@ -217,6 +226,20 @@ function branch(data, study, opener, third) {
   }
   return { free, names, code, pool, board: pool[meta], edges, matchups, policy, mask }
 }
+function canReact(rows, roles) {
+  const losses = new Map()
+  for (const [[, mode, seats], , lost] of rows) {
+    for (const { mapping } of seats) {
+      const lineup = roles.map((r) => mapping[r]).join('|')
+      if (!losses.has(lineup)) losses.set(lineup, { side: [], river: [] })
+      const calls = losses.get(lineup)
+      const other = mode === 'river' ? calls.side : calls.river
+      if (!lost || other.some((bits) => !(bits & lost))) return true
+      calls[mode].push(lost)
+    }
+  }
+  return false
+}
 function score(rows, roles) {
   const passes = { river: new Set(), side: new Set() },
     seatsByMode = { river: new Set(), side: new Set() },
@@ -235,6 +258,7 @@ function score(rows, roles) {
     side,
     both: Boolean(river && side && new Set([...passes.river, ...passes.side]).size > 1),
     either: Boolean(river || side),
+    react: Boolean(river || side || canReact(rows, roles)),
     same: [...seatsByMode.river].some((x) => seatsByMode.side.has(x)),
     pairs: pairs.size,
   }
@@ -380,13 +404,14 @@ export function createRelayApi(data) {
     const side = cached ? cached.side.includes(third) : both || b.policy('side').holds()
     const either = cached ? cached.either.includes(third) : river || side || b.policy('either').holds()
     const same = cached ? cached.same.includes(third) : river && side && b.policy('same').holds()
+    const react = cached ? cached.react.includes(third) : either || b.policy('react').holds()
     return {
       case: key,
       mid,
       opener,
       third,
       goal,
-      guarantees: { both, river, side, either, same },
+      guarantees: { both, river, side, either, same, react },
       ...b.board,
       path,
       bans,

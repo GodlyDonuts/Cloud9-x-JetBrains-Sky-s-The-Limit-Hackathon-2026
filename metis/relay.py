@@ -20,7 +20,7 @@ from .wave import credit, plans, threats
 
 PATCH = "26.11"
 MODES = ("river", "side")
-GOALS = ("both", "river", "side", "either", "same")
+GOALS = ("both", "river", "side", "either", "same", "react")
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,7 @@ class Rules:
     shove: bool = True
     zone: bool = True
     xin: bool = False
+    poppy: bool = False
     ambessa: bool = True
     jax: bool = True
     prior: bool = True
@@ -78,6 +79,8 @@ VARIANTS = {
     "tf": Rules(edits=(TF,)),
     "tf-zyra": Rules(edits=(TF, ZYRA)),
     "archive": Rules(archive=True),
+    "signal": Rules(edits=(JUNGLE,), xin=True),
+    "pin": Rules(edits=(JUNGLE,), xin=True, poppy=True),
     "early": Rules(edits=FLEX, early=(4, "Maokai")),
     "early-gragas": Rules(edits=FLEX, early=(4, "Gragas")),
     "early-ksante": Rules(edits=FLEX, early=(4, "K'Sante")),
@@ -90,6 +93,7 @@ def traits(rules):
         ("Ambessa", rules.ambessa),
         ("Jax", rules.jax),
         ("Xin Zhao", rules.xin),
+        ("Poppy", rules.poppy),
     ):
         if included:
             tags[name].add("start")
@@ -212,7 +216,7 @@ def _compact(candidates):
 
 
 def alternatives(rows):
-    """Encode one fixed task assignment all the way through the hidden last."""
+    """Fix champions and roles. Test when the map call must become final."""
     river, side = (defaultdict(set), defaultdict(set))
     for r, live, lost in rows:
         bucket = river if r.mode == "river" else side
@@ -231,18 +235,26 @@ def alternatives(rows):
         for modes in jobs.values()
         for a, b in product(modes["river"], modes["side"])
     )
+    either = _compact((*rivers, *sides))
+    # A policy can also wait to call until the last champion is public.
+    # Use raw routes. Two individually hopeless plans (more than four
+    # losses) might have disjoint vulnerabilities. Matching the full role
+    # vector ensures both see exactly the same set of legal last picks.
+    responses = (
+        Candidate(a.pair, a.possible, a.losses & b.losses)
+        for modes in jobs.values()
+        for a, b in product(modes["river"], modes["side"])
+    )
+    react = _compact((*either, *responses))
     by_pair = defaultdict(list)
-    for answer in sorted(
-        set((*rivers, *sides)), key=lambda x: (x.losses.bit_count(), x)
-    ):
+    for answer in either:
         by_pair[answer.pair].append(answer)
     return {
         "river": rivers,
         "side": sides,
         "same": same,
-        "either": tuple(
-            sorted(set((*rivers, *sides)), key=lambda x: (x.losses.bit_count(), x))
-        ),
+        "either": either,
+        "react": react,
         "pairs": tuple(tuple(group) for group in by_pair.values()),
     }
 
@@ -322,7 +334,10 @@ class Branch:
                 if lost.bit_count() <= 4:
                     relevant |= route.denied
             self.matchups[fourth] = rows
-            self.obligations.append((f, lasts, alternatives(rows)))
+            groups = alternatives(rows)
+            for candidate in groups["react"]:
+                relevant |= candidate.pair
+            self.obligations.append((f, lasts, groups))
         self.relevant = relevant
         self.neutrals = [n for n in self.free if not self.codes[n] & relevant]
         self.priority = {}
@@ -392,11 +407,13 @@ class Branch:
         both = self.policy().holds()
         river = both or self.policy("river").holds()
         side = both or self.policy("side").holds()
+        either = river or side or self.policy("either").holds()
         return dict(
             both=both,
             river=river,
             side=side,
-            either=river or side or self.policy("either").holds(),
+            either=either,
+            react=either or self.policy("react").holds(),
             same=river and side and self.policy("same").holds(),
         )
 

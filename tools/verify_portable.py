@@ -81,6 +81,12 @@ def checks(all_branches=False):
         {"case": "one", "opener": "Twisted Fate", "third": "Olaf", "goal": "side"},
     ]
 
+    for case in ("signal", "pin"):
+        choices = dict(case=case, opener="Sejuani", third="Gragas", goal="react")
+        for attack, answer in (("Kennen", "Xin Zhao"), ("Taliyah", "Poppy")):
+            cfg = dict(choices, bans=["Annie", "Maokai", attack, answer])
+            for fourth in api(cfg)["fourths"]:
+                yield dict(cfg, fourth=fourth)
     for q in ("__proto__", "constructor", "toString", "early|Azir"):
         for k in ("case", "opener", "third", "fourth", "mid", "goal"):
             yield {k: q}

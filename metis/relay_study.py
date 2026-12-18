@@ -24,6 +24,7 @@ def signature():
         games=before.previous + [before.prefix],
         available=before.free,
         tags=TAGS,
+        goals=GOALS,
         cases={name: vars(rules) for name, rules in VARIANTS.items()},
     )
     key = hashlib.sha256(json.dumps(dependencies, sort_keys=True).encode())
@@ -44,10 +45,17 @@ def measure(case):
     study = Exercise(VARIANTS[case])
     if case in ("full", "zyra", "flex"):
         openers = list(study.openers)
+    elif case in ("signal", "pin"):
+        openers = ["Sejuani", "Skarner", "Jax", "Taliyah", "Vi"]
     elif case.startswith("tf"):
         openers = ["Twisted Fate"]
     else:
         openers = ["Taliyah"]
+        if (
+            case in ("archive", "jungle", "top", "senior", "zyra", "shove", "one")
+            and "Sejuani" in study.openers
+        ):
+            openers.append("Sejuani")
         if case in ("fresh", "archive", "one") and "Twisted Fate" in study.openers:
             openers.append("Twisted Fate")
         if case == "fresh" and "Ryze" in study.openers:

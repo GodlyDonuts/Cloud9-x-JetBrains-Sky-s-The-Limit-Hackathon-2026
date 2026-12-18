@@ -96,6 +96,10 @@ With **Maokai instead of Akali** at five, Liquid banning Ambessa at 13 makes Pop
 
 The earlier ban has a price. Releasing Akali can change intervening choices. Keep Neeko and test every available Quid mid at nine. Ahri, Akali, Aurora, Sylas, Syndra and Viktor preserve the Taliyah–Ezreal result. Annie, Azir and Galio break it. Liquid taking Taliyah itself denies turn 11. Even with Viktor fixed, Liquid can take Gragas, Poppy or Xin Zhao instead of Ezreal at 12. Only 21 of 24 replies retain both plans. We did not optimize the whole opening, and even these opponents can do more outside the gated pools.
 
+### Wait to call
+
+There is another possibility. Cloud9 can lock the five, brief two alternatives and decide which to use once the opposing fifth pick is public. The [Sejuani–Gragas test](LAST_CALL.md) holds every role assignment fixed. It asks for one surviving call per ending (`react`), a different standard from one instruction that survives every ending (`either`), two robust instructions on different pairs (`both`), or two robust instructions on the same lineup (`same`).
+
 ### From a certificate to the practice room
 
 Use the specific repaired line with Ambessa, Poppy, Kennen and Xin Zhao banned in that order. Eighteen Liquid fourths have legal endings. **Jax top and Zyra jungle** can play either call in the same five against 17 of them. Liquid taking Jax is the exception. Then Gnar with Zyra holds river and K'Sante with Zyra holds side. Those three top picks have respectively two, three and four Frog LCK starts in the 2026 window. No practice outcome is known.
