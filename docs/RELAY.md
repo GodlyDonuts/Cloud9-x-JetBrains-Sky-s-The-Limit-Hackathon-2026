@@ -35,3 +35,14 @@ METIS_RELEASE_SNAPSHOTS=/tmp/metis-public python3 -m unittest discover -s tests 
 ```
 
 Keep public downloads outside the project. The rebuild checks the projected bytes before writing. The packaged application reads the local projection and makes no network calls. No restricted data enters this calculation.
+
+
+## Test an older pick both ways
+
+We also projected 1,180 starts on 687 maps in 2024 and 2025. [The crosswalk](../tools/earlier_roles.py) includes LCK, LCS and LLA in 2024, LCK, LTA North, South and cross-conference play in 2025, and EWC, MSI and Worlds in both years. It projects ten current handles in their documented positions when the historical club matches, after checking both team drafts against the ten players. Team names follow the source, which sometimes normalizes an earlier club to a later label. This is a selected competition window. Frog has 2024 starts here but no 2025 starts, and Loki the reverse. No missing observation means a player cannot play a champion.
+
+- Blaber has three older Zyra starts. June 28, 2024 against Shopify Rebellion, February 16, 2025 against LOUD and August 29, 2025 against Disguised. Omitting cross-conference games would miss LOUD. He has three Ivern games, all LCS 2024. Neither champion appears in his 107 credited 2026 starts.
+- Morgan has three earlier Poppy top games in LCK, all in 2024. Josedeodo has five older Poppy jungle games in the Americas plus one in the 2026 window at MSI against T1. They do not have to play Poppy together. Each permission is an independent question for staff.
+- Loki has ten older Taliyah starts. There is also a Twisted Fate mid start on September 5, 2025 against 100 Thieves. The zero refers only to 2026. Retest his mid assignment as a separate permission.
+
+Replay the optional projection with the pinned ChainCC 2024 and 2025 player and team snapshots using `python3 -m tools.earlier_roles /tmp/metis-older`. The [input hashes](../metis/closing_data.py) and 2025 [source manifest](../metis/role_transfer.py) are checked before extraction. The projected data contains no win labels. See the [license and attribution](../metis/open/NOTICE.md).

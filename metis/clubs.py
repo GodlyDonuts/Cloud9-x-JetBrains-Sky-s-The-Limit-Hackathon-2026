@@ -96,3 +96,36 @@ def pools(minimum=2, senior=False):
         }
         for key, names in zip(("F", "S"), CURRENT.values())
     }
+
+
+def earlier():
+    """Separate older rolodex. No records are silently pooled across years."""
+    from collections import defaultdict
+    from pathlib import Path
+    import json
+
+    rows = json.loads(
+        Path(__file__)
+        .with_name("open")
+        .joinpath("earlier-roles.json")
+        .read_text(encoding="utf-8")
+    )
+    history = {name: defaultdict(list) for name in POSITION}
+    for day, name, champion, league, club, opponent, game, ref in rows:
+        history[name][champion].append(
+            dict(day=day, ref=ref, league=league, game=game, club=club, vs=opponent)
+        )
+    return {name: dict(entries) for name, entries in history.items()}
+
+
+def historical_edits(free, minimum=2):
+    """Admit a role with at least k older starts, independent of current starts."""
+    before = earlier()
+    current = pools(minimum)
+    return tuple(
+        (seat, role, c, True)
+        for seat, names in zip(("F", "S"), CURRENT.values())
+        for role, player in zip(LABELS, names)
+        for c, games in sorted(before[player].items())
+        if c in free and c not in current[seat][role] and len(games) >= minimum
+    )

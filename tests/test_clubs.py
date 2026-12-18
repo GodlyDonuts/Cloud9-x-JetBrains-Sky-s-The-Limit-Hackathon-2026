@@ -71,6 +71,48 @@ class ClubTests(unittest.TestCase):
         self.assertEqual({g["club"] for games in roles for g in games}, {"Team Liquid"})
         self.assertEqual(sum(map(len, evidence(True)["Frog"].values())), 19)
 
+    def test_older_roles_are_a_separate_window(self):
+        from metis.clubs import earlier, historical_edits
+        from tools import earlier_roles
+        import json
+
+        rows = json.loads(earlier_roles.TARGET.read_text(encoding="utf-8"))
+        payload = earlier_roles.serialize(rows)
+        self.assertEqual(hashlib.sha256(payload).hexdigest(), earlier_roles.EXPECTED)
+        self.assertEqual((len(rows), len({r[-1] for r in rows})), (1180, 687))
+        old = earlier()
+        for player, champion, starts in (
+            ("Morgan", "Poppy", 3),
+            ("Josedeodo", "Poppy", 5),
+            ("Blaber", "Ivern", 3),
+            ("Blaber", "Zyra", 3),
+            ("Loki", "Twisted Fate", 1),
+            ("Loki", "Taliyah", 10),
+        ):
+            self.assertEqual(len(old[player][champion]), starts)
+        self.assertEqual(
+            [g["league"] for g in old["Blaber"]["Zyra"]], ["LCS", "LTA", "LTA N"]
+        )
+        self.assertNotIn("Zyra", evidence()["Blaber"])
+        self.assertNotIn("Poppy", evidence()["Morgan"])
+        self.assertEqual(len(evidence()["Josedeodo"]["Poppy"]), 1)
+        edits = historical_edits({"Twisted Fate", "Zyra", "Poppy"})
+        self.assertIn(("F", "Jungle", "Zyra", True), edits)
+        self.assertIn(("S", "Jungle", "Poppy", True), edits)
+        self.assertIn(("S", "Top", "Poppy", True), edits)
+        self.assertNotIn(("F", "Mid", "Twisted Fate", True), edits)
+
+    @unittest.skipUnless(
+        os.environ.get("METIS_CLOSING_SNAPSHOTS"), "Optional older public tables"
+    )
+    def test_rebuild_earlier(self):
+        from tools import earlier_roles
+
+        rows = earlier_roles.projection(Path(os.environ["METIS_CLOSING_SNAPSHOTS"]))
+        self.assertEqual(
+            earlier_roles.serialize(rows), earlier_roles.TARGET.read_bytes()
+        )
+
     def test_threshold_is_symmetric_and_nested(self):
         broad, primary, narrow = (pools(k) for k in (1, 2, 3))
         senior = pools(2, senior=True)
