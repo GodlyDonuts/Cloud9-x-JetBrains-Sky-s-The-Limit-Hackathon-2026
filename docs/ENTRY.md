@@ -1,0 +1,37 @@
+# MĒTIS — The fifth pair
+
+**One overlooked game changes what Cloud9 needs to practice. Play the opponent, break the draft, and take the repair into a scrim.**
+
+## The problem
+
+A coach can prepare four top and jungle pairs this week. Is that enough for game three? What single piece of scouting would change the answer?
+
+We took the first ten turns of Cloud9’s June 13 lower final against Team Liquid, kept all twenty Fearless lockouts, and brought the announced 2027 rosters to that board. Cloud9 changes turn 11 to Annie. The coaches have to commit to a practice list before Liquid acts. They can choose a pair after Liquid’s fourth pick, while its final pick is still hidden.
+
+## What we found
+
+With a two-start role filter and documented exceptions, six sets of four cover the modeled river plan. Each relies on Blaber getting Skarner. Liquid’s jungler had a single Skarner start in our 2026 sample. His bot lane that day was Yeon and CoreJJ, the two people Cloud9 can now ask about it.
+
+Allow that one start and every set of four fails. Liquid can take Skarner. Banning him for Cloud9 removes the same answer. If four is a hard limit, Blaber’s one Lillia start creates a way out only if she can initiate independently. Both one-game exceptions are available to challenge.
+
+## What a coach can do
+
+Start with **Take Gnar**, follow the evidence and try to rescue the original four. In **Swap pair**, choose among 40 ways to add a fifth while preserving the prepared assignments under the stated policy. Reorder the draft and inspect which specific pick or ban removes each row.
+
+The search selected Jayce and Wukong without using game results. Two teams had already played the exact five into Viktor. Both led at fifteen minutes. The team with the richer Yunara lost. Its Annie and Wukong were a combined 1,137 gold behind their opposing roles. Two different games cannot establish why one was lost. They suggest a test a coach can run.
+
+On the Rift, alternate Annie first and Wukong first. Keep waves, resources and vision fixed within each pair of trials. Require a visible defensive response and safe entry for Yunara in both orders. Repeat with the starters behind. The coach can remove Annie’s independent initiation, record outcomes and export the trial sheet. No actual scrim outcomes are included.
+
+## Method
+
+We join public drafts, champion roles and player starts. We screen candidate sets with constructive counterexamples, then test the survivors against ordered opponent picks. The initial board has 126 eligible assignments and 10,009,125 possible sets of four. A dynamic program builds five-pair alternatives, prioritizing the assignments staff already prepared. A separate Python implementation checks the browser search. Tactical coverage is conditional on the stated ability assignments. It gives no probability of winning.
+
+The comparison of prior games uses 9,501 validated maps from the 2026 public sample, with the co-start counts restricted to 5,528 maps before June 13 UTC. The roster rehearsal uses information available later. This is a retrospective preparation exercise. [Method and limitations](FIFTH.md) · [Data and art credits](../metis/open/NOTICE.md)
+
+## Testing
+
+Open the single-file **METIS.html** in a current desktop browser, or extract the source and run `python3 run.py`. Both run locally without a login or a key. The source edition adds the series room, earlier scouting studies and independent checks.
+
+---
+
+**Private release note for the team.** Add the actual eligible JetBrains work, supporting evidence, approved repository, build link and public video link before submission. The current candidacy and rights checks are tracked in [SUBMISSION.md](SUBMISSION.md).

@@ -37,6 +37,14 @@ Start with Gnar/Malphite, Jax/Ambessa, K’Sante/Nidalee and Kennen/Skarner. Liq
 
 To preserve all four, the search selects **Jayce/Wukong** as an extra assignment. It optimizes within a sufficient family. Keep the most existing pairs, then the most pairs with two senior starts in both roles, then the most pairs with reach, then the most senior starts summed over players, then the smallest sum of squared pair totals. Ties retain the first encountered in the ordered dynamic program. It sees no results, co-start counts or match identities. That distinction matters when comparing the calculated assignment with real drafts.
 
+## Give the coach a different fifth
+
+With the Skarner exception active, **Swap pair** holds all four assignments fixed. Each cell supplies ten distinct champions across five pairs, preserves three protected rows and passes the ordered draft check. The first four can be any of the six original sets. With the original ban policy, eight tops and five junglers give 40 certified alternatives. Other constructions have not been ruled out.
+
+Of those 40, 37 had a recorded co-start before June 13. Four had the entire five in role in the filtered 2026 sample. Gwen/Naafiri, Renekton/Naafiri and Vayne/Wukong each had one. Jayce/Wukong had two. If the only criterion were previous games for top and jungle, Renekton/Wukong would lead this table with 83, compared with 21 for Jayce/Wukong. There were no earlier examples of the entire five with Renekton/Wukong in this sample. These counts inform practice planning after the roster search, without measuring matchup quality.
+
+Selecting a cell replays the same denial sequence. An edit to Cloud9’s bans can still lose the assignment. Rebuilding restores the stated Cloud9 policy and keeps legal Liquid edits. The single-file and served editions carry the selected pair through reload, the map, the journal and the coach sheet. The client cross-check restores 2,112 selectable positions over 48 combinations of starting set and role assumptions. Each list is compared with an independent enumeration of the named family.
+
 ## The same five appeared twice
 
 The primary 2026 archive contains 67 Jayce top/Wukong jungle sides and 97 Wukong jungle/Annie mid sides. Four overlap. Six Jayce/Wukong sides had Lulu. A claim that Jayce/Wukong always needed an engage support came from looking at too narrow a player sample. More importantly, the **entire proposed team** appeared twice. Both opponents had Viktor mid. Both games were second maps in EWC qualifiers. Both teams using the five held a lead at ten and at fifteen minutes.

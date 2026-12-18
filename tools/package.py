@@ -40,6 +40,7 @@ ROOT_FILES = {
     "metis/open/releases.json",
     "metis/open/release-inputs.json",
     "metis/open/NOTICE.md",
+    "docs/figures/pairs.png",
     "docs/figures/decision.png",
     "docs/figures/ocean.png",
     "tools/demo.json",

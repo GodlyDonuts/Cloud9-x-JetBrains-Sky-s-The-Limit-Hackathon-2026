@@ -2,13 +2,15 @@
 
 **What have they never had to defend against?**
 
-Yeon and CoreJJ used to sit across from Cloud9. Put them in Cloud9’s seats and replay ten turns of a real League of Legends draft. How early must you change a ban to keep two different ways to play the map? Built for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics).
+**One game changes what Cloud9 should practice.** The new bot lane once sat on the other side of this draft. A game they played alongside Liquid’s jungler is enough to change a four-pair practice plan under the model. Play the counter, try to disprove it, then take the surviving lineup onto Summoner’s Rift.
 
-![A five-champion diagram shows eight Liquid pairs. Cloud9 has two bans.](docs/figures/decision.png)
+A League of Legends draft laboratory for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics). [Demo guide](docs/DEMO.md) · [Research](docs/FIFTH.md) · [Sources](metis/open/NOTICE.md)
+
+![Four paired portraits show the eight champions in Cloud9’s prepared sets. The opposing coach takes the first pick.](docs/figures/pairs.png)
 
 ## Run it
 
-**Have the single-file edition?** Open `METIS.html` in a current browser. The five chapters from **The ban** through **Practice** work offline. No server or installation is needed. **Field guide** has the controls and credits. Keep the file to reopen saved positions.
+**Have the single-file edition?** Open `METIS.html` in a current browser. The six chapters from **The pairs** through **Practice** work offline. No server or installation is needed. **Field guide** has the controls and credits. Keep the file to reopen saved positions.
 
 **Have the source folder?** Extract it completely. The full laboratory includes this study, earlier matches, a series room and the research archive. From the folder containing `run.py`, use Python 3.10 or newer and a modern browser.
 
@@ -20,13 +22,26 @@ On Windows use `py -3 run.py`. The script binds only to this computer, chooses a
 
 To generate the single-file edition yourself, run `python3 -m tools.portable` and open `artifacts/METIS.html`. This also works from the extracted source package.
 
-For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#relay). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
+For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#relay/fifth). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
 
 ## The fifth pair
 
-One Liquid game changes the minimum number of top and jungle assignments Cloud9 must prepare under an Annie river plan. [Reproduce the search and both counterexamples](docs/FIFTH.md). The independent check runs with `python3 -m tools.verify_fifth`. The optional `--all --client` comparison uses Node 22+.
+Keep the first ten turns of June 13 game three. At turn 11 give Loki Annie in place of Twisted Fate. Use the announced 2027 rosters with 2026 evidence. This is a rehearsal. Later starts are available to the coach, so this exercise cannot evaluate a June prediction.
+
+1. **Take Gnar → Check the archive → Allow Skarner.** A two-start cutoff hid a game Josedeodo played with Yeon and CoreJJ. Add that one jungler and Liquid can remove the last pair. Try **Ban Skarner** for Cloud9. Open **Show the search** to check why even changing all four pairs fails.
+2. **Add a fifth → Swap pair.** Inspect 40 ways to keep the four assignments. The model chose Jayce and Wukong without seeing a map result. Only this choice appeared twice with the other three champions before the cutoff. Choose another cell to test your own fifth. If time only permits four, try **Lillia** and inspect the risk of treating her as an independent starter.
+3. **Compare both games → Reveal games.** Two teams played these same five into Viktor. Both led at 15. The team with the richer Yunara lost. Check the gap on mid and jungle before inferring a cause.
+4. **On the Rift → Reverse the order → Plan practice.** Match conditions across both trials. Withhold Annie’s independent start. Can Yunara still enter safely? Print **Coach sheet**. Journal entries stay in the tab until reload. Only record outcomes from actual trials.
+
+**Rebuild from scratch.** Back in the five-pair view, try **Require precedent**. Change how many previous games every pair must have and inspect the one youth-league appearance on patch 26.11. Relax the club-ID requirement to see where the bound changes.
+
+[Reproduce the search and counterexamples](docs/FIFTH.md) with `python3 -m tools.verify_fifth`. Add `--all --client` to compare against the browser solver and check the saved positions with Node 22+. With Playwright and Chromium installed you can also run `python3 -m tools.coach_pdf output/pdf/metis-fifth-sheet.pdf --scenario fifth`.
 
 ## Play the missing ban
+
+Choose **02　The ban** or [open the brass wheel](http://127.0.0.1:8765/#relay) to explore a separate opening with two map plans.
+
+![A five-champion diagram shows eight Liquid pairs. Cloud9 has two bans.](docs/figures/decision.png)
 
 1. **Try to break every link.** Each link joins two Liquid picks that can close Cloud9’s river plan after Ambessa and Kennen are banned. Try Poppy, then Maokai. A surviving pair still stops the plan. Click the number of remaining links for the proof.
 2. **Rewind to turn five.** Trade the Akali ban for Maokai. Ban Poppy again. If Liquid removes Kennen you must take Xin Zhao away. If Liquid removes Zyra you must leave Xin Zhao up. Select either branch and try a different response.
@@ -39,7 +54,7 @@ This is a [roster rehearsal](docs/RELAY.md) using the announced 2027 players, 20
 
 **Compare [the April tape](http://127.0.0.1:8765/#relay/film).** Yeon and CoreJJ have already faced four of five opposing picks in role, under different jerseys. Advance from 27:06 to 27:11, inspect the later contest and take the draft to **The Rift**. The zones are approximate. [The viewing notes](docs/THE_CROSSING.md) include each original broadcast timestamp. For a two-scrim worksheet, run `python3 -m tools.coach_pdf output/pdf/metis-coach-sheet.pdf --scenario clock --slots 2` with Playwright and Chromium installed or print it in the app.
 
-**Try [Decision clock](http://127.0.0.1:8765/#relay/clock)** from the bottom of the opening question. Hold the first 15 actions fixed. Select **Wait one pick**, then **Ban Pantheon**. On the order table, try Liquid taking Xin Zhao and then K’Sante. Compare both early calls, or let K’Sante initiate and see why the proposed ban fails. The [proof and its counterexamples](docs/DECISION_CLOCK.md) include every eligible fourth and last pick under these assumptions.
+**Try [Decision clock](http://127.0.0.1:8765/#relay/clock)** from the bottom of **The ban**. Hold the first 15 actions fixed. Select **Wait one pick**, then **Ban Pantheon**. On the order table, try Liquid taking Xin Zhao and then K’Sante. Compare both early calls, or let K’Sante initiate and see why the proposed ban fails. The [proof and its counterexamples](docs/DECISION_CLOCK.md) include every eligible fourth and last pick under these assumptions.
 
 **Try [Last pick](http://127.0.0.1:8765/#relay/last)** for a separate exercise. Keep Cloud9’s five locked. Compare a river commitment, a side commitment and a call after Liquid’s last pick. Put Poppy’s wall stun back in the model. In Practice, choose one to three opposing last picks and export a coach sheet. [Proof, objections and reproduction](docs/LAST_CALL.md)
 

@@ -4,11 +4,13 @@ This is a private development build. Nothing has been submitted or published. Th
 
 ## Calendar and eligibility
 
-- [Official schedule](https://cloud9.devpost.com/details/dates) checked December 17, 2026. The entry closes **January 12, 2027 at 2 p.m. Eastern**. Free, unrestricted testing must continue through the end of judging, listed as **February 3 at 6 p.m. Eastern**. Recheck at release.
+- [Official schedule](https://cloud9.devpost.com/details/dates) checked December 18, 2026. The entry closes **January 12, 2027 at 2 p.m. Eastern**. Free, unrestricted testing must continue through the end of judging, listed as **February 3 at 6 p.m. Eastern**. Recheck at release.
 - [Category 2 brief](https://cloud9.devpost.com/details/submission-specifics). The product must support useful Cloud9 League of Legends draft preparation. GRID is optional. This build uses historical public records and a separately testable local adapter.
 - [Rules, sections 4 and 6](https://cloud9.devpost.com/rules). Reasonable use of qualifying JetBrains technology is a first-stage requirement and affects technological implementation. The second stage gives equal weight to implementation, design, potential impact, idea and presentation. Judges may rely solely on the submitted materials. [Competition review](LANDSCAPE.md)
 
 ## Internal candidate
+
+Start with the [project description and methodology](ENTRY.md). The [operator guide](DEMO.md) gives the exact demo sequence. The [analysis](FIFTH.md) records the constraints, alternative assignments, data exclusions and negative evidence.
 
 - [x] Implement a complete case and let the coach invalidate the proposed repair. Include the observed result, a narrower alternative, a falsifiable rehearsal and a record of negative studies.
 - [x] Provide a credential-free offline launcher, reproducible judge ZIP, per-file SHA-256 hashes, test suite, open-data attributions and a separate GRID evaluation path.
@@ -25,7 +27,7 @@ This is a private development build. Nothing has been submitted or published. Th
 
 ## Rebuild and check
 
-For the five-chapter edition, open `METIS.html` in a current desktop browser. The full application and both packaging commands need Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
+For the six-chapter edition, open `METIS.html` in a current desktop browser. The full application and both packaging commands need Python 3.10+. Use a clean checkout. The packaging script reads **committed HEAD** and writes a separate ZIP. Two packs of the same commit under the same Python and zlib versions should match byte for byte. The allowlist omits version control, ignored files and local evidence inputs. Inspect the finished package before distributing it.
 
 ```sh
 python3 -m unittest discover -s tests -q
@@ -48,6 +50,7 @@ Build the standalone file from the extracted, checksummed folder. The portable b
 For maintainer verification, use Node 22+ for comparison and Python with Playwright for browser tests. The first verification run samples replies for every published case and Cloud9 third, examines all six policy goals, and tries every legal first Cloud9 ban in the repaired case. The second covers all pairs of published third picks. Both remove the stored comparison after checking it and ask the JavaScript solver to recalculate its guarantees. This tests implementation agreement, not whether the tactical rules hold in play.
 
 ```sh
+python3 -m tools.verify_fifth --all --client
 python3 -m tools.verify_portable ../METIS.html
 python3 -m tools.verify_portable ../METIS.html --all
 python3 -m pip install playwright==1.57.0
@@ -64,9 +67,22 @@ python3 -m pip install playwright==1.57.0
 python3 -m playwright install chromium webkit
 python3 tools/browser_test.py --screenshots artifacts/chromium
 python3 tools/browser_test.py --webkit --screenshots artifacts/webkit
+python3 -m tools.coach_pdf output/pdf/metis-fifth-sheet.pdf --scenario fifth
 python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
 ```
 
+## Assemble a private judging kit
+
+Rebuild the demo and captions as described in [DEMO.md](DEMO.md). From the original checkout, after reviewing the committed snapshot, use the same Python and zlib versions for both ZIP steps. Copy the verified standalone page back into `artifacts/METIS.html` if it was generated from the extracted source. The stills and sheet use Playwright Chromium. The kit check uses `ffprobe` from FFmpeg. The app itself needs none of these tools.
+
+```sh
+python3 -m tools.press
+python3 -m tools.coach_pdf output/pdf/metis-fifth-sheet.pdf --scenario fifth
+python3 -m tools.judging_kit
+```
+
+The [kit builder](../tools/judging_kit.py) includes a short start guide, the app, film, captions, printout, source package, cover images, actual UI stills and SHA-256 digests. It reads an explicit file list. Inspect the extracted result before sharing. This private handoff does not satisfy the public repository, license, tooling or video requirements on its own.
+
 ## Methodology for the entry
 
-MĒTIS reconstructs a public Fearless draft using earlier complete series, roster-specific role evidence and the exact lockouts. It searches the remaining bans and picks under both teams' constraints. The user can take the opposing seat, deny a champion and change how much defensive coverage a spell provides. A second implementation checks the uncovered fourth picks. The tool links an unobserved assumption to an observed film cue and a concrete scrim. Its certificates concern the modeled draft space. Player execution and the value of the objective trade require a team test. See [WAVE](WAVE.md), [CONTACT](CONTACT.md) and the [research log](RESEARCH.md).
+The [entry draft](ENTRY.md) summarizes the method. The [public data join](FIFTH.md), [live policy](../metis/public/fifth-solver.js) and [independent verifier](../tools/verify_fifth.py) support the featured claim. The [research log](RESEARCH.md) preserves unsuccessful tests and earlier approaches.

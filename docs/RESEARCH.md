@@ -4,6 +4,12 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · How special is the proposed fifth?
+
+We tried to replace the recommended pair without changing any of the first four assignments. With Liquid’s Skarner allowed, the sufficient construction admits **40** alternatives per original set. A coach favoring broad precedent would see 83 earlier Renekton/Wukong sides and only 21 Jayce/Wukong sides. Require the whole team to have appeared together and the former drops to zero. Four options had earlier examples of the exact five. Only Jayce/Wukong had two. This descriptive screen is retrospective and covers many teams and patches. It does not estimate adoption, transferability or an effect on winning.
+
+Independent Python enumeration agreed with every selectable list in the [live comparison](FIFTH.md). We tested URL restoration for 2,112 selections across all 32 rule settings and six starting sets. The comparison also uncovered a design risk. Coaches could change a Liquid action, request a repair and silently lose that action. Rebuilding now preserves legal opposing edits and restores the modeled Cloud9 bans. The practice view tests whether removing Annie’s independent start changes last-pick coverage. No team sessions have been observed.
+
 ## 18 December UTC · Can a single game change the practice list?
 
 [The fifth pair](FIFTH.md). After searching the weaknesses in the Sejuani and Taliyah lines, we gave Liquid both Poppy roles and let K’Sante initiate or peel. We allowed Cloud9 to commit to river on Annie at turn 11. Optimizing over full assigned lineups gives six different sets of four under the starting role filter. One extra Skarner game knocks them all out. Blaber’s Lillia gives six back. A disproof attempt admitted the other fifteen one-offs together, including Galio and Kha’Zix. None rescues four. Removing the independent start from Lillia also defeats that repair. Dropping Annie’s start breaks eight third picks even with no preparation cap.
