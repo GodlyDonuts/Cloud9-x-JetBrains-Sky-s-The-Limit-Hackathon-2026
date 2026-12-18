@@ -17,14 +17,14 @@ DECAY = 0.4
 PENALTY = 12.0
 
 
-def design(rows):
+def design(rows, stream=Chronology, features=FEATURES):
     """Flatten variable-sized choice sets. Missing choices remain in evaluation."""
     import numpy as np
 
     cursor = 0
     total = sum(len(s.maps) for s in rows)
-    matrix = np.empty((total * 180, len(FEATURES)), dtype=np.float32)
-    history = Chronology(rows)
+    matrix = np.empty((total * 180, len(features)), dtype=np.float32)
+    history = stream(rows)
     records = []
     started = perf_counter()
     for series in rows:
@@ -96,7 +96,7 @@ def fit(matrix, records, date, init=None, penalty=PENALTY, decay=DECAY):
         grad[acts] -= weights
         return float(log_loss + penalty * (w @ w) * 0.5), grad @ X + penalty * w
 
-    init = np.zeros(len(FEATURES)) if init is None else np.asarray(init)
+    init = np.zeros(matrix.shape[1]) if init is None else np.asarray(init)
     result = minimize(
         loss,
         init,
@@ -116,10 +116,16 @@ def fit(matrix, records, date, init=None, penalty=PENALTY, decay=DECAY):
     )
 
 
-def train(directory, out):
+def train(directory, out, challenger=False):
     base, a = load(directory, 2024)
     dev, b = load(directory, 2025)
-    matrix, records = design([*base, *dev])
+    features = FEATURES
+    stream = Chronology
+    if challenger:
+        from .closing_challenger import EXTENDED, Challenger
+
+        features, stream = EXTENDED, Challenger
+    matrix, records = design([*base, *dev], stream, features)
     estimates = []
     for date in DATES:
         started = perf_counter()
@@ -136,7 +142,7 @@ def train(directory, out):
             flush=True,
         )
     artifact = dict(
-        features=FEATURES,
+        features=features,
         penalty=PENALTY,
         oldWeight=DECAY,
         versions=estimates,
@@ -180,5 +186,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshots", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--challenger", action="store_true")
     options = parser.parse_args()
-    train(options.snapshots, options.out)
+    train(options.snapshots, options.out, options.challenger)

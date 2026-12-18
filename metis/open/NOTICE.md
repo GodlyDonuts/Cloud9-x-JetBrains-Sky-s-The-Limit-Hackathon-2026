@@ -113,3 +113,15 @@ of the [LoL Esports Latinoamérica broadcast](https://www.youtube.com/watch?v=iF
 cross-checked with the [Games of Legends timeline](https://gol.gg/game/stats/83599/page-timeline/).
 [The study](../../docs/INFERNAL.md) credits mechanics, sources and limits.
 No footage or broadcast frames are distributed.
+
+## Turn-17 ranking
+
+The closing-pick model in `closing-weights.json` was fitted using earlier
+[ChainCC](https://chaincc.lol/free/data/) professional team and player tables
+from 2024 and 2025, accessed December 17, 2026 Eastern, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No endorsement.
+Changes include independently grouping fixtures, projecting public drafts,
+constructing features and fitting a regularized model. See [development
+records](../../docs/CLOSING_DEVELOPMENT.md) and [the schedule cross-check](../../docs/CLOSING_CALENDAR.md).
+The separately retrieved Leaguepedia calendar is an adaptation of Leaguepedia
+contributors’ data under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

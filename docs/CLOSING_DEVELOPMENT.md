@@ -18,3 +18,26 @@ Sixty inputs. Train with an L2 penalty of 12, 2024 observations at 0.4 weight an
 ## One challenger
 
 Hypothesis chosen after the above development totals. The four second-phase bans, opposing lane matchup and popularity relative to availability may contain information beyond earlier pick counts. Test a single enriched conditional logit at the same checkpoints and regularization. Require at least 19 additional pooled hits, a strict improvement in at least three of four development leagues and no loss exceeding two percentage points in any league. Otherwise keep the initial model. No further model selection on these forecasts. This comparison is for engineering selection only.
+
+## Challenger result and lock
+
+The additional 24 inputs improved the penalized training objective at every checkpoint but **lost nine development hits**. They reached 204 LCK, 83 LEC, 337 LPL and 67 LTA North, 691 in total. Only the LPL improved. No survivor analysis or choice of features after this run. Retain fit 1. Challenger coefficient object digest `4c19e25c7e17b22f35879045a01e0455d1423b3aae6380b89d529323731fe2d5`.
+
+The production path in standard Python matched all 1,835 sets of suggestions from the training stack. The independent auditor rederived each turn-17 record and checked candidate legality, six-hour cutoffs and every comparator. All four comparators matched at every opening. The model remains an ordinal ranking. No output is an estimated probability of winning a game.
+
+### Reproduce on a development machine
+
+Use the [five pinned input files](CLOSING_CALENDAR.md) in a separate working directory. Only fitting needs NumPy 2.3.5 and SciPy 1.17.0, as tested on Python 3.11. Floating point optimizers and BLAS libraries can produce small differences. All historical forecasts use [the frozen six-decimal coefficients](../metis/open/closing-weights.json) directly. The control calculation uses exact integer comparisons.
+
+```sh
+python3 -m tools.fit_closing /tmp/metis-calendar /tmp/metis-development
+python3 -m tools.fit_closing /tmp/metis-calendar /tmp/metis-challenger --challenger
+python3 -m tools.audit_closing /tmp/metis-calendar --cohort development --predictions /tmp/metis-development/dev.json --stride 1
+METIS_CLOSING_SNAPSHOTS=/tmp/metis-calendar python3 -m unittest discover -s tests -p 'test*closing*.py'
+```
+
+Protocol file SHA-256 · `2bd9d546afcbdd5060e8de492a1294729fce1587482df4d4a638404df02fc849`. Actual weight file SHA-256 · `deb4c57e0a610e00a1c949c68835bd9f2ae14e707956ab07a9367c95a05af647`. For JSON objects the separate object hashes use the UTF-8 encoding with sorted keys, Unicode characters preserved, no spaces or trailing newline.
+
+### Scoring boundary
+
+This log and the selected model are frozen before any [primary league](CLOSING_PROTOCOL.md) ranking invocation. Use `python3 -m metis.closing_trial /tmp/metis-calendar /tmp/proposals.json --forecast` to generate a private forecast ledger. Check the open predictions first. Record the forecast object digest separately before passing it with `--expected` to the reveal command. The two leagues are scored as a single registered analysis. Git timestamps and this separation document a retrospective process. They cannot establish a prospective blind test independently of the analyst.
