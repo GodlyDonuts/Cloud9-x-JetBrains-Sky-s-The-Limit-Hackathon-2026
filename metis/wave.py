@@ -34,9 +34,20 @@ VARIANTS = (
     "both_top_starts",
 )
 BASE = VARIANTS[:4]
+# Joint edits used in the interactive challenge only. Do not silently change
+# the original 13-way sensitivity study, including the Xin Zhao switch.
+COMBINED = {
+    "yunara_" + key: key
+    for key in ("ambessa_start", "jax_start", "both_top_starts")
+}
 
 
 def settings(key):
+    if isinstance(key, str) and key in COMBINED:
+        config = settings(COMBINED[key])
+        config["sequential"] = False
+        config["traits"].update(settings("yunara_clear")["traits"])
+        return config
     if key not in VARIANTS:
         raise ValueError("Unknown timing or role assumption.")
     traits = {}
@@ -437,7 +448,7 @@ def roles(s, seat, name):
 def api(body):
     index = body.get("id", DEFAULT)
     key = body.get("variant", "default")
-    if type(index) is not int or key not in VARIANTS:
+    if type(index) is not int or key not in (*VARIANTS, *COMBINED):
         raise ValueError("Choose a replay and a timing assumption.")
     x = load(index, key)
     first, second, fourth = (body.get(k) for k in ("first", "second", "fourth"))
