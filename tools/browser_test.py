@@ -637,6 +637,12 @@ def exercise_wave(page, action, close, capture):
     expect(main.locator(".rcStrip .river")).to_have_count(17)
     expect(main.locator(".rcStrip .side")).to_have_count(1)
     check_layout("conditional-plan")
+    click("Oppose", "Gragas")
+    expect(main).to_contain_text("Where is Gragas?")
+    click("RevealRole", "Jungle")
+    expect(main.locator(".mxSignal b")).to_have_text(["3", "0", "1"])
+    click("Back")
+    expect(main.locator(".rcFigure")).to_contain_text("150 checked endings")
     click("Branch", "Wukong")
     expect(dialog).to_contain_text("6 legal last picks")
     expect(dialog).to_contain_text("0 earlier Cloud9 games")
@@ -783,6 +789,110 @@ def exercise_wave(page, action, close, capture):
     expect(main).not_to_contain_text("Count Ambessa as engage")
     capture("paired-original")
     click("Reset")
+
+
+def check_flex(page, action, close, capture):
+    """Challenge the extra role from a cold link and from a played draft."""
+    main, dialog = page.locator("main"), page.locator("dialog")
+
+    def click(key, value=None):
+        action("wv" + key, value, "dialog" if dialog.is_visible() else "main").click()
+        expect(main).not_to_have_attribute("aria-busy", "true")
+
+    main.locator('a[href="#wave/flex"]').click()
+    expect(main.locator("h2")).to_contain_text("Where is Gragas?")
+    expect(main.locator(".wvTape")).to_contain_text("Jax")
+    page.reload(wait_until="networkidle")
+    expect(main.locator(".mxFork")).to_contain_text("Josedeodo")
+    expect(main.locator(".mxFork")).to_contain_text("10 possible last picks")
+    expect(main.locator(".mxFork")).to_contain_text("7 possible last picks")
+    expect(page.locator('nav [aria-current="page"]')).to_have_attribute("href", "#wave")
+    click("Context")
+    expect(dialog).to_contain_text("Everything after Renekton")
+    expect(dialog).to_contain_text("Ambessa and Jax")
+    close()
+    capture("hidden-role")
+
+    def hold(key):
+        target = main.locator("[data-do=wvLock]").filter(has_text=key)
+        target.focus()
+        page.keyboard.press("Enter")
+
+    hold("Malphite")
+    expect(main.locator(".mxFinish")).to_contain_text("K'Sante")
+    expect(main.locator(".mxFinish")).to_contain_text("Josedeodo · Jungle")
+    expect(main.locator(".mxSignal b")).to_have_text(["3", "0", "1"])
+    expect(main.locator(".wvPaper")).to_contain_text("No pair holds.")
+    capture("role-counter")
+    click("Old")
+    expect(dialog).to_contain_text("25 June 2021")
+    expect(dialog).to_contain_text("Disguised")
+    click("Breadth")
+    expect(dialog).to_contain_text("6 of 6 critical league roles")
+    close()
+    click("ProofNote")
+    with page.expect_download() as event:
+        click("SaveCounter")
+    text = event.value.path().read_text(encoding="utf-8")
+    assert "137 of 137" in text and "Known top · 3 pairs" in text
+    assert "K'Sante" in text and "Naafiri" in text and "32260" in text
+    close()
+    hold("Ambessa")
+    expect(main.locator(".mxFinish")).to_contain_text("Naafiri")
+    expect(main.locator(".mxFinish")).to_contain_text("Morgan · Top")
+    click("RevealRole", "Top")
+    expect(main.locator(".wvPaper")).to_contain_text("3 pairs hold")
+    expect(main.locator(".wvPaper")).to_contain_text("Malphite + Wukong")
+    click("RevealRole", "Jungle")
+    expect(main.locator(".wvPaper")).to_contain_text("1 pair holds")
+    expect(main.locator(".wvPaper")).to_contain_text("Ambessa + Xin Zhao")
+    click("RevealRole", "Hidden")
+    click("AllPairs")
+    expect(dialog.locator("[data-do=wvLock]")).to_have_count(69)
+    dialog.locator("[data-do=wvLock]").filter(has_text="Ambessa + Wukong").click()
+    expect(main.locator(".wvPaper")).to_contain_text("stops every plan")
+    click("Jobs")
+    click("Veto", "start")
+    expect(main.locator(".wvPaper")).to_contain_text("3 pairs hold")
+    hold("switching plans")
+    expect(main.locator(".wvPaper")).to_contain_text("14 other replies")
+    click("Answers")
+    expect(dialog.locator("tbody tr")).to_have_count(15)
+    expect(dialog.locator("tbody tr").filter(has_text="K'Sante").locator("td")).to_have_text(
+        ["K'Sante", "Stop", "Hold"]
+    )
+    expect(dialog.locator("tbody tr").filter(has_text="Naafiri").locator("td")).to_have_text(
+        ["Naafiri", "Hold", "Stop"]
+    )
+    capture("wait-for-last")
+    close()
+    for veto in ("reset", "anchor", ""):
+        click("Jobs")
+        click("Veto", veto)
+        expect(main.locator(".wvPaper")).to_contain_text(
+            "3 pairs hold" if veto else "No pair holds"
+        )
+    click("Oppose", "Kennen")
+    expect(main.locator(".mxFinish")).to_contain_text("Kennen")
+    expect(main.locator(".wvTape")).to_contain_text("Wukong")
+    expect(main).to_contain_text("0 of 101")
+    click("Old")
+    expect(dialog).to_contain_text("Dplus KIA")
+    close()
+    click("Jobs")
+    click("Veto", "start")
+    expect(main.locator(".wvPaper")).to_contain_text("1 pair holds")
+    click("Context")
+    click("Back")
+    expect(main.locator(".rcFigure")).to_contain_text("150 checked endings")
+    assert page.url.endswith("#wave")
+    click("Reset")
+    expect(main).to_contain_text("Which ban breaks both plans?")
+    # Leaving a shortcut restores the calling view, including browser Back.
+    main.locator('a[href="#wave/flex"]').click()
+    expect(main.locator(".mxFork")).to_be_visible()
+    page.go_back()
+    expect(main).to_contain_text("Which ban breaks both plans?")
 
 
 def change_matchup(page, action, navigate, close, capture):
@@ -2038,6 +2148,7 @@ def exercise(page, origin, screenshots):
     main = page.locator("main")
     dialog = page.locator("dialog")
     exercise_wave(page, action, close, capture)
+    check_flex(page, action, close, capture)
     check_last(page, action, close, capture)
     check_partners(page, action, close, capture)
     check_switch(page, action, close, capture)

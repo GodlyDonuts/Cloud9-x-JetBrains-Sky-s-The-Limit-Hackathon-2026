@@ -275,6 +275,8 @@ PUBLIC = {
     "wave-proof.css",
     "wave-rescue.js",
     "wave-rescue.css",
+    "wave-counter.js",
+    "wave-counter.css",
     "wave.css",
     "contact.js",
     "read-test.js",

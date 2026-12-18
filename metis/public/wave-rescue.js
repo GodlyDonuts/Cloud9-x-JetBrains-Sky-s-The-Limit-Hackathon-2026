@@ -61,7 +61,14 @@ export function timingCase(s) {
     fallback && Object.keys(fallback.use).length === totals(r) - 1
       ? `For any other fourth, play ${pairName(fallback)}.`
       : ''
-  const exception = [scope, exit, rule].filter(Boolean).join(' ')
+  const exception = [
+    scope,
+    exit,
+    rule,
+    r.permit && r.start ? 'Rule out jungle Gragas and top Kennen for Liquid first.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   return {
     d: s.data,
     play,
@@ -158,6 +165,7 @@ export function reserveDecision(ctx, s) {
       : !r.reset
         ? 'The four have lost one way out. Giving Blaber Gragas buys nothing if he has to spend Cask first.'
         : `Jax is the only ban that covers all ${totals(r)} fourths. ${r.responses.Wukong.answers === 1 ? 'Take Ambessa and Gragas to deny both.' : 'Every answer to Wukong needs Blaber on Gragas.'}`
+  const oppose = r.covered && r.start && r.permit && r.reset
   const main =
     !r.permit && !r.covered
       ? button('wvTryGrant', 'Try Blaber on Gragas ' + icon('arrow'), 'primary', 'permit')
@@ -166,7 +174,7 @@ export function reserveDecision(ctx, s) {
         : button(
             'wvRunGrant',
             `Test ${cask ? 'Gragas' : 'Xin Zhao'} into ${r.last} ${icon('arrow')}`,
-            'primary',
+            oppose ? 'textlink' : 'primary',
           )
   return `<div class="eyebrow">${change}　/　Model</div>
     <h2>${!r.covered && r.permit ? 'No second <em>exit.</em>' : !r.start ? 'Keep <em>Xin Zhao?</em>' : !r.permit ? 'Bring back <em>Gragas?</em>' : 'Ban <em>Jax.</em>'}</h2>
@@ -177,9 +185,10 @@ export function reserveDecision(ctx, s) {
       ${switchButton(r, 'start', 'Gragas can start a fight', 'Both teams')}
     </div>
     <div class="wvActions">
+      ${oppose ? button('wvOppose', 'Give Liquid the same test ' + icon('arrow'), 'primary', 'Gragas') : ''}
       ${main}
       ${r.covered ? button('wvSelectDrill', 'Change pair or last pick ' + icon('down', 15), 'textlink') : button('wvTrials', 'Why does Wukong get through?', 'textlink')}
-      ${button('wvBack', 'Back to Liquid’s response', 'textlink')}
+      ${oppose ? '' : button('wvBack', 'Back to Liquid’s response', 'textlink')}
     </div>`
 }
 

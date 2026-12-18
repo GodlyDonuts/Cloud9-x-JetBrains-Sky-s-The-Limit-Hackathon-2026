@@ -83,7 +83,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>!location.hash?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash||location.hash==='#wave/flex'?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -1142,6 +1142,7 @@ function incomingReplay(){
   return allCases().find(g=>g.id===Number(fragment[1]))
 }
 window.addEventListener('hashchange',event=>{
+  matchDesk.leaveShortcut()
   notify()
   dialog.close()
   const replay=incomingReplay()

@@ -2,6 +2,8 @@
 
 **Before scheduling the Gragas repair, ask whether Josedeodo can still jungle it.** If so, the same champion that rescued the draft for Cloud9 can close it for Liquid. This is an exploratory role test of the June 13 game-three prefix, not an observed draft or a prediction.
 
+Open [the Gragas decision](http://127.0.0.1:8765/#wave/flex). Take either pair. Compare **Top**, **Hidden** and **Jungle**. Choose **Challenge a spell** and remove engage. Try switching plans with Ambessa and Wukong and inspect the last-pick table. **Top Kennen** tests a separate exception. Download the current test from **Scout brief**. Back returns to the original role repair.
+
 ## Apply the same standard to both players
 
 The [first repair](SALVAGE.md) admits a role with no recent local starts for Blaber. Older matches supplied a reason to ask him. Run the same screen on Liquid. Keep each permission fixed through the entire draft tree, including all 137 legal Cloud9 bans after Annie.

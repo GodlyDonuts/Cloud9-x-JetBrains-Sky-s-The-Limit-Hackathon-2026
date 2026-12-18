@@ -5,6 +5,7 @@ import {plates} from './riot/index.js'
 import {ledgerPairs,precommit,proofDecision,proofFigure,scriptBook} from './wave-proof.js'
 import {topPanel,topSwitches,interactive,checkTops,testable} from './wave-challenge.js'
 import {choose,drillPicker,fourthProof,grant,reserveDecision,reserveFigure,timingCase,trials} from './wave-rescue.js'
+import {allPairs,answers,assumptions,breadth,counter,counterDecision,counterFigure,oldGames,revealRole,saveNote,scoutNote,vetoPanel} from './wave-counter.js'
 import {notebook} from './wave-notebook.js'
 import {videoLink,link} from './proof.js'
 
@@ -44,7 +45,7 @@ const finalPick=s=>{
 }
 const sec=(d,k)=>d.final.find(r=>r.name===k)
 const top=(d,seat,c)=>d.history[c]?.[seat]?.[0]
-const initial=()=>({phase:0,layer:0,method:'default',first:'',second:'',fourth:'',last:'',index:null,focus:null,ruling:null,proof:null,ruleAnchor:null,reserve:null,lens:null,frame:5,angle:0,bits:split,call:null,studies:{},data:null})
+const initial=()=>({phase:0,layer:0,method:'default',first:'',second:'',fourth:'',last:'',index:null,focus:null,ruling:null,proof:null,ruleAnchor:null,reserve:null,counter:null,lens:null,frame:5,angle:0,bits:split,call:null,studies:{},data:null})
 
 function mast(ctx,s){
   const {button,icon,date,M}=ctx
@@ -82,13 +83,13 @@ function nextStudies(ctx){
 
 function timeline(ctx,s){
   const d=s.studies.default
-  const display=s.reserve||s.proof?.test
+  const display=s.counter?.r||s.reserve||s.proof?.test
   const steps=[
    [13,'TL ban',d.prefix[12],'wvHistory'],
    [14,'C9 ban',d.prefix[13],'wvHistory'],
    [15,'TL ban',s.first,'wvFirsts'],
-   [16,'C9 ban',s.phase>0?display?.second||display?.ban||s.second:'',s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvSeconds'],
-   [17,'TL pick',s.phase>0?display?.fourth||s.fourth:'',s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvPicks']
+   [16,'C9 ban',s.phase>0?display?.second||display?.ban||s.second:'',s.counter?'wvAllPairs':s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvSeconds'],
+   [17,'TL pick',s.phase>0?display?.fourth||s.fourth:'',s.counter?'wvAllPairs':s.reserve?'wvTrials':s.proof?'wvScriptBook':'wvPicks']
   ]
   return `<div class="wvTape">
     <div class="wvTapeKey"><span>Recorded</span><span>Your draft <i>·</i> Model</span></div>
@@ -589,7 +590,7 @@ function auditPage(ctx,data){
 
 export function matchStudy(host){
   const {api,show,render,close,context,active,focusHeading,fail}=host
-  let s=initial(),pending,busy=false,checks,results,attempts,dispute
+  let s=initial(),pending,busy=false,checks,results,attempts,dispute,jump,priorView
   const root=document.getElementById('main')
   for(const type of ['pointerover','pointerout','focusin','focusout']){
     root.addEventListener(type,event=>{
@@ -628,23 +629,28 @@ export function matchStudy(host){
       startStudy()
       return '<p class="load">Solving the last two bans…</p>'
     }
+    if(location.hash==='#wave/flex'&&!s.shortcut){
+      if(!jump)openShortcut()
+      return '<p class="load" role="status">Checking the Gragas role, both bans and every reply…</p>'
+    }
     const ctx=context()
     const {button,icon}=ctx
     if(s.lens==='film')return playedFilm(ctx,s)
     if(s.lens==='call')return callSheet(ctx,s)
     const inBook=s.phase===4
     const reserve=s.lens==='reserve'
-    const right=[start,afterBan,clocks,reserve?reserveDecision:s.proof?proofDecision:finish]
+    const opposing=s.lens==='counter'
+    const right=[start,afterBan,clocks,opposing?counterDecision:reserve?reserveDecision:s.proof?proofDecision:finish]
     const noPass=s.phase===3&&!activeLine(s)?.works
-    const art=[baseMap,railChart,contrast,reserve?reserveFigure:s.proof?proofFigure:noPass?failures:baseMap]
-    const focus=reserve?' rcStudy':s.proof?' prStudy':s.phase===3&&interactive(s,activeLine(s))?' prQuick':''
+    const art=[baseMap,railChart,contrast,opposing?counterFigure:reserve?reserveFigure:s.proof?proofFigure:noPass?failures:baseMap]
+    const focus=opposing?' mxStudy':reserve?' rcStudy':s.proof?' prStudy':s.phase===3&&interactive(s,activeLine(s))?' prQuick':''
     return `<article class="waveStudy">
       ${mast(ctx,s)}
       ${inBook?attempts.page(ctx):`<div class="wvMain step${s.phase}${focus}">
        <div class="wvStage">
          ${art[s.phase](ctx,s)}
          <div class="wvLegendBar">
-           <span>${reserve?'Model · Annie and Jax banned':s.proof?'Model · fixed Liquid picks':s.phase===0||s.phase===3&&!noPass?(s.layer===1?'Riot map 11':s.layer===2?'Overhead model':'Terrain model')+' · proposed routes':'Model · first 14 actions observed'}</span>
+           ${opposing?button('wvContext','Model · how we got here '+icon('arrow',15),'plain'):`<span>${reserve?'Model · Annie and Jax banned':s.proof?'Model · fixed Liquid picks':s.phase===0||s.phase===3&&!noPass?(s.layer===1?'Riot map 11':s.layer===2?'Overhead model':'Terrain model')+' · proposed routes':'Model · first 14 actions observed'}</span>`}
            ${s.fromPrep?button('wvReturn',icon('back',15)+' Back to plans','plain'):s.phase?button('wvBack',icon('back',15)+' Back','plain'):button('wvRules','How the two plans work '+icon('arrow',15),'plain')}
          </div>
        </div>
@@ -655,6 +661,7 @@ export function matchStudy(host){
       ${timeline(ctx,s)}`}
       <div class="wvFoot">
         ${button('wvActual','Reveal the played draft '+icon('arrow',15),'textlink')}
+        ${!s.phase?`<a href="#wave/flex" class="mxShortcut">Play the Gragas flex ${icon('arrow',15)}</a>`:''}
         ${s.phase&&!s.reserve&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
         ${s.phase===3&&!s.proof?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):''}
         ${button('wvAudit','Check all 43 openings','plain')}
@@ -664,6 +671,41 @@ export function matchStudy(host){
       ${nextStudies(ctx)}
       <footer><span>MĒTIS　 /　 Match study</span>${button('about','Sources & assumptions　↗','plain')}</footer>
     </article>${inBook?attempts.sheet():''}`
+  }
+
+  // A standalone entry uses the same endpoints and constraints as the
+  // longer walk. A late response cannot overwrite a different navigation.
+  async function openShortcut(){
+    const token=jump={}
+    try{
+      const next={...initial(),studies:s.studies,layer:s.layer,...await buildDecision('Annie','sequential',3,'Gragas','Wukong')}
+      const ruling=await checkTops(next,3,fetchData)
+      if(ruling.all.length||next.second!=='Gragas'||next.fourth!=='Wukong')throw Error('The archived line has changed. Check the ban and roles again.')
+      next.ruling=ruling
+      const [proof,reserve]=await Promise.all([
+        precommit(api,ruling.variant,next.second),
+        api('wave-salvage',{variant:ruling.variant,permit:true,reset:true,start:true}).then(r=>choose(r,0))
+      ])
+      Object.assign(next,{proof,reserve})
+      const objection=await counter(api,next)
+      if(jump!==token||location.hash!=='#wave/flex')return
+      priorView=s
+      s={...next,lens:'counter',counter:objection,shortcut:true}
+      paint(true)
+    }catch(error){
+      if(jump!==token||location.hash!=='#wave/flex')return
+      history.replaceState(null,'','#wave')
+      paint()
+      fail(error)
+    }finally{
+      if(jump===token)jump=null
+    }
+  }
+  function leaveShortcut(){
+    if(location.hash==='#wave/flex')return
+    jump=null
+    if(s.shortcut&&priorView)s=priorView
+    priorView=null
   }
 
   // Pick a legal witness without consulting the recorded suffix. Prefer the
@@ -682,7 +724,7 @@ export function matchStudy(host){
     if(phase===2&&second!=='Other'&&sec(data,'Other')?.failures.includes(fourth)){
       almost=await fetchData(key,first,'Other',fourth)
     }
-    return {phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,proof:null,ruleAnchor:null,reserve:null,call:null,lens:null,bits:split,angle:0,fromPrep:false}
+    return {phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,proof:null,ruleAnchor:null,reserve:null,counter:null,call:null,lens:null,bits:split,angle:0,fromPrep:false}
   }
   async function decide(...args){
     Object.assign(s,await buildDecision(...args))
@@ -755,7 +797,13 @@ export function matchStudy(host){
     const ctx=context()
     const d=s.studies.default
     try{
+      if(s.shortcut&&['wvBack','wvReset','wvFirst'].includes(key)){
+        history.replaceState(null,'','#wave')
+        priorView=null
+        s.shortcut=false
+      }
       switch(key){
+        case 'wvContext':display('How we got here',assumptions(ctx,s));break
         case 'wvMap':s.layer=+value;paint();break
         case 'wvHistory':display('The first 14 turns',recordGrid(ctx,d));break
         case 'wvActual':{
@@ -788,7 +836,9 @@ export function matchStudy(host){
         case 'wvReset':close();s={...initial(),studies:s.studies,layer:s.layer};paint(true);break
         case 'wvReturn':location.hash='prep';break
         case 'wvBack':
+          close()
           if(s.phase===4){s.phase=3;if(s.reserve)s.lens='reserve';paint(true)}
+          else if(s.counter){s.lens='reserve';s.counter=null;paint(true)}
           else if(s.reserve){s.reserve=null;s.lens=null;paint(true)}
           else if(s.proof){await credit(0);break}
           else if(s.phase===3)await decide(s.first,s.method,modeOrder.slice(2).includes(s.method)?2:1,s.second,s.fourth)
@@ -815,6 +865,26 @@ export function matchStudy(host){
         case 'wvRow':display('Inspect a finish',rowStudy(ctx,s,+value));break
         case 'wvCredit':await credit(value==='reset'?0:(s.ruling?.bits||0)^(1<<Number(value)));break
         case 'wvApplyTest':await credit(dispute.bits);break
+        case 'wvOppose':
+          s.counter=await counter(api,s,value||'Gragas')
+          s.lens='counter'
+          close();paint(true);break
+        case 'wvVeto':
+          s.counter=await counter(api,s,s.counter.r.name,value)
+          close();paint(true);break
+        case 'wvJobs':display('Contest an ability',vetoPanel(ctx,s));break
+        case 'wvOld':display('Older player records',oldGames(ctx,s));break
+        case 'wvBreadth':
+          display('One role for Liquid',breadth(ctx,s,await api('wave-counter',{variant:s.ruling.variant,tiers:true})),true);break
+        case 'wvAnswers':display('Every remaining last pick',answers(ctx,s),true);break
+        case 'wvAllPairs':display('Cloud9’s possible finishes',allPairs(ctx,s),true);break
+        case 'wvProofNote':display('Scout brief',scoutNote(ctx,s),true);break
+        case 'wvSaveCounter':host.save('metis-liquid-response.txt',saveNote(s));break
+        case 'wvLock':
+          if(!s.counter.r.rows[+value])throw Error('Choose an available pair.')
+          s.counter={...s.counter,index:+value};close();paint(true);break
+        case 'wvRevealRole':
+          s.counter=revealRole(s.counter,value);close();paint(true);break
         case 'wvReserve':
           s.reserve=await grant(api,s)
           s.lens='reserve';close();paint(true);break
@@ -904,5 +974,5 @@ export function matchStudy(host){
       busy=false
     }
   }
-  return {start:startStudy,view,act,rehearse}
+  return {start:startStudy,view,act,rehearse,leaveShortcut}
 }

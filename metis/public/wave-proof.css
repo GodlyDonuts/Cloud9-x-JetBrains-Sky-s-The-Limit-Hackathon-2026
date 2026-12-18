@@ -35,7 +35,7 @@
 .prPick .prArt[data-name=Sejuani]{object-position:76% 10%;top:0}
 .prPick .prArt[data-name=Wukong]{object-position:92% 20%}
 .prPick .prArt[data-name=Gragas]{object-position:43% 25%}
-.prPick>span{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:3cqw;position:absolute;inset:0;
+.prPick>span{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;padding:3cqw;position:absolute;inset:0;
  background:linear-gradient(transparent 51%,rgba(4,11,22,.45) 72%,#040c18 100%);text-shadow:0 2px 8px #020916}
 .prPick:nth-child(2)>span{align-items:flex-end}
 .prPick small,.prCore small,.prCore>span{font:12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em}

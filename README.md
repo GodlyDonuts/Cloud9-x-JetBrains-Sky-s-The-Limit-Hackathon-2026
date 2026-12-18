@@ -22,8 +22,11 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 
 1. **Play Team Liquid.** In the June 13 LCS lower final, 20 champions are locked out. Cloud9 has shown Lulu, Yunara and Twisted Fate. Ban Wukong. Cloud9 has an answer. Choose **Find the forcing ban** or restart and try Annie.
 2. **Follow the nine lines.** Click a finish to inspect who can play it and what breaks it. Let Twisted Fate clear mid before rotating. Which last ban now covers all 18 supported fourth picks?
-3. **Try to disprove the answer.** Test Wukong fourth. Choose **Can their top force a fight?** Count Ambessa as engage, then Jax. With both credited the proposed escape fails. Keep Jax on if that is your ruling.
-4. **Prepare one experiment.** If Jax cannot reach the four, switch Jax off. Choose the remaining Ambessa pair. Review the actual river setup, test the peel call and switch Neeko’s entrance. Try **Rehearse this call → Run a blind test**. Draw a concealed attack or clone. Remove a defender’s coverage and see when to leave.
+3. **Try to disprove the answer.** Test Wukong fourth. Count Ambessa as engage, then Jax. Inspect why none of the 60 role-complete pairs works. Try changing Cloud9’s ban. Liquid needs only [three ordered responses](docs/SCRIPTS.md) to cover 137 bans under this rule.
+4. **Give each team one older role.** Test Gragas jungle and let Blaber play it. Challenge the resulting [two-line menu](docs/SALVAGE.md) with **Give Liquid the same test**. Pick before Liquid reveals the role, then compare with early disclosure.
+5. **Choose what to rehearse.** If the staff rule out the archive threats, return to the repair and choose a paired scrim. If Jax cannot reach the four, return to the original draft and switch Jax off. Review the actual river setup, test the peel call and choose **Rehearse this call → Run a blind test**. Draw an attack or clone. Remove a defender’s coverage and see when to leave.
+
+Short route for film review · [Play the Gragas flex](http://127.0.0.1:8765/#wave/flex). The app rebuilds the [role test](docs/COUNTER.md) from the first 14 observed turns. **Model · how we got here** explains both hypothetical bans, the role exceptions and the engage assumptions.
 
 [Operator guide](docs/DEMO.md) · [Other coaching workflows](docs/PLAYBOOK.md) · [Research log](docs/RESEARCH.md) · [Method and limits](docs/WAVE.md)
 
