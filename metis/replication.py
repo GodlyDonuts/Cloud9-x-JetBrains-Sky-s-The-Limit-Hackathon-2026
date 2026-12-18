@@ -36,7 +36,7 @@ METRICS = (
 )
 
 
-def fixture_for(game_id, rows):
+def fixture_for(game_id, rows, *, year=2025):
     identities = {
         (row["league"], datetime.fromisoformat(row["date"]),
          tuple(sorted((row["team_name"], row["opponent_team_name"]))))
@@ -56,7 +56,7 @@ def fixture_for(game_id, rows):
         and all(team_id for _, team_id in teams)
         and len({team_id for _, team_id in teams}) == 2
         and number > 0 and bool(first["patch"])
-        and all(row["year"] == "2025" for row in rows)
+        and all(row["year"] == str(year) for row in rows)
         and all(row[field] == first[field] for row in rows
                 for field in ("split", "patch", "game_number"))
     )
