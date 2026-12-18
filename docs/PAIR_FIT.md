@@ -1,0 +1,11 @@
+# Choosing the pre-series pair model
+
+Development plan for the [Challengers study](CHALLENGE_PROTOCOL.md). Select on **2025 development leagues only**, with all prior 2024 records as background. Do not invoke the new target’s draft reader during this step.
+
+Generate both clubs' exact eligible choice sets before each 2025 LCK, LPL, LEC or LTA North fixture in the closing development history. This includes any single-map fixtures. Group by fixture, advance all windows with the same six-hour series embargo and retain every club in the evaluation denominator. Never condition the choice set on a later player role or which pairs were played. Assign one positive to each candidate actually fielded on a five that series. A choice set can contain multiple positives. No test information enters the optimizer.
+
+Fit on fixtures released by July 1, 2025 00:00 UTC. Check the same rule and four registered controls on all development fixtures that start from July 1 onward. Score both seats separately. Prior history may advance. Keep weights fixed during that validation. Select the fitted variant with the most club hits. Break ties by fewer inputs, then larger penalty, then equal weight per club opportunity.
+
+All variants fit a conditional logit over candidates with an L2 penalty. Compare two input sets. The shorter list has the 12 inputs in `tools/fit_pair.py` and the longer one includes all 54 terms in `metis/new_pair.py`. For each compare penalty 3 and 30 and weighting each eligible club opportunity equally or by its number of positives. Within a group with at least one positive, divide the target mass evenly among all positives. A group lacking any positive contributes no fitting gradient. It stays a miss for every rule during evaluation. Use unscaled log, binary and residual inputs as defined in code. Keep the optimizer’s relative-loss and gradient tolerances fixed in code. Round coefficients to seven decimals before ranking.
+
+Refit just the selected variant on all available 2025 development fixtures and record its coefficients separately. Do not alter features, weights or substitutes on seeing 2026 outcomes. The new model has no influence on the previously frozen turn-17 ranker. These development comparisons are for selection. Only the new two-league study has precommitted success criteria.
