@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 17 December · Can two names survive the next two picks?
+
+At turn 17 the opponent has shown four champions. Name up to two possible last picks now, with no replacement if Cloud9 takes one. The [registered retrospective trial](CLOSING.md) cleared its thresholds, **167/435 vs 140/435** for recent role leaders. The other three controls got 128, 57 and 45. [Another implementation](../tools/audit_closing.py) reproduced the controls and scores. [Two public records](CLOSING_ORDER.md) agreed on all 8,400 draft actions that received forecasts. The paired improvement of 6.21 points has a simultaneous one-sided lower bound of 0.91. Repeated teams remain a concern. [Seven later challengers](CLOSING_STRESS.md) reached at most 139. Removing Team Secret Whales in the closing seat cuts the primary gain below the five-point target.
+
+In the [Cloud9 compatibility check](CLOSING_LCS.md), the model caught 10 of 43 opposing picks against eight for the two stronger controls. Most of the proposed pairs of names fail to fit wholly within the coach’s player pools. Liquid's adjacent games offer a hit and a correction. Rumble goes to Cloud9, Ornn closes game two. Cloud9's next draft takes Ambessa. Shen, ranked third, closes game three. The two suggestions stay a miss. In [the model comparison](CLOSING_MARGIN.md), Ambessa led Shen by 0.023 on the raw score. The role term favored Shen and the field term favored Ambessa. Those opposing contributions suggest an easy mistake in interpretation. Knowing the role does not identify the champion. Never let a two-name call replace the legal reply search.
+
+The compact local history gave the same 78 complete replay records as the public inputs. Two builds of the per-champion score archive agreed byte for byte. Every one of 498 accessible openings was checked against its frozen candidate set and top two. Playwright exercised the blind selector and working draft in Chromium and WebKit. A dimension check across all three reveal stops found the full name of Leviatan crossing its lineup column on laptop screens. After shortening the board label, all 10,458 width, stop and game combinations passed the geometry check. An automated accessibility scan reported no violations in the 17 read and test states after correcting a skipped heading.
+
 ## 17 December 2026 · What survived
 
 | Test | Result | Decision |

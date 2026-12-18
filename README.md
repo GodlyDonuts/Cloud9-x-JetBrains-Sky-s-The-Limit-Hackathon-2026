@@ -27,7 +27,15 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 
 [Operator guide](docs/DEMO.md) · [Other coaching workflows](docs/PLAYBOOK.md) · [Research log](docs/RESEARCH.md) · [Method and limits](docs/WAVE.md)
 
-## A second way in
+## A hit, a miss, and your own call
+
+Choose **[Forecast the last pick](http://127.0.0.1:8765/#read)** in Match Study. In game two, Cloud9 take one of the two proposed names. Reveal Liquid’s reply. Advance one game and repeat. This time the model misses. Inspect why the third name fell just short, then trace the pairings Liquid had left.
+
+The [435-game test](http://127.0.0.1:8765/#read/test) puts both sides of the comparison on screen. The frozen ranking hit **167/435** against **140/435** for the strongest of four registered baselines. Choose **Role only** to open one of the 44 games where that baseline beat the model. Use **Try a blind draft** to name two champions before the suggestions appear.
+
+The [Cloud9 rehearsal](docs/CLOSING_LCS.md) is separate. MĒTIS caught just 10 of 43 opposing last picks. Rehearse the shortlist first and keep testing every credible alternative. [Decision protocol](docs/CLOSING_PROTOCOL.md) · [Results and limits](docs/CLOSING.md) · [Score breakdown](docs/CLOSING_MARGIN.md) · [Post-hoc checks](docs/CLOSING_STRESS.md)
+
+## A ban that changes sides
 
 In Match Study, choose **[The Xin Zhao switch](http://127.0.0.1:8765/#switch)**. Liquid bans Jayce. Change its ban to Annie while leaving Wukong fourth. Cloud9 now needs the very champion it wanted to ban. Choose **Plan before their ban** to solve all 138 possibilities at once. [Challenge the switch](docs/SWITCH.md) · [Review the practice cost](docs/WHOLE_BOOK.md)
 
@@ -62,6 +70,7 @@ The draft record through turn 14 is observed. Later branches are conditional sea
 python3 -m unittest discover -s tests -q
 python3 -m metis.audit --timing 3
 python3 -m metis.wave
+python3 -m metis.anticipate
 python3 -m tools.verify_wave --matrix
 ```
 

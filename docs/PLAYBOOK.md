@@ -10,6 +10,16 @@ Open MĒTIS with `python3 run.py`. The **Match Study** is a worked case. It alwa
 - **Synthetic** means an invented fixture used for testing. The GRID demonstration stays separate from the open historical records.
 - **Unknown** means the model cannot establish the answer. An empty pool is a prompt to review evidence.
 
+## Test two names
+
+From Match Study choose **[Forecast the last pick](http://127.0.0.1:8765/#read)**. Both names are fixed at turn 17. Pick a portrait to inspect prior starts or choose **Compare all five calls** for the four baselines. Reveal the intervening pair before the answer. Follow game two with game three. When just one name remains and it needs a roster exception, try **Call it yourself**. After revealing the actual pick, inspect its rank against either proposal. A large or small score gap measures a difference in the fitted ranking only.
+
+Use **Try a blind draft** to rehearse any of 498 archived openings before seeing suggestions. Search by league, team or date. Make one or two selections from the model’s earlier pick history. The right answer can be absent. Select a name again to drop it or lock your call to see MĒTIS’s two names. **Save notes** includes the evidence visible up to the current step only. The practice call lasts in the current view. You can always reopen the original draft.
+
+Open the **[435-game test](http://127.0.0.1:8765/#read/test)** to compare MĒTIS and recent role leaders. Gold and coral expose where one rule succeeded and the other failed. Choose any category, then a game. The chart supports arrow keys and **List games** provides a searchable alternative. Fifteen unranked games with incomplete bans are misses for all five rules. The 78 Cloud9 replays are separate.
+
+In **Series room**, manually lock the fourth pick at action 17, then choose **Forecast the last pick**. Model evidence stops at 17 even after you make picks 18 and 19. Select either name to see earlier pick counts. Removing a name by taking it does not produce a new prediction. The fitting check uses current pool settings. Earlier cutoffs and edits can therefore disagree with the historical replay. No grade is assigned to a hypothetical finish.
+
 ## Change Liquid's ban
 
 From Match Study choose **The Xin Zhao switch**. Keep Wukong fourth. Alternate Jayce and Annie. The switch depends on valuing prior player-role pairs and allowing the same player to clear and rotate. Select **Coverage alone** in the objective menu to see how many answers tie. Choose **Reset**.
