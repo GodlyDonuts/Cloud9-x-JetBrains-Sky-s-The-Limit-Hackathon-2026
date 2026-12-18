@@ -9,7 +9,9 @@ from unittest.mock import patch
 
 from metis.closing_data import FixtureSet, Game, opening
 from metis.role_transfer import ROLES
-from tools.audit_closing import _missing_role, _project, controls, verify
+from tools.audit_closing import (
+    _counts, _missing_role, _paired_bounds, _project, controls, verify,
+)
 
 
 _NOW = datetime(2025, 5, 15, 13)
@@ -168,6 +170,42 @@ class ClosingAuditTests(unittest.TestCase):
             rows.reverse()
             with self.assertRaisesRegex(ValueError, "chronological order"):
                 run()
+
+    def test_scoring_counts_taken_names_false_signals_and_quarantines(self):
+        hit = {
+            "series": "LCP1", "end": ["Taken", "Other", "Actual"],
+            "earlier": 0, "foreign": 2, "available": True,
+            "transfer": {"Taken", "Actual"},
+            "tips": {"model": ["Taken", "Actual"], "role": ["Other"]},
+        }
+        miss = {
+            "series": "LCP1", "end": ["Taken", "Other", "Unseen"],
+            "earlier": 0, "foreign": 0, "available": False,
+            "transfer": {"Taken"}, "tips": {"model": ["Taken"]},
+        }
+        counts = _counts([hit, miss, {"series": "LCP2"}])
+        self.assertEqual(counts["model"], {
+            "hit": 1, "first": 0, "slots": 3, "taken": 2, "hitNew": 1,
+            "hitForeign": 1, "signals": 3, "matched": 1, "false": 2,
+        })
+        self.assertEqual(counts["role"]["hit"], 0)
+        self.assertEqual((counts["n"], counts["missing"], counts["quarantined"]), (3, 1, 1))
+
+    def test_bootstrap_weights_maps_and_preserves_the_whole_fixture(self):
+        scoring = dict(end=["A", "B", "C"], earlier=1, foreign=2,
+                       available=True, transfer=set())
+        long_series = dict(
+            scoring, league="LCP", cutoff="2025-01-01", series="long",
+            tips={"model": ["C"]},
+        )
+        short_series = dict(
+            scoring, league="LTA S", cutoff="2025-01-02", series="short",
+            tips={"field": ["C"]},
+        )
+        games = [long_series, long_series, short_series]
+        self.assertEqual(_paired_bounds(games, draws=10, rank=1), {
+            "field": 1 / 3, "team": 2 / 3, "role": 2 / 3, "comfort": 2 / 3,
+        })
 
 
 if __name__ == "__main__":
