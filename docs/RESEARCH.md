@@ -4,6 +4,10 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 17 December · Can Cloud9 profit from hiding Ambessa?
+
+[Second-selection test](ROLE_CONCEALMENT.md). Of 35 openings only two have both a multi-role fourth and a complete opponent pool. Disclosing Ambessa’s role costs nothing against Liquid in May. LYON in June has 69 pairs that work against both roles. No advantage from concealment across the 20,047 alternative ban pairs leaving the flex and both menus available. The 146 May cases where even the known roles lack an answer have a champion in common. Gnar is banned.
+
 ## 17 December · Would a veto have caught Shen?
 
 [Replay all three rules](CLOSING_VETO.md). A hard five-role check improves June game three, the only gain in 43 Cloud9 opponent drafts. Seven hits vanish. In July, Liquid's visible Syndra blocked even Gnar, the correctly predicted fifth pick. The app now names the gap. Screening the fifth alone gained one net hit on opponents and lost one on Cloud9. The unfiltered model remains the reported call. A hand-built hedge with recent role and team comfort tied the local score. Neither comparison was registered.

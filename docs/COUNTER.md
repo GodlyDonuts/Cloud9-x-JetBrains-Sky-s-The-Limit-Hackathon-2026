@@ -59,3 +59,7 @@ python3 -m metis.opposing_grant --allow Jungle Gragas --fourth Gragas --enemy-wi
 python3 -m unittest discover -s tests -p 'test_opposing_grant.py'
 python3 -m unittest discover -s tests -p 'test_response_test.py'
 ```
+
+## Reverse the seats
+
+[Can Cloud9 use the same trick?](ROLE_CONCEALMENT.md) The other 35 LCS drafts produce no qualifying advantage from hiding a role. The two informative Ambessa cases fail for opposite reasons.
