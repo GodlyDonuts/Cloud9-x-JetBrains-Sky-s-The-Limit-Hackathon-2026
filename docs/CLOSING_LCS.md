@@ -10,6 +10,8 @@ The [LCS plan](CLOSING_LCS_PLAN.md) was recorded at `166e551`. This is a retrosp
 
 **A two-name watch list leaves a large hole.** In 33 of the 43 cases that matter for preparing Cloud9’s own pair, both names missed. Only 20 of 86 suggestions even completed a five under the default roster rules. Those rules use a two-team-pick threshold and one prior player start in the proposed role. The first three open picks on each team bypass the team threshold. Every completion has to fit the pre-turn-17 pools in all five roles. A zero can be driven by one of the earlier picks. Rejecting a shortlist is a reasonable coaching decision. A player can also have a new pick prepared.
 
+**[Should an evidence gap veto a forecast?](CLOSING_VETO.md)** The full check adds the Shen hit below while losing seven others. Test the rule before revealing either closing pick. Reopen it after turn 20 to inspect every changed call.
+
 ## The two consecutive drafts
 
 On June 13 in the LCS playoffs, Liquid had the last selection in both games. Each link seeks to the relevant visible state on the official broadcast. The times identify draft states and allow for a short seek offset.

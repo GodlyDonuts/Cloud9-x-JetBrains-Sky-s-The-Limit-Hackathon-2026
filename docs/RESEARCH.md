@@ -4,6 +4,10 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 17 December · Would a veto have caught Shen?
+
+[Replay all three rules](CLOSING_VETO.md). A hard five-role check improves June game three, the only gain in 43 Cloud9 opponent drafts. Seven hits vanish. In July, Liquid's visible Syndra blocked even Gnar, the correctly predicted fifth pick. The app now names the gap. Screening the fifth alone gained one net hit on opponents and lost one on Cloud9. The unfiltered model remains the reported call. A hand-built hedge with recent role and team comfort tied the local score. Neither comparison was registered.
+
 ## 17 December · What if Liquid can reach back too?
 
 The [opposing permission audit](COUNTER.md) defeats the two-line Gragas repair. Adding jungle Gragas to Liquid’s pool turns an existing fourth into a role trap. Cloud9 has three answers to known top, one to known jungle and zero if Liquid chooses after Cloud9 shows its pair. Liquid needs only K’Sante or Naafiri as the closer, based on visible champions alone. A separate Kennen top permission restores a fixed Wukong then Kennen denial. In either case no Cloud9 ban after Annie covers. These uses are hypothetical. We checked older player appearances only after the search. Removing individual ability credits can reverse the result.

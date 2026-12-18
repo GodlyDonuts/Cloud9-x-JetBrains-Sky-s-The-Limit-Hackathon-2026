@@ -118,12 +118,95 @@ function facts(ctx, d) {
   return `<div class="fcFoot">
  ${button('fcBoard', icon('book', 16) + ' Draft order · ' + d.row.locked.length + ' locked', 'plain')}
  ${d.options ? '' : button('fcModel', 'Why these two?', 'plain')}
+ ${d.roleCheck?.lists ? button('fcGate', 'Test a roster veto', 'plain') : ''}
  ${d.film ? link(d.film, 'Watch this turn') : ''}
  ${d.stage > 0 ? button('fcRewind', icon('reset', 15) + ' Replay', 'plain') : ''}
  ${d.options ? '' : button('fcSave', 'Save notes', 'plain')}
  ${d.league === 'LCS' ? '<span>Retrospective · Cloud9</span>' : repeated(d) ? '<span>Retrospective · 2026</span>' : '<span>Held-out league · 2025</span>'}
  ${d.options ? '' : button('fcBlind', 'Try a blind draft ' + icon('arrow', 15), 'textlink')}
  </div>`
+}
+function checkFlag(d, local) {
+  const check = d.roleCheck?.reasons.find((r) => r.name === local.name)
+  if (check?.reason === 'visible-pick-unsupported') return 'Check first four'
+  if (check?.reason.includes('collision')) return 'Role conflict'
+  if (d.roleCheck?.lists && local.starts < 2) return 'Needs 2 picks'
+  return 'Check role'
+}
+function checkNote(d, local) {
+  const gap = d.roleCheck?.reasons.find((r) => r.name === local.name)
+  if (!gap) return 'No supported five'
+  const names = gap.champions.join(', ')
+  if (gap.reason === 'visible-pick-unsupported') return 'Gap in the four · ' + names
+  if (gap.reason.includes('collision')) return names + ' share ' + gap.roles.join(' / ')
+  if (d.roleCheck.lists && local.starts < 2) return 'Below two team picks'
+  return 'No eligible role'
+}
+const policyNames = {
+  model: 'Keep both',
+  complete: 'Check all five',
+  individual: 'Check fifth only',
+}
+const rosterRule =
+  'Each player needs a prior start in role. Picks four and five also need two earlier team picks.'
+function gate({ button, date, icon }, d) {
+  const { lists, ranks, reasons, gaps } = d.roleCheck
+  const study = d.vetoStudy
+  const before = lists.model.includes(d.answer)
+  const after = lists.complete.includes(d.answer)
+  const headline =
+    study && before !== after ? d.answer + (after ? ' moves in.' : ' drops out.') : 'Which names survive?'
+  const intro = [
+    ...new Set(
+      d.local
+        .filter((p) => !p.roles.length)
+        .map(
+          (p) =>
+            checkNote(d, p) + (reasons.some((r) => r.reason.startsWith('visible')) ? '' : ' · ' + p.name),
+        ),
+    ),
+  ].join('. ')
+  const lines = Object.entries(lists)
+    .map(([key, pair]) => {
+      const cells = [0, 1]
+        .map((i) => {
+          const name = pair[i]
+          if (!name) return '<span class="fcVacant">No name</span>'
+          return `<span class="${name === d.answer ? 'fcRight' : d.between?.includes(name) ? 'fcStolen' : ''}"><i>#${ranks[name]}</i>${label(name)}</span>`
+        })
+        .join('')
+      return `<div><strong>${policyNames[key]}</strong>${cells}${study ? `<small>${pair.includes(d.answer) ? 'Hit' : 'Miss'}</small>` : ''}</div>`
+    })
+    .join('')
+  let review = ''
+  if (study) {
+    const seat = d.teams[0] === 'Cloud9' ? 'Opponents closing' : 'Cloud9 closing'
+    const switches = study.changes.map((c) => {
+      const text = `${short(c.team)} · ${date(c.day)} · G${c.game}`
+      return c.key === d.key
+        ? `<span aria-current="true">${text}</span>`
+        : button('fcOpen', text + ' ' + icon('arrow', 13), 'plain', c.key)
+    })
+    const group = (gain) => study.changes.map((c, i) => (c.gain === gain ? switches[i] : '')).join('')
+    review = `<div class="fcGateReview"><div class="fcTiny">${seat}　/　${study.n} drafts　/　Exploratory</div>
+    <h3>${study.completeAdded} gained, ${study.completeLost} lost.</h3>
+    <p>Requiring all five leaves ${study.n - study.completeBoards} drafts without a single name. Checking only the fifth adds ${study.individualAdded} hits and loses ${study.individualLost}. An empty list scores a miss.</p>
+    <div class="fcGateScore">${Object.entries(policyNames)
+      .map(([key, title]) => `<div>${title}<span><b>${study[key]}</b> / ${study.n}</span>hits</div>`)
+      .join('')}</div>
+    <p>Keep the warning. Check the player before dropping a name. These filters were tried after the results were known.</p>
+    <div class="fcTiny">Where the full check changed the call’s result</div>
+    <div class="fcGateSwings"><b>Gained</b><div>${group(true)}</div><b>Lost</b><div>${group(false)}</div></div>
+    </div>`
+  }
+  return `<div class="fcNotes fcGate">
+  <div class="fcTiny">${opp(d)}　/　Frozen at turn 17　/　${study ? 'Last pick · ' + d.answer : 'Before the final pair'}</div>
+  <h3>${headline}</h3>
+  <p>${gaps.length ? 'The four already shown fail the check. ' + gaps.map((g) => g.name + ' · ' + g.team + ' prior team pick' + (g.team === 1 ? '' : 's') + (g.team && !g.player ? ', no start from this lineup' : '')).join('. ') + '.' : intro ? intro + '.' : 'Both names fit the projected five.'} ${d.between ? 'Struck through if taken by ' + first(d) + '.' : 'The order stays fixed.'}</p>
+  <div class="fcGateList">${lines}</div>
+  <p>${rosterRule} Checking only the fifth ignores conflicts with the visible four.</p>
+  ${review || '<p>Reveal the last pick to compare all three rules across these drafts.</p>'}
+  <div class="fcButtons">${button('fcModel', 'Earlier evidence', 'plain')}${button('fcCompare', 'Compare ranks', 'plain')}${button('close', 'Back to draft', 'plain')}</div></div>`
 }
 function face(ctx, d, c, i) {
   const local = d.local.find((x) => x.name === c)
@@ -140,7 +223,7 @@ function face(ctx, d, c, i) {
       ' start' +
       (pos.starts === 1 ? '' : 's')
     : picks
-  const flag = taken ? 'Taken by ' + short(d.teams[0]) : local && !pos ? 'Outside pool' : ''
+  const flag = taken ? 'Taken by ' + short(d.teams[0]) : local && !pos ? checkFlag(d, local) : ''
   return `<button class="plain fcPanel p${i} ${taken ? 'fcTaken' : ''}" data-do="fcModel" data-val="${ctx.esc(c)}">
    ${artwork(c, 'fcArt')}
    <span class="fcRank"><i>${digit(i + 1)}</i> ${flag ? `<strong>${flag}</strong>` : ''}</span>
@@ -197,7 +280,7 @@ function paper(ctx, d, mine) {
         ? 'Neither name can hit. The call stays fixed.'
         : taken
           ? risky
-            ? `${left} remains. This five needs a player pool exception.`
+            ? `${left} remains. ${checkNote(d, risky)}.`
             : `Only <strong>${left}</strong> remains on our list. Will ${them} lock it?`
           : `Neither name was taken. Which one fits ${them}’s last slot?`)
     if (d.featured && risky && short.length === 1 && risky.starts < 2)
@@ -294,10 +377,11 @@ function model(ctx, d, live) {
           const roles = p.roles.map(
             (r) => `${r.player || 'Unassigned'} · ${r.role} · ${r.starts} start${r.starts === 1 ? '' : 's'}`,
           )
-          return `<div>${label(p.name)}<div>${roles.join(' / ') || 'No supported five'}<small>${p.starts} team pick${p.starts === 1 ? '' : 's'}${d.between?.includes(p.name) ? ' · taken by ' + first(d) : ''}</small></div></div>`
+          return `<div>${label(p.name)}<div>${roles.join(' / ') || checkNote(d, p)}<small>${p.starts} team pick${p.starts === 1 ? '' : 's'}${d.between?.includes(p.name) ? ' · taken by ' + first(d) : ''}</small></div></div>`
         })
         .join('')}</div>
- <p>${live ? 'Your current roster rules' : 'Two team picks and one player start in role by default'}. A complete five has to fit. A blocked name can reflect another unsupported pick. The ranking is independent of this check.</p>`
+ <p>${live ? 'Your roster rules apply.' : rosterRule} The check requires five distinct roles and leaves the ranking intact.</p>
+ ${live ? '' : `<div class="fcButtons">${button('fcGate', 'Test a roster veto ' + icon('arrow', 14), 'plain')}</div>`}`
     : ''
   return `<div class="fcNotes">
  <div class="fcTiny">Turn 17　/　${n.candidates} candidates　/　${roleName[n.role]} inferred</div>
@@ -365,8 +449,23 @@ function note(ctx, d, mine) {
         v.name +
         ' · ' +
         (v.roles.map((r) => [r.player, r.role, r.starts + ' starts'].join(' ')).join(', ') ||
-          'No supported five'),
+          checkNote(d, v)),
     ),
+    ...(d.roleCheck?.lists
+      ? [
+          'Exploratory filter at 17 · ' + rosterRule,
+          ...['complete', 'individual'].map(
+            (k) => policyNames[k] + ' · ' + (d.roleCheck.lists[k].join(' / ') || 'No name'),
+          ),
+          ...(d.vetoStudy
+            ? [
+                Object.entries(policyNames)
+                  .map(([k, s]) => s + ' ' + d.vetoStudy[k] + '/' + d.vetoStudy.n)
+                  .join(' · ') + ' · exploratory hits in this seat, docs/CLOSING_VETO.md',
+              ]
+            : []),
+        ]
+      : []),
     mine.length ? 'My call · ' + mine.join(' / ') : null,
     d.between ? 'Taken at 18–19 · ' + d.between.join(' / ') : null,
     d.answer
@@ -646,6 +745,9 @@ export function readDesk({ ctx, api, active, render, show, close, fail, save, fo
         return
       case 'fcBoard':
         return wide('The draft so far', record(ctx, row))
+      case 'fcGate':
+        if (row.roleCheck?.lists) return wide('Roster veto', gate(ctx, row))
+        return
       case 'fcModel':
         return wide('Earlier evidence', model(ctx, row, inSeries))
       case 'fcMethods':

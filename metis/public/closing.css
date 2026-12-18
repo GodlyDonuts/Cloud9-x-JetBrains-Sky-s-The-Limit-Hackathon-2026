@@ -515,3 +515,38 @@ button.fcPanel.plain.p1{margin-left:-11%;clip-path:polygon(19.83% 0,100% 0,100% 
 .fcGameKey{position:sticky;left:0;z-index:2;background:var(--bg,#06101b)}
 @media(max-width:1220px){.fcRetest .fcSwipe{display:inline}}
 @media(max-width:850px){.fcSwipe{display:inline}}
+
+/* Counterfactual rerankings share the turn-17 order. */
+.fcGateList>div{display:grid;grid-template-columns:1fr 1.28fr 1.28fr 44px;align-items:center;gap:8px;min-height:54px;border-top:1px solid var(--line);font-size:15px}
+.fcGateList>div:last-child{border-bottom:1px solid var(--line)}
+.fcGateList>div>span,.fcGateSwings>div{display:flex;align-items:center;gap:10px}
+.fcGateList i,.fcGateList small,.fcGateSwings>b{color:var(--muted);font:12px/1.4 var(--mono);text-transform:uppercase}
+.fcGateList .fcRight,.fcGateList>div:has(.fcRight) small,.fcGateSwings span,.fcGateSwings b:first-child{color:var(--fcGold)}
+.fcGateList .fcStolen .lpUnit{color:var(--muted);text-decoration:line-through}
+.fcGateList .fcVacant{font-size:14px;color:var(--muted)}
+.fcGate .fcGateReview{margin-top:25px;padding-top:24px;border-top:1px solid var(--fcRule)}
+.fcGateScore{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0;gap:14px}
+.fcGateScore>div{font-size:14px;color:var(--muted)}
+.fcGateScore>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.fcGateScore span{display:block;font:14px var(--mono);margin:6px 0}
+.fcGateScore b{font:400 42px/.95 var(--display);color:var(--fcGold);letter-spacing:-.03em}
+.fcGateSwings{display:grid;grid-template-columns:70px 1fr;align-items:baseline;gap:8px;margin-top:12px}
+.fcGateSwings b{color:var(--fcRust)}
+.fcGateSwings>div{flex-wrap:wrap;gap:0 22px}
+.fcGateSwings .plain,.fcGateSwings span{font-size:14px;min-height:32px;display:flex;align-items:center;gap:6px}
+.fcGateSwings .plain{color:var(--ink)}
+.fcGateSwings .plain:hover{text-decoration:underline;color:var(--fcGold)}
+@media(max-width:720px){
+ .fcGateList>div{grid-template-columns:1fr 1fr;gap:8px 6px;padding:10px 0;font-size:14px}
+ .fcGateList small{grid-area:1/2;text-align:right}
+ .fcGateList>div>strong{grid-area:1/1;grid-column:1}
+ .fcGateList>div>span{grid-row:2;gap:6px}
+ .fcGateList i{font-size:10px}
+ .fcGateList .lpUnit{white-space:normal;gap:4px}
+ .fcGateList .portrait{width:25px;height:25px;flex:none}
+ .fcGateScore{gap:7px}
+ .fcGateScore>div{font-size:13px}
+ .fcGateScore>div+div{padding-left:7px}
+ .fcGateScore b{font-size:34px}
+ .fcGateSwings{grid-template-columns:1fr}
+}

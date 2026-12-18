@@ -166,6 +166,13 @@ def api(query):
         published=results["summary"]["pooled"]["n"],
         row={k: v for k, v in row.items() if k not in ("transfer", "pool")},
     )
+    if key.startswith("c"):
+        from .closing_veto import local_gate_review, review
+
+        result["roleCheck"] = review(int(key[1:]))
+        if stage == 2:
+            side = "cloud9Opponents" if row["teams"][0] == "Cloud9" else "cloud9Closing"
+            result["vetoStudy"] = local_gate_review()[side]
     if record["league"] == "LCS" and record["series"] == lines[DEFAULT_KEY]["series"]:
         t = FILM[record["game"]][stage]
         result["film"] = f"https://www.youtube.com/watch?v=tTy1WugTz4Y&t={t}s"

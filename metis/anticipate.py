@@ -186,7 +186,16 @@ def api(body):
         and state["games"][:-1] == snapshot(index)[:-1]
     ):
         prior = prior_seats(index)
-    return _DESK.run(state, prior, body.get("compare"))
+    result = _DESK.run(state, prior, body.get("compare"))
+    if "row" in result:
+        from .closing_veto import reasons
+
+        bench = "S" if state["first"] == "Cloud9" else "F"
+        row = result["row"]
+        result["roleCheck"] = dict(
+            reasons=reasons(row["second"], row["tips"]["model"], state["pools"][bench])
+        )
+    return result
 
 
 def replays():

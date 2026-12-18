@@ -40,6 +40,8 @@ In the [2026 replication](http://127.0.0.1:8765/#read/retest), MĒTIS caught **2
 
 The [Cloud9 rehearsal](docs/CLOSING_LCS.md) is separate. MĒTIS caught just 10 of 43 opposing last picks. Rehearse the shortlist first and keep testing every credible alternative. [Decision protocol](docs/CLOSING_PROTOCOL.md) · [Results and limits](docs/CLOSING.md) · [Score breakdown](docs/CLOSING_MARGIN.md) · [Post-hoc checks](docs/CLOSING_STRESS.md)
 
+Select **Test a roster veto**. The stricter list catches Shen. After the reveal, follow the July Liquid example to see why the same rule [lost seven other hits](docs/CLOSING_VETO.md).
+
 ## A ban that changes sides
 
 In Match Study, choose **[The Xin Zhao switch](http://127.0.0.1:8765/#switch)**. Liquid bans Jayce. Change its ban to Annie while leaving Wukong fourth. Cloud9 now needs the very champion it wanted to ban. Choose **Plan before their ban** to solve all 138 possibilities at once. [Challenge the switch](docs/SWITCH.md) · [Review the practice cost](docs/WHOLE_BOOK.md)
