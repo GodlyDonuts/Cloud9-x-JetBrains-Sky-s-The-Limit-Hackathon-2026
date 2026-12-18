@@ -117,6 +117,10 @@ def api(route, config):
         from .may_bans import api as may
 
         return may(config)
+    if route == "/api/qualifier":
+        from .qualifier import api as qualifier
+
+        return qualifier(config)
     if route == "/api/maokai":
         from .maokai import api as maokai
 

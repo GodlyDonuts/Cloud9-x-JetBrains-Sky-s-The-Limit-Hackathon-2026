@@ -102,6 +102,10 @@ The original matched drill asked staff to hide an entry, then repeat it. A defen
 
 Independent scoring expectations passed in Chromium and WebKit for 405 scheduled timing cases and 576 probe cases. We also exercised ties, missing data, invalid orders, voids, corrected scores, protected player exports and random script retention. The first attempt to fit the blind map at all widths produced a zero-width SVG at 1366. A fixed aspect ratio and browser dimension check resolved that fault. There are zero completed field trials. The method can reject an implausible response, and it cannot establish either a team's identification skill or a causal advantage for revealing early.
 
+## 18 December UTC · A different tournament changes the ban
+
+The [Qiyana extension](MAOKAI.md) found a hidden-last problem against Liquid jungle Maokai. The initial LCS window missed a relevant **earlier** example. In the [qualifier check](QUALIFIER.md), adding 30 distinct non-LCS maps from the same five-player teams took 136 covering bans to one, Maokai, assuming Cloud9 could play Qiyana. Dropping one map at a time isolated Liquid's April 28 loss to FlyQuest. Withhold the Qiyana permission or admit one more Liquid jungle option, Gragas or Poppy, and coverage falls to zero. The October 4 Gragas and Maokai game is a later comparison. It cannot demonstrate a discovery before adoption.
+
 ## Reproduce and challenge
 
 The [brief](BRIEF.md) records the original ambition. Individual study pages link to the relevant protocols, input manifests, commands, negative controls and exclusions. The two historical scouting queues have separate [forecast](RESERVE_LOCK.md) and [replication](REPLICATION_LOCK.md) locks. The [August adoption study](PROTOCOL.md) and [visible role study](VISIBLE_PROTOCOL.md) answer different questions. The density of apparent counterexamples motivated the [exit protocol](EXIT_PROTOCOL.md), [wave protocol](WAVE_PROTOCOL.md) and exploratory [contact protocol](CONTACT_PROTOCOL.md).

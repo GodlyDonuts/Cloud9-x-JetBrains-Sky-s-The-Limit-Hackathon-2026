@@ -2,7 +2,7 @@
 
 [Open the exercise](http://127.0.0.1:8765/#qiyana) · [Preceding Gragas test](COUNTER.md) · [Later comparison scope](LIQUID_SCOPE.md)
 
-**Coach’s call.** In this June position, keep Gragas off the table. If Liquid can play Maokai jungle, do not approve the line just because we can play Qiyana. Test whether the four can keep Neeko out while the top laner stays away. An uncontested flank or a forced top rotation rejects that shortcut.
+**Coach’s call.** Check the competition filter first. In the [April qualifier](QUALIFIER.md), Liquid already fielded Maokai jungle. Include those games and grant Blaber Qiyana, and Maokai is the only ban covering every fourth. Add Liquid jungle Gragas or Poppy as well and no ban suffices. The Gragas ban below is a deliberate stress test. Before relying on the side alternative, test whether the four can keep Neeko out while the top laner stays away. An uncontested flank or a forced top rotation rejects that shortcut.
 
 ## What is fixed
 
@@ -10,7 +10,7 @@ June 13, 2026, LCS Cloud9 vs Team Liquid game three. Patch 26.11, Cloud9 first s
 
 Use the [wave test](WAVE.md) with Twisted Fate permitted to clear and then move. Count both Jax and Ambessa as possible initiators. In a side plan the four need at least one reset per credited enemy start. In the river plan require two initiators and zoning, plus either strictly more starts than resets or strictly more backline threats than frontliners. Each tag is a staff assumption. A single spell may support more than one tag. The test does not simulate cooldowns, simultaneous access, damage, vision or gold.
 
-Cloud9’s pool requires two earlier team uses and one matching player-role use. Liquid’s requires one of each. The archive contains 43 Cloud9 games and 45 Liquid games before this series. A permission adds exactly one champion to one role. These experiments ask what follows **if** staff grant it. Neither the gate nor a past start determines present readiness.
+Cloud9’s pool requires two earlier team uses and one matching player-role use. Liquid’s requires one of each. The LCS archive contains 43 Cloud9 games and 45 Liquid games before this series. A permission adds exactly one champion to one role. These experiments ask what follows **if** staff grant it. Neither the gate nor a past start determines present readiness.
 
 ## An old pick can replace an old pick
 
