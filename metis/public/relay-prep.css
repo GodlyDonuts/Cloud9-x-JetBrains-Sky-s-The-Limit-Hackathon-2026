@@ -1,0 +1,917 @@
+/* The coach buys lineups. The matrix discloses every missed call. */
+.rlProgram .rlTrail > .rlText:nth-child(2) {
+  color: var(--rlGold);
+}
+.rlPortfolio {
+  display: grid;
+  grid-template-columns: 41fr 59fr;
+  align-items: stretch;
+  min-height: clamp(392px, calc(100svh - 528px), 625px);
+}
+.rlBrief {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(24px, 4vh, 49px) 7% clamp(18px, 3vh, 35px) 2%;
+}
+.rlBrief h1 {
+  font-size: clamp(53px, 5.4vw, 108px);
+}
+.rlBrief p {
+  min-height: 4.35em;
+}
+.rlConstraint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+  width: 100%;
+  border-bottom: 1px solid var(--rlGlass);
+  min-height: 49px;
+}
+.rlConstraint > span {
+  font-size: 16px;
+  color: var(--rlAsh);
+  min-width: 38%;
+}
+.rlConstraint .rlAlternates {
+  align-self: stretch;
+  gap: 15px;
+}
+.rlAlternates button.plain {
+  height: 100%;
+  font-size: 17px;
+  font-weight: 630;
+  min-width: 44px;
+}
+.rlChecks {
+  gap: 2px 18px;
+  margin: 12px 0 0;
+}
+.rlChecks .rlText {
+  font-size: 14px;
+  gap: 6px;
+}
+.rlProofArt {
+  display: grid;
+  grid-template-rows: minmax(218px, 1fr) auto;
+}
+.rlPrints {
+  display: flex;
+  min-width: 0;
+}
+.rlPrint.plain {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: flex-start;
+  border-radius: 0;
+  min-width: 0;
+  padding: 5% 4%;
+  height: auto;
+  text-align: left;
+}
+.rlPrint.plain + .rlPrint {
+  border-left: 1px solid #f9c785ab;
+}
+.rlPrint img,
+.rlPrint:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 18%;
+  z-index: -1;
+}
+.rlPrint img {
+  transition: transform 0.6s;
+  z-index: -2;
+}
+.rlPrint:before {
+  content: '';
+  background: linear-gradient(transparent 43%, rgba(9, 14, 24, 0.94));
+}
+.rlPrint:hover img,
+.rlPrint:focus-visible img {
+  transform: scale(1.04);
+}
+.rlPrint.plain:focus-visible {
+  outline-offset: -7px;
+}
+.rlPrint .rlCaps {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.rlPrint b {
+  font: 450 clamp(31px, 2.95vw, 55px) / 1.04 var(--rlType);
+  letter-spacing: -0.048em;
+}
+.rlPrints.one b {
+  font-size: clamp(36px, 3.5vw, 66px);
+}
+.rlPrint b svg {
+  vertical-align: middle;
+  color: var(--rlGold);
+  margin-left: 0.2em;
+  width: 22px;
+}
+.rlProofFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 5%;
+  align-items: center;
+  background: #131e2d;
+}
+.rlProofFooter > div {
+  display: flex;
+  gap: clamp(18px, 2vw, 40px);
+  align-items: center;
+}
+.rlProofFooter strong {
+  font: 480 clamp(37px, 3.17vw, 68px) / 1 var(--rlType);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+.rlProofFooter strong i {
+  color: var(--rlGold);
+  font-size: 0.82em;
+  opacity: 0.7;
+}
+.rlProofFooter .rlText {
+  font-size: 14px;
+  min-height: 26px;
+  margin-top: 1px;
+  color: var(--rlAsh);
+  font-weight: 460;
+}
+.rlProofFooter .rlCta {
+  min-height: 46px;
+  gap: 15px;
+}
+.rlNoLineups {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  justify-content: center;
+}
+.rlCoverage {
+  border-top: 1px solid var(--rlGlass);
+}
+.rlStandfirst,
+.rlStandfirst > div,
+.rlAssignments,
+.rlAxisRow {
+  display: flex;
+  align-items: center;
+}
+.rlStandfirst {
+  justify-content: space-between;
+  gap: 14px;
+  margin-block: 13px 8px;
+}
+.rlStandfirst > div {
+  gap: 19px;
+}
+.rlStandfirst span:not(.portrait) {
+  font-size: 15px;
+  color: var(--rlAsh);
+}
+.rlAssignments .rlText {
+  min-height: 36px;
+  font-weight: 520;
+  color: var(--ink);
+}
+.rlAssignments i {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  aspect-ratio: 1;
+  color: var(--rlGold);
+  border: 1px solid #e8ca9163;
+  font: 12px var(--mono);
+  border-radius: 50%;
+}
+.rlAxisRow {
+  display: grid;
+  grid-template-columns: clamp(116px, 9.5vw, 180px) repeat(var(--cols), minmax(41px, 1fr));
+  align-items: stretch;
+  gap: 3px;
+  margin-bottom: 3px;
+}
+.rlMatrix {
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+.rlAxisRow > span {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 570;
+  color: #d7e0eb;
+}
+.rlAxisRow:first-child > span {
+  font-weight: 510;
+  color: var(--muted);
+}
+.rlMark.plain {
+  position: relative;
+  height: 35px;
+  color: #f3dbad;
+  border-radius: 0;
+  gap: 5px;
+  min-width: 0;
+}
+.rlMark.plain:focus-visible {
+  outline-offset: -2px;
+}
+.rlMark.plain i {
+  font: 500 14px var(--mono);
+}
+.rlMark.foe {
+  height: 49px;
+}
+.rlMark.foe .portrait {
+  width: 36px;
+  aspect-ratio: 1;
+  height: auto;
+  box-shadow: 0 0 0 1px #496179;
+}
+.rlMark.hit {
+  background: #1c2938;
+}
+.rlAxisRow:nth-child(2) .rlMark.hit {
+  background: #142b3e;
+  color: #92dbff;
+}
+.rlMark.miss {
+  background: #301c22;
+  color: #ffa784;
+  font-size: 23px;
+}
+.rlMark.plain:hover {
+  background: #314358;
+}
+.rlMark.miss:hover {
+  background: #502934;
+}
+.rlTip {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  white-space: nowrap;
+  background: #0a1423;
+  border: 1px solid #b2986f;
+  font: 540 14px/1.3 var(--ui);
+  padding: 5px 10px;
+  pointer-events: none;
+  color: #ffe6b4;
+  bottom: calc(100% + 3px);
+  box-shadow: 0 4px 16px #010711f0;
+}
+.rlMark.foe .rlTip {
+  bottom: auto;
+  top: calc(100% + 4px);
+}
+.rlTip.start {
+  left: 0;
+}
+.rlTip.end {
+  right: 0;
+}
+.rlMark:hover .rlTip,
+.rlMark:focus-visible .rlTip {
+  display: block;
+}
+.rlCoverage .rlKeyBottom > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.rlSetting.plain {
+  width: 100%;
+  height: auto;
+  min-height: 55px;
+  padding: 12px 0;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--rlGlass);
+  font-weight: 580;
+  font-size: 16px;
+  gap: 15px;
+  text-align: left;
+}
+.rlSetting small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--rlAsh);
+  font-weight: 450;
+  margin-top: 4px;
+}
+.rlSetting b {
+  color: var(--rlAsh);
+  font-size: 14px;
+}
+.rlSetting.active b,
+.rlSetting.active span {
+  color: var(--rlGold);
+}
+.rlCellBlock {
+  padding-block: 16px;
+}
+.rlCellBlock p {
+  margin: 8px 0 10px;
+}
+@media (min-width: 1050px) and (max-height: 815px) {
+  .rlPortfolio {
+    min-height: 350px;
+  }
+  .rlBrief {
+    padding-block: 20px 15px;
+  }
+  .rlBrief h1 {
+    font-size: clamp(53px, 4.8vw, 76px);
+    margin: 13px 0;
+  }
+  .rlBrief p {
+    font-size: 17px;
+    min-height: 4.15em;
+    margin-bottom: 10px;
+  }
+  .rlConstraint {
+    min-height: 43px;
+  }
+  .rlChecks {
+    margin-top: 4px;
+  }
+  .rlProofFooter {
+    padding-block: 13px;
+  }
+  .rlStandfirst {
+    margin: 4px 0;
+  }
+  .rlMark.plain {
+    height: 31px;
+  }
+  .rlMark.foe {
+    height: 42px;
+  }
+  .rlMark.foe .portrait {
+    width: 32px;
+  }
+  .rlCoverage .rlKeyBottom {
+    min-height: 44px;
+  }
+}
+
+.rlChecksForm fieldset {
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  border-block-end: 1px solid var(--rlGlass);
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 24px;
+}
+.rlChecksForm legend {
+  font-size: 17px;
+  line-height: 1.35;
+  float: left;
+  flex: 1;
+}
+.rlChecksForm fieldset > div {
+  display: flex;
+  gap: 6px;
+}
+.rlChecksForm label {
+  position: relative;
+  cursor: pointer;
+}
+.rlChecksForm input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.rlChecksForm input:focus-visible + span {
+  outline: 3px solid var(--rlGold);
+  outline-offset: 3px;
+}
+.rlChecksForm label span {
+  display: block;
+  color: var(--rlAsh);
+  min-width: 59px;
+  padding: 9px 11px;
+  font-size: 15px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.rlChecksForm input:checked + span {
+  color: var(--rlIvory);
+  border-color: #4c6683;
+  background: #1b2b3e;
+}
+.rlChecksForm input[value='2']:checked + span {
+  color: #ffb197;
+  background: #332628;
+  border-color: #b67362;
+}
+.rlChecksForm input[value='1']:checked + span {
+  color: var(--rlGold);
+  border-color: #e4bb84;
+}
+.rlCoachNote {
+  display: block;
+  margin: 24px 0;
+  font-size: 16px;
+  color: var(--rlIvory);
+}
+.rlCoachNote small {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--rlAsh);
+}
+.rlPaper .rlCoachNote textarea,
+.rlManualCopy {
+  display: block;
+  margin-top: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  font: 16px/1.4 var(--ui);
+  border: 1px solid #50677f;
+  background: var(--rlDeep);
+  color: var(--rlIvory);
+  resize: vertical;
+  min-height: 80px;
+}
+.rlManualCopy {
+  min-height: 130px;
+}
+.rlQuoted {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rlWarning {
+  color: #ffb198;
+  margin: 15px 0;
+}
+@media print {
+  body[data-room='relay']:has(#coachSheet) > main.shell {
+    width: 100%;
+    margin: 0;
+    max-width: none;
+  }
+  body[data-room='relay']:has(#coachSheet) {
+    background: white;
+    color: #102234;
+  }
+  #coachSheet.rlPrintPage {
+    min-height: 249mm;
+  }
+  .rlPrintPage .sheethead {
+    padding-block: 5mm 3mm;
+  }
+  .rlPrintPage .sheetkey {
+    margin-top: 4mm;
+  }
+  .rlPrintDraft {
+    margin-block: 3.5mm;
+    background: #f3eee5;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 2.4mm 4mm;
+    padding: 3mm;
+  }
+  .rlPrintDraft div small {
+    display: block;
+  }
+  .rlPrintDraft div b {
+    font-size: 8.8pt;
+  }
+  .rlPrintCard,
+  .rlPrintGuide {
+    padding: 3mm 0 3.3mm;
+    border-bottom: 0.5pt solid #bead99;
+    break-inside: avoid;
+  }
+  #coachSheet .rlPrintCard p {
+    font-size: 9.3pt;
+    line-height: 1.4;
+    margin-top: 0.5mm;
+  }
+  #coachSheet .rlPrintCard p:first-of-type {
+    color: #6d482d;
+    font-size: 8.8pt;
+  }
+  .rlPrintGuide {
+    border: 0;
+  }
+  #coachSheet .rlPrintGuide p {
+    font-size: 9pt;
+    margin: 1mm 0;
+  }
+  #coachSheet.rlPrintPage.dense .rlPrintGuide p,
+  #coachSheet.rlPrintPage.dense .rlPrintCard p {
+    font-size: 8.5pt;
+    line-height: 1.32;
+  }
+  #coachSheet.rlPrintPage.dense .rlPrintCard {
+    padding: 1.7mm 0;
+  }
+}
+
+.rlPortfolio,
+.rlBrief,
+.rlProofArt,
+.rlCoverage,
+.rlMatrix,
+.rlStandfirst,
+.rlAssignments,
+.rlProgram {
+  min-width: 0;
+}
+.rlPrint[data-face="K'Sante"] img {
+  object-position: 29% 18%;
+}
+.rlPrint[data-face='Gnar'] img {
+  object-position: 81% 26%;
+}
+.rlPrint[data-face='Jax'] img {
+  object-position: 69% 26%;
+}
+.rlPrint[data-face='Zyra'] img {
+  object-position: 80% 22%;
+}
+.rlPrint > span {
+  min-width: 0;
+  max-width: 100%;
+  text-shadow: 0 1px 6px #030c17;
+}
+.rlPrint b {
+  overflow-wrap: anywhere;
+}
+.rlStandfirst,
+.rlAssignments {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rlStandfirst > div {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rlMark .rlTip {
+  max-width: 296px;
+  white-space: normal;
+}
+.rlNoLineups {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+@media (max-width: 1160px) {
+  .rlBrief {
+    padding-inline: 0 6%;
+  }
+  .rlBrief h1 {
+    font-size: clamp(47px, 5.4vw, 65px);
+  }
+  .rlBrief p {
+    font-size: 16px;
+  }
+  .rlConstraint > span {
+    font-size: 15px;
+  }
+  .rlAlternates button.plain {
+    min-width: 41px;
+    font-size: 16px;
+  }
+  .rlPrint.plain {
+    padding: 6% 3%;
+  }
+  .rlPrint b svg {
+    width: 18px;
+  }
+  .rlChecks {
+    gap: 4px 14px;
+  }
+  .rlProofFooter {
+    padding-inline: 4%;
+  }
+  .rlProofFooter .rlCta {
+    padding-inline: 14px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .rlStandfirst,
+  .rlStandfirst > div {
+    gap: 0 15px;
+  }
+}
+@media (max-width: 1000px) {
+  .rlProofFooter .rlCaps {
+    font-size: 9px;
+  }
+  .rlProofFooter .rlCta {
+    font-size: 14px;
+  }
+  .rlProofFooter .rlText {
+    min-height: 28px;
+    font-size: 13px;
+  }
+  .rlProofFooter .rlCta svg {
+    width: 18px;
+  }
+  .rlProofFooter strong {
+    font-size: 33px;
+  }
+  .rlProofFooter,
+  .rlProofFooter > div {
+    gap: 11px;
+  }
+  .rlPrint b {
+    font-size: 26px;
+  }
+  .rlPrints.one .rlPrint b {
+    font-size: 32px;
+  }
+  .rlPrint .rlCaps {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+  .rlPrint b svg {
+    display: none;
+  }
+  .rlMatrix .rlAxisRow {
+    grid-template-columns: 102px repeat(var(--cols), minmax(39px, 1fr));
+  }
+  .rlMark.foe .portrait {
+    width: 30px;
+  }
+  .rlAxisRow > span {
+    font-size: 14px;
+  }
+  .rlAxisRow > span:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 7;
+    background: var(--rlDeep);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    box-shadow: 4px 0 6px #071120;
+  }
+  .rlMark.hit i {
+    font-size: 13px;
+  }
+}
+@media (max-width: 830px) {
+  .rlPortfolio {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rlProofArt {
+    order: -1;
+    grid-template-rows: clamp(180px, 40vw, 310px) auto;
+  }
+  .rlPrint.plain {
+    padding: 4%;
+  }
+  .rlPrints.one .rlPrint b {
+    font-size: clamp(28px, 6vw, 42px);
+  }
+  .rlPrint .rlCaps {
+    font-size: 10px;
+  }
+  .rlPrint b svg {
+    display: inline;
+    width: 18px;
+  }
+  .rlPrint b {
+    font-size: clamp(23px, 4.8vw, 36px);
+  }
+  .rlProgram .rlTrail {
+    padding: 0;
+    gap: 0 9px;
+  }
+  .rlProgram .rlTrail > .rlText:nth-child(2) {
+    order: 1;
+    border-top: 1px solid var(--rlGlass);
+    width: 100%;
+    min-height: 38px;
+  }
+  .rlProofFooter {
+    padding: 14px 4%;
+  }
+  .rlProofFooter strong {
+    font-size: clamp(31px, 6vw, 50px);
+  }
+  .rlProofFooter > div {
+    gap: 20px;
+  }
+  .rlBrief {
+    padding: 22px 0;
+    align-items: center;
+    text-align: center;
+    max-width: 570px;
+    align-self: center;
+    width: 100%;
+  }
+  .rlBrief h1 {
+    font-size: clamp(47px, 9vw, 64px);
+    margin: 15px 0;
+  }
+  .rlBrief p {
+    min-height: 0;
+    margin-bottom: 14px;
+    font-size: 17px;
+    max-width: 28em;
+  }
+  .rlConstraint {
+    justify-content: space-between;
+  }
+  .rlConstraint > span {
+    text-align: left;
+    min-width: 0;
+  }
+  .rlChecks {
+    gap: 4px 16px;
+    justify-content: center;
+  }
+  .rlStandfirst {
+    margin: 6px 0;
+  }
+  .rlStandfirst > div:first-child {
+    gap: 0 14px;
+  }
+  .rlStandfirst span:not(.portrait) {
+    font-size: 14px;
+  }
+  .rlAssignments .rlText {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .rlCoverage .rlKeyBottom {
+    align-items: center;
+    gap: 0 9px;
+    padding-top: 6px;
+  }
+  .rlCoverage .rlKeyBottom > span {
+    font-size: 14px;
+  }
+  .rlChecksForm fieldset {
+    display: block;
+  }
+  .rlChecksForm legend {
+    padding: 11px 0 8px;
+    font-size: 16px;
+    float: none;
+  }
+  .rlChecksForm fieldset > div {
+    justify-content: start;
+  }
+}
+@media (max-width: 480px) {
+  .rlProgram .rlTrail .rlText,
+  .rlProgram .rlTrailEnd button {
+    font-size: 13px;
+  }
+  .rlProofFooter,
+  .rlProofFooter > div {
+    gap: 10px;
+  }
+  .rlProofFooter {
+    padding: 9px 3%;
+  }
+  .rlProofFooter strong {
+    font-size: clamp(25px, 7.6vw, 36px);
+  }
+  .rlProofFooter .rlCaps {
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+  }
+  .rlProofFooter .rlText {
+    font-size: 12px;
+    min-height: 24px;
+    gap: 4px;
+    line-height: 1.1;
+  }
+  .rlProofFooter .rlCta {
+    font-size: 14px;
+    min-height: 41px;
+    gap: 7px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .rlPrints:not(.one) .rlPrint {
+    padding: 5% 2.5%;
+  }
+  .rlPrints:not(.one) .rlCaps {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .rlPrints:not(.one) b {
+    font-size: clamp(19px, 5.4vw, 25px);
+  }
+  .rlPrints:not(.one) b svg {
+    display: none;
+  }
+  .rlBrief {
+    padding: 18px 0 12px;
+  }
+  .rlBrief h1 {
+    font-size: clamp(41px, 11.7vw, 54px);
+    margin-block: 11px;
+  }
+  .rlBrief p {
+    font-size: 16px;
+  }
+  .rlConstraint {
+    min-height: 44px;
+  }
+  .rlChecks {
+    gap: 0 13px;
+    margin-top: 8px;
+  }
+  .rlChecks button.plain,
+  .rlChecks .rlText {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .rlStandfirst > div:first-child .rlText {
+    min-height: 35px;
+  }
+  .rlStandfirst .rlAssignments {
+    gap: 0 12px;
+  }
+  .rlStandfirst span:not(.portrait) {
+    font-size: 13px;
+  }
+  .rlStandfirst .rlAssignments .rlText {
+    font-size: 13px;
+  }
+  .rlAxisRow > span {
+    font-size: 13px;
+  }
+  .rlMatrix .rlAxisRow {
+    grid-template-columns: 92px repeat(var(--cols), 37px);
+    gap: 3px;
+  }
+  .rlMark.foe .portrait {
+    width: 30px;
+  }
+  .rlMark.plain {
+    height: 37px;
+  }
+  .rlMark.foe {
+    height: 42px;
+  }
+  .rlMark .rlTip {
+    display: none;
+  }
+  .rlCoverage .rlKeyBottom > span {
+    font-size: 13px;
+  }
+  .rlCoachNote small {
+    display: block;
+    margin: 4px 0;
+  }
+  .rlCellBlock .rlTestMid.plain {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+  .rlCellBlock .rlTestMid.plain > span:nth-child(3) {
+    font-size: 13px;
+  }
+  .rlCellBlock .rlTestMid.plain > svg {
+    width: 18px;
+  }
+}
+@media (max-width: 365px) {
+  .rlProofFooter .rlCta svg,
+  .rlProofFooter .rlText svg {
+    display: none;
+  }
+  .rlProofFooter .rlCta {
+    font-size: 13px;
+  }
+  .rlProofFooter .rlCaps {
+    font-size: 8px;
+  }
+  .rlProofFooter > div {
+    gap: 8px;
+  }
+  .rlChecks {
+    gap: 0 12px;
+  }
+  .rlChecks .rlText {
+    font-size: 12px;
+  }
+}

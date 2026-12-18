@@ -1,0 +1,135 @@
+// Replay only public assumptions and actions. Never put scrim notes in
+// a URL, browser storage or a request to the loopback server.
+import { blank, flags, unit } from './relay-budget.js'
+import { scenes, A, G } from './relay-ui.js'
+import { pickCall } from './relay-rift.js'
+
+const routes = ['', 'tree', 'rift', 'practice']
+const omit = (params, k, value, base) => {
+  if (value !== base) params.set(k, value)
+}
+const range = (v, start, end, otherwise) => {
+  const i = Number(v)
+  return v !== null && Number.isSafeInteger(i) && i >= start && i <= end ? i : otherwise
+}
+const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key)
+
+export function route(s) {
+  const q = new URLSearchParams()
+  omit(q, 'role', s.scene, 'flex')
+  if (s.moves.length) {
+    q.set('first', s.moves[0])
+    if (s.moves.length > 1) q.set('second', s.moves[1])
+    omit(q, 'attack', s.spin.bans[2], 'Kennen')
+  }
+  const d = s.line
+  if (s.page !== 0 && d) {
+    q.set('case', d.case)
+    omit(q, 'mid', d.mid, 'Viktor')
+    omit(q, 'c9', d.opener, 'Taliyah')
+    omit(q, 'tl', d.third, 'Ezreal')
+    q.set('bans', d.bans.join(','))
+    if (d.fourth) q.set('fourth', d.fourth)
+    if (s.detail) q.set('end', '1')
+    if (s.trial != null) q.set('pair', s.trial)
+    if (s.seat) q.set('seat', s.seat)
+    if (s.last) q.set('last', s.last)
+    if (s.layer) q.set('view', s.layer)
+    if (s.step) q.set('stage', s.step)
+    omit(q, 'limit', s.plan.budget, 1)
+    omit(q, 'priority', s.plan.priority, 'river')
+    if (s.plan.tests.length) q.set('test', s.plan.tests.join(','))
+    for (const lineup of s.plan.veto) q.append('omit', lineup)
+  }
+  return '#relay' + (s.page ? '/' + routes[s.page] : '') + (q.toString() ? '?' + q : '')
+}
+export const currentHash = () => location.hash || '#relay'
+export function install(s, lastPage, historyStep = false) {
+  const hash = route(s)
+  if (hash !== currentHash()) {
+    const move = lastPage !== s.page && historyStep ? 'pushState' : 'replaceState'
+    try {
+      history[move](null, '', hash)
+    } catch {
+      // Some file viewers disallow pushState for local paths.
+      location.replace(hash)
+    }
+  }
+  return currentHash()
+}
+export async function recover(fragment, data, query) {
+  const [path, params] = fragment.slice(1).split('?')
+  const q = new URLSearchParams(params)
+  const page = Math.max(0, routes.indexOf(path.split('/')[1]))
+  const scene = own(scenes, q.get('role')) ? q.get('role') : 'flex'
+  const moves = []
+  let spin = null
+  if (q.has('first')) {
+    moves.push(q.get('first'))
+    if (q.has('second')) moves.push(q.get('second'))
+    const forced = [A, moves[0], q.get('attack') || 'Kennen', ...moves.slice(1)]
+    // Other responses are accepted only if they are the actual automatic
+    // continuation. This keeps arbitrary text out of graph labels.
+    const trial = await query({ case: scene, bans: forced.slice(0, 2) })
+    if (
+      forced[2] !== trial.bans[2] &&
+      !(scene.startsWith('early') && moves[0] === 'Poppy' && ['Kennen', 'Zyra'].includes(forced[2]))
+    )
+      throw Error('Invalid reply for the exercise.')
+    spin = await query({ case: scene, bans: forced })
+  }
+  if (!page) return { page, spin, scene, moves }
+  const opts = q.has('case')
+    ? {
+        case: q.get('case'),
+        mid: q.get('mid') || 'Viktor',
+        third: q.get('tl') || 'Ezreal',
+        bans: q.get('bans')?.split(',') || [],
+        ...(q.get('c9') ? { opener: q.get('c9') } : {}),
+        ...(q.has('fourth') ? { fourth: q.get('fourth') } : {}),
+      }
+    : page === 1
+      ? { case: 'full' }
+      : { case: 'early', bans: data.practice.bans, fourth: G }
+  // Limit the browser view to the comparison grid. The solver API also
+  // permits free experiments beyond the published set.
+  const test = data.cases[opts.case]
+  const opener = opts.opener || (opts.case.startsWith('tf') ? 'Twisted Fate' : 'Taliyah')
+  if (
+    !own(data.cases, opts.case) ||
+    !own(test, opener) ||
+    !test[opener].replies.includes(opts.third || 'Ezreal') ||
+    (opts.mid && opts.mid !== 'Viktor' && (opener !== 'Taliyah' || opts.third !== 'Ezreal'))
+  )
+    throw Error('Unknown draft comparison.')
+  const line = await query(opts)
+  const accepted = new Set(line.sheet.entries.map((e) => unit(e.mapping)))
+  const plan = {
+    ...blank(),
+    priority: q.get('priority') === 'side' ? 'side' : 'river',
+    budget: range(q.get('limit'), 1, 3, 1),
+    tests: [...new Set((q.get('test') || '').split(',').filter((k) => own(flags, k)))],
+    veto: [...new Set(q.getAll('omit').filter((k) => accepted.has(k)))],
+  }
+  const chosen = range(q.get('pair'), 0, line.trials.length - 1, null)
+  const choice =
+    chosen === null && page >= 2 ? pickCall(line, 'side', plan) || pickCall(line, 'river', plan) : null
+  const trial = chosen ?? choice?.trial ?? null
+  const row = line.trials[trial]
+  const seat = range(q.get('seat'), 0, (row?.seats.length || 0) - 1, choice?.seat || 0)
+  const last = row?.lasts.includes(q.get('last')) ? q.get('last') : null
+  return {
+    page,
+    scene,
+    moves,
+    spin,
+    line,
+    plan,
+    trial,
+    seat,
+    last,
+    detail: !!line.fourth && q.get('end') === '1',
+    step: range(q.get('stage'), 0, 2, 0),
+    layer: range(q.get('view'), 0, 2, 0),
+  }
+}

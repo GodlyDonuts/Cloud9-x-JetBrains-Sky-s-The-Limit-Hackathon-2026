@@ -10,7 +10,7 @@ This register follows the decision through the studies. Results describe their o
 
 After the Kennen line, a single Jax–Zyra lineup covers both calls for 17 of 18 fourths. The exception is Liquid taking Jax. In this exact position requiring two players for the clear and rotation still permits 36 of 36 fourth-and-call combinations with three lineups. Blaber can take the wave and Loki can move. Removing Taliyah’s shove leaves nine side calls uncovered even with **all** modeled lineups. Two cover the same 27 cases as three. This finding makes the handoff and the timing of the shove a more useful first drill than adding a fourth top champion.
 
-The terminal and all-turn questions differ. Existence of an assignment under these four bans does not mean it survives a different ban order. In particular, a separate clear and rotation is much less reliable before Liquid has spent its bans. No spell, game or scrim outcome is inferred. The [practice table tests](../tests/test_relay_ledger.py) independently rebuild the assignments for all 16 combinations of four changes to Cloud9’s jobs.
+The terminal and all-turn questions differ. Existence of an assignment under these four bans does not mean it survives a different ban order. In particular, a separate clear and rotation is much less reliable before Liquid has spent its bans. No spell, game or scrim outcome is inferred. The [practice table tests](../tests/test_relay_ledger.py) independently rebuild the assignments for all 32 combinations of five changes to Cloud9’s jobs.
 
 ## 18 December UTC · What one answer is worth
 

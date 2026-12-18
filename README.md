@@ -1,10 +1,10 @@
 # MĒTIS
 
-**What is one mid wave worth in draft?**
+**What have they never had to defend against?**
 
-A pre-match coaching tool for Cloud9 in League of Legends. Take the opponent’s seat in a real Fearless draft, try to force an impossible choice, then change a single assumption and see what Cloud9 should rehearse. Built for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics).
+Yeon and CoreJJ used to sit across from Cloud9. Put them in Cloud9’s seats and replay ten turns of a real League of Legends draft. How early must you change a ban to keep two different ways to play the map? Built for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics).
 
-![The match study asks Team Liquid to break two Cloud9 plans with one ban.](docs/figures/decision.png)
+![A five-champion diagram shows eight Liquid pairs. Cloud9 has two bans.](docs/figures/decision.png)
 
 ## Run it
 
@@ -16,9 +16,22 @@ python3 run.py
 
 On Windows use `py -3 run.py`. The script binds only to this computer, chooses a free port and opens the default browser. If the browser stays closed, open the address printed in the terminal. Stop with **Ctrl+C**. No installation, subscription, login, network connection, GPU or API key is required for the application.
 
-For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#wave). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
+For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#relay). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
 
-## Try it in 90 seconds
+## Play the missing ban
+
+1. **Try to break every link.** Each links two Liquid picks that can close Cloud9’s river plan after Ambessa and Kennen are banned. Try Poppy, then Maokai. A surviving pair still stops the plan. Click the number of remaining links for the proof.
+2. **Rewind to turn five.** Trade the Akali ban for Maokai. Ban Poppy again. If Liquid removes Kennen you must take Xin Zhao away. If Liquid removes Zyra you must leave Xin Zhao up. Select either branch and try a different response.
+3. **Show the plans.** After the Kennen branch, choose **On the Rift**. Jax and Zyra can keep both calls open against Liquid’s Gragas fourth. Test whether Zyra can start a fight on her own. Switch to **Side pressure** and spend Taliyah’s shove.
+4. **Plan practice.** With default execution assumptions, one lineup covers 34 of 36 fourth-pick and call combinations. Two slots force a choice against Jax. Test three slots and remove the shove. Export the coach sheet or take a lineup back to the map and record a rep.
+
+This is a [roster rehearsal](docs/RELAY.md) using the announced 2027 players, 2026 starts and selected older roles on a June 2026 Fearless board. The new bot lane played that historical game **for Liquid**. The player pools and tactical rules are assumptions. Freeze the intervening picks for the early-ban test. In the draft tree, open **Quid** to see what happens if he changes his earlier pick. Inspection links are optional. Scrim entries stay in this tab until reload, separate from the replay address.
+
+[Draft tree with 2026 evidence only](http://127.0.0.1:8765/#relay/tree) · [Repaired line on the Rift](http://127.0.0.1:8765/#relay/rift) · [Optimize practice](http://127.0.0.1:8765/#relay/practice) · [Experiments and limitations](docs/RESEARCH.md)
+
+## Return to the June lineup
+
+Choose **All studies → The June draft**, or [open the original study](http://127.0.0.1:8765/#wave).
 
 1. **Play Team Liquid.** In the June 13 LCS lower final, 20 champions are locked out. Cloud9 has shown Lulu, Yunara and Twisted Fate. Ban Wukong. Cloud9 has an answer. Choose **Find the forcing ban** or restart and try Annie.
 2. **Follow the nine lines.** Click a finish to inspect who can play it and what breaks it. Let Twisted Fate clear mid before rotating. Which last ban now covers all 18 supported fourth picks?

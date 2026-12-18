@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metis.server import Handler, ThreadingHTTPServer  # noqa: E402
+from tools.relay_browser import check_relay  # noqa: E402
 
 
 def check_allocations(page):
@@ -2381,6 +2382,9 @@ def exercise(page, origin, screenshots):
     page.goto(origin, wait_until="networkidle")
     main = page.locator("main")
     dialog = page.locator("dialog")
+    check_relay(page, action, close, capture)
+    action("rlArchive").click()
+    dialog.locator('a[href="#wave"]').click()
     exercise_wave(page, action, close, capture)
     check_flex(page, action, close, capture)
     check_may(page, action, close, capture)

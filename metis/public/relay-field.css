@@ -1,0 +1,659 @@
+/* Rehearsal table */
+.rlCalls,
+.rlViews,
+.rlAlternates {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.rlCalls .plain,
+.rlViews .plain,
+.rlAlternates .plain {
+  border-bottom: 2px solid transparent;
+  color: var(--rlAsh);
+  font-size: 15px;
+  border-radius: 0;
+  min-height: 40px;
+  font-weight: 520;
+}
+.rlCalls .plain {
+  min-height: 50px;
+}
+.rlCalls .plain[aria-pressed='true'],
+.rlViews .plain[aria-pressed='true'],
+.rlAlternates .plain[aria-pressed='true'] {
+  color: var(--rlGold);
+  border-color: currentColor;
+}
+.rlCalls .plain:disabled {
+  cursor: default;
+  color: var(--rlAsh);
+  opacity: 0.63;
+}
+.rlPlay {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  align-items: stretch;
+  position: relative;
+  isolation: isolate;
+}
+.rlInstructions {
+  padding: clamp(24px, 5vh, 65px) 3% clamp(24px, 5vh, 65px) 2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+.rlInstructions h1,
+.rlPortfolio h1 {
+  font-size: clamp(56px, 5.6vw, 109px);
+  margin: 22px 0 18px;
+  line-height: 1.01;
+}
+.rlInstructions h1 em {
+  display: block;
+}
+.rlInstructions p,
+.rlPortfolio p {
+  font-size: clamp(17px, 1.33vw, 23px);
+  line-height: 1.45;
+  margin: 0 0 18px;
+  max-width: 26em;
+}
+.rlVerdict.plain {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  min-height: 51px;
+  height: auto;
+  gap: 3px;
+}
+.rlVerdict.plain span:first-child {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rlVerdict b {
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.025em;
+}
+.rlVerdict i {
+  font: italic 21px var(--rlWide);
+  color: var(--rlGold);
+}
+.rlVerdict span:last-child {
+  font-size: 15px;
+  color: var(--rlAsh);
+  font-weight: 470;
+}
+.rlVerdict svg {
+  color: var(--rlGold);
+}
+.rlVerdict.failed span:last-child,
+.rlVerdict.failed b:first-child {
+  color: #ffae91;
+}
+.rlAlter,
+.rlChecks {
+  display: flex;
+  align-items: center;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.rlRisk.plain,
+.rlAlter .rlText {
+  min-height: 38px;
+  font-size: 14px;
+  color: #d0d8e3;
+  gap: 8px;
+}
+.rlRisk.plain:before {
+  content: '';
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #b4c7db;
+  border-radius: 1px;
+}
+.rlRisk.plain[aria-pressed='true'] {
+  color: var(--rlGold);
+}
+.rlRisk.plain[aria-pressed='true']:before {
+  background: var(--rlGold);
+  border-color: var(--rlGold);
+  box-shadow: inset 0 0 0 2px var(--rlDeep);
+}
+.rlRisk.plain:hover:before {
+  border-color: var(--rlGold);
+}
+.rlAlter .rlText {
+  color: var(--rlGold);
+}
+.rlInstructions .rlActions,
+.rlPortfolio .rlActions {
+  margin-top: 19px;
+  gap: clamp(16px, 1.65vw, 32px);
+}
+.rlMap {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: clamp(490px, calc(100svh - 435px), 850px);
+}
+.rlAtlas {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+.rlMap .rift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rlMap .rift.carved {
+  transform: scale(1.035);
+}
+.rlMap .rift.flat {
+  transform: scale(1.04);
+}
+.rlMap .rift image {
+  filter: drop-shadow(0px 34px 27px #02040cb3);
+}
+.rlMap .rift.carved image {
+  filter: brightness(0.92) saturate(0.9) drop-shadow(0px 32px 27px #010711d6);
+}
+.rlSpotText {
+  font: 550 31px var(--ui);
+  letter-spacing: 0.015em;
+}
+.rlCountText {
+  font: 630 36px var(--ui);
+}
+.rlActiveSpot circle:nth-of-type(1) {
+  fill: #ffe2a240;
+  stroke-width: 4;
+}
+.rlFieldBar,
+.rlKeyBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.rlFieldBar {
+  position: relative;
+  min-height: 44px;
+  gap: 16px;
+  padding-left: 5%;
+}
+.rlFieldBar .rlText,
+.rlViews .plain,
+.rlKeyBottom .rlText {
+  font-size: 14px;
+  font-weight: 490;
+  color: var(--rlAsh);
+}
+.rlKeyBottom .rlText:last-child {
+  color: var(--rlGold);
+}
+.rlStages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(17px, 3vw, 56px);
+  border-block: 1px solid var(--rlGlass);
+}
+.rlMoment.plain {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 19px 0 23px;
+  position: relative;
+  text-align: left;
+  justify-content: flex-start;
+  height: auto;
+  border-radius: 0;
+  color: var(--rlAsh);
+  font-weight: 430;
+}
+.rlMoment.plain > span:first-child {
+  font: 540 12px var(--mono);
+  letter-spacing: 0.075em;
+}
+.rlMoment.plain b {
+  display: block;
+  font-size: clamp(17px, 1.28vw, 23px);
+  color: var(--ink);
+  letter-spacing: -0.018em;
+  margin-bottom: 5px;
+  font-weight: 620;
+}
+.rlMoment.plain span span {
+  display: block;
+  font-size: clamp(14px, 1.07vw, 19px);
+  line-height: 1.4;
+}
+.rlMoment[aria-pressed='true']:before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--rlGold);
+}
+.rlMoment[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 7px;
+  width: 8px;
+  aspect-ratio: 1;
+  background: var(--rlGold);
+  transform: rotate(45deg);
+}
+.rlMoment:hover b,
+.rlMoment[aria-pressed='true'] b,
+.rlMoment[aria-pressed='true'] > span:first-child {
+  color: var(--rlGold);
+}
+.rlKeyBottom {
+  min-height: 60px;
+}
+.rlAssignment.plain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  font-weight: 420;
+  min-height: 73px;
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rlGlass);
+  color: var(--rlAsh);
+}
+.rlAssignment b {
+  font-size: 19px;
+  font-weight: 580;
+  color: var(--rlIvory);
+}
+.rlAssignment[aria-pressed='true'] b {
+  color: var(--rlGold);
+}
+.rlAssignment[aria-pressed='true'] b:before {
+  content: '✓　';
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rlCurrent {
+    animation: rlIlluminate 0.44s ease-in-out both;
+  }
+  @keyframes rlIlluminate {
+    0% {
+      opacity: 0.3;
+      stroke-width: 2;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+@media (min-width: 1050px) and (max-height: 815px) {
+  .rlMap {
+    min-height: 420px;
+  }
+  .rlInstructions {
+    padding-block: 21px;
+  }
+  .rlInstructions h1 {
+    font-size: clamp(55px, 5.25vw, 82px);
+    margin-block: 14px;
+  }
+  .rlInstructions p {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .rlAlter {
+    margin-top: 4px;
+    column-gap: 15px;
+  }
+  .rlInstructions .rlActions {
+    margin-top: 10px;
+  }
+  .rlMoment.plain {
+    padding-block: 15px;
+  }
+  .rlMoment.plain span span {
+    font-size: 14px;
+  }
+}
+
+.rlPlay,
+.rlField,
+.rlMap,
+.rlInstructions,
+.rlStages,
+.rlMoment {
+  min-width: 0;
+}
+@media (max-width: 1270px) {
+  .rlInstructions .rlActions,
+  .rlAlter {
+    gap: 5px 14px;
+  }
+  .rlInstructions .rlActions .rlText {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .rlInstructions .rlKicker {
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+  }
+  .rlInstructions .rlActions .rlCta {
+    padding-inline: 15px;
+    gap: 12px;
+  }
+}
+@media (max-width: 1060px) {
+  .rlPlay {
+    grid-template-columns: 37fr 63fr;
+  }
+  .rlMap {
+    min-height: 420px;
+  }
+  .rlInstructions {
+    padding: 30px 0;
+  }
+  .rlInstructions h1 {
+    font-size: clamp(46px, 5.8vw, 70px);
+    margin-block: 15px;
+  }
+  .rlInstructions p {
+    font-size: 16px;
+  }
+  .rlInstructions .rlActions .rlText {
+    font-size: 13px;
+  }
+  .rlInstructions .rlActions .rlText svg {
+    width: 16px;
+  }
+  .rlInstructions .rlActions .rlCta {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .rlAlter .rlText,
+  .rlAlter button.rlRisk {
+    font-size: 13px;
+  }
+  .rlStages {
+    gap: 18px;
+  }
+  .rlMoment.plain {
+    gap: 10px;
+  }
+  .rlMoment.plain span span {
+    font-size: 14px;
+  }
+  .rlMoment.plain > span:first-child {
+    font-size: 10px;
+  }
+  .rlTrail .rlCalls .plain {
+    font-size: 14px;
+  }
+  .rlField .rlTrail {
+    gap: 7px 14px;
+  }
+  .rlMap .rift.carved {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 910px) {
+  .rlField .rlTrail {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .rlField .rlTrail .rlCalls {
+    order: 1;
+    border-top: 1px solid var(--rlGlass);
+    width: 100%;
+    justify-content: center;
+    gap: 28px;
+  }
+  .rlTrail .rlCalls .plain {
+    min-height: 42px;
+  }
+  .rlInstructions .rlActions .rlCta svg {
+    width: 17px;
+  }
+  .rlInstructions .rlActions {
+    margin-top: 12px;
+  }
+  .rlInstructions h1 {
+    font-size: 48px;
+  }
+  .rlMoment.plain {
+    display: block;
+  }
+  .rlMoment.plain > span:first-child {
+    font-size: 12px;
+  }
+  .rlMoment.plain b {
+    margin-top: 6px;
+  }
+  .rlMap .rift.carved {
+    transform: none;
+  }
+}
+@media (max-width: 830px) {
+  .rlPlay {
+    display: flex;
+    flex-direction: column;
+  }
+  .rlField .rlTrail {
+    padding: 0;
+  }
+  .rlMap {
+    order: -1;
+    min-height: 0;
+    padding-top: 8px;
+  }
+  .rlAtlas {
+    height: clamp(210px, 56vw, 440px);
+  }
+  .rlMap .rift.carved {
+    transform: scale(1.035);
+  }
+  .rlSpotText {
+    font-size: 32px;
+  }
+  .rlFieldBar {
+    padding: 0;
+    border-bottom: 1px solid var(--rlGlass);
+  }
+  .rlViews {
+    gap: 16px;
+  }
+  .rlViews .plain,
+  .rlFieldBar .rlText {
+    font-size: 14px;
+  }
+  .rlInstructions {
+    padding: 21px 0 16px;
+    text-align: center;
+    align-items: center;
+  }
+  .rlInstructions .rlKicker {
+    font-size: 10px;
+  }
+  .rlInstructions h1 {
+    font-size: clamp(43px, 9vw, 61px);
+    margin: 14px 0;
+  }
+  .rlInstructions h1 em {
+    display: inline;
+  }
+  .rlInstructions p {
+    font-size: 17px;
+    max-width: 33em;
+    margin-bottom: 12px;
+  }
+  .rlVerdict.plain {
+    align-items: center;
+  }
+  .rlVerdict.plain b {
+    font-size: 18px;
+  }
+  .rlVerdict span:last-child {
+    font-size: 14px;
+  }
+  .rlAlter {
+    margin-top: 2px;
+    justify-content: center;
+    gap: 0 18px;
+  }
+  .rlAlter .rlText,
+  .rlAlter button.rlRisk {
+    font-size: 14px;
+  }
+  .rlInstructions .rlActions {
+    gap: 12px 26px;
+  }
+  .rlInstructions .rlActions .rlText {
+    font-size: 15px;
+  }
+  .rlInstructions .rlActions .rlCta {
+    font-size: 15px;
+    padding-inline: 18px;
+    gap: 18px;
+  }
+  .rlStages {
+    grid-template-columns: auto;
+    gap: 0;
+  }
+  .rlMoment.plain {
+    display: flex;
+    padding: 14px 0;
+    gap: 16px;
+  }
+  .rlMoment.plain b {
+    margin: 0;
+  }
+  .rlMoment.plain span span {
+    margin-top: 5px;
+    font-size: 15px;
+  }
+  .rlMoment.plain:not([aria-pressed='true']) span span {
+    display: none;
+  }
+  .rlMoment.plain:not([aria-pressed='true']) b {
+    color: var(--rlAsh);
+    font-weight: 510;
+  }
+  .rlMoment.plain + .rlMoment {
+    border-top: 1px solid var(--rlGlass);
+  }
+  .rlKeyBottom {
+    flex-wrap: wrap;
+    gap: 0 9px;
+  }
+  .rlKeyBottom .rlText {
+    font-size: 14px;
+  }
+}
+@media (max-width: 460px) {
+  .rlField .rlTrail .rlCalls {
+    gap: 18px;
+  }
+  .rlField .rlCalls button.plain {
+    font-size: 13px;
+  }
+  .rlField .rlTrail .rlText {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .rlField .rlTrailEnd {
+    max-width: 67%;
+  }
+  .rlAtlas {
+    height: clamp(187px, 54vw, 242px);
+  }
+  .rlMap .rift.flat {
+    transform: scale(1.04);
+  }
+  .rlFieldBar {
+    min-height: 37px;
+    gap: 10px;
+  }
+  .rlViews {
+    gap: 12px;
+  }
+  .rlViews button.plain,
+  .rlFieldBar .rlText {
+    font-size: 13px;
+    min-height: 37px;
+  }
+  .rlFieldBar .rlText {
+    gap: 5px;
+  }
+  .rlInstructions {
+    padding: 17px 0;
+  }
+  .rlInstructions h1 {
+    font-size: clamp(38px, 10.4vw, 52px);
+    margin: 12px 0;
+  }
+  .rlInstructions p {
+    font-size: 16px;
+  }
+  .rlVerdict.plain b {
+    font-size: 17px;
+  }
+  .rlAlter .rlText,
+  .rlAlter button.rlRisk {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .rlAlter {
+    gap: 0 14px;
+  }
+  .rlInstructions .rlActions {
+    gap: 0 18px;
+    margin-top: 6px;
+  }
+  .rlInstructions .rlActions .rlCta {
+    font-size: 15px;
+    padding: 12px 15px;
+    gap: 8px;
+  }
+  .rlInstructions .rlActions .rlText {
+    font-size: 14px;
+  }
+  .rlKeyBottom .rlText {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .rlField .rlTrail .rlText {
+    font-size: 12px;
+  }
+  .rlField .rlCalls button.plain {
+    font-size: 12px;
+  }
+  .rlViews .plain,
+  .rlFieldBar button.rlText {
+    font-size: 12px;
+  }
+  .rlInstructions .rlActions {
+    gap: 9px;
+  }
+  .rlInstructions .rlActions .rlCta {
+    font-size: 14px;
+    padding: 10px;
+    gap: 9px;
+  }
+  .rlInstructions .rlActions .rlText {
+    font-size: 13px;
+  }
+}

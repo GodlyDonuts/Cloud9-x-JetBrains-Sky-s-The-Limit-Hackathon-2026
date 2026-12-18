@@ -6,6 +6,14 @@ The field guide uses three distinct sources of spatial information. Always read 
 - **Terrain survey.** The topographic reference uses [Gao et al.](MOVEMENT.md) navigation cells, building sites and fixed objective locations. It illustrates gaps in sampled positions. Its elevation is artistic. MĒTIS never calls these samples a collision map or uses the shape to resolve a replay.
 - **Illustrated relief.** [Angled](../metis/public/board.webp), [overhead](../metis/public/survey.webp) and [river detail](../metis/public/ocean.webp) orthographic views with different levels of detail, computed from the terrain survey. Building markers are fixed geographic references and do not indicate which structures still stand. The LCS broadcast notes locate approximate groups by hand. The base image does not carry player observations. All labels, arrows, assignments and observations are rendered separately by the app. A route specifies a destination and group split. It promises no path or timing.
 
+## The brass table
+
+The opening graphic is a proof of a constraint. Its [Blender frame](../tools/astrolabe.py) is an original 1,956 × 1,932 relief with five apertures. It contains no champions or draft data. The browser sets the [live diagram](../metis/public/relay-wheel.js) into it. Each tick around the outside corresponds to one of the 139 names available after Liquid bans Ambessa. A lit link identifies two picks Liquid can use together to stop every supported river finish under the specified threat. Poppy connects both top and jungle options. The coach can preview which links a ban would remove, then commit and test the full draft tree.
+
+The new field exercise uses the same three registered map views as the earlier room. Each step redraws proposed targets, staggered entries and the retreat. A shortage refers to the model’s count of exits. The app does not run movement, collision or targeting simulation. The official Riot view remains the simplified [Map 11](https://developer.riotgames.com/docs/lol#minimaps) supplied in Data Dragon. It can be selected in **The Rift → Riot map**. We found no higher resolution terrain asset in the [developer press kit](https://www.riotgames.com/en/press).
+
+Rebuild the frame in the Blender environment below with `python -m tools.astrolabe /tmp/astrolabe.webp --scale 3 --samples 40`. The bundled frame has SHA-256 `022dd1b6235ab998f83f5be2270581c723a1028b004467400cb1e53b94548cd6`.
+
 ## Identity
 
 The mark is a hand-coded geometric owl in [mark.svg](../metis/public/mark.svg). [Bodoni Moda](https://github.com/indestructible-type/Bodoni) sets the display type. [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) sets body, control and game text. [IBM Plex Mono](https://github.com/IBM/plex) sets instrument scales. See the bundled [font licenses](../metis/public/fonts/).

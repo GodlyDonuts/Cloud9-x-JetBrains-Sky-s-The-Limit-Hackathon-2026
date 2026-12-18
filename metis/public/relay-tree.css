@@ -1,0 +1,1304 @@
+/* Counterfactual draft. Both seats see the same public prefix. */
+.rlTrail,
+.rlTrailEnd,
+.rlDraftHead,
+.rlFilmsHead,
+.rlKey,
+.rlFilmsHead > div,
+.rlFinishLower {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.rlTrail,
+.rlFilmsHead,
+.rlDraftHead,
+.rlFinishLower {
+  justify-content: space-between;
+}
+.rlTrail {
+  border-top: 1px solid var(--rlGlass);
+  border-bottom: 1px solid var(--rlGlass);
+  min-height: 52px;
+}
+.rlTrail .rlText,
+.rlDraftHead .rlText {
+  font-size: 14px;
+  color: var(--rlAsh);
+}
+.rlSelector.plain {
+  color: var(--accent);
+  font-size: 15px;
+  min-height: 38px;
+  font-weight: 600;
+}
+.rlDuel,
+.rlFinish {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  min-height: clamp(320px, calc(100svh - 545px), 550px);
+  align-items: stretch;
+}
+.rlHeroCopy,
+.rlEmpty,
+.rlNoRead {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(20px, 3.8vh, 44px) 4% clamp(22px, 4vh, 44px) 2%;
+  position: relative;
+  z-index: 1;
+}
+.rlHeroCopy h1,
+.rlEmpty h1 {
+  font-size: clamp(52px, 5.45vw, 108px);
+  margin: 19px 0;
+}
+.rlHeroCopy p,
+.rlEmpty p {
+  margin: 0;
+  font-size: clamp(17px, 1.32vw, 23px);
+  max-width: 29em;
+  line-height: 1.42;
+}
+.rlHeroCopy .rlActions {
+  margin-top: 22px;
+}
+.rlSpreads {
+  display: flex;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+.rlSpreads:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--rlDeep), transparent 19%);
+}
+.rlHeroPick.plain {
+  position: relative;
+  width: 57%;
+  height: auto;
+  overflow: hidden;
+}
+.rlHeroPick.plain:focus-visible {
+  outline-offset: -8px;
+}
+.rlHeroPick img,
+.rlTwins img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 67% 25%;
+  inset: 0;
+}
+.rlHeroPick:first-child img {
+  object-position: 71% 33%;
+}
+.rlHeroPick:last-child {
+  margin-left: -10%;
+  clip-path: polygon(19% 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--rlGold);
+  opacity: 1;
+}
+.rlHeroPick:last-child:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #ffc76c80;
+  clip-path: polygon(19% 0, 19.7% 0, 0.7% 100%, 0 100%);
+}
+.rlHeroPick:after,
+.rlTwins > div:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, rgba(6, 12, 21, 0.82) 96%);
+}
+.rlHeroLabel {
+  position: absolute;
+  inset: auto 9% 6% 16%;
+  display: block;
+  text-align: left;
+  z-index: 1;
+}
+.rlHeroPick .rlHeroLabel strong {
+  display: block;
+  font: 460 clamp(34px, 3.5vw, 64px) / 1.1 var(--rlType);
+  letter-spacing: -0.05em;
+}
+.rlHeroLabel .rlCaps {
+  margin-bottom: 8px;
+}
+.rlHeroLabel strong svg {
+  color: var(--rlGold);
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.rlFilms,
+.rlMidShift {
+  border-block: 1px solid var(--rlGlass);
+  padding: 10px 0 20px;
+}
+.rlMidShift {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+}
+.rlFilmsHead {
+  margin-bottom: 7px;
+  color: var(--rlAsh);
+  font-size: 15px;
+}
+.rlKey {
+  gap: 17px;
+  font-size: 14px;
+}
+.rlDot,
+.rlSwatch {
+  --dot: #8695a4;
+}
+.rlDot.both,
+.rlSwatch.both {
+  --dot: var(--rlGold);
+}
+.rlDot.river,
+.rlSwatch.river {
+  --dot: #85d4fc;
+}
+.rlDot.side,
+.rlSwatch.side {
+  --dot: #ff9981;
+}
+.rlDot.one,
+.rlSwatch.one {
+  --dot: #bda1f4;
+}
+.rlSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rlSwatch:before {
+  content: '';
+  background: var(--dot);
+  width: 12px;
+  height: 3px;
+}
+.rlCast {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(40px, 3.04vw, 58px), 1fr));
+  gap: 10px 0;
+}
+.rlDot.plain {
+  height: clamp(43px, 3.84vw, 68px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  isolation: auto;
+}
+.rlDot .portrait {
+  width: clamp(31px, 2.8vw, 50px);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: none;
+}
+.rlDot:after {
+  content: '';
+  width: 78%;
+  max-width: 68px;
+  height: 3px;
+  background: var(--dot);
+}
+.rlDot.none .portrait {
+  filter: grayscale(0.55) brightness(0.74);
+}
+.rlDot.none:after {
+  height: 1px;
+}
+.rlDot[aria-pressed='true'] .portrait {
+  box-shadow:
+    0 0 0 2px #0b1521,
+    0 0 0 4px var(--dot);
+}
+.rlDot[aria-pressed='true']:before {
+  position: absolute;
+  content: '';
+  width: 8px;
+  height: 8px;
+  bottom: -9px;
+  background: var(--dot);
+  transform: rotate(45deg);
+}
+.rlDot .rlFloat {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 7px);
+  background: #142337;
+  border: 1px solid var(--dot);
+  color: var(--rlIvory);
+  padding: 6px 10px;
+  pointer-events: none;
+  box-shadow: 0 4px 8px #0007;
+  white-space: nowrap;
+  display: none;
+  font-size: 14px;
+}
+.rlDot:hover .rlFloat,
+.rlDot:focus-visible .rlFloat {
+  display: block;
+}
+.rlFloat.first {
+  left: 0;
+}
+.rlFloat.last {
+  right: 0;
+}
+.rlDraftHead {
+  margin: 13px 0 6px;
+}
+.rlTurnbar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+.rlChoose.plain {
+  text-align: left;
+  justify-content: flex-start;
+  background: #101a29;
+  gap: clamp(10px, 1vw, 24px);
+  min-height: 96px;
+  padding: 12px clamp(12px, 1.45vw, 28px);
+  border-left: 1px solid var(--rlGlass);
+}
+.rlChoose.plain:first-child {
+  border-left: 0;
+}
+.rlChoose.plain:hover {
+  background: #162333;
+}
+.rlChoose small {
+  color: var(--muted);
+  text-transform: uppercase;
+  display: block;
+  font: 11px/1.25 var(--mono);
+  letter-spacing: 0.08em;
+}
+.rlChoose b {
+  font-weight: 610;
+  white-space: nowrap;
+  display: block;
+  font-size: clamp(17px, 1.49vw, 26px);
+  margin: 2px 0;
+  line-height: 1.4;
+  letter-spacing: -0.027em;
+}
+.rlChoose b svg {
+  color: var(--rlGold);
+}
+.rlChoose > span:last-child > span {
+  display: block;
+  color: var(--muted);
+  font-size: clamp(12px, 0.97vw, 16px);
+}
+.rlChoose.rlBright > span:last-child > span {
+  color: var(--rlGold);
+}
+.rlChoose .portrait {
+  width: clamp(36px, 3.5vw, 65px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rlChooseIcon {
+  position: relative;
+}
+.rlStrike .rlChooseIcon:before {
+  content: '';
+  position: absolute;
+  height: 2px;
+  top: 50%;
+  left: -9%;
+  right: -9%;
+  transform: rotate(-45deg);
+  background: #ffc098;
+  box-shadow: 0 0 0 1px #140c0c99;
+}
+.rlChoose.rlLastPick {
+  border-left: 2px solid #eaca83;
+  background: #1a2430;
+}
+.rlDraft .rlFinish {
+  min-height: 370px;
+}
+.rlFinalArt {
+  display: grid;
+  grid-template-rows: minmax(230px, 1fr) auto;
+  background: #121e2d;
+}
+.rlTwins {
+  display: flex;
+  position: relative;
+}
+.rlTwins > div {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.rlTwins > div + div {
+  border-left: 1px solid var(--rlGold);
+}
+.rlTwins > div > span {
+  position: absolute;
+  z-index: 1;
+  left: 6%;
+  bottom: 7%;
+  font: 440 clamp(28px, 3vw, 55px) / 1.1 var(--rlType);
+  letter-spacing: -0.05em;
+}
+.rlTwins img {
+  object-position: 62% 22%;
+}
+.rlFinishLower {
+  padding: 18px 5%;
+}
+.rlFinishLower .rlCaps {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.rlFinishLower b {
+  font: 550 clamp(20px, 1.65vw, 27px) / 1.5 var(--ui);
+}
+.rlFinishLower .rlText {
+  font-size: 17px;
+}
+.rlFinishLower .rlCta {
+  min-height: 46px;
+  padding: 11px 16px;
+  gap: 15px;
+}
+.rlPairButtons {
+  display: flex;
+  align-items: stretch;
+  margin-top: 21px;
+  gap: 23px;
+}
+.rlPair.plain,
+.rlPairButtons > span {
+  text-align: left;
+  display: flex;
+  gap: 11px;
+  justify-content: flex-start;
+  font-size: 15px;
+  font-weight: 620;
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+  color: #e0e6ee;
+}
+.rlPair small {
+  display: block;
+  font-size: 13px;
+  color: var(--rlAsh);
+  font-weight: 450;
+  margin-top: 2px;
+}
+.rlDouble {
+  display: flex;
+  flex-shrink: 0;
+}
+.rlDouble .portrait + .portrait {
+  margin-left: -7px;
+}
+.rlPair.picked {
+  border-color: var(--rlGold);
+  color: var(--rlGold);
+}
+.rlFinish .rlHeroCopy .rlActions {
+  margin-top: 12px;
+}
+.rlMenuPairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+}
+.rlMenuPairs .rlCell,
+.rlTestMid,
+.rlCountRow,
+.rlTestMid.plain,
+.rlCountRow.plain,
+.rlLine,
+.rlTest.plain,
+.rlPeople .rlText {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rlGlass);
+  color: var(--rlIvory);
+  font-size: 16px;
+  text-align: left;
+}
+.rlMenuPairs .rlCell > span:last-child,
+.rlTestMid span:last-child,
+.rlPeople .rlText span:last-child {
+  font-size: 14px;
+  color: var(--rlAsh);
+}
+.rlGridList .rlProved {
+  color: var(--rlGold);
+}
+.rlGridList .rlProved:after {
+  content: '✓';
+  margin-left: auto;
+}
+.rlOptions .rlProofRow > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.rlOptions .rlCell {
+  font-size: 15px;
+  color: var(--rlAsh);
+  min-height: 38px;
+}
+.rlOptions .rlProved {
+  color: var(--rlGold);
+}
+.rlLineups {
+  padding: 6px 0 10px;
+}
+.rlLineups > div {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 0.85fr 1.55fr 1fr;
+  gap: 8px;
+  min-height: 49px;
+  align-items: center;
+  border-bottom: 1px solid var(--rlGlass);
+}
+.rlLineups small {
+  color: var(--muted);
+  text-align: center;
+}
+.rlLineups .rlChampion:nth-child(4) {
+  justify-self: flex-end;
+  flex-direction: row-reverse;
+}
+.rlLineups span:last-child {
+  text-align: right;
+}
+.rlSelection {
+  border-left: 2px solid var(--rlGold);
+  padding: 8px 0 8px 18px;
+  margin: 22px 0 20px;
+}
+.rlSelection p {
+  margin-bottom: 0;
+}
+.rlTestSet {
+  margin-top: 24px;
+}
+.rlTestSet .rlCaps {
+  margin-bottom: 8px;
+}
+.rlTest.plain {
+  display: grid;
+  grid-template-columns: 2fr 1fr 78px;
+  gap: 22px;
+}
+.rlTest[aria-pressed='true'] {
+  color: var(--rlGold);
+}
+.rlTest span:last-child,
+.rlCountRow > span:not(.rlChampion) {
+  font: 14px var(--mono);
+  text-align: right;
+}
+.rlRuler {
+  display: block;
+  background: #283748;
+  height: 5px;
+}
+.rlRuler s {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+}
+.rlPeople {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  margin: 32px 0 18px;
+}
+.rlPeople .rlCaps {
+  margin-bottom: 8px;
+}
+.rlPeople .rlText span:first-child {
+  display: inline-flex;
+  gap: 13px;
+  align-items: center;
+}
+.rlPeople .rlText span:first-child svg {
+  color: var(--rlGold);
+}
+.rlSequence {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: flex-start;
+  gap: 0 30px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--turns, 9), auto);
+}
+.rlActionRow {
+  display: grid;
+  grid-template-columns: 26px 60px 35px 1fr auto;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--rlGlass);
+  padding: 8px 0;
+}
+.rlActionRow small {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.rlActionRow .portrait {
+  width: 23px;
+  height: 23px;
+}
+.rlActionRow small:last-child {
+  font: 13px var(--ui);
+  white-space: normal;
+  text-align: right;
+}
+.rlTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.rlCountRow,
+.rlCountRow.plain {
+  display: grid;
+  grid-template-columns: 2fr 55px 70px 60px;
+  gap: 4px;
+}
+.rlLine small {
+  display: block;
+  font-size: 12px;
+  color: var(--rlAsh);
+  letter-spacing: 0.02em;
+  margin: 5px 0;
+}
+.rlLine > div:last-child {
+  text-align: right;
+}
+.rlLine {
+  gap: 14px;
+  font-size: 15px;
+  padding: 11px 0;
+}
+
+.rlDraft,
+.rlDuel,
+.rlFinish,
+.rlHeroCopy,
+.rlFinalArt,
+.rlSpreads,
+.rlHeroPick,
+.rlDraft .rlFilms,
+.rlChoose {
+  min-width: 0;
+}
+.rlHeroPick .rlHeroLabel strong,
+.rlTwins > div > span {
+  overflow-wrap: anywhere;
+}
+.rlHeroPick .rlHeroLabel strong {
+  line-height: 1.04;
+}
+.rlOptions .rlProofRow > div {
+  justify-content: flex-end;
+}
+.rlChoose > b,
+.rlChoose > span:nth-child(2) {
+  min-width: 0;
+}
+.rlChoose b {
+  white-space: normal;
+  line-height: 1.18;
+}
+.rlChoose b svg {
+  width: 13px;
+  height: 13px;
+}
+.rlHeroCopy em {
+  display: inline-block;
+}
+.rlDraft .rlEmpty .rlCta {
+  margin-top: 20px;
+}
+.rlLineups .rlChampion {
+  min-width: 0;
+}
+.rlFilmsHead > div {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rlCast button:hover,
+.rlCast button:focus-visible {
+  z-index: 4;
+}
+.rlTrail .rlSelector svg {
+  flex-shrink: 0;
+}
+@media (max-width: 1200px) {
+  .rlHeroCopy {
+    padding-right: 4%;
+  }
+  .rlHeroCopy p {
+    font-size: 16px;
+  }
+  .rlHeroCopy h1 {
+    font-size: clamp(46px, 5.3vw, 80px);
+  }
+  .rlChoose.plain {
+    padding: 12px 10px;
+    min-height: 87px;
+    gap: 9px;
+  }
+  .rlChoose .portrait {
+    width: 34px;
+  }
+  .rlChoose small {
+    font-size: 10px;
+  }
+  .rlChoose b {
+    font-size: 16px;
+  }
+  .rlChoose > span:last-child > span {
+    font-size: 12px;
+  }
+  .rlDouble .portrait {
+    width: 23px;
+    height: 23px;
+  }
+  .rlPair.plain {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .rlPair small {
+    font-size: 12px;
+  }
+  .rlPairButtons {
+    gap: 13px;
+  }
+  .rlFinishLower {
+    padding: 14px 3%;
+    gap: 10px;
+  }
+  .rlFinishLower .rlCta {
+    font-size: 15px;
+    gap: 12px;
+  }
+  .rlHeroLabel .rlCaps {
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-width: 1030px) {
+  .rlHeroCopy .rlActions {
+    margin-top: 16px;
+    gap: 6px 15px;
+  }
+  .rlActions .rlCta {
+    font-size: 15px;
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .rlFilmsHead {
+    gap: 10px;
+  }
+  .rlFilmsHead > div:first-child {
+    column-gap: 12px;
+    font-size: 14px;
+  }
+  .rlKey {
+    column-gap: 12px;
+    row-gap: 4px;
+    font-size: 13px;
+    justify-content: flex-end;
+  }
+  .rlDuel,
+  .rlFinish {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  }
+  .rlTurnbar .rlChoose {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: flex-start;
+    padding-inline: 5px;
+  }
+  .rlChoose small {
+    font-size: 10px;
+  }
+  .rlChoose.plain .portrait {
+    width: 39px;
+  }
+  .rlChoose b {
+    font-size: 15px;
+  }
+  .rlHeroPick .rlHeroLabel {
+    right: 4%;
+    left: 10%;
+    bottom: 8%;
+  }
+  .rlHeroLabel strong {
+    font-size: 30px;
+  }
+  .rlHeroPick img {
+    object-position: 68% 35%;
+  }
+  .rlFinishLower .rlCta {
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 9px;
+    min-height: 42px;
+  }
+  .rlFinishLower .rlCta svg {
+    width: 18px;
+  }
+  .rlFinishLower .rlCaps {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+  .rlFinishLower .rlText {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .rlPairButtons {
+    gap: 18px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    margin-top: 12px;
+  }
+  .rlPairButtons .rlPair.plain {
+    gap: 7px;
+  }
+  .rlFinish .rlHeroCopy .rlActions {
+    margin-top: 4px;
+    gap: 4px 12px;
+  }
+  .rlHeroCopy .rlActions .rlText {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .rlHeroCopy .rlActions .rlText svg {
+    max-width: 18px;
+  }
+}
+@media (max-width: 880px) {
+  .rlSequence {
+    grid-auto-flow: row;
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+  }
+  .rlLineups > div {
+    grid-template-columns: 1fr 1.6fr 0.75fr 1.6fr 1fr;
+    font-size: 14px;
+  }
+  .rlLineups .rlChampion,
+  .rlMenuPairs .rlChampion,
+  .rlActionRow .rlChampion {
+    font-size: 14px;
+  }
+  .rlLineups .rlChampion .portrait,
+  .rlMenuPairs .portrait {
+    width: 23px;
+    height: 23px;
+  }
+  .rlTrail {
+    gap: 12px;
+  }
+  .rlTrail .rlText {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlTrailEnd {
+    gap: 10px;
+  }
+  .rlCast .rlDot .rlFloat {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .rlCast .rlDot .rlFloat.first {
+    left: 0;
+    transform: none;
+  }
+  .rlCast .rlDot .rlFloat.last {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+}
+@media (max-width: 830px) {
+  .rlDuel,
+  .rlFinish {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rlHeroCopy {
+    padding: 24px 2% 19px;
+    align-items: center;
+    text-align: center;
+  }
+  .rlHeroCopy h1,
+  .rlDraft .rlEmpty h1 {
+    font-size: clamp(44px, 9.5vw, 64px);
+    margin: 14px 0;
+  }
+  .rlHeroCopy p {
+    max-width: 32em;
+  }
+  .rlSpreads {
+    height: clamp(183px, 42vw, 300px);
+    order: -1;
+  }
+  .rlFinalArt {
+    order: -1;
+    grid-template-rows: clamp(160px, 36vw, 264px) auto;
+  }
+  .rlSpreads:after {
+    display: none;
+  }
+  .rlHeroPick img {
+    object-position: 66% 22%;
+  }
+  .rlHeroPick .rlHeroLabel {
+    left: 7%;
+    right: 3%;
+    bottom: 7%;
+  }
+  .rlHeroPick .rlHeroLabel strong {
+    font-size: clamp(25px, 6.1vw, 42px);
+  }
+  .rlHeroPick .rlHeroLabel strong svg {
+    width: 15px;
+  }
+  .rlHeroLabel .rlCaps {
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .rlPairButtons {
+    justify-content: center;
+  }
+  .rlPairButtons .rlPair.plain {
+    font-size: 15px;
+  }
+  .rlPairButtons .rlPair small {
+    font-size: 13px;
+  }
+  .rlFinishLower .rlCta {
+    font-size: 15px;
+  }
+  .rlFinishLower {
+    justify-content: space-between;
+    padding: 12px 4%;
+  }
+  .rlFinish .rlHeroCopy .rlActions {
+    gap: 14px;
+  }
+  .rlDraft .rlFilmsHead {
+    align-items: baseline;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 14px;
+  }
+  .rlDraft .rlFilmsHead > div:first-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rlKey {
+    justify-content: flex-start;
+  }
+  .rlCast {
+    gap: 14px 0;
+  }
+  .rlFilms .rlCast {
+    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+  }
+  .rlCast .rlDot.plain {
+    height: 45px;
+  }
+  .rlDot .portrait {
+    width: 32px;
+  }
+  .rlTurnbar .rlChoose b {
+    font-size: 15px;
+  }
+  .rlTurnbar .rlChoose small {
+    letter-spacing: 0;
+  }
+  .rlTrailEnd {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .rlHeroCopy .rlActions {
+    justify-content: center;
+  }
+  .rlMidShift {
+    font-size: 15px;
+  }
+}
+@media (max-width: 670px) {
+  .rlTrail {
+    min-height: 51px;
+    flex-wrap: wrap;
+    gap: 1px 8px;
+    padding: 6px 0;
+  }
+  .rlTrail .rlText,
+  .rlSelector.plain {
+    min-height: 37px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlTrailEnd {
+    margin-left: auto;
+  }
+  .rlSelector.plain {
+    flex: 0 0 auto;
+    max-width: 100%;
+    order: 1;
+  }
+  .rlSelector.plain:nth-last-child(2) {
+    margin: 0 auto;
+  }
+  .rlFilmsHead > div:first-child > .rlText {
+    font-size: 14px;
+  }
+  .rlFilmsHead > div:first-child span {
+    font-size: 13px;
+  }
+  .rlDraftHead .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .rlDraftHead {
+    gap: 7px;
+  }
+  .rlDraftHead .rlText {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .rlTurnbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+  }
+  .rlTurnbar .rlChoose {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 10px 8px;
+    min-height: 76px;
+    border: 0;
+  }
+  .rlTurnbar .rlLastPick,
+  .rlTurnbar .rlNoRead {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .rlTurnbar .rlLastPick {
+    border-top: 1px solid #eac784;
+  }
+  .rlTurnbar .rlChoose .portrait {
+    width: 31px;
+  }
+  .rlTurnbar .rlChoose b svg {
+    display: none;
+  }
+  .rlTurnbar .rlChoose small {
+    font-size: 10px;
+  }
+  .rlTurnbar .rlChoose > span:last-child > span {
+    font-size: 11px;
+  }
+  .rlTurnbar .rlChoose b {
+    font-size: 15px;
+    margin: 4px 0;
+  }
+  .rlDot .rlFloat {
+    max-width: min(52vw, 192px);
+    white-space: normal;
+  }
+  .rlMenuPairs {
+    grid-template-columns: 1fr;
+  }
+  .rlTest.plain {
+    grid-template-columns: 2fr 0.65fr 61px;
+    gap: 10px;
+    font-size: 15px;
+    min-height: 53px;
+  }
+  .rlTest span:last-child,
+  .rlCountRow > span:not(.rlChampion) {
+    font-size: 12px;
+  }
+  .rlLineups > div {
+    display: grid;
+    grid-template-columns: 1fr 43px 1fr;
+    gap: 4px;
+    min-height: 65px;
+    padding: 10px 0;
+  }
+  .rlLineups > div > span:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 12px;
+    color: var(--rlAsh);
+  }
+  .rlLineups > div > span:last-child {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 12px;
+    color: var(--rlAsh);
+  }
+  .rlLineups small {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 11px;
+  }
+  .rlLineups .rlChampion {
+    grid-row: 2;
+    font-size: 14px;
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+  .rlLineups .rlChampion:first-of-type {
+    grid-column: 1;
+  }
+  .rlLineups .rlChampion:nth-child(4) {
+    grid-column: 3;
+    text-align: right;
+  }
+  .rlLineups .rlChampion .portrait {
+    width: 23px;
+    height: 23px;
+  }
+  .rlPeople {
+    column-gap: 17px;
+  }
+  .rlPeople .rlText.plain {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .rlPeople .rlText.plain span:first-child {
+    gap: 5px;
+  }
+  .rlPeople .rlText.plain span:last-child {
+    font-size: 12px;
+  }
+  .rlPeople .rlText.plain span:last-child svg {
+    display: none;
+  }
+  .rlActionRow {
+    grid-template-columns: 22px 48px 25px 1fr auto;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .rlActionRow small:last-child {
+    font-size: 11px;
+    max-width: 68px;
+    justify-self: end;
+  }
+  .rlActionRow .rlChampion {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlCountRow,
+  .rlCountRow.plain {
+    grid-template-columns: 1fr 42px 51px 35px;
+    font-size: 13px;
+  }
+  .rlCountRow .rlChampion {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .rlCountRow .portrait {
+    width: 23px;
+    height: 23px;
+  }
+  .rlOptions .rlProofRow {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .rlOptions .rlProofRow > div {
+    gap: 18px;
+  }
+  .rlOptions .rlCell {
+    font-size: 14px;
+    min-height: 35px;
+  }
+}
+@media (max-width: 460px) {
+  .rlTrail {
+    gap: 0 10px;
+  }
+  .rlTrailEnd .rlText {
+    font-size: 13px;
+  }
+  .rlHeroCopy .rlKicker {
+    font-size: 10px;
+  }
+  .rlHeroCopy h1 {
+    font-size: clamp(42px, 12.2vw, 57px);
+  }
+  .rlHeroPick .rlHeroLabel .rlCaps {
+    font-size: 9px;
+  }
+  .rlDuel .rlHeroCopy {
+    padding-inline: 0;
+  }
+  .rlFinishLower {
+    gap: 9px;
+    padding: 9px 2.5%;
+  }
+  .rlFinishLower .rlCaps {
+    font-size: 8.5px;
+    max-width: 89px;
+  }
+  .rlFinishLower .rlText {
+    font-size: 14px;
+    min-height: 32px;
+    gap: 3px;
+  }
+  .rlFinishLower .rlChampion {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .rlFinishLower .portrait {
+    width: 22px;
+    height: 22px;
+  }
+  .rlFinishLower .rlCta {
+    font-size: 14px;
+    min-height: 39px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .rlFinishLower b {
+    font-size: 17px;
+  }
+  .rlTwins > div > span {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+  .rlFinish .rlHeroCopy {
+    padding-inline: 0;
+  }
+  .rlPairButtons {
+    gap: 12px;
+  }
+  .rlPair.plain .rlDouble .portrait {
+    width: 21px;
+    height: 21px;
+  }
+  .rlPairButtons .rlPair.plain {
+    font-size: 14px;
+  }
+  .rlPairButtons .rlPair small {
+    font-size: 12px;
+  }
+  .rlFinish .rlHeroCopy .rlActions {
+    gap: 5px 14px;
+  }
+  .rlPeople .rlText span:first-child svg {
+    display: none;
+  }
+  .rlCountRow .rlChampion {
+    font-size: 13px;
+  }
+  .rlActionRow small:last-child {
+    max-width: 55px;
+  }
+  .rlActionRow .portrait {
+    display: none;
+  }
+  .rlDraftHead .rlText svg {
+    display: none;
+  }
+  .rlFilmsHead .rlKey {
+    column-gap: 10px;
+  }
+  .rlDraft .rlFilmsHead > div:first-child {
+    gap: 0 6px;
+  }
+  .rlTrail .rlSelector {
+    width: 100%;
+    border-top: 1px solid var(--rlGlass);
+  }
+}
+@media (max-width: 355px) {
+  .rlFinishLower .rlCta svg,
+  .rlFinishLower .rlText svg {
+    display: none;
+  }
+  .rlPair.plain .rlDouble {
+    display: none;
+  }
+  .rlPairButtons {
+    gap: 16px;
+  }
+  .rlHeroPick .rlHeroLabel strong {
+    font-size: 23px;
+  }
+  .rlHeroCopy .rlActions .rlCta {
+    font-size: 14px;
+    padding-inline: 11px;
+  }
+  .rlHeroCopy .rlActions .rlCta svg {
+    width: 18px;
+  }
+  .rlActionRow {
+    grid-template-columns: 19px 41px 20px 1fr auto;
+    gap: 4px;
+  }
+}
+
+.rlContext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding: 6px 2%;
+  background: #142032;
+  border-left: 2px solid #ffb48b;
+  color: var(--rlIvory);
+  font-weight: 540;
+}
+.rlContext .rlText {
+  min-height: 36px;
+}
+@media (max-width: 740px) {
+  .rlContext {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .rlContext .rlText {
+    font-size: 14px;
+    text-align: left;
+  }
+}

@@ -51,8 +51,10 @@ class TestPractice(unittest.TestCase):
         base = VARIANTS["early"]
         branch = exercise(base).branch("Taliyah", "Ezreal")
         sheet = ledger(branch, branch.mask_of(BANS))
-        for split, shove, roots, leap in product([False, True], repeat=4):
+        for split, shove, roots, leap, follow in product([False, True], repeat=5):
             stripped = (("Zyra", "reset"),) if roots else ()
+            if follow:
+                stripped += (("Zyra", "start"),)
             rules = replace(
                 base,
                 sequential=not split,
@@ -74,6 +76,8 @@ class TestPractice(unittest.TestCase):
             rows = []
             for row in sheet["entries"]:
                 ignore = {"Jax"} if leap and row["mode"] == "river" else set()
+                if row["mode"] == "river" and follow:
+                    ignore.add("Zyra")
                 if row["mode"] == "side":
                     if shove:
                         ignore.add("Taliyah")
@@ -82,7 +86,7 @@ class TestPractice(unittest.TestCase):
                 rows.append({**row, "credits": tuple(set(row["credits"]) - ignore)})
             found = unpack(dict(sheet, entries=rows), separate=split)
             self.assertEqual(
-                found, coverage(altered, BANS), (split, shove, roots, leap)
+                found, coverage(altered, BANS), (split, shove, roots, leap, follow)
             )
 
     def test_hold_one_lineup_across_all_lasts(self):
