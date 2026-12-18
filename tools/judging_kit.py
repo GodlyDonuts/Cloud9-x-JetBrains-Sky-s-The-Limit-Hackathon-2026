@@ -57,6 +57,7 @@ journal before reloading the page. Sessions are local to the tab.
 
 Also included
    metis-walkthrough.mp4 and .srt    English film with synthetic narration
+   metis-evidence-brief.pdf          One-page argument and match references
    metis-fifth-sheet.pdf             Printable matched trial proposal
    press/                            Two cover images and seven application stills
    metis-lab.zip                     Full research lab, instructions and tests
@@ -107,7 +108,8 @@ def check_inputs(folder):
     if not 0 < seconds <= 180:
         raise ValueError("The exported movie must be at most three minutes.")
     pdf = ROOT / "output/pdf/metis-fifth-sheet.pdf"
-    paths = [html, pdf, movie, folder / "metis-walkthrough.srt"]
+    brief = ROOT / "output/pdf/metis-evidence-brief.pdf"
+    paths = [html, brief, pdf, movie, folder / "metis-walkthrough.srt"]
     files = {p.name: p.read_bytes() for p in paths}
     files["metis-lab.zip"] = source_zip
     files["START-HERE.txt"] = INTRO.format(revision=revision).encode()

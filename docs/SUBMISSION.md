@@ -76,12 +76,14 @@ python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
 Rebuild the demo and captions as described in [DEMO.md](DEMO.md). From the original checkout, after reviewing the committed snapshot, use the same Python and zlib versions for both ZIP steps. Copy the verified standalone page back into `artifacts/METIS.html` if it was generated from the extracted source. The stills and sheet use Playwright Chromium. The kit check uses `ffprobe` from FFmpeg. The app itself needs none of these tools.
 
 ```sh
+python3 -m pip install reportlab==5.1.3 pypdf==7.4.1 fonttools==4.69.1 brotli==1.2.1
 python3 -m tools.press
+python3 -m tools.evidence_pdf
 python3 -m tools.coach_pdf output/pdf/metis-fifth-sheet.pdf --scenario fifth
 python3 -m tools.judging_kit
 ```
 
-The [kit builder](../tools/judging_kit.py) includes a short start guide, the app, film, captions, printout, source package, cover images, actual UI stills and SHA-256 digests. It reads an explicit file list. Inspect the extracted result before sharing. This private handoff does not satisfy the public repository, license, tooling or video requirements on its own.
+The [kit builder](../tools/judging_kit.py) includes a short start guide, the app, film, captions, [evidence brief](../tools/evidence_pdf.py), practice printout, source package, cover images, actual UI stills and SHA-256 digests. It reads an explicit file list. Inspect the extracted result before sharing. This private handoff does not satisfy the public repository, license, tooling or video requirements on its own.
 
 ## Methodology for the entry
 
