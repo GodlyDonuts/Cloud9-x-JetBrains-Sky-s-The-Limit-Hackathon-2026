@@ -28,6 +28,7 @@ ROOT_FILES = {
     "metis/open/first-pair-weights.json",
     "metis/open/challenge-forecasts.json",
     "metis/open/challenge-results.json",
+    "metis/open/challenge-seats.json",
     "metis/open/challenge-margins.json",
     "metis/open/release-weights.json",
     "metis/open/releases.json",

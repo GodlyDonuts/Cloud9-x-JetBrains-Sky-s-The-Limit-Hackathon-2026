@@ -179,3 +179,10 @@ draft actions and derives scores at the club and map level. The separate
 candidate scores. Both adapt the same ChainCC and Leaguepedia sources as
 `challenge-forecasts.json`. They are released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 [Results, errors and reproduction](../../docs/CHALLENGE.md).
+
+`challenge-seats.json` adds a [supplementary first-pick check](../../docs/CHALLENGE_ORDER.md)
+to the same inputs. It compares the game's order to Leaguepedia contributors'
+MatchScheduleGame and PicksAndBansS7, records agreement or conflict for each
+map and reruns the earlier histories with alternate assignments. Retrieved
+December 18, 2026 UTC. This adaptation is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Games of Legends pages are separate editorial links, outside the dataset.

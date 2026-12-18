@@ -39,3 +39,16 @@ def games():
                 raise ValueError("Inconsistent draft order.")
             yield key_for(n), f, d, label
             n += 1
+
+
+@lru_cache(maxsize=1)
+def sensitivity():
+    data = json.loads((DATA / "challenge-seats.json").read_bytes())
+    if (
+        object_sha256(data)
+        != "e598e8fcaeeae35c9835331ec5df324bb16bcdac6b23efdb4004b3937e0ea06f"
+    ):
+        raise ValueError("The supplemental first-pick study has changed.")
+    if any(d["forecast"] != FORECAST for d in data.values()):
+        raise ValueError("First-pick records have a different source.")
+    return data
