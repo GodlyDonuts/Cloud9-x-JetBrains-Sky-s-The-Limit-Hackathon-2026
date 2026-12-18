@@ -59,3 +59,7 @@ python3 -m tools.audit_closing /tmp/metis-calendar --cohort targets --prediction
 ```
 
 The canonical reveal digest is `3d6b8849eb93a91899279c4a78065bde67c426ad81a7aa5626dcc9629fc2e5f3`. The audit independently rebuilds the historical controls, checks the legality of the forecast names, joins observed endings, resamples the whole-series comparisons and rejects mismatches. Repeating the study on these public ledgers checks execution. A new prediction experiment needs a new set of unseen fixtures.
+
+## After the registered comparison
+
+[Exploratory checks](CLOSING_STRESS.md) replay seven additional simpler rules and alternate dependence assumptions. The registered role control and MĒTIS identified the same open role in 404 of 420 forecasts. Where **both** identified the actual last-pick role, MĒTIS found the champion 159 times against 140 on 383 drafts. Correctly naming the lane leaves the harder scouting question open.
