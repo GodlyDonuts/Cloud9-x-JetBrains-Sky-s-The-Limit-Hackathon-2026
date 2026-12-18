@@ -274,7 +274,7 @@ class WholeBook:
             defeats = self.defeats(tested)
             tested_report = dict(
                 ids=ids(tested), plans=tested.bit_count(), newPairs=self.novelty(tested).bit_count(),
-                defeats=defeats, policy=self.policy(tested),
+                defeats=defeats, obstructions=self.obstructions(tested), policy=self.policy(tested),
                 deletion=[] if defeats else self.deletion(tested, compatible, 0),
             )
         return dict(

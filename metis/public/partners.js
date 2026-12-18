@@ -253,6 +253,7 @@ function board(ctx, s) {
     ${button('ptHistory', `${d.matchingTurn} / ${d.seated[1]} earlier ${club(d.second)} fourth picks were ${d.fourth} ${icon('arrow', 15)}`, 'plain')}
     ${button('ptSeats', 'Inspect roles & starts', 'plain')}
     ${button('ptLineup', 'See both formations', 'plain')}
+    <a href="#switch" class="swPortal">The Xin Zhao switch ${icon('arrow', 15)}</a>
   </div>
   <footer><span>MĒTIS　/　Draft partners · Model</span>${button('about', 'Sources & assumptions　↗', 'plain')}</footer>
  </article>`

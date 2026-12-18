@@ -332,6 +332,7 @@ export function lastDesk({ api, active, render, show, close, focus, ctx, fail, p
        ${s.swap ? '<span class="lpRecorded">Recorded</span>' : ''}${picks(d, s)}
        ${ctx.button('lpDraft', 'Recorded board ' + ctx.icon('arrow', 15), 'plain')}
        ${ctx.button('lpMethod', 'Evidence rules', 'plain')}
+       <a href="#switch" class="swPortal">The Xin Zhao switch ${ctx.icon('arrow', 15)}</a>
        <a href="#wave">Replay the bans ${ctx.icon('arrow', 15)}</a>
      </div>
      <footer><span>MĒTIS　/　Last pick</span>${ctx.button('about', 'Sources & assumptions　↗', 'plain')}</footer>

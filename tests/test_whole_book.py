@@ -160,6 +160,12 @@ class WholeBookTests(TestCase):
         novel = result["oneNew"][0]["pairCards"][0]
         trial = whole_book.api(dict(menu=[i for i in book["ids"] if i != novel], exclude=novel))
         self.assertEqual(trial["tested"]["defeats"], ["Annie", "Vi", "Wukong"])
+        failures = trial["tested"]["obstructions"]
+        self.assertEqual([r["name"] for r in failures], trial["tested"]["defeats"])
+        self.assertEqual(sum(r["count"] for r in failures), 3)
+        for item in failures:
+            self.assertTrue(item["witness"]["gaps"])
+            self.assertNotEqual(item["name"], item["witness"]["example"])
         self.assertEqual(trial["book"]["newPairs"], 2)
         pinned = whole_book.api(dict(pin=0))
         self.assertIn(0, pinned["book"]["ids"])

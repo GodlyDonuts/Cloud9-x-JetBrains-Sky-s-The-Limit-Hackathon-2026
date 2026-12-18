@@ -857,6 +857,216 @@ def check_partners(page, action, close, capture):
     page.locator('nav [href="#wave"]').click()
 
 
+def check_switch(page, action, close, capture):
+    """Exercise both sides of the practice-cost reversal without changing the fourth."""
+    main = page.locator("main")
+    dialog = page.locator("dialog")
+
+    def press(k, v=None, drawer=False):
+        action("sw" + k, v, "dialog" if drawer else "main").click()
+
+    main.locator(".swPortal:visible,.swMobile:visible").first.click()
+    expect(main.locator("h1")).to_contain_text("Ban Xin Zhao.")
+    expect(main.locator(".swChoices button")).to_have_count(17)
+    expect(main.locator(".swTurn").last).to_contain_text("Wukong")
+    capture("ban-xin")
+    press("Book")
+    expect(dialog).to_contain_text("2 plans, 0 new pairs")
+    press("Compare", drawer=True)
+    expect(dialog).to_contain_text("Malphite jungle")
+    press("Role", 12, True)
+    expect(dialog).to_contain_text("10 May")
+    expect(dialog).to_contain_text("16 fourths covered")
+    close()
+    press("First")
+    expect(dialog.locator("#swFirstSelect option")).to_have_count(138)
+    close()
+    press("Second")
+    expect(dialog.locator("#swSecondSelect option")).to_have_count(137)
+    dialog.locator("#swSecondSelect").select_option("Jax")
+    expect(main.locator(".swPath")).to_contain_text("Jax")
+    expect(main.locator(".swReply.new")).to_have_count(3)
+    press("Line", "Wukong")
+    expect(dialog).to_contain_text("Wukong at 17")
+    close()
+    press("Incoming", "Annie")
+    expect(main.locator("h1")).to_contain_text("Keep Xin Zhao.")
+    expect(main.locator(".swPath")).to_contain_text("Gragas")
+    expect(main.locator(".swTurn").last).to_contain_text("Wukong")
+    expect(main.locator(".swEnd")).to_contain_text("Gwen")
+    capture("keep-xin")
+    press("Proof")
+    expect(dialog).to_contain_text("133 incoming names")
+    expect(dialog).to_contain_text("3 of 13")
+    press("Variant", "jax_start", True)
+    expect(main.locator(".swBreak")).to_contain_text("no passing answer")
+    expect(main.locator(".swReply.out")).to_have_count(1)
+    capture("no-xin")
+    press("Rules")
+    press("Variant", "sequential", True)
+    expect(main.locator("h1")).to_contain_text("Keep Xin Zhao.")
+    press("Incoming", "Jayce")
+    press("Risk")
+    press("Variant", "player_two", True)
+    expect(main.locator(".swMast")).to_contain_text("Two role starts")
+    press("Second")
+    dialog.locator("#swSecondSelect").select_option("Xin Zhao")
+    expect(main.locator(".swReply.out")).to_have_count(9)
+    press("Reset")
+    expect(main.locator("h1")).to_contain_text("Ban Xin Zhao.")
+    press("Rules")
+    press("Objective", "cover", True)
+    expect(main.locator("h1")).to_contain_text("tie.")
+    press("Proof")
+    expect(dialog).to_contain_text("0 reversals")
+    close()
+    press("Reset")
+    expect(main.locator("h1")).to_contain_text("Ban Xin Zhao.")
+    press("Select", "Vi")
+    expect(main.locator(".swEnd")).to_contain_text("Wukong")
+    press("Select", "Wukong")
+    expect(main.locator(".swEnd")).to_contain_text("Vi")
+    press("Line", "Wukong")
+    press("Route", 11, True)
+    expect(dialog).to_contain_text("Resets · Gragas")
+    close()
+    viewport = page.viewport_size
+    try:
+        for w in (320, 355, 390, 540, 715, 768, 825, 944, 990, 1121, 1366, 1920):
+            page.set_viewport_size(dict(width=w, height=800))
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&
+            [...document.querySelectorAll('.swBody,.swBench,.swArt,.swChoices,.swRow,.swCall')].every(a=>a.scrollWidth<=a.clientWidth+1)"""), (
+                w
+            )
+            if w == 390:
+                capture("switch-mobile")
+    finally:
+        page.set_viewport_size(viewport)
+    press("Prep")
+    expect(main.locator(".pbStage h1")).to_contain_text("One new pair.")
+
+
+def check_preparation(page, action, close, capture):
+    main = page.locator("main")
+    dialog = page.locator("dialog")
+
+    def press(k, v=None, drawer=False):
+        action("pb" + k, v, "dialog" if drawer else "main").click()
+
+    def save():
+        with page.expect_download() as task:
+            press("Export")
+        return task.value.path().read_text(encoding="utf-8")
+
+    expect(main.locator(".pbCell")).to_have_count(28)
+    expect(main.locator(".pbDuo")).to_have_count(4)
+    capture("one-new-pair")
+    report = save()
+    assert "138 of 138" in report and "Annie → Gragas" in report and "Plan 4" in report
+    assert len(report.splitlines()) > 70
+    press("Duty", 22)
+    expect(dialog).to_contain_text("No single new plan")
+    close()
+    press("Ties")
+    expect(dialog.locator(".ptRow")).to_have_count(6)
+    press("Choose", 5, True)
+    expect(main.locator(".pbList")).to_contain_text("Pantheon")
+    press("Undo")
+    expect(main.locator(".pbList")).to_contain_text("Ambessa")
+    press("Ban", "Annie")
+    expect(dialog).to_contain_text("Annie → Gragas")
+    dialog.locator("[data-do=pbDetail]").filter(has_text="Wukong").click()
+    expect(dialog).to_contain_text("Gwen + Xin Zhao")
+    expect(dialog).to_contain_text("All 8 supported last picks")
+    close()
+    press("Remove", 22)
+    expect(main.locator(".pbTrouble")).to_contain_text("Three bans")
+    expect(main.locator(".pbGap")).to_have_count(3)
+    expect(main.locator(".pbBottom")).to_contain_text("4 plans · 2 new pairs")
+    capture("delete-gwen")
+    report = save()
+    assert (
+        "135 of 138" in report and "UNANSWERED" in report and "Annie    try" in report
+    )
+    press("Gaps")
+    expect(dialog).to_contain_text("Galio + Wukong")
+    press("Fix", drawer=True)
+    expect(main.locator(".pbDuo")).to_have_count(5)
+    expect(main.locator(".pbGap")).to_have_count(0)
+    press("Undo")
+    expect(main.locator(".pbGap")).to_have_count(3)
+    press("Rebuild")
+    expect(main.locator(".pbDuo")).to_have_count(4)
+    expect(main.locator(".pbGap")).to_have_count(0)
+    expect(main.locator(".pbList")).not_to_contain_text("Gwen + Xin Zhao")
+    press("Reset")
+    expect(main.locator(".pbList")).to_contain_text("Gwen + Xin Zhao")
+    press("Mode", "minimumBook")
+    expect(main.locator(".pbDuo")).to_have_count(3)
+    expect(main.locator(".pbList")).to_contain_text("Annie + Malphite")
+    capture("fewest-plans")
+    press("Edit")
+    press("Toggle", 22, True)
+    expect(dialog).to_contain_text("136 of 138")
+    close()
+    press("Assume")
+    press("Rule", "jax_start", True)
+    expect(main.locator(".pbTrouble")).to_contain_text("One ban")
+    press("Gaps")
+    expect(dialog).to_contain_text("Wukong")
+    close()
+    press("Reset")
+    expect(main.locator(".pbStage h1")).to_contain_text("One new pair")
+    viewport = page.viewport_size
+    try:
+        for w in (
+            320,
+            380,
+            390,
+            515,
+            609,
+            716,
+            768,
+            866,
+            980,
+            1062,
+            1180,
+            1281,
+            1366,
+            1920,
+        ):
+            page.set_viewport_size(dict(width=w, height=800))
+            assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&
+            [...document.querySelectorAll('.pbGrid,.pbDuo,.pbCells,.pbScreens,.pbReport')].every(a=>a.scrollWidth<=a.clientWidth+1)"""), (
+                w
+            )
+            if w == 390:
+                capture("prep-mobile")
+    finally:
+        page.set_viewport_size(viewport)
+    press("Trial")
+    expect(main.locator(".wvPaper")).to_contain_text("Gwen + Xin Zhao")
+    expect(main.locator(".wvPaper")).to_contain_text("Shen")
+    action("wvDrill").click()
+    expect(main.locator(".wvRoster")).to_contain_text("Gwen")
+    with page.expect_download() as task:
+        action("wvLogSave").click()
+    rehearsal = task.value.path().read_text(encoding="utf-8")
+    assert (
+        "Annie → Gragas" in rehearsal
+        and "Lock Gwen + Xin Zhao into Shen last" in rehearsal
+    )
+    assert "Liquid takes Wukong" in rehearsal
+    action("wvBack").click()
+    action("wvReturn").click()
+    expect(main.locator(".pbStage h1")).to_contain_text("One new pair")
+    press("Ban", "Jayce")
+    press("Branch", "Jayce", True)
+    expect(main.locator("h1")).to_contain_text("Ban Xin Zhao.")
+    page.locator("nav [href='#wave']").click()
+    action("wvReset").click()
+
+
 def check_infernal(page, action, close, capture):
     """The result stays hidden until a call or an explicit skip."""
     main, drawer = page.locator("main"), page.locator("dialog")
@@ -1159,6 +1369,8 @@ def exercise(page, origin, screenshots):
     exercise_wave(page, action, close, capture)
     check_last(page, action, close, capture)
     check_partners(page, action, close, capture)
+    check_switch(page, action, close, capture)
+    check_preparation(page, action, close, capture)
     navigate("lab")
     expect(main).to_contain_text("Team Liquid")
     expect(main).to_contain_text("Malphite + Wukong")

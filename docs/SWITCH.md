@@ -1,5 +1,7 @@
 # Ban him. Keep him.
 
+[Open the ban comparison](http://127.0.0.1:8765/#switch) · [Prepare all branches](http://127.0.0.1:8765/#prep)
+
 At turn 14 of the [June 13 draft](WAVE.md), fix Liquid's later fourth pick as Wukong for the example. Which job should Blaber prepare for Xin Zhao?
 
 ## Change one Liquid ban

@@ -2,6 +2,8 @@ import {matchStudy} from './wave.js'
 import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
 import {returnDesk} from './returns.js'
+import {prepDesk} from './prep.js'
+import {switchDesk} from './switch-desk.js'
 import {partnerDesk} from './partners.js'
 import {lastDesk} from './last.js'
 import {infernalDesk} from './infernal.js'
@@ -77,7 +79,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>!location.hash?'wave':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash?'wave':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -202,6 +204,11 @@ const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,contex
     return D?.id===id&&R?.plans
   }
 })
+const prepared=prepDesk({api,active:()=>page()==='prep',render,show,close:()=>dialog.close(),fail,save:downloadText,
+  rehearsal:(...args)=>matchDesk.rehearse(...args),banDesk:choice=>pivots.start(choice),focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date,choices}})
+const pivots=switchDesk({api,active:()=>page()==='switch',render,show,close:()=>dialog.close(),fail,
+  partners:query=>partners.start('switch','Closing bans',query),practice:variant=>prepared.start(variant),
+  focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date,choices}})
 const partners=partnerDesk({api,active:()=>page()==='partners',render,show,close:()=>dialog.close(),fail,
   focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date,choices}})
 const last=lastDesk({api,partners:query=>partners.start('last','Last pick',query),active:()=>page()==='last',render,show,close:()=>dialog.close(),fail,
@@ -411,11 +418,19 @@ function buildRoom(){
   const key=page()
   document.body.dataset.room=key
   document.body.classList.toggle('atRift',!!(key==='lab'&&(R?.plans||D.visible)&&!D.defense&&!blind))
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['last','partners'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+(key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['last','partners','switch','prep'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='prep'?'Before the bans':key==='switch'?'Ban him. Keep him.':key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='wave'){
     main.innerHTML=matchDesk.view()
+    return
+  }
+  if(key==='prep'){
+    main.innerHTML=prepared.view()
+    return
+  }
+  if(key==='switch'){
+    main.innerHTML=pivots.view()
     return
   }
   if(key==='partners'){
@@ -568,6 +583,8 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
+  if(/^pb[A-Z]/.test(key)&&page()==='prep')return prepared.act(key,value)
+  if(/^sw[A-Z]/.test(key)&&page()==='switch')return pivots.act(key,value)
   if(key==='workPartners')return partners.start('series','Series room',{config:C})
   if(/^pt[A-Z]/.test(key)&&page()==='partners')return partners.act(key,value)
   if(/^lp[A-Z]/.test(key)&&page()==='last')return last.act(key,value)
@@ -1119,6 +1136,7 @@ document.addEventListener('keydown',async e=>{
   }catch(err){fail(err)}
 })
 async function change(t) {
+  if(['swFirstSelect','swSecondSelect'].includes(t.id))return pivots.act(t.id,t.value)
   if(t.id==='lpBan')return last.act(t.id,t.value)
   if(t.id.startsWith('rp'))return comparison.action(t.id,t.value)
   if(movement.filter(t))return

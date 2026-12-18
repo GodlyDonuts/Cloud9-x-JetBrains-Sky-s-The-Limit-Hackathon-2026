@@ -10,6 +10,14 @@ Open MĒTIS with `python3 run.py`. The **Match Study** is a worked case. It alwa
 - **Synthetic** means an invented fixture used for testing. The GRID demonstration stays separate from the open historical records.
 - **Unknown** means the model cannot establish the answer. An empty pool is a prompt to review evidence.
 
+## Change Liquid's ban
+
+From Match Study choose **The Xin Zhao switch**. Keep Wukong fourth. Alternate Jayce and Annie. The switch depends on valuing prior player-role pairs and allowing the same player to clear and rotate. Select **Coverage alone** in the objective menu to see how many answers tie. Choose **Reset**.
+
+Choose **Plan before their ban**. Give the staff one new closing pair. Select Gwen + Xin Zhao to inspect who plays each role. Ban Annie and inspect Wukong at 17 to review the eight final picks. Choose **Test on the Rift** to keep the selected assignment against Shen last. The map is a proposal. The actual match included Shen and a different jungle pick. The notebook opens with no results until you log practice.
+
+Remove Gwen + Xin Zhao and select any of the three broken branches. **Keep the rest** repairs the gaps without disturbing the other assignments. **Rebuild** permits reassignment. The exported sheet lists working replies and every gap. Switching cost order or changing a staff rule starts a new solve. [Ban comparison](SWITCH.md) · [Practice book](WHOLE_BOOK.md)
+
 ## Test the first call
 
 In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **Split the angles** change the entrance and watch the defenders exchange jobs. **Rehearse this call** tests the same disclosed entrance twice with different wave clears. Then choose **Run a blind test**. Pick a Destiny timing and draw a concealed attack or a decoy. Give defenders the player brief and withhold every staff view. Use their footage to decide whether the first commitment had a visible cue. [Referee procedure](CONTACT.md)

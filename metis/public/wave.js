@@ -54,6 +54,7 @@ function mast(ctx,s){
     <div class="inkMeta">
       <div class="inkDate">LCS playoffs<i></i>${date(g.at)}<i></i>Game ${g.game}<i></i>Patch ${d.patch}</div>
       <div class="inkControls">
+        <a class="swPortal" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
         ${button('wvHistory',d.locked.length+' locked','plain')}
         ${button('wvRules',icon('book',16)+' Draft rules','plain')}
         ${s.phase?button('wvReset',icon('reset',15)+' Start over','plain'):button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain')}
@@ -581,7 +582,7 @@ export function matchStudy(host){
          ${art[s.phase](ctx,s)}
          <div class="wvLegendBar">
            <span>${s.phase===0||s.phase===3&&!noPass?(s.layer===1?'Riot map 11':s.layer===2?'Overhead model':'Terrain model')+' · proposed routes':'Model · first 14 actions observed'}</span>
-           ${s.phase?button('wvBack',icon('back',15)+' Back','plain'):button('wvRules','How the two plans work '+icon('arrow',15),'plain')}
+           ${s.fromPrep?button('wvReturn',icon('back',15)+' Back to plans','plain'):s.phase?button('wvBack',icon('back',15)+' Back','plain'):button('wvRules','How the two plans work '+icon('arrow',15),'plain')}
          </div>
        </div>
        <section class="wvPaper" aria-label="Coaching decision">
@@ -594,6 +595,7 @@ export function matchStudy(host){
         ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
         ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):'<a href="#last">Call the last pick '+icon('arrow',15)+'</a>'}
         <a href="#returns" class="rtPortal">Worlds · Read the bans ${icon('arrow',15)}</a>
+        <a class="swMobile" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
         ${button('wvLab','Open Draft lab '+icon('arrow',15),'plain',s.studies.default.id)}
@@ -604,7 +606,7 @@ export function matchStudy(host){
 
   // Pick a legal witness without consulting the recorded suffix. Prefer the
   // same last ban on both sides of the timing experiment to isolate its effect.
-  async function decide(first,key,phase,requestedBan=null,requestedPick=null){
+  async function buildDecision(first,key,phase,requestedBan=null,requestedPick=null){
     const [d,late]=await Promise.all([load(key),load('sequential')])
     const a=record(d,first)
     if(!a)throw Error('That ban belongs to another pool. Reopen the study.')
@@ -618,9 +620,29 @@ export function matchStudy(host){
     if(phase===2&&second!=='Other'&&sec(data,'Other')?.failures.includes(fourth)){
       almost=await fetchData(key,first,'Other',fourth)
     }
-    Object.assign(s,{phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,call:null,lens:null,bits:split,angle:0})
+    return {phase,method:key,first,second,fourth,data,index:null,last:'',almost,ruling:null,call:null,lens:null,bits:split,angle:0,fromPrep:false}
+  }
+  async function decide(...args){
+    Object.assign(s,await buildDecision(...args))
     close()
     paint(true)
+  }
+
+  // The shared book chooses a *specific* job and position for every
+  // pick. Do not silently substitute the locally cheapest pair.
+  async function rehearse({variant,first,second,fourth,last,card},current){
+    const [next]=await Promise.all([buildDecision(first,variant,3,second,fourth),load('default')])
+    if(!current())return
+    const answer=next.data.line.answers.find(a=>a.id===card.route)
+    const job=answer?.assignments[0]
+    const valid=next.second===second&&next.fourth===fourth&&answer?.works&&
+      answer.trials.some(t=>t.last===last&&!t.reasons.length)&&
+      job&&['mode','holder','mover','solo'].every(k=>job[k]===card[k])&&
+      Object.keys(job.mapping).every(r=>job.mapping[r]===card.mapping[r])
+    if(!valid)throw Error('The staff sheet and the matchup disagree. Reopen your selected menu.')
+    Object.assign(s,next,{index:answer.id,last,fromPrep:true})
+    close()
+    location.hash='wave'
   }
 
   async function sensitivities(){
@@ -677,6 +699,7 @@ export function matchStudy(host){
         }
         case 'wvPartners':host.partners({wave:{variant:s.method,first:s.first,second:s.second,fourth:s.fourth,extra:s.ruling?.changed||[]}});break
         case 'wvReset':close();s={...initial(),studies:s.studies,layer:s.layer};paint(true);break
+        case 'wvReturn':location.hash='prep';break
         case 'wvBack':
           if(s.phase===4){s.phase=3;paint(true)}
           else if(s.phase===3)await decide(s.first,s.method,modeOrder.slice(2).includes(s.method)?2:1,s.second,s.fourth)
@@ -758,5 +781,5 @@ export function matchStudy(host){
       busy=false
     }
   }
-  return {start:startStudy,view,act}
+  return {start:startStudy,view,act,rehearse}
 }

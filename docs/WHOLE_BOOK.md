@@ -1,5 +1,7 @@
 # A practice book before either ban
 
+[Open the practice book](http://127.0.0.1:8765/#prep) · [Compare the bans](http://127.0.0.1:8765/#switch)
+
 Rewind the June 13 game to turn 14. Cloud9 knows the three visible picks per side and the Fearless locks. The book must be ready before Team Liquid chooses its final ban. After that ban, Cloud9 can choose a different reply ban for each branch. After Liquid shows its fourth pick, Cloud9 can choose from the same book. A card fixes the closing pair, all five roles and the map duties before Liquid’s last pick. [Match study and the information cutoff](WAVE.md)
 
 Under the sequential wave rule, the smallest book has **three duty cards and two previously unseen role pairs**. If one unseen pair is all the practice block can accommodate, the smallest book takes **four duty cards**. The only viable unseen role pair across all 138 literal opposing bans is **Thanatos top Gwen and Blaber jungle Xin Zhao**, with Twisted Fate clearing the wave before rotating. There are six tied books at each optimum. The evaluated menu can switch between them. No single card or role pair occurs in every feasible book when the number of unseen pairs is unrestricted. [Per-ban closing evidence](HINGE.md)
@@ -44,7 +46,7 @@ python3 -m unittest discover -s tests -p test_whole_book.py -v
 python3 -c 'from metis.whole_book import api; d=api({"variant":"sequential"}); print(d["book"]["ties"], d["oneNew"][0]["roles"])'
 ```
 
-`metis.whole_book.api` accepts `variant`, `pin` and `exclude`. Pin and exclude accept one integer or an array. Card ID zero is valid. `menu` evaluates an exact selection independently of pins, respects exclusions and returns `tested.policy`, plus deletion and repair details when feasible.
+`metis.whole_book.api` accepts `variant`, `pin` and `exclude`. Pin and exclude accept one integer or an array. Card ID zero is valid. `menu` evaluates an exact selection independently of pins, respects exclusions and returns `tested.policy`, plus `tested.obstructions` for exposed bans and deletion and repair details when feasible.
 
 - `book` minimizes unseen role pairs, then cards. `minimumBook` minimizes cards, then unseen role pairs. Each includes the exact tied menus as `ties`, a selected menu as `ids`, a policy and deletion results. `cards` maps its IDs to duties and co-start evidence.
 - Each policy row describes one incoming effect with its literal multiplicity. `secondChoices` is the array of outgoing effects that work with the book. `playedSecondChoices` requires prior pairs for the entire branch. `secondCount` counts literal choices. The selected outgoing ban has `secondExample` and fourths grouped by assigned card. `firstExample` and `secondExample` are jointly legal.
