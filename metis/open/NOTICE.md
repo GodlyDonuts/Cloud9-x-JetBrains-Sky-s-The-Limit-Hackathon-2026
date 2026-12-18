@@ -125,3 +125,10 @@ constructing features and fitting a regularized model. See [development
 records](../../docs/CLOSING_DEVELOPMENT.md) and [the schedule cross-check](../../docs/CLOSING_CALENDAR.md).
 The separately retrieved Leaguepedia calendar is an adaptation of Leaguepedia
 contributors’ data under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+The file `closing-forecasts.json` is a separate adaptation of ChainCC’s open
+draft records, combined with [Leaguepedia contributors’ fixture metadata](../../docs/CLOSING_CALENDAR.md)
+to check boundaries and earlier cutoffs. Retrieved December 17, 2026 Eastern.
+This transformed forecast ledger is under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+It contains observed openings, model suggestions and derived historical counts.
+The [forecast lock](../../docs/CLOSING_LOCK.md) documents the transformation.
