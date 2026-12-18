@@ -124,6 +124,41 @@ class BlindView(TestCase):
         self.assertEqual(data["summary"]["pooled"]["n"], sum(tally.values()))
         self.assertTrue(data["summary"]["passes"])
 
+    def test_calls_hide_model_names_and_answers(self):
+        blind = closing_view.api({"mode": "call"})
+        self.assertEqual(blind["options"], sorted(set(blind["options"])))
+        self.assertEqual(len(blind["options"]), 141)
+        self.assertFalse(
+            {"answer", "between", "next", "rank", "local", "film"}.intersection(blind)
+        )
+        self.assertFalse(
+            {"role", "tips", "evidence", "transfer"}.intersection(blind["row"])
+        )
+        self.assertTrue({"Rumble", "Ornn"}.issubset(blind["options"]))
+        self.assertFalse(set(blind["options"]).intersection(blind["row"]["locked"]))
+        for bad in (
+            {"mode": "call", "stage": 2},
+            {"mode": "comparison"},
+            {"mode": "comparison", "key": "c152", "a": [], "b": "Ornn"},
+        ):
+            with self.assertRaises(ValueError):
+                closing_view.api(bad)
+
+    def test_working_draft_agrees_with_historical_contributions(self):
+        for i, a, b in ((152, "Rumble", "Ornn"), (153, "Ambessa", "Shen")):
+            frozen = closing_view.api(dict(mode="comparison", key=f"c{i}", a=a, b=b))
+            working = anticipate.api({**current(i), "compare": [a, b]})
+            self.assertEqual(working.pop("order"), sorted(frozen.pop("order")))
+            self.assertEqual(frozen, working)
+            self.assertEqual(len(frozen["factors"]), 6)
+            self.assertAlmostEqual(
+                sum(f["value"] for f in frozen["factors"]), frozen["gap"]
+            )
+        self.assertEqual(frozen["rankB"], 3)
+        self.assertEqual(closing_view.api(dict(key="c153", stage=2))["rank"], 3)
+        with self.assertRaises(ValueError):
+            anticipate.api({**current(), "compare": ["Bard", "Ornn"]})
+
     def test_replay_query_validation(self):
         for query in (
             {"stage": -1},

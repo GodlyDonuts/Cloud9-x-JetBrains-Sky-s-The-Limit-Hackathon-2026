@@ -96,6 +96,15 @@ def tables():
 
 def api(query):
     mode = query.get("mode", "draft")
+    if mode == "comparison":
+        from .closing_margin import contrast, ranked
+
+        if set(query) != {"mode", "key", "a", "b"}:
+            raise ValueError("Choose two champions.")
+        a, b, key = query["a"], query["b"], query["key"]
+        if not all(isinstance(v, str) for v in (a, b, key)) or a == b:
+            raise ValueError("Choose two different champions.")
+        return dict(**contrast(key, a, b), order=ranked(key))
     if set(query) - {"mode", "key", "stage"}:
         raise ValueError("Unsupported replay option.")
     lines, visit, results = tables()
@@ -108,7 +117,8 @@ def api(query):
     key = query.get("key", DEFAULT_KEY)
     stage = query.get("stage", 0)
     if (
-        mode != "draft"
+        mode not in ("draft", "call")
+        or (mode == "call" and stage != 0)
         or type(key) is not str
         or key not in lines
         or type(stage) is not int
@@ -117,6 +127,21 @@ def api(query):
         raise ValueError("Choose an available replay and one of its three stops.")
     record = lines[key]
     row = record["row"]
+    if mode == "call":
+        from .closing_margin import options
+
+        return dict(
+            **{
+                k: record[k]
+                for k in ("key", "series", "day", "league", "game", "teams")
+            },
+            stage=0,
+            options=options(key),
+            row={
+                k: row[k]
+                for k in ("patch", "first", "second", "bans", "locked", "cutoff")
+            },
+        )
     next_key = next(
         (
             v["key"]
@@ -141,5 +166,11 @@ def api(query):
     if stage >= 1:
         result["between"] = record["end"][:2]
     if stage == 2:
+        from .closing_margin import ranked
+
         result["answer"] = record["end"][-1]
+        order = ranked(key)
+        result["rank"] = (
+            order.index(result["answer"]) + 1 if result["answer"] in order else None
+        )
     return result

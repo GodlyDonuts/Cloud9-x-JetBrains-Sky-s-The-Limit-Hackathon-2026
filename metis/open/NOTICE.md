@@ -152,3 +152,8 @@ history, reconstructing Fearless exclusions, applying an earlier model and
 attaching the observed endings only after ranking. See the
 [Cloud9 replay notes](../../docs/CLOSING_LCS.md) for coverage and limitations.
 External video links are editorial references to the LCS broadcasts.
+
+`closing-margins.json` is a separate [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+adaptation of the public inputs above. It applies the frozen weights to each
+opening, preserving candidate order and six groups of weighted terms in a
+compressed representation. See [score comparisons](../../docs/CLOSING_MARGIN.md).

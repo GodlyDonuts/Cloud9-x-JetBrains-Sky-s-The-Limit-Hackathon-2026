@@ -123,7 +123,7 @@ class Ranking:
         self.timeline = None
         self.mutex = Lock()
 
-    def run(self, state, previous):
+    def run(self, state, previous, compare=None):
         version = coefficients()["versions"][-1]
         if state["before"] < version["date"]:
             raise ValueError(
@@ -141,6 +141,20 @@ class Ranking:
             board = self.timeline.view(op)
             allowed = roster(state["patch"])
             board.options = [c for c in board.options if c in allowed]
+            if compare is not None:
+                from .closing_margin import board_contrast
+
+                if (
+                    not isinstance(compare, list)
+                    or len(compare) != 2
+                    or not all(isinstance(v, str) for v in compare)
+                    or compare[0] == compare[1]
+                ):
+                    raise ValueError("Choose two different champions.")
+                return dict(
+                    **board_contrast(board, version["weights"], *compare),
+                    order=board.options,
+                )
             result = case(board, version)
             n = self.timeline.games
         return dict(
@@ -155,7 +169,7 @@ _DESK = Ranking()
 
 
 def api(body):
-    if set(body) - {"config", "previous"}:
+    if set(body) - {"config", "previous", "compare"}:
         raise ValueError("Choose the draft and prior selection order.")
     if not isinstance(body.get("config", {}), dict):
         raise ValueError("Choose a draft.")
@@ -172,7 +186,7 @@ def api(body):
         and state["games"][:-1] == snapshot(index)[:-1]
     ):
         prior = prior_seats(index)
-    return _DESK.run(state, prior)
+    return _DESK.run(state, prior, body.get("compare"))
 
 
 def replays():
