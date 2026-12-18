@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from tools.relay_browser import check_relay
+from tools.relay_browser import check_fifth, check_relay
 
 
 def check(playwright, path, browser, shots=None):
@@ -41,15 +41,12 @@ def check(playwright, path, browser, shots=None):
     try:
         start = perf_counter()
         page.goto(path.as_uri(), wait_until="domcontentloaded")
-        page.wait_for_selector(".rlAlive")
+        page.wait_for_selector(".fpRack .fpPanel")
         page.evaluate("document.fonts.ready")
         first = perf_counter() - start
-        print(f"{browser} · {first:.3f}s to interactive wheel and fonts", flush=True)
+        print(f"{browser} · {first:.3f}s to interactive pairs and fonts", flush=True)
         assert page.evaluate(
             "document.fonts.check('32px Atlas') && document.fonts.check('16px Hanken')"
-        )
-        assert page.locator(".rlBrass").evaluate(
-            "async n => {await n.decode();return n.naturalWidth>0}"
         )
 
         def action(name, value=None, root=""):
@@ -73,6 +70,10 @@ def check(playwright, path, browser, shots=None):
         expect(page.locator("dialog")).to_contain_text("Field guide")
         expect(page.locator("dialog details")).to_have_count(7)
         close()
+        check_fifth(page, action, close, capture)
+        assert page.locator(".rlBrass").evaluate(
+            "async n => {await n.decode();return n.naturalWidth>0}"
+        )
         check_relay(page, action, close, capture)
         expect(page.locator(".rlAlive")).to_have_count(8)
         print(f"{browser} · walkthrough passed · {len(external)} external requests")

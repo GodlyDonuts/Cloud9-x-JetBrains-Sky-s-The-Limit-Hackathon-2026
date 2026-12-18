@@ -14,7 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metis.server import Handler, ThreadingHTTPServer  # noqa: E402
-from tools.relay_browser import check_relay  # noqa: E402
+from tools.relay_browser import check_fifth, check_relay  # noqa: E402
 
 
 def check_allocations(page):
@@ -2382,6 +2382,7 @@ def exercise(page, origin, screenshots):
     page.goto(origin, wait_until="networkidle")
     main = page.locator("main")
     dialog = page.locator("dialog")
+    check_fifth(page, action, close, capture)
     check_relay(page, action, close, capture)
     action("rlArchive").click()
     dialog.locator('a[href="#wave"]').click()
@@ -3630,7 +3631,7 @@ def exercise(page, origin, screenshots):
     assert not errors, errors
     assert not external, external
     print(
-        "Passed the Worlds ban replay, Infernal damage and staff log, paired scrim, blind draws and cue scoring, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
+        "Passed the Fifth Pair counter, archive comparison and practice handoff, the Worlds ban replay, Infernal damage and staff log, paired scrim, blind draws and cue scoring, 64 permission patterns, fourth-player calls, counterexamples, blind sets, minimum playbooks, one-off repairs, budget cuts, resource comparisons, frozen scouting, replication, holdout reveal, next-game proofs, model check, draft replay, opponent picks, flex removal, counterexample repair, pools, exposure, series, holdout, local import, practice, export and six viewports. No external requests."
     )
 
 

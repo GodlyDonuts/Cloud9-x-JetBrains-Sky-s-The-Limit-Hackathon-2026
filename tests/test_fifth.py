@@ -23,6 +23,7 @@ from tools.verify_fifth import (
     X,
     check_floor,
     canonical,
+    swaps,
     verify_exceptions,
 )
 
@@ -75,6 +76,26 @@ class Five(unittest.TestCase):
         self.assertNotIn(
             ("S", "Jungle", "Poppy"),
             {(r["seat"], r["role"], r["name"]) for r in source["singles"]},
+        )
+
+    def test_swaps_preserve_the_four_and_only_one_repeats_the_exact_five(self):
+        audit = Audit(1)
+        previous = archive()["pairs"]
+        menu = swaps(audit, next(iter(FOUR)))
+        self.assertEqual(len(menu), 40)
+        for first in FOUR:
+            self.assertSetEqual(swaps(audit, first), menu)
+        records = {pair: previous.get("|".join(pair), {}) for pair in menu}
+        self.assertEqual(sum(bool(x.get("prior")) for x in records.values()), 37)
+        seen = {k: v["priorCore"] for k, v in records.items() if v.get("priorCore")}
+        self.assertEqual(
+            seen,
+            {
+                ("Jayce", "Wukong"): 2,
+                ("Renekton", "Naafiri"): 1,
+                ("Vayne", "Wukong"): 1,
+                ("Gwen", "Naafiri"): 1,
+            },
         )
 
     def test_replay_bound_and_direct_hold(self):
@@ -168,7 +189,10 @@ class ArchiveTests(unittest.TestCase):
                     sum(r[6] == "16.11" for r in rows), table["pairs"][k]["priorBoard"]
                 )
                 self.assertTrue(all(r[0] < "2026-06-13" for r in rows))
-        diff = lambda v: set(r[5] for r in v["examples"]["Jax|Vi"])
+
+        def diff(v):
+            return {r[5] for r in v["examples"]["Jax|Vi"]}
+
         self.assertEqual(diff(d["inclusive"]) - diff(d), {"LOLTMNT06_167142"})
 
     @unittest.skipUnless(

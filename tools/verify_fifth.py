@@ -258,6 +258,25 @@ def canonical(books):
     return {frozenset(map(tuple, b)) for b in books}
 
 
+def swaps(a, opening):
+    """Independently list the published family's continuity alternatives."""
+    if not all(pair in a.cards for pair in opening):
+        return set()
+    taken = set(BAN).union(*opening)
+    result = set()
+    for pair in a.cards:
+        if not taken.isdisjoint(pair):
+            continue
+        rows = (*opening, pair)
+        strong = sum(
+            a.starts(row) == 3 and all("reset" not in a.tags[n] for n in row)
+            for row in rows
+        )
+        if strong >= 3 and a.protected(rows) >= 3:
+            result.add(pair)
+    return result
+
+
 def count_five(a):
     """Enumerate only the stated sufficient family, without client DP."""
     grouped = defaultdict(list)
@@ -429,6 +448,10 @@ def verify(all_bans=False, client=False):
             assert row["cards"] == len(a.cards) and row["orders"] == len(a.ends)
             assert canonical(row["valid"]) == expected
             assert row["count"] == families[situation]
+            assert canonical(x[0] for x in row["swaps"]) == canonical(FOUR)
+            for original, replacements in row["swaps"]:
+                first = tuple(map(tuple, original))
+                assert set(map(tuple, replacements)) == swaps(a, first)
             books.add(tuple(map(tuple, row["added"])))
             for patch, info, floor in zip(
                 row["patch"], (sample, sample["inclusive"]), (26, 27)

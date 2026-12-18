@@ -58,7 +58,15 @@ class PortableTests(unittest.TestCase):
             {"module", "importmap", "licenses", "illustrations", "study"},
         )
         modules = json.loads(inv.scripts["importmap"])["imports"]
-        for name in ("relay.js", "map.js", "shell.js", "relay-budget.js"):
+        for name in (
+            "relay.js",
+            "map.js",
+            "shell.js",
+            "relay-budget.js",
+            "relay-fifth.js",
+            "fifth-play.js",
+            "fifth-solver.js",
+        ):
             self.assertIn("metis:metis/public/" + name, modules)
         self.assertIn("metis:tools/portable-solver.mjs", modules)
         self.assertNotIn("metis:metis/public/app.js", modules)
@@ -90,6 +98,7 @@ class PortableTests(unittest.TestCase):
                 "survey.webp",
                 "astrolabe.webp",
                 "decision.webp",
+                "diptych.webp",
             }
             <= art.keys()
         )

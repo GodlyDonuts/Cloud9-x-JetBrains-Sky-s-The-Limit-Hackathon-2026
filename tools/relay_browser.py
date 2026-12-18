@@ -1,6 +1,165 @@
 """Shared interaction checks for both the local server and the file edition."""
 
+import re
+from urllib.parse import urlsplit
+
 from playwright.sync_api import expect
+
+
+def check_fifth(page, action, close, capture):
+    """Play the counter, inspect the repair, and carry the same five to practice."""
+    main = page.locator("main")
+    hero = main.locator("h1")
+    rack = main.locator(".fpRack")
+    score = main.locator(".fpScore").first
+    chapters = page.locator(".rlChapters [aria-current=page]")
+    turns = main.locator(".fpActions .fpAction")
+    dialog = page.locator("dialog")
+
+    def click(key, value=None, root="main"):
+        action("rl" + key, value, root).click()
+        expect(main).not_to_have_attribute("aria-busy", "true")
+
+    expect(hero).to_have_text(re.compile(r"Break\s*all four\."))
+    assert not urlsplit(page.url).fragment
+    expect(chapters).to_have_attribute("data-val", "9")
+    expect(rack.locator(".fpPanel")).to_have_count(4)
+    expect(score).to_contain_text("4 / 4 Prepared")
+    assert rack.locator(".fpFrame").first.evaluate(
+        "async image => { await image.decode(); return image.naturalWidth > 0 }"
+    )
+    for width in (320, 390, 768, 1024, 1366):
+        page.set_viewport_size({"width": width, "height": 768})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+            "fifth opening",
+            width,
+        )
+        if width == 390:
+            capture("fifth-opening-mobile")
+    capture("fifth-opening")
+
+    click("FifthDraft")
+    expect(dialog.locator(".fpOpening > div")).to_have_count(11)
+    expect(dialog.locator(".fpOpening > div").last).to_contain_text("Annie")
+    close()
+    click("FScene", "try", ".fpButtons")
+    expect(hero).to_have_text(re.compile(r"One pair\s*left\."))
+    expect(score).to_contain_text("1 / 4 Still open")
+    expect(turns).to_have_count(6)
+    expect(turns.nth(5)).to_contain_text("Try a pick")
+    click("FScene", "file", ".fpButtons")
+    expect(hero).to_have_text(re.compile(r"Ask your\s*bot lane\."))
+    expect(main.locator(".fpMatch")).to_contain_text("Josedeodo")
+    expect(main.locator(".fpMatch")).to_contain_text("CoreJJ")
+    expect(main.locator(".fpMatch")).to_contain_text("Yeon")
+    expect(main.locator(".fpHistorical")).to_contain_text("Team Liquid vs LYON")
+    click("FScene", "cut", ".fpButtons")
+    expect(hero).to_have_text(re.compile(r"All four\s*gone\."))
+    expect(turns.nth(5)).to_contain_text("Skarner")
+    expect(score).to_contain_text("0 / 4 Cover every last")
+    expect(main.locator(".fpBody")).to_contain_text("10,009,125")
+    click("FifthProof")
+    expect(dialog.locator(".fpTotals span").last).to_have_text(
+        "0 after a top pick and two bans"
+    )
+    close()
+    click("FPlay", "2|Skarner")
+    expect(turns.nth(2)).to_contain_text("Skarner")
+    expect(turns.nth(5)).not_to_contain_text("Skarner")
+    expect(main.locator(".fpBody")).to_contain_text("Cloud9’s own ban")
+    expect(score).to_contain_text("0 / 4 Cover every last")
+    page.reload(wait_until="domcontentloaded")
+    expect(turns.nth(2)).to_contain_text("Skarner")
+
+    click("FBest")
+    expect(hero).to_have_text(re.compile(r"A fifth\s*pair\."))
+    expect(rack.locator(".is-extra")).to_have_accessible_name(
+        re.compile("Jayce and Blaber Wukong")
+    )
+    expect(score).to_contain_text("1 / 5 Cover every last")
+    expect(main.locator(".fpBody")).to_contain_text("Keep all four original pairs")
+    click("FifthAlternatives")
+    expect(dialog.locator(".fpCell")).to_have_count(40)
+    expect(dialog).to_contain_text("37 had played together")
+    expect(dialog.locator(".fpCell i")).to_have_count(4)
+    expect(dialog.locator(".fpCell[aria-pressed=true] i")).to_have_text("2")
+    capture("fifth-swaps")
+    click("FSwap", "Renekton|Vi", "dialog")
+    expect(main.locator(".fpBody")).to_contain_text("Renekton + Vi")
+    page.reload(wait_until="domcontentloaded")
+    expect(main.locator(".fpBody")).to_contain_text("Renekton + Vi")
+    click("FField", 2, ".fpButtons")
+    expect(main.locator(".rlInstructions")).to_contain_text("Renekton + Vi")
+    click("Page", 9, ".rlChapters")
+    click("FifthAlternatives")
+    click("FSwap", "Jayce|Wukong", "dialog")
+    expect(main.locator(".fpBody")).to_contain_text("Jayce + Wukong")
+    capture("fifth-repair")
+    click("FScene", "echo", ".fpButtons")
+    expect(hero).to_have_text(re.compile(r"Same five\.\s*Who won\?"))
+    chart = main.get_by_role("region", name="Gold difference by role")
+    expect(chart.locator(".fpSum")).to_contain_text("+3,455")
+    expect(chart.locator(".fpSum")).to_contain_text("+1,935")
+    expect(chart.locator(".fpVote b")).to_have_count(0)
+    click("FVote", "show")
+    expect(chart.locator(".fpVote").first).to_contain_text("Won")
+    expect(chart.locator(".fpVote").last).to_contain_text("Lost")
+    expect(main.locator(".fpBody")).to_contain_text("−1,137")
+    capture("fifth-two-games")
+    click("FField", 2, ".fpButtons")
+    expect(chapters).to_have_attribute("data-val", "2")
+    expect(main.locator(".rlInstructions")).to_contain_text("Jayce + Wukong")
+    expect(main.locator(".rlVerdict")).to_contain_text("Modeled coverage · 3 / 3")
+    click("Step", 2)
+    expect(main.locator(".rlStages [aria-pressed=true]")).to_contain_text(
+        "Wukong to force a response before Annie commits"
+    )
+    click("Risk", "annie")
+    expect(main.locator(".rlVerdict.failed")).to_contain_text("Modeled coverage · 0 / 3")
+    click("Risk", "annie")
+    expect(main.locator(".rlVerdict")).to_contain_text("Modeled coverage · 3 / 3")
+    click("Page", 3)
+    expect(chapters).to_have_attribute("data-val", "3")
+    sheet = main.locator("#coachSheet")
+    expect(sheet).to_contain_text("Frog · Jayce")
+    expect(sheet).to_contain_text("Blaber · Wukong")
+    expect(sheet).to_contain_text("Loki · Annie")
+    expect(sheet.locator(".sheethead")).to_contain_text("3 / 3")
+    click("Hand")
+    with page.expect_download() as handoff:
+        click("Take", root="dialog")
+    text = handoff.value.path().read_text(encoding="utf-8")
+    assert all(term in text for term in ("Blaber · Wukong", "3 / 3", "case=fifth-1"))
+    close()
+
+    click("Page", 9, ".rlChapters")
+    click("FScene", "fix", ".fpTrail")
+    click("FScene", "limit", ".fpAssist")
+    expect(hero).to_have_text(re.compile(r"26 games\s*each\."))
+    expect(rack.locator(".is-current")).to_have_accessible_name(
+        re.compile("Jax and Blaber Vi")
+    )
+    click("FRaise")
+    expect(hero).to_have_text(re.compile(r"One too\s*many\."))
+    expect(score).to_contain_text("0 / 5 Cover every last")
+    expect(main.locator(".fpBody")).to_contain_text("Demand 27 prior games")
+    click("FRelax")
+    expect(main.locator(".fpBody")).to_contain_text("Demand 28 prior games")
+    expect(score).to_contain_text("0 / 5 Cover every last")
+    click("FRaise")
+    expect(hero).to_have_text(re.compile(r"27 games\s*each\."))
+    expect(rack.locator(".is-current")).to_have_accessible_name(
+        re.compile("Jax and Blaber Vi")
+    )
+    click("FifthSources")
+    expect(dialog).to_contain_text("9,962 of 9,966 games")
+    close()
+    capture("fifth-precedent")
+
+    # The prior home and full wheel walkthrough remain available.
+    click("Page", 0, ".rlChapters")
+    expect(chapters).to_have_attribute("data-val", "0")
+    expect(page).to_have_url(re.compile(r"#relay$"))
 
 
 def check_relay(page, action, close, capture):
