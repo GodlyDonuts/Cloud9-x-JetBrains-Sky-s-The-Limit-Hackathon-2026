@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from tools.coach_pdf import example_server  # noqa: E402
 
 FPS, RATE = 25, 48000
-WIDTH, HEIGHT, SCALE = 1500, 800, 1.2
+WIDTH, HEIGHT, SCALE = 1600, 800, 1.2
 # The caption plate renders in a second tab. It never covers the application.
 PLATE = """<!doctype html><meta charset="utf-8" lang="en"><style>
 @font-face{font-family:Hanken;src:url(fonts/hanken.woff2);font-weight:100 900}
@@ -139,11 +139,15 @@ def render_titles(browser, folder, url, cues):
 
 def perform(page, command):
     if command == "Close":
-        return page.locator("dialog[open] button").first
+        return page.locator('dialog[open] button[data-do="close"]')
     name, _, value = command.partition(":")
-    location = "dialog[open]" if page.locator("dialog[open]").count() else "main"
     option = f'[data-val="{value}"]' if value else ""
-    return page.locator(f'{location} [data-do="wv{name}"]{option}').first
+    selector = f'[data-do="{name}"]{option}'
+    for controls in (".fpButtons", ".fpAssist", ".fpStart > div", ".rlActions", "main"):
+        target = page.locator(f"{controls} {selector}:visible").first
+        if target.count():
+            return target
+    return page.locator(f"main {selector}").first
 
 
 # Mark an actual click with a cursor halo during the edit. Both the position
@@ -181,10 +185,9 @@ def film(browser, folder, url, cues, check):
         lambda r: errors.append("External request") if not r.url.startswith(url + "/") else None,
     )
     page.set_default_timeout(16000)
-    page.goto(url + "/#wave", wait_until="networkidle")
+    page.goto(url + "/#relay/fifth", wait_until="networkidle")
+    expect(page.locator(".fp-open")).to_contain_text("Break")
     page.evaluate("document.fonts.ready")
-    page.locator("[data-do=wvOcean]").first.click()
-    expect(page.locator(".ocSurvey text").filter(has_text="TLAW Yeon")).to_have_count(2)
     frames = []
 
     def snap(when, label):
@@ -211,56 +214,52 @@ def film(browser, folder, url, cues, check):
         snap(start + end, label)
 
     snap(0, "scene01")
+    shots = {
+        "rlFifthDraft": ("dialog[open]", "Annie instead of Twisted Fate"),
+        "rlFScene:try": (".fp-try", "One pair"),
+        "rlFScene:file": (".fp-file", "Josedeodo"),
+        "rlFScene:cut": (".fp-cut", "All four"),
+        "rlFPlay:2|Skarner": (".fp-cut", "own ban"),
+        "rlFifthProof": ("dialog[open]", "10,009,125"),
+        "rlFBest": (".fp-fix", "Jayce"),
+        "rlFScene:echo": (".fp-echo", "Who won?"),
+        "rlFVote:show": (".fp-echo", "carry lost"),
+        "rlFField:2": (".rlField", "Wukong"),
+        "rlStep:1": (".rlStages [aria-pressed=true]", "Force a response"),
+        "rlStep:2": (".rlStages [aria-pressed=true]", "Reverse"),
+        "rlPage:3": ("#coachSheet", "Wukong"),
+        "rlHand": ("dialog[open]", "Coach sheet"),
+    }
     for i, cue in enumerate(cues, 1):
         if not cue["action"]:
             continue
-        actions = cue["action"].split("|")
-        for j, command in enumerate(actions):
-            when = cue["frame"] + j * 54
-            target = perform(page, command)
-            target.scroll_into_view_if_needed()
-            target.hover()
-            box = target.bounding_box()
-            x = box["x"] + box["width"] * 0.88
-            y = box["y"] + box["height"] * 0.5
-            if x < 0 or y < 0 or x >= WIDTH or y >= HEIGHT:
-                raise ValueError(f"Click out of frame at {command}")
-            label = f"scene{i:02}" + ("pre" if j < len(actions) - 1 else "")
-            if not check:
-                for k in range(10):
-                    show_click(page, x, y, (k + 1) / 10)
-                    snap(when - 6 + k, f"{label}-click{k}")
-                page.evaluate("document.querySelector('#filmTarget').remove()")
-            target.click(position={"x": box["width"] * 0.88, "y": box["height"] * 0.5})
-            if command == "Close":
-                expect(page.locator("dialog")).not_to_be_visible()
-            page.mouse.move(2, 2)
-            expect(page.locator("main")).not_to_have_attribute("aria-busy", "true", timeout=30000)
-            if command == "Audit":
-                expect(page.locator("dialog")).to_contain_text(
-                    "Staggering the jobs changes", timeout=30000
-                )
-            if command == "Duel":
-                expect(page.locator(".wvPressure")).to_contain_text("3 finishes hold")
-            if command.startswith("ToggleTop"):
-                expect(page.locator(".wvPressure")).to_contain_text(
-                    "No finish holds"
-                    if command == "ToggleTop:1" and len(actions) == 1
-                    else "One finish holds"
-                )
-            if command == "LogProbe":
-                expect(page.locator(".rdSpread")).to_contain_text("The false flank.")
-            if command == "Bind":
-                expect(page.locator(".wvProtocol")).to_contain_text("Staff only")
-            page.wait_for_timeout(200)
-            page.evaluate("document.fonts.ready")
-            print(i, command, round(y), "px", flush=True)
-            animate(
-                when + 4,
-                label,
-                min(cue["length"] - 14, 40 if len(actions) > 1 else 130),
-            )
-    expect(page.locator(".wvProtocol")).to_contain_text("Staff only")
+        command = cue["action"]
+        when = cue["frame"]
+        target = perform(page, command)
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        x = box["x"] + box["width"] * 0.88
+        y = box["y"] + box["height"] * 0.5
+        if not 0 <= x < WIDTH or not 0 <= y < HEIGHT:
+            raise ValueError(f"Click out of frame at {command}")
+        label = f"scene{i:02}"
+        if not check:
+            for k in range(10):
+                show_click(page, x, y, (k + 1) / 10)
+                snap(when - 6 + k, f"{label}-click{k}")
+            page.evaluate("document.querySelector('#filmTarget').remove()")
+        target.click(position={"x": box["width"] * 0.88, "y": box["height"] * 0.5})
+        page.mouse.move(2, 2)
+        expect(page.locator("main")).not_to_have_attribute("aria-busy", "true", timeout=30000)
+        if command == "Close":
+            expect(page.locator("dialog")).not_to_be_visible()
+        elif command in shots:
+            selector, phrase = shots[command]
+            expect(page.locator(selector)).to_contain_text(phrase, ignore_case=True)
+        page.wait_for_timeout(200)
+        page.evaluate("document.fonts.ready")
+        print(clock(when), command, round(y), "px", flush=True)
+        animate(when + 4, label, min(cue["length"] - 14, 55))
     if errors:
         raise RuntimeError(errors)
     page.close()
@@ -305,7 +304,7 @@ def assemble(folder, frames, plates, length, out):
         "-map",
         "2:a",
         "-af",
-        "loudnorm=I=-16:TP=-1.5:LRA=9",
+        "loudnorm=I=-16:TP=-3:LRA=9",
         "-ar",
         str(RATE),
         "-c:v",

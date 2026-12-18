@@ -1,6 +1,7 @@
 // Optional local voice track. Install kokoro-js in a separate working directory.
 // Usage and model credits in docs/DEMO.md.
 import { KokoroTTS } from 'kokoro-js'
+import { env } from '@huggingface/transformers'
 import { mkdir, readFile, writeFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -12,11 +13,14 @@ const repository = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 const options = { dtype: 'q8', device: 'cpu' }
 const voice = 'af_heart'
 const speed = 1.035
+if (process.env.METIS_VOICE_OFFLINE === '1') env.allowRemoteModels = false
 const pronounce = text => text.replaceAll('MĒTIS', 'Mee tiss')
   .replaceAll('Cloud9', 'Cloud Nine').replaceAll('Yeon', 'Yun')
-  .replaceAll('Neeko', 'Nee-ko').replaceAll('Wukong', 'Woo Kong')
-  .replaceAll('Xin Zhao', 'Shin Jow').replaceAll('Xin', 'Shin')
-  .replaceAll('Gragas', 'Grag us').replaceAll('Naafiri', 'Nahfeeri')
+  .replaceAll('CoreJJ', 'Core Jay Jay').replaceAll('Wukong', 'Woo Kong')
+  .replaceAll('K’Sante', 'Kuh Sahn Tay').replaceAll('Gnar', 'Nar')
+  .replaceAll('Josedeodo', 'Ho-seh Deh-oh-doh')
+  .replaceAll('LYON', 'Lion').replaceAll('Nongshim', 'Nong Shim')
+  .replaceAll('2027', 'twenty twenty-seven').replaceAll('2026', 'twenty twenty-six')
   .replaceAll('’', "'")
 let model
 for (const [i, cue] of cues.entries()) {
