@@ -39,3 +39,5 @@ Use [the wave rules](WAVE.md) with a two-pick team minimum on Cloud9, one on the
 3. To exclude secret play calls as a source of advantage, also allow the opponent to choose a plan after the fifth. A strong effect requires a single legal fifth in some role for each visible pair that defeats **all** plans on that pair. The report retains witnesses and separate checks for denying possible fifths.
 
 Reproduce offline with `python3 -m metis.role_concealment --bans --explore`. Add `--full` for the pair, role and assignment witnesses. Distinct bans touching neither menu are grouped by identical effect and counted by their multiplicity. `python3 -m unittest discover -s tests -p test_role_concealment.py` includes synthetic positive, negative, exhaustion and adaptive-response cases.
+
+The shared Gnar exclusion in May led to a separate [test of the two preceding bans](MAY.md).

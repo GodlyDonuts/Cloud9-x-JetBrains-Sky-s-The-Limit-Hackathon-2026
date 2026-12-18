@@ -113,6 +113,10 @@ def api(route, config):
         from .salvage import api as salvage
 
         return salvage(config)
+    if route == "/api/may-bans":
+        from .may_bans import api as may
+
+        return may(config)
     if route == "/api/wave-counter":
         from .response_test import api as counter
 

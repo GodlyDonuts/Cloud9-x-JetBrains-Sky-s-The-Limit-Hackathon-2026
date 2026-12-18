@@ -4,6 +4,10 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · The ban Liquid paid for
+
+[May game two](MAY.md). Changing turn 15 to Gnar guarantees an earlier Thanatos–Blaber pairing that passes the attack check and denies every Liquid plan under the stated rules. A second independent enumeration agrees on 294/21,756 ordered ban pairs. Requiring earlier Liquid pairs too, allowing unfamiliar Cloud9 pairs, accepting simultaneous plans or removing Gnar’s engage removes the unique recommendation. Adding Caitlyn zone makes the test impossible. All are post-result variations of the same draft.
+
 ## 17 December · Can Cloud9 profit from hiding Ambessa?
 
 [Second-selection test](ROLE_CONCEALMENT.md). Of 35 openings only two have both a multi-role fourth and a complete opponent pool. Disclosing Ambessa’s role costs nothing against Liquid in May. LYON in June has 69 pairs that work against both roles. No advantage from concealment across the 20,047 alternative ban pairs leaving the flex and both menus available. The 146 May cases where even the known roles lack an answer have a champion in common. Gnar is banned.
