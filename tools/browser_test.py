@@ -1581,6 +1581,195 @@ def check_returns(page, action, close, capture):
     expect(page.locator("#scoutTeam")).to_have_value("LYON")
 
 
+def check_read(page, action, close, capture):
+    """Follow the hit and miss, the blind practice boundary and the registered score."""
+    main, drawer = page.locator("main"), page.locator("dialog")
+
+    def press(key, value=None, root="main"):
+        action("fc" + key, value, root).click()
+
+    def layout():
+        previous = page.viewport_size
+        try:
+            for w in (320, 390, 580, 730, 835, 960, 1180, 1366, 1710):
+                page.set_viewport_size({"width": w, "height": 790})
+                assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth+1 &&
+                  [...document.querySelectorAll('.fcPaper,.fcStage,.fcDesk,.fcOriginal,.fcBoard,.fcTest,.fcStudy,.fcMast,.fcFactor,.fcKey,.fcMethods,.fcCaseList,dialog[open]')].every(a=>a.scrollWidth<=a.clientWidth+2)"""), (
+                    page.url,
+                    w,
+                )
+        finally:
+            page.set_viewport_size(previous)
+
+    def note(key):
+        with page.expect_download() as event:
+            press(key)
+        return Path(event.value.path()).read_text(encoding="utf-8")
+
+    page.locator('nav a[href="#wave"]').click()
+    main.locator(".fcPortal:visible,.fcMobile:visible").first.click()
+    expect(main.locator(".fcPanel strong").first).to_contain_text("Rumble")
+    expect(main.locator(".fcCaption strong")).to_have_text(["Rumble", "Ornn"])
+    expect(main.locator(".fcSlot.vacant")).to_have_count(3)
+    expect(main.locator(".fcSquad .current")).to_contain_text("Yone")
+    expect(main.locator(".fcFoot a")).to_have_attribute("href", re.compile("2660s$"))
+    saved = note("Save")
+    assert "Rumble / Ornn" in saved and "Recorded ending" not in saved
+    assert "Jhin" not in saved
+    layout()
+    capture("two-names")
+    press("Board")
+    expect(drawer.locator(".fcTurn")).to_have_count(20)
+    expect(drawer.locator(".fcTurn i")).to_have_count(3)
+    expect(drawer.locator(".fcLocks .lpUnit")).to_have_count(10)
+    layout()
+    close()
+    press("Model")
+    expect(drawer).to_contain_text("Morgan · Top · 4 starts")
+    expect(drawer.locator(".fcEvidence tr.lead")).to_have_count(2)
+    layout()
+    press("Methods", root="dialog")
+    expect(drawer.locator(".fcMethods>div")).to_have_count(5)
+    expect(drawer.locator(".fcMethods .correct")).to_have_count(0)
+    layout()
+    press("Compare", root="dialog")
+    expect(drawer.locator(".fcDiff")).to_contain_text("+0.344")
+    expect(drawer.locator(".fcFactor")).to_have_count(6)
+    expect(drawer.locator("#fcPickB option")).to_have_count(141)
+    press("Swap", root="dialog")
+    expect(drawer.locator(".fcDiff")).to_contain_text("−0.344")
+    drawer.locator("#fcPickA").select_option("Gnar")
+    expect(drawer.locator(".fcScales")).to_contain_text("Gnar")
+    layout()
+    close()
+    press("Advance")
+    expect(main.locator(".fcTaken")).to_contain_text("Rumble")
+    expect(main.locator(".fcSlot.vacant")).to_have_count(1)
+    expect(main.locator(".fcFoot a")).to_have_attribute("href", re.compile("2690s$"))
+    press("Advance")
+    expect(main.locator(".fcActual")).to_contain_text("Ornn")
+    expect(main.locator(".fcPaper")).to_contain_text("All four simpler rules missed")
+    expect(main.locator(".fcSlot.vacant")).to_have_count(0)
+    layout()
+    capture("hit")
+    assert "Recorded ending · Ornn · Hit · rank 2" in note("Save")
+    press("Open")
+    expect(main.locator(".fcCaption strong")).to_have_text(["K'Sante", "Ambessa"])
+    expect(main.locator(".fcRank").first).to_contain_text("Outside pool")
+    press("Advance")
+    expect(main.locator(".fcTaken")).to_contain_text("Ambessa")
+    expect(main.locator(".fcPaper")).to_contain_text("1 earlier")
+    press("Advance")
+    expect(main.locator(".fcActual")).to_contain_text("Shen")
+    expect(main.locator(".fcPaper")).to_contain_text("Rank 3")
+    capture("miss")
+    press("Compare")
+    expect(drawer.locator(".fcDiff")).to_contain_text("+0.023")
+    expect(drawer.locator("#fcPickB")).to_have_value("Shen")
+    layout()
+    capture("ambessa-margin")
+    close()
+    main.locator('a[href="#read/test"]').click()
+    expect(main.locator(".fcColumn")).to_have_count(161)
+    expect(main.locator(".fcMark:visible")).to_have_count(435)
+    expect(main.locator(".fcStudy")).to_contain_text("+27")
+    expect(main.locator(".fcKey")).to_contain_text("MĒTIS only 71")
+    layout()
+    capture("score")
+    assert note("TestNote").count("#read/t") == 420
+    press("TestMethod")
+    expect(drawer).to_contain_text("167/438")
+    expect(drawer).to_contain_text("86 names")
+    layout()
+    close()
+    for f, n in (
+        ("both", 96),
+        ("neither", 209),
+        ("model", 71),
+        ("missing", 15),
+        ("role", 44),
+    ):
+        press("Filter", f)
+        expect(main.locator(".fcMark:not(.faint)")).to_have_count(n)
+        if f == "missing":
+            expect(main.locator(".fcCursor")).to_contain_text("Why no call?")
+            expect(main.locator(".fcCursor [data-do=fcTarget]")).to_have_count(0)
+    cursor = main.locator(".fcMark[aria-pressed=true]")
+    cursor.focus()
+    before = cursor.get_attribute("data-val")
+    page.keyboard.press("ArrowRight")
+    expect(cursor).to_be_focused()
+    assert cursor.get_attribute("data-val") != before
+    press("Browse")
+    expect(drawer.locator(".fcCaseList button")).to_have_count(44)
+    drawer.locator(".fcSearch").fill("unplayed")
+    expect(drawer.locator(".fcNone")).to_be_visible()
+    drawer.locator(".fcSearch").fill("")
+    expect(drawer.locator(".fcNone")).not_to_be_visible()
+    close()
+    press("Target")
+    expect(main.locator(".fcSlot.vacant")).to_have_count(3)
+    press("Advance")
+    expect(main.locator(".stage1")).to_be_visible()
+    press("Advance")
+    expect(main.locator(".fcPaper")).to_contain_text("We missed")
+    press("Methods")
+    expect(drawer.locator(".fcMethods>div").nth(1)).to_contain_text("Hit")
+    close()
+    press("Blind")
+    expect(drawer.locator(".fcCaseList button")).to_have_count(498)
+    drawer.locator("#fcFind").fill("2026-06-13 Liquid")
+    expect(drawer.locator(".fcCaseList button:visible")).to_have_count(3)
+    layout()
+    press("ChooseBlind", "c152", "dialog")
+    expect(main.locator(".fcCandidateList button")).to_have_count(141)
+    expect(main.locator(".fcPanel")).to_have_count(0)
+    expect(action("fcLock")).to_be_disabled()
+    layout()
+    page.fill("#fcChampion", "oRnn")
+    expect(main.locator(".fcCandidateList button:visible")).to_have_count(1)
+    press("Add", "Ornn")
+    page.fill("#fcChampion", "")
+    press("Add", "Gnar")
+    expect(action("fcAdd", "Rumble")).to_be_disabled()
+    capture("your-call")
+    press("Lock")
+    expect(main.locator(".fcMine")).to_contain_text("Ornn")
+    press("Advance")
+    expect(main.locator(".stage1")).to_be_visible()
+    press("Advance")
+    expect(main.locator(".fcMine")).to_contain_text("Your hit")
+    press("Rewind")
+    expect(main.locator(".fcSlot.vacant")).to_have_count(3)
+    page.locator('nav a[href="#wave"]').click()
+
+
+def check_working_read(page, action, close, capture):
+    """Changes after 17 never replace either model name in the Series room."""
+    drawer = page.locator("dialog")
+    expect(action("fcWork")).to_have_count(0)
+    action("draft", "Naafiri").click()
+    for i, c in enumerate((None, "Sejuani", "Ambessa")):
+        if c:
+            action("draft", c, "main").click()
+        action("fcWork").click()
+        expect(drawer.locator(".fcCaption strong")).to_have_text(
+            ["K'Sante", "Ambessa"], timeout=12000
+        )
+        expect(drawer.locator(".fcTaken")).to_have_count(int(i == 2))
+        if i == 2:
+            expect(drawer).to_contain_text("2 of 2 earlier games")
+            capture("working-read")
+            action("fcCompare", root="dialog").click()
+            drawer.locator("#fcPickB").select_option("Shen")
+            expect(drawer.locator(".fcScales")).to_contain_text("Shen")
+            expect(drawer.locator(".fcDiff")).to_contain_text("+0.297")
+        close()
+    for _ in range(3):
+        action("undo", root="main").click()
+    expect(action("fcWork")).to_have_count(0)
+
+
 def exercise(page, origin, screenshots):
     errors, external = [], []
     page.set_default_timeout(6000)
@@ -1626,6 +1815,7 @@ def exercise(page, origin, screenshots):
     main.locator(".swPortal:visible,.swMobile:visible").first.click()
     action("swPrep").click()
     check_travel(page, action, close, capture)
+    check_read(page, action, close, capture)
     navigate("lab")
     expect(main).to_contain_text("Team Liquid")
     expect(main).to_contain_text("Malphite + Wukong")
@@ -1731,6 +1921,7 @@ def exercise(page, origin, screenshots):
     action("reset").click()
     expect(main).to_contain_text("Team Liquid")
     navigate("series")
+    check_working_read(page, action, close, capture)
     check_seating(page, action, close, capture)
     expect(page.locator(".spent")).to_have_count(3)
     page.locator(".spent summary").nth(1).click()

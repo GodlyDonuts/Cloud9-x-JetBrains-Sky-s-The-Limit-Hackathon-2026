@@ -58,7 +58,7 @@ export function seriesRoom({D,M,match,button,icon,horizon,choices,R,seatHistory}
     <div class="bans"><h3 class="subhead">Current bans · ${bans.length} / 10</h3>${bans.length?strip(D.games.length-1,false):'<p>No bans yet</p>'}
     <h3 class="subhead">Shared series locks · ${locked.size}</h3>${D.locked.length?D.games.slice(0,-1).map((g,k)=>strip(k,true)).join(''):'<p>No earlier games</p>'}
     <div class="row">${button('history','View turn order '+icon('arrow',14),'textlink')}${[16,17].includes(i)?button('workPartners','Trace draft partners '+icon('arrow',14),'textlink'):''}${i>=12&&D.first==='Cloud9'?button('book','Test the second bans '+icon('arrow',14),i===12?'primary':''):''}</div></div></div>
-    <div class="picker"><div class="rgPrior"><div class="eyebrow">${i===20?'Before the next game':'Draft board'}</div>${button('rgHistory','Was it available? '+icon('arrow',15),'plain')}</div>${i===20?`<h3>What’s left?</h3>
+    <div class="picker">${i>=17?button('fcWork',icon('target',16)+' Forecast the last pick '+icon('arrow',15),'fcLive'):''}<div class="rgPrior"><div class="eyebrow">${i===20?'Before the next game':'Draft board'}</div>${button('rgHistory','Was it available? '+icon('arrow',15),'plain')}</div>${i===20?`<h3>What’s left?</h3>
       ${D.games.length<5?`<p>Try to fill every role on both teams without repeating a champion. This checks current pool depth before future bans.</p>
       <label>Additional games<select id="horizon">${choices(Array.from({length:5-D.games.length},(_,i)=>i+1),horizon)}</select></label>
       <div class="row">${button('reserve','Test reserves','primary')}${button('advance','Next game '+icon('arrow'))}</div>`:'<p>End of a five-game planning window. Start a new series to release all picks.</p>'}

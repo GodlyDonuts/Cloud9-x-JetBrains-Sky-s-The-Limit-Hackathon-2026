@@ -40,6 +40,7 @@ function mast(ctx, s) {
   <a href="#wave">${icon('back', 15)} Match study</a>
   <div class="lpLineup">${d.first} <em>vs</em> ${d.second}</div>
   <div class="lpMeta">LCS PLAYOFFS　/　${date(d.at)}　/　G${d.game}<span>　/　${d.patch}</span></div>
+  <a href="#read">Two names ${icon('arrow',15)}</a>
   ${button('lpDraft', icon('book', 17) + ' Full draft', 'plain')}
   ${s.choice || s.reveal || s.depth === 2 ? button('lpReset', icon('reset', 15) + ' Reset', 'plain') : ''}
  </div>`
@@ -406,5 +407,9 @@ export function lastDesk({ api, active, render, show, close, focus, ctx, fail, p
       paint(true)
     }
   }
-  return { view, act }
+  function fromRead(answer) {
+    token++
+    Object.assign(s, { depth: 1, choice: '', reveal: answer, swap: null })
+  }
+  return { view, act, fromRead }
 }

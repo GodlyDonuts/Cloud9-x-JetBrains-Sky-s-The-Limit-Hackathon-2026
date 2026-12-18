@@ -1,4 +1,5 @@
 import {openOpportunity} from './opportunity.js'
+import {readDesk} from './closing.js'
 import {seatReview} from './seating.js'
 import {matchStudy} from './wave.js'
 import {roleStudy} from './visible-view.js'
@@ -82,7 +83,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>!location.hash?'wave':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash?'wave':/^#read(?:\/(?:(?:call\/)?[ct]\d+|test))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -207,6 +208,8 @@ const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,contex
     return D?.id===id&&R?.plans
   }
 })
+const reader=readDesk({api,active:()=>page()==='read',render,show,close:()=>dialog.close(),fail,save:downloadText,
+  focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date},working:()=>({config:C,data:D,history:seatHistory})})
 const traveller=travelDesk({api,active:()=>page()==='travel',render,show,close:()=>dialog.close(),fail,save:downloadText,
   focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date},book:(situation,menu)=>prepared.start('sequential',situation,menu)})
 const prepared=prepDesk({travel:()=>traveller.start(),api,active:()=>page()==='prep',render,show,close:()=>dialog.close(),fail,save:downloadText,
@@ -423,11 +426,15 @@ function buildRoom(){
   const key=page()
   document.body.dataset.room=key
   document.body.classList.toggle('atRift',!!(key==='lab'&&(R?.plans||D.visible)&&!D.defense&&!blind))
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['last','partners','switch','prep','travel'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+(key==='travel'?'Whose Gwen?':key==='prep'?'Before the bans':key==='switch'?'Ban him. Keep him.':key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['read','last','partners','switch','prep','travel'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='read'?'The last word':key==='travel'?'Whose Gwen?':key==='prep'?'Before the bans':key==='switch'?'Ban him. Keep him.':key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='wave'){
     main.innerHTML=matchDesk.view()
+    return
+  }
+  if(key==='read'){
+    main.innerHTML=reader.view()
     return
   }
   if(key==='travel'){
@@ -635,6 +642,7 @@ async function action(key,value) {
   if(key==='close'){dialog.close();return}
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
+  if(/^fc[A-Z]/.test(key)&&['series','read'].includes(page()))return reader.act(key,value)
   if(/^tr[A-Z]/.test(key)&&page()==='travel')return traveller.act(key,value)
   if(/^pb[A-Z]/.test(key)&&page()==='prep')return prepared.act(key,value)
   if(/^sw[A-Z]/.test(key)&&page()==='switch')return pivots.act(key,value)
@@ -1108,6 +1116,7 @@ async function action(key,value) {
     case 'about':show('About MĒTIS',`<p>Pre-match draft research for Cloud9. Runs on this device. No credentials, live match service or external model calls.</p><h4>Observed</h4><p>210 checked LCS drafts from January–August 2026. One incomplete series removed. Match times in UTC. Earlier whole series only. Team picks cannot prove player comfort.</p>
     <p>Draft facts adapted under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> from <a href="https://github.com/DeusExMachina1993/LoL-Draft/tree/v2026.08">LoL-Draft</a> by DeusExMachina1993, via Leaguepedia contributors (CC BY-SA 3.0). Filtered and normalized. Results omitted.</p>
     <p>Prior lineups, CS and gold from <a href="https://chaincc.lol/free/data" target="_blank" rel="noreferrer">ChainCC</a> · 17 Dec 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Matched on time, patch and both teams’ picks by side. The 17 later Cloud9 drafts, earlier regional scouting counts and study aggregates are separate ChainCC adaptations. Later roles never enter the forecast. Only prior whole series inform the pools.</p>
+    <h4>The last word</h4><p>Two names at turn 17. A fitted ranking replayed against 435 games of LCP and LTA South in 2025. The separate Cloud9 rehearsal uses the same model on known 2026 matches. Public drafts and historical features from ChainCC, with fixture order checked against Leaguepedia (CC BY-SA 3.0). See the open facts notice in the build for the adaptation terms. <a href="#read/test">Read the results</a>.</p>
     <h4>Cartography and portraits</h4><p>Map 11 and champion portraits © Riot Games via <a href="https://developer.riotgames.com/docs/lol">Data Dragon</a>. The illustrated relief is an artistic interpretation. Routes show intended destinations, with no pathfinding or timing implied.</p>
     <h4>Fourth-player replays</h4><p>Worlds 2025 minute positions and broadcast detector estimates adapted from <a href="https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data" target="_blank" rel="noreferrer">Gao, Liu, Yang and Li</a> and Leaguepedia contributors. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. No Riot Games endorsement. ${button('motion','Open film room','textlink')}</p>
     <h4>Model</h4><p>Routes, kit tags and map paths are tactical hypotheses. Scores are five binary checks. No opponent intent, win probability or pro adoption is assumed.</p><h4>Local feeds</h4><p>Macro examples are synthetic unless you load a report. Official match data is provided by GRID. No GRID records are bundled. MĒTIS is not endorsed by Riot Games.</p>${button('reset','Reset demo')}`);break
@@ -1137,6 +1146,7 @@ window.addEventListener('hashchange',event=>{
   const replay=incomingReplay()
   if(replay){action('case',String(replay.id)).catch(fail);return}
   const prior=new URL(event.oldURL).hash
+  if(page()==='last'&&prior.startsWith('#read'))last.fromRead(reader.shown())
   if(page()==='practice'&&prior==='#book'){
     bookMemo=bookDesk.rehearsal()
     resetPlan()
@@ -1155,6 +1165,7 @@ function changeRead(){
   $('#beliefPlot').innerHTML=beliefPlot(R,q/100,l/100)
 }
 document.addEventListener('input',e=>{
+  if(e.target.matches('.fcSearch'))return reader.search(e.target)
   if(e.target.matches('.rtSearch'))return banReplay.search(e.target)
   if(e.target.id==='mtSweep')return movement.action('mtSweep',e.target.value)
   if(e.target.id==='mtScrub')return movement.action('mtScrub',e.target.value)
@@ -1173,6 +1184,7 @@ document.addEventListener('input',e=>{
   }
 })
 document.addEventListener('keydown',async e=>{
+  if(e.target.matches('.fcMark'))return reader.navigate(e)
   if(e.target.matches('.ptCell')&&['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
     e.preventDefault()
     return partners.act('ptMove',e.key)
@@ -1190,6 +1202,7 @@ document.addEventListener('keydown',async e=>{
   }catch(err){fail(err)}
 })
 async function change(t) {
+  if(t.matches('.fcSelect'))return reader.act(t.id,t.value)
   if(['swFirstSelect','swSecondSelect'].includes(t.id))return pivots.act(t.id,t.value)
   if(t.id==='lpBan')return last.act(t.id,t.value)
   if(t.id.startsWith('rp'))return comparison.action(t.id,t.value)

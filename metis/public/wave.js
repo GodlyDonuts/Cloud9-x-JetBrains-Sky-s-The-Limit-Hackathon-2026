@@ -54,6 +54,7 @@ function mast(ctx,s){
     <div class="inkMeta">
       <div class="inkDate">LCS playoffs<i></i>${date(g.at)}<i></i>Game ${g.game}<i></i>Patch ${d.patch}</div>
       <div class="inkControls">
+        <a class="fcPortal" href="#read">Forecast the last pick ${icon('arrow',14)}</a>
         <a class="swPortal" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
         ${button('wvHistory',d.locked.length+' locked','plain')}
         ${button('wvRules',icon('book',16)+' Draft rules','plain')}
@@ -595,6 +596,7 @@ export function matchStudy(host){
         ${s.phase&&!contactReady(s)?button('wvOcean','Ocean Drake · 13:17 '+icon('arrow',15),'plain'):''}
         ${s.phase===3?button('wvPartners','Take their partners? '+icon('arrow',15),'textlink'):'<a href="#last">Call the last pick '+icon('arrow',15)+'</a>'}
         <a href="#returns" class="rtPortal">Worlds · Read the bans ${icon('arrow',15)}</a>
+        <a class="fcMobile" href="#read">Forecast the last pick ${icon('arrow',14)}</a>
         <a class="swMobile" href="#switch">The Xin Zhao switch ${icon('arrow',14)}</a>
         ${button('wvAudit','Check all 43 openings','plain')}
         ${button('wvStress','Change a rule','plain')}
