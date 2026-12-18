@@ -1,0 +1,1216 @@
+/* A 137-place commitment dial. The bezel is registered at 326,322. */
+.rlTimeFace:before {
+  opacity: 0.45;
+}
+.rlTimeFace:after {
+  background: linear-gradient(94deg, var(--rlDeep) 4%, #0a0e18cd 39%, #0a0e181a 86%);
+}
+.rlTimeHero,
+.rlAcross,
+.rlBrokenClock {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  align-items: center;
+  position: relative;
+  min-height: clamp(475px, calc(100svh - 237px), 890px);
+}
+.rlTimeWords,
+.rlBrokenClock > div:first-child,
+.rlScriptLead {
+  padding: 18px 0 32px 3%;
+}
+.rlTimeWords h1,
+.rlScript h1 {
+  font-size: clamp(62px, min(8.25vw, 12vh), 157px);
+  font-weight: 485;
+  letter-spacing: -0.058em;
+  line-height: 0.93;
+  margin: clamp(18px, 2.5vh, 41px) 0 clamp(22px, 3.3vh, 51px);
+}
+.rlTimeWords h1 em,
+.rlScript h1 em {
+  letter-spacing: -0.055em;
+}
+.rlTimeWords p,
+.rlScript p {
+  font-size: clamp(18px, 1.49vw, 26px);
+  color: #f5f1ea;
+  letter-spacing: -0.014em;
+  line-height: 1.46;
+  max-width: min(94%, 24em);
+  margin: 0;
+  text-wrap: pretty;
+}
+.rlTimeWords p {
+  min-height: 4.45em;
+}
+.rlWhen,
+.rlTimeActions,
+.rlTimeModel,
+.rlTimeName,
+.rlWatch .rlTimeCount,
+.rlPrior,
+.rlPriorBan,
+.rlPairsAt,
+.rlReverse,
+.rlOrderKey,
+.rlClockSummary {
+  display: flex;
+  align-items: center;
+}
+.rlWhen {
+  column-gap: clamp(12px, 1.4vw, 29px);
+  margin: clamp(9px, 2.5vh, 38px) 0 clamp(17px, 2.8vh, 36px);
+}
+.rlWhen > span {
+  font: 520 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rlAsh);
+}
+.rlWhen button.plain {
+  min-height: 41px;
+  border: 0;
+  border-bottom: 1px solid var(--rlGlass);
+  border-radius: 0;
+  font-weight: 580;
+  font-size: 16px;
+  gap: 7px;
+  color: #d5dce7;
+}
+.rlWhen button[aria-pressed='true'] {
+  color: var(--rlGold);
+  border-color: currentColor;
+  box-shadow: 0 1px currentColor;
+}
+.rlTimeActions,
+.rlTimeModel {
+  gap: 5px clamp(18px, 2vw, 34px);
+  flex-wrap: wrap;
+}
+.rlTimeActions button.rlText {
+  color: #f6f1eb;
+}
+.rlTimeActions button.rlText svg,
+.rlTimeModel svg {
+  color: var(--rlGold);
+}
+.rlTimeModel {
+  margin-top: clamp(13px, 2.2vh, 39px);
+}
+.rlTimeModel button.rlText {
+  font-size: 14px;
+  color: var(--rlAsh);
+  min-height: 36px;
+}
+.rlTimeModel button.rlText:hover,
+.rlTimeActions button.rlText:hover,
+.rlWhen button.plain:hover {
+  color: var(--rlGold);
+  background: none;
+}
+.rlTimeArt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+.rlWatch.plain {
+  position: relative;
+  width: min(99%, max(490px, calc(100svh - 254px)));
+  aspect-ratio: 652/644;
+  min-height: 0;
+  margin: auto;
+  isolation: isolate;
+  display: block;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  filter: drop-shadow(0 10px 23px #040813a3);
+  font: inherit;
+  container-type: inline-size;
+}
+.rlWatch.plain:hover {
+  background: none;
+}
+.rlWatch .rlTimeBezel,
+.rlWatch .rlTimeMarks,
+.rlWatchImage,
+.rlWatchImage img,
+.rlWatchImage:after {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rlWatch .rlTimeBezel {
+  z-index: 1;
+}
+.rlWatch .rlTimeMarks {
+  z-index: 2;
+}
+.rlWatchImage {
+  width: 68.3%;
+  height: 69.1%;
+  border-radius: 50%;
+  left: 15.85%;
+  top: 15.45%;
+  z-index: -1;
+  overflow: hidden;
+  background: #10141a;
+}
+.rlWatchImage img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--fx) var(--fy);
+  transform: scale(var(--zoom));
+  transform-origin: var(--fx) var(--fy);
+}
+.rlWatchImage:after {
+  content: '';
+  background: linear-gradient(0deg, #050c16 0%, #08111ed6 15%, #080f1bbd 32%, transparent 66%);
+  box-shadow: inset 0 0 34px 9px #050814b0;
+  border-radius: 50%;
+}
+.rlWatch .rlPips path {
+  stroke: #435566;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.rlWatch .rlPips path.on {
+  stroke-width: 6;
+  stroke: #ffe6ad;
+  filter: drop-shadow(0 0 5px #ffbe58);
+}
+.rlWatch .rlPips:not(.rlOpened) path.on {
+  stroke: #fffad9;
+  stroke-width: 7;
+}
+.rlWatch .rlTimeCount {
+  position: absolute;
+  justify-content: center;
+  gap: 2cqw;
+  bottom: 30.4%;
+  width: 100%;
+  left: 0;
+  color: #f8f1df;
+  text-shadow:
+    0 0.35cqw 2.1cqw #040a13,
+    0 0.2cqw 0.5cqw #040812;
+  font: 465 8.8cqw/1 var(--rlType);
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+}
+.rlWatch .rlTimeCount b {
+  font-weight: 500;
+  font-size: 14.5cqw;
+  line-height: 1;
+  letter-spacing: -0.062em;
+}
+.rlWatch .rlTimeCount i {
+  font-size: 7.7cqw;
+  color: var(--rlGold);
+  font-weight: 370;
+}
+.rlWatch .rlTimeCount small {
+  position: absolute;
+  font: 520 max(10px, 2.05cqw) var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  bottom: -2.55cqw;
+  color: var(--rlGold);
+}
+.rlTimeName {
+  position: absolute;
+  bottom: 18.45%;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 490 var(--name-size)/1 var(--rlType);
+  letter-spacing: -0.033em;
+  color: var(--rlIvory);
+  padding: 0.6cqw 2.8cqw 1cqw;
+  white-space: nowrap;
+  gap: 1.3cqw;
+  border: 1px solid #d2aa72;
+  box-shadow:
+    inset 0 0 1.6cqw #78634969,
+    0 0.6cqw 2.5cqw #050c14bf;
+  background: #0a101c;
+}
+.rlTimeName svg {
+  color: var(--rlGold);
+  width: 2.65cqw;
+  height: 2.65cqw;
+}
+.rlWatch:is(:hover, :focus-visible) .rlTimeName {
+  border-color: var(--rlGold);
+  color: var(--rlGold);
+}
+.rlPrior {
+  border-top: 1px solid var(--rlGlass);
+  min-height: clamp(92px, 10svh, 142px);
+  padding: 8px 1.4%;
+  gap: 9px;
+  justify-content: space-between;
+}
+.rlPairsAt {
+  gap: clamp(13px, 1.6vw, 40px);
+  padding-right: clamp(12px, 2vw, 39px);
+  border-right: 1px solid var(--rlGlass);
+}
+.rlPairsAt > span {
+  display: block;
+}
+.rlPrior .rlCaps {
+  font-size: clamp(10px, 0.78vw, 13px);
+  color: #aeb8c6;
+  margin-bottom: 5px;
+  letter-spacing: 0.07em;
+}
+.rlPairsAt .rlChampion {
+  color: var(--rlIvory);
+  font-weight: 570;
+}
+.rlPrior .rlText,
+.rlPrior .rlChampion {
+  font-size: clamp(15px, 1.18vw, 22px);
+}
+.rlPrior .rlChampion .portrait {
+  width: 23px;
+  height: 23px;
+}
+.rlPriorBan .portrait {
+  width: clamp(36px, 3.15vw, 57px);
+  aspect-ratio: 1;
+  height: auto;
+  display: block;
+  border-radius: 50%;
+  border: 1px solid #a49371;
+}
+.rlPrior button.rlText {
+  text-align: left;
+  min-height: 50px;
+  gap: clamp(9px, 0.85vw, 18px);
+}
+.rlPrior b {
+  font-weight: 580;
+  color: var(--rlIvory);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rlPrior b svg {
+  color: var(--rlGold);
+  width: 12px;
+}
+.rlPrior .rlPriorBan.current b,
+.rlPrior .current .rlCaps,
+.rlPrior button:hover b {
+  color: var(--rlGold);
+}
+.rlPrior .rlHistoryCount {
+  border-left: 1px solid var(--rlGlass);
+  padding-left: clamp(12px, 2.4vw, 48px);
+  border-radius: 0;
+}
+.rlTimeHero button:focus-visible {
+  outline-offset: 0;
+}
+.rlScript p b {
+  color: var(--rlGold);
+}
+.rlScript .rlTimeActions {
+  margin-top: 32px;
+}
+.rlAcross {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  gap: 24px;
+  min-height: clamp(471px, calc(100svh - 365px), 860px);
+}
+.rlScriptLead h1 {
+  font-size: clamp(70px, min(7.7vw, 12vh), 152px);
+}
+.rlAllOrders {
+  padding: 22px 0 17px;
+}
+.rlReverse,
+.rlOrderKey,
+.rlClockSummary {
+  justify-content: space-between;
+}
+.rlReverse {
+  gap: 8px;
+  padding: 0 0 14px;
+  flex-wrap: wrap;
+}
+.rlReverse > span {
+  font-size: 20px;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+  color: var(--rlIvory);
+}
+.rlOrdersBox {
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-color: #817962 #151d2b;
+  scrollbar-width: thin;
+}
+.rlOrders {
+  display: grid;
+  grid-template-columns: clamp(104px, 8.6vw, 184px) repeat(var(--columns), minmax(34px, 1fr));
+  gap: 4px;
+  align-items: center;
+  justify-items: stretch;
+}
+.rlOrders > span:first-child {
+  font: 500 12px var(--mono);
+  color: var(--rlAsh);
+}
+.rlOrders .rlColumn {
+  justify-self: center;
+}
+.rlOrders .portrait {
+  border-radius: 50%;
+  width: clamp(28px, 2.6vw, 49px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rlOrders .rlPickLabel {
+  font-weight: 540;
+  font-size: clamp(13px, 1vw, 19px);
+  background: #0a0e18;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.rlOrders .rlPickLabel .portrait {
+  width: clamp(23px, 2.22vw, 42px);
+}
+.rlPickLabel .rlChampion {
+  font-size: inherit;
+}
+.rlOrderSpot.plain,
+.rlLockedOut {
+  min-width: 0;
+  border-radius: 0;
+  font: 480 clamp(15px, 1.13vw, 24px) / 1 var(--rlType);
+  padding: 0;
+  height: clamp(31px, min(3.15vw, 4.35svh), 59px);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: #11303e;
+  color: #aee5f6;
+  border: 1px solid #294855;
+  min-height: 32px;
+}
+.rlLockedOut {
+  background: #101827;
+  color: #aab2bd;
+  border-color: #151d2a;
+  font: 500 16px var(--mono);
+}
+.rlOrderSpot.plain.side {
+  background: #59402a;
+  color: var(--rlGold);
+  border-color: #856340;
+}
+.rlOrderSpot.plain:is(:focus-visible, :hover) {
+  background: #ffdda4;
+  color: #111924;
+  outline: none;
+}
+.rlOrderKey {
+  padding-top: 10px;
+  font-size: 14px;
+  font-weight: 530;
+  color: #b5bfcb;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rlOrderKey span:first-child {
+  color: #aee5f6;
+}
+.rlOrderKey span:nth-child(2) {
+  color: var(--rlGold);
+}
+.rlOrderKey .rlText {
+  min-height: 34px;
+  font-size: 14px;
+}
+.rlClockSummary {
+  border-top: 1px solid var(--rlGlass);
+  gap: 24px;
+  padding: 22px 1.4%;
+}
+.rlClockSummary b {
+  display: block;
+  font: 480 clamp(26px, 2.3vw, 43px) / 1 var(--rlType);
+  letter-spacing: -0.04em;
+  margin-top: 6px;
+}
+.rlClockSummary > div:last-child b {
+  font: 550 clamp(15px, 1.3vw, 24px) / 1.3 var(--ui);
+  letter-spacing: -0.015em;
+}
+.rlBrokenClock {
+  gap: 26px;
+}
+.rlLosses {
+  display: flex;
+  min-height: 330px;
+  align-self: stretch;
+  padding: 20px 0;
+}
+.rlLosses button.rlLoss {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  text-align: left;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-width: 0;
+  border-radius: 0;
+  padding: 18px;
+  overflow: hidden;
+}
+.rlLosses button.rlLoss + .rlLoss {
+  border-left: 1px solid #9e8266;
+}
+.rlLoss img,
+.rlLoss:before {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  object-position: 55% 40%;
+}
+.rlLoss:before {
+  content: '';
+  background: linear-gradient(transparent 13%, #090f1cde 93%);
+  z-index: -1;
+}
+.rlLoss > span > b {
+  display: block;
+  font: 480 clamp(23px, 2.3vw, 45px) / 1 var(--rlType);
+  letter-spacing: -0.05em;
+  margin: 10px 0;
+}
+.rlLosses .rlLoss small {
+  color: #eaeef2;
+  font: 550 14px var(--ui);
+  white-space: normal;
+}
+.rlLoss b svg {
+  width: 15px;
+  vertical-align: middle;
+}
+.rlTimeModel .rlText,
+.rlTimeActions .rlText {
+  white-space: normal;
+}
+.rlPaper .rlNamed {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 66px 66px;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  align-items: center;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rlGlass);
+  padding: 10px;
+  font-size: 15px;
+  color: var(--rlIvory);
+  font-weight: 510;
+  letter-spacing: 0;
+}
+.rlPaper .rlNamed.head {
+  color: var(--rlAsh);
+  font: 550 13px var(--mono);
+  text-transform: uppercase;
+}
+.rlPaper button.rlNamed:is(:hover, [aria-pressed='true']) {
+  background: #ffda9b13;
+}
+.rlNamed b {
+  color: var(--rlGold);
+}
+.rlRoleHeat {
+  display: grid;
+  grid-template-columns: 110px repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 13px;
+}
+.rlRoleHeat > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rlAsh);
+  min-height: 34px;
+}
+.rlRoleHeat > span:nth-child(7n + 1) {
+  justify-content: flex-start;
+}
+.rlRoleHeat button.plain {
+  min-width: 0;
+  border: 1px solid var(--rlGlass);
+  border-radius: 0;
+  background: color-mix(in srgb, #ffce89 var(--amount), #101924);
+  color: var(--rlIvory);
+  min-height: 42px;
+  padding: 0;
+}
+.rlRoleHeat button.sum {
+  background: #152130;
+  color: var(--rlGold);
+}
+.rlRoleHeat button:is(:hover, [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px var(--rlIvory);
+}
+.rlRoleHeat button.many {
+  color: var(--rlDeep);
+}
+.rlRoleFilters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rlRoleFilters button.plain {
+  padding: 8px;
+  color: var(--rlAsh);
+}
+.rlRoleFilters button[aria-pressed='true'] {
+  color: var(--rlGold);
+  border-bottom: 1px solid currentColor;
+}
+.rlPastSeat > span:first-child small {
+  display: block;
+}
+.rlPastSeat.rlProofRow {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(2, 1fr);
+}
+
+.rlTimeWords h1 em,
+.rlScript h1 em {
+  text-wrap: balance;
+}
+.rlPriorBan b,
+.rlHistoryCount b {
+  white-space: normal;
+}
+.rlLosses.rlCrowded {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
+  gap: 1px;
+  align-self: auto;
+}
+.rlLosses.rlCrowded .rlLoss {
+  min-height: 145px;
+  border: 0;
+  padding: 13px;
+}
+.rlLosses.rlCrowded .rlLoss b {
+  font-size: 25px;
+}
+.rlLosses .rlLoss:hover:before {
+  background: linear-gradient(transparent 3%, #090f1cfe);
+}
+.rlLosses .rlLoss:hover b {
+  color: var(--rlGold);
+}
+.rlTimeName {
+  max-width: 44%;
+  text-overflow: ellipsis;
+}
+.rlTimeName:has(svg:only-child) {
+  justify-content: center;
+}
+@media (min-width: 761px) and (max-height: 835px) {
+  .rlTimeWords,
+  .rlScriptLead,
+  .rlBrokenClock > div:first-child {
+    padding-block: 16px;
+  }
+  .rlTimeWords h1,
+  .rlScript h1 {
+    font-size: min(7.7vw, max(78px, 11.5vh));
+    margin: 14px 0 18px;
+  }
+  .rlTimeWords p,
+  .rlScript p {
+    font-size: clamp(17px, min(1.45vw, 2.55vh), 23px);
+    line-height: 1.4;
+  }
+  .rlTimeModel {
+    margin-top: 12px;
+  }
+  .rlWhen {
+    margin: 8px 0 18px;
+  }
+  .rlPrior {
+    min-height: 78px;
+    padding-block: 5px;
+  }
+  .rlAcross {
+    min-height: max(407px, calc(100svh - 324px));
+  }
+  .rlOrderSpot.plain,
+  .rlLockedOut {
+    min-height: 28px;
+    height: clamp(29px, 4.05vh, 36px);
+  }
+  .rlClockSummary {
+    padding-block: 14px;
+  }
+  .rlAllOrders {
+    padding: 16px 0;
+  }
+}
+@media (max-width: 1240px) {
+  .rlPrior {
+    padding-inline: 0;
+  }
+  .rlPairsAt {
+    gap: 14px;
+    padding-right: 12px;
+  }
+  .rlPrior .rlHistoryCount {
+    padding-left: 12px;
+  }
+  .rlPrior .rlText,
+  .rlPrior .rlChampion {
+    font-size: 14px;
+  }
+  .rlTimeWords,
+  .rlScriptLead,
+  .rlBrokenClock > div:first-child {
+    padding-left: 0;
+  }
+  .rlTimeActions,
+  .rlTimeModel {
+    column-gap: 18px;
+  }
+  .rlScript .rlTimeActions {
+    margin-top: 22px;
+  }
+  .rlOrders {
+    gap: 3px;
+    grid-template-columns: 101px repeat(var(--columns), minmax(29px, 1fr));
+  }
+  .rlOrderKey {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1050px) {
+  .rlPrior .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .rlPrior .rlChampion .portrait,
+  .rlPriorBan .portrait {
+    width: 27px;
+    height: 27px;
+  }
+  .rlPrior .rlHistoryCount {
+    padding-left: 8px;
+  }
+  .rlPrior .rlChampion .portrait {
+    display: none;
+  }
+  .rlTimeWords .rlKicker,
+  .rlScript .rlKicker {
+    letter-spacing: 0.08em;
+  }
+  .rlTimeWords h1,
+  .rlScript h1 {
+    font-size: 7.8vw;
+  }
+  .rlAcross {
+    gap: 12px;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  }
+  .rlTimeWords p,
+  .rlScript p {
+    font-size: 17px;
+    line-height: 1.39;
+  }
+  .rlClockSummary {
+    gap: 10px;
+  }
+  .rlClockSummary .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .rlTimeActions,
+  .rlTimeModel {
+    column-gap: 14px;
+  }
+  .rlTimeActions button.rlText,
+  .rlTimeModel button.rlText {
+    font-size: 13px;
+  }
+  .rlTimeActions .rlText svg {
+    max-width: 17px;
+  }
+  .rlTimeWords .rlTimeActions .rlCta,
+  .rlScript .rlTimeActions .rlCta {
+    font-size: 15px;
+    gap: 14px;
+    padding-inline: 15px;
+  }
+  .rlWhen {
+    column-gap: 15px;
+  }
+  .rlWhen button.plain {
+    font-size: 15px;
+  }
+  .rlWhen > span {
+    letter-spacing: 0.05em;
+  }
+  .rlOrders {
+    gap: 2px;
+    grid-template-columns: 85px repeat(var(--columns), minmax(26px, 1fr));
+  }
+  .rlOrders .portrait {
+    width: 24px;
+  }
+  .rlOrders .rlPickLabel {
+    font-size: 12px;
+  }
+  .rlOrders .rlPickLabel .portrait {
+    width: 19px;
+  }
+  .rlOrderKey {
+    gap: 5px 9px;
+    font-size: 12px;
+  }
+  .rlOrderKey .rlText {
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .rlReverse > span {
+    font-size: 17px;
+  }
+}
+@media (max-width: 920px) {
+  .rlPriorBan .portrait {
+    display: none;
+  }
+  .rlPrior button.rlText {
+    gap: 0;
+  }
+  .rlTimeHero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  }
+  .rlOrders {
+    grid-template-columns: 70px repeat(var(--columns), minmax(24px, 1fr));
+  }
+  .rlOrders .rlPickLabel .portrait {
+    display: none;
+  }
+  .rlOrders > span:first-child {
+    font-size: 10px;
+  }
+  .rlTimeModel {
+    gap: 5px 13px;
+  }
+}
+@media (max-width: 760px) {
+  .rlTimeHero,
+  .rlAcross,
+  .rlBrokenClock {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .rlTimeWords,
+  .rlScriptLead,
+  .rlBrokenClock > div:first-child {
+    padding: 21px 0 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rlTimeWords {
+    display: contents;
+  }
+  .rlTimeWords > .rlKicker {
+    order: 0;
+    justify-content: center;
+    margin: 14px 0 0;
+  }
+  .rlTimeWords > div[aria-live] {
+    order: 1;
+    text-align: center;
+  }
+  .rlTimeArt {
+    order: 2;
+    height: auto;
+    padding: 6px 0;
+  }
+  .rlTimeFace .rlWhen {
+    order: 3;
+    justify-content: center;
+    margin: 4px 0 14px;
+  }
+  .rlTimeFace .rlTimeActions {
+    order: 4;
+  }
+  .rlTimeFace .rlTimeModel {
+    order: 5;
+    margin: 10px 0 19px;
+  }
+  .rlTimeActions,
+  .rlTimeModel {
+    justify-content: center;
+  }
+  .rlTimeWords h1,
+  .rlScript h1 {
+    font-size: min(12.7vw, 74px);
+    margin: 16px 0 14px;
+    line-height: 1;
+  }
+  .rlTimeWords h1 br,
+  .rlScript h1 br {
+    display: none;
+  }
+  .rlTimeWords h1 em:before,
+  .rlScript h1 em:before {
+    content: ' ';
+    white-space: pre;
+  }
+  .rlTimeWords p,
+  .rlScript p {
+    font-size: clamp(16px, 3.9vw, 18px);
+    line-height: 1.39;
+    margin: 0 auto;
+    min-height: 0;
+    text-wrap: balance;
+    max-width: min(96%, 27em);
+  }
+  .rlWatch.plain {
+    width: min(96%, 380px);
+  }
+  .rlTimeHero .rlTimeWords .rlKicker,
+  .rlScript .rlKicker {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  .rlTimeWords .rlKicker:before,
+  .rlScript .rlKicker:before {
+    display: none;
+  }
+  .rlPrior {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 3px;
+    padding: 14px 0;
+    align-items: center;
+  }
+  .rlPairsAt {
+    grid-column: span 4;
+    border: 0;
+    padding: 0;
+    justify-content: center;
+    gap: 16%;
+  }
+  .rlPrior .rlChampion .portrait,
+  .rlPriorBan .portrait {
+    display: block;
+  }
+  .rlPriorBan .portrait {
+    width: 33px;
+    height: 33px;
+  }
+  .rlPrior button.rlPriorBan {
+    flex-direction: column;
+    gap: 9px;
+    align-self: start;
+    text-align: center;
+    justify-content: center;
+  }
+  .rlPrior .rlHistoryCount {
+    grid-column: span 4;
+    border: 0;
+    padding: 7px 0 0;
+    min-height: 44px;
+    justify-content: center;
+    border-top: 1px solid var(--rlGlass);
+  }
+  .rlPrior .rlHistoryCount > span {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .rlPrior .rlHistoryCount .rlCaps {
+    margin-bottom: 0;
+  }
+  .rlPrior b {
+    justify-content: center;
+  }
+  .rlReverse {
+    padding-top: 5px;
+  }
+  .rlScript .rlTimeModel {
+    margin-top: 8px;
+  }
+  .rlAllOrders {
+    padding: 7px 0 13px;
+    border-top: 1px solid var(--rlGlass);
+  }
+  .rlOrderSpot.plain,
+  .rlLockedOut {
+    height: clamp(32px, 7vw, 40px);
+  }
+  .rlOrders {
+    grid-template-columns: 95px repeat(var(--columns), minmax(27px, 1fr));
+    gap: 3px;
+  }
+  .rlOrders .rlPickLabel .portrait {
+    display: block;
+    width: 22px;
+  }
+  .rlClockSummary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    gap: 20px;
+    padding-top: 14px;
+  }
+  .rlClockSummary > div:first-child {
+    grid-column: span 3;
+    grid-row: 2;
+  }
+  .rlClockSummary > div:last-child {
+    grid-column: span 3;
+  }
+  .rlLosses {
+    min-height: 280px;
+  }
+  .rlRoleHeat {
+    gap: 2px;
+    grid-template-columns: 74px repeat(6, minmax(0, 1fr));
+    font-size: 12px;
+  }
+  .rlScript .rlTrail {
+    gap: 9px 18px;
+  }
+}
+@media (max-width: 545px) {
+  .rlOrders {
+    grid-template-columns: 65px repeat(var(--columns), minmax(25px, 1fr));
+    gap: 2px;
+  }
+  .rlOrders .rlPickLabel .portrait {
+    display: none;
+  }
+  .rlOrders .rlPickLabel {
+    font-size: 11px;
+  }
+  .rlOrders .rlColumn .portrait {
+    width: 23px;
+  }
+  .rlPaper .rlNamed {
+    grid-template-columns: 1.4fr 1fr 44px 36px;
+    padding: 10px 0;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .rlPaper .rlNamed.head {
+    font-size: 11px;
+  }
+  .rlNamed .rlChampion {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .rlNamed .portrait {
+    width: 23px;
+  }
+  .rlPaper .rlNamed > span:nth-child(2) {
+    overflow-wrap: anywhere;
+  }
+  .rlRoleHeat {
+    font-size: 11px;
+    grid-template-columns: 59px repeat(6, minmax(0, 1fr));
+  }
+  .rlRoleHeat button.plain {
+    min-height: 36px;
+  }
+  .rlRoleHeat > span:not(:nth-child(7n + 1)) {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding-block: 5px;
+  }
+  .rlPastSeat.rlProofRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .rlPastSeat.rlProofRow > span:first-child {
+    grid-column: span 2;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .rlClockSummary {
+    gap: 14px 3px;
+  }
+  .rlPrior .rlText,
+  .rlPrior .rlChampion {
+    font-size: 13px;
+  }
+  .rlPriorBan .rlCaps {
+    white-space: normal;
+  }
+  .rlPrior b {
+    gap: 4px;
+  }
+  .rlTimeWords h1,
+  .rlScript h1 {
+    font-size: 11.55vw;
+  }
+}
+
+/* Require an instruction only when the alternative fails. */
+.rlOrderSpot.plain:not(.optional) {
+  background: #8acbdf;
+  border-color: #ace6f7;
+  color: #0c2431;
+  font-weight: 660;
+}
+.rlOrderSpot.plain.side:not(.optional) {
+  background: #ffda9b;
+  border-color: #ffe5b7;
+  color: #2b1e13;
+}
+.rlOrderSpot.plain.optional {
+  background: #102430;
+  border-color: #203946;
+  color: #9ccee2;
+}
+.rlOrderSpot.plain.optional.side {
+  background: #32281f;
+  border-color: #5e4426;
+  color: #edc98e;
+}
+.rlOrderSpot.plain:is(:hover, :focus-visible) {
+  background: #fff8e8;
+  border-color: #fff;
+  color: #0a1424;
+  box-shadow:
+    0 0 0 1px #fff7de,
+    0 0 0 3px #f2b167;
+  z-index: 2;
+}
+.rlOrders .trace {
+  color: var(--rlGold);
+}
+.rlOrders .trace .portrait {
+  outline: 2px solid var(--rlGold);
+  outline-offset: 1px;
+}
+.rlOrderReading {
+  font: 500 clamp(14px, 1vw, 18px) / 1.4 var(--ui);
+  color: var(--rlAsh);
+  margin: 0;
+}
+.rlOrderReading.active span {
+  display: none;
+}
+.rlOrderReading b {
+  color: var(--rlIvory);
+  font-weight: 570;
+}
+.rlScript,
+.rlAcross,
+.rlAllOrders,
+.rlOrdersBox {
+  min-width: 0;
+  width: 100%;
+}
+.rlOrderSpot.plain {
+  scroll-margin: 5px;
+}
+.rlPastSeat .rlChampion {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 415px) {
+  .rlOrders {
+    grid-template-columns: 29px repeat(var(--columns), minmax(24px, 1fr));
+    gap: 3px 2px;
+  }
+  .rlOrders .rlPickLabel .rlChampion {
+    height: 26px;
+    width: 26px;
+    display: flex;
+    font-size: 0;
+    gap: 0;
+  }
+  .rlOrders .rlPickLabel .portrait {
+    display: block;
+    width: 25px;
+  }
+  .rlOrders > span:first-child {
+    font-size: 0;
+  }
+  .rlOrders > span:first-child:after {
+    content: '↓ →';
+    font-size: 13px;
+  }
+  .rlReverse > span {
+    font-size: 15px;
+  }
+  .rlReverse .rlAlternates button.plain {
+    font-size: 14px;
+  }
+  .rlPastSeat .rlChampion {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .rlPastSeat .portrait {
+    width: 25px;
+  }
+  .rlPastSeat.rlProofRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rlPastSeat.rlProofRow > span:first-child {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .rlOrders {
+    grid-template-columns: 26px repeat(var(--columns), minmax(24px, 1fr));
+    gap: 3px 0px;
+  }
+  .rlOrders .rlPickLabel .portrait {
+    width: 23px;
+  }
+  .rlOrderSpot.plain,
+  .rlLockedOut {
+    border-inline: 1px solid var(--rlDeep);
+  }
+  .rlTimeActions .rlCta {
+    padding-inline: 14px;
+    gap: 13px;
+    font-size: 14px;
+  }
+  .rlTimeModel {
+    column-gap: 9px;
+  }
+}

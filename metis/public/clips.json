@@ -1,0 +1,58 @@
+{
+  "match": {
+    "at":"2026-09-27 21:01","game":2,"patch":"26.17","league":"LCS playoffs",
+    "enemy":"Team Liquid","first":"Team Liquid","video":"T_xCmDG0huA","log":83244,
+    "seats":["Top","Jungle","Mid","Bot","Support"],
+    "lineup":{
+      "Cloud9":[["Thanatos","Jax"],["Blaber","Xin Zhao"],["Loki","Orianna"],["Tactical","Yunara"],["Vulcan","Lulu"]],
+      "Team Liquid":[["Morgan","Camille"],["Josedeodo","Lee Sin"],["Quid","Galio"],["Yeon","Ziggs"],["CoreJJ","Nautilus"]]
+    },
+    "draft":[[197,"Both teams show their first three champions."],[240,"Xin Zhao is visible. Liquid still have two slots to fill."],[290,"Camille and Galio are on the board. Cloud9 have one pick left."],[315,"The broadcast shows the final assignments, including Jax top."]]
+  },
+  "scenes":[
+    {
+      "id":"herald","location":"Upper river","objective":"Rift Herald",
+      "question":"Who can cross first?",
+      "cue":"The observer shows Galio and Lee Sin at Herald. Nautilus holds the river entrance. Xin Zhao and Lulu are approaching from mid. A channel is visible near the brush.",
+      "challenge":"Call the limit of the contest before the channel finishes.",
+      "frames":[
+        {"time":946,"video":1305,"k":[2,4],"g":[27500,27800],"label":"Approach","caption":"Herald shows 5,119 health. Galio and Lee Sin are on the pit side. A blue beam is visible by the river brush.","groups":[["pit","TL","Galio","Lee Sin"],["lip","TL","Nautilus"],["river","C9","Xin Zhao","Lulu"],["mid","C9","Yunara"]]},
+        {"time":951,"video":1310,"k":[2,4],"g":[27700,27800],"label":"Contact","caption":"The action shifts to the jungle entrance. Morgan is in the cluster with Cloud9. The observer angle does not establish team vision or the target of each spell.","groups":[["mouth","TL","Camille","Lee Sin"],["upper","C9","Jax"],["river","C9","Lulu"]]},
+        {"time":956,"video":1315,"label":"First loss","caption":"Morgan gets the first kill of this fight on Loki. The broadcast banner and event clock agree. A single kill cannot explain the next four.","groups":[]},
+        {"time":961,"video":1320,"label":"Support falls","caption":"Quid kills Vulcan five seconds later. Both of Liquid’s closing champions now have a kill in this fight.","groups":[]},
+        {"time":976,"video":1335,"k":[2,9],"g":[27900,30800],"label":"Aftermath","caption":"All five Cloud9 players have died. The scoreboard shows 9–2. The gold swing is measured across the whole observation window and includes other income.","groups":[]}
+      ],
+      "events":[
+        [956,"Morgan","Loki"],[961,"Quid","Vulcan"],[965,"Morgan","Blaber"],[971,"Yeon","Tactical"],[973,"Josedeodo","Thanatos"]
+      ],
+      "calls":[
+        {"title":"Screen for Orianna","intent":"Xin checks the entrance. Keep Lulu within reach of Orianna.","test":"Replay the entrance with the same five. Xin shows first. Keep Orianna behind the river wall until Lulu names the first diver. Stop if Lulu and Orianna are forced into the same engage.","fail":"Reject if the first dive isolates Orianna before peel arrives, or if either player dies inside ten seconds."},
+        {"title":"Give the pit","intent":"Call the exit toward mid before the channel completes.","test":"Show Xin at the river edge. On the first channel, pull the line toward mid and cover the retreat with Orianna and Lulu. Record the wave and the objective conceded.","fail":"Reject if anyone stays across the exit ten seconds after the call or a player dies on the retreat."},
+        {"title":"Split the contest","intent":"Let Jax show on the far side while the carries stay together.","test":"Jax draws attention from the far bank. Hold Xin outside the pit until Camille shows. If she reaches the back line first, cancel the steal and mark the route.","fail":"Reject if the two carries enter different chokes, Jax has no retreat, or Xin cannot disengage after the cancel call."}
+      ],
+      "control":"Start at the channel with both teams within 500 gold. Set Herald near 5,100 health. Repeat with Camille arriving from the flank and from the front.",
+      "measure":"Time to first contact, time to peel, first player lost and whether Herald was conceded."
+    },
+    {
+      "id":"dragon","location":"Top lane","objective":"Second dragon",
+      "question":"Leave Jax on the wave?",
+      "cue":"Jax and Camille meet top after the outer towers traded. The HUD shows 17 seconds to the next dragon. The broadcast view here does not establish Lee Sin’s route.",
+      "challenge":"Call what Jax may spend on the wave and who checks the river.",
+      "frames":[
+        {"time":695,"video":1054,"k":[2,1],"g":[20900,19300],"label":"Wave","caption":"Thanatos and Morgan are both level nine in top lane. The next dragon is 17 seconds away. Hold the call here.","groups":[["topWest","TL","Camille"],["topEast","C9","Jax"]]},
+        {"time":700,"video":1059,"k":[2,1],"g":[21000,19400],"label":"Second man","caption":"Josedeodo has joined Morgan at the top-lane wall. The overlay shows 12 seconds to dragon.","groups":[["topWest","TL","Camille","Lee Sin"],["topEast","C9","Jax"]]},
+        {"time":710,"video":1069,"k":[2,2],"g":[21300,20200],"label":"Top loss","caption":"Jax is down. Yeon, Tactical and Vulcan are visible in mid. Two seconds remain on the dragon timer.","groups":[["middleWest","TL","Ziggs"],["middleEast","C9","Yunara","Lulu"]]},
+        {"time":763,"video":1122,"k":[2,2],"g":[22500,21600],"label":"Contest","caption":"The dragon shows 1,340 health. Blaber is on the objective, with Yeon and CoreJJ approaching. Morgan is visible on the river side.","groups":[["lowerWest","TL","Ziggs","Nautilus"],["dragon","C9","Xin Zhao"],["lowerEast","C9","Yunara"]]},
+        {"time":768,"video":1127,"k":[2,2],"g":[22700,21700],"label":"Aftermath","caption":"The scoreboard credits Cloud9 with Cloud Drake. The event log records the take at 12:45. A death top did not rule out this objective.","groups":[["lowerWest","TL","Camille"],["dragon","C9","Xin Zhao"]]}
+      ],
+      "events":[[708,"Josedeodo","Thanatos"],[765,"Blaber","Cloud Drake","objective"]],
+      "calls":[
+        {"title":"Drop the wave","intent":"Step off the wall. Let the four play for river position.","test":"Keep Jax out of Camille’s immediate reach until Lee appears. Lulu calls the river entrance. Compare the lost minions with the time the four get in river.","fail":"Reject if Jax dies before the spawn or the four cross blind into an outnumbered river."},
+        {"title":"Hold one more wave","intent":"Stay for the wave and save Jax’s escape. Ping Lee on sight.","test":"Play the wave near the same wall. Vary Lee’s arrival by five seconds. Send Jax back to safety on first sight and ask Xin for the cross-map call.","fail":"Reject if Jax has already spent his escape on the wave, dies to the second player, or the four fail to make a call at spawn."},
+        {"title":"Cover top","intent":"Shadow Jax and explicitly price the river concession.","test":"Move Xin toward top before contact. Lulu calls whether the remaining three can hold mid without entering dark river. Record what the cover costs.","fail":"Reject if the cover arrives after the second player or the remaining three are caught before the first reset."}
+      ],
+      "control":"Use the same top lane wave, both outer towers down on the traded sides, both top laners level nine. Start 17 seconds before second dragon.",
+      "measure":"Jax’s CS lost, first sight of Lee Sin, survival to spawn, time to the river call and eventual objective owner."
+    }
+  ]
+}

@@ -1,0 +1,1506 @@
+/* The wheel. Each place on the rim is a ban, each chord a Liquid lineup. */
+body[data-room='relay'] {
+  --rlDeep: #0a0e18;
+  --rlGold: #ffda9b;
+  --rlIvory: #fff8e9;
+  --rlAsh: #b9c2cf;
+  --rlGlass: rgba(134, 156, 180, 0.25);
+  --ground: var(--rlDeep);
+  --ink: var(--rlIvory);
+  --muted: var(--rlAsh);
+  --accent: var(--rlGold);
+  --rlType: Atlas, Georgia, serif;
+  --rlWide: Instrument, serif;
+  color: var(--rlIvory);
+  background-color: var(--rlDeep);
+  font-family: Hanken, sans-serif;
+}
+body[data-room='relay'] header {
+  border-color: var(--rlGlass);
+  background: #090e18;
+}
+body[data-room='relay'] .bar,
+body[data-room='relay'] main,
+body[data-room='relay'] .credit {
+  width: min(91%, 1720px);
+  max-width: none;
+}
+body[data-room='relay'] .bar {
+  gap: 0;
+  justify-content: space-between;
+}
+body[data-room='relay'] .bar nav,
+body[data-room='relay'] .bar .about {
+  display: none;
+}
+.rlNavigation {
+  display: none;
+}
+[data-room='relay'] .rlNavigation {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.rlNavigation .rlChapters {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: clamp(20px, 3.2vw, 70px);
+  margin: auto;
+}
+.rlNavigation button {
+  border-radius: 0;
+  background: none;
+  border: 0;
+  color: var(--rlAsh);
+  font-size: 15px;
+  font-weight: 540;
+  position: relative;
+  min-height: 40px;
+  padding: 0 2px;
+}
+.rlNavigation .rlArchive {
+  gap: 12px;
+}
+.rlNavigation .rlChapters span {
+  font: 11px var(--mono);
+  color: #95a3b4;
+  margin-right: 2px;
+  letter-spacing: 0.035em;
+}
+.rlNavigation button:hover {
+  background: none;
+  color: white;
+}
+.rlNavigation button[aria-current] {
+  color: var(--rlGold);
+}
+.rlNavigation button[aria-current] span {
+  color: inherit;
+}
+.rlNavigation button[aria-current]:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid;
+}
+.rlNavigation button[aria-current]:before {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.rlMast {
+  height: clamp(54px, 7.5vh, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+  z-index: 2;
+}
+.rlMast .rlGame,
+.rlMast .rlTools,
+.rlMast .rlNote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rlMast .rlGame {
+  font-size: 16px;
+  font-weight: 650;
+  gap: 9px;
+}
+.rlMast .rlGame em {
+  color: var(--accent);
+  font: italic 19px var(--rlWide);
+}
+.rlMast .rlTools {
+  gap: 24px;
+}
+.rlMast .rlNote {
+  font-size: 14px;
+  color: var(--rlAsh);
+}
+.rlMast .rlHair {
+  background: var(--rlGlass);
+  height: 16px;
+  width: 1px;
+  margin: 0 3px;
+}
+.rlMast button.plain {
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 36px;
+  gap: 8px;
+}
+.rlMast button.plain:hover {
+  color: var(--rlGold);
+}
+.rlMast .rlGame button.plain {
+  font-weight: 620;
+  color: var(--ink);
+  font-size: 16px;
+}
+.rlMast button svg {
+  color: var(--rlGold);
+}
+.rlShell {
+  position: relative;
+  isolation: isolate;
+}
+.rlShell button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.rlShell h1:focus {
+  outline: none;
+}
+.rlShell button,
+.rlPaper button {
+  font-family: var(--ui);
+  cursor: pointer;
+}
+.rlShell [aria-busy='true'] {
+  cursor: progress;
+}
+.rlShell .rlCta,
+.rlPaper .rlCta {
+  min-height: 53px;
+  display: inline-flex;
+  background: var(--rlGold);
+  border-color: var(--rlGold);
+  color: #0a111b;
+  border-radius: 2px;
+  gap: 27px;
+  font-size: 16px;
+  font-weight: 680;
+  padding: 14px 22px;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.rlShell .rlCta:hover,
+.rlPaper .rlCta:hover {
+  background: #ffedc9;
+  box-shadow: 0 0 28px #d1924933;
+}
+.rlCta svg,
+.rlText svg,
+.rlNext svg {
+  transition: transform 0.18s;
+}
+.rlCta:hover svg,
+.rlText:hover svg,
+.rlNext:hover svg {
+  transform: translateX(3px);
+}
+.rlShell .rlText,
+.rlPaper .rlText {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--rlGold);
+  min-height: 42px;
+  gap: 10px;
+}
+.rlShell .rlText:hover,
+.rlPaper .rlText:hover {
+  color: var(--rlIvory);
+}
+.rlShell h1,
+.rlPaper h3,
+.rlShell h2,
+.rlPaper h4 {
+  font-family: var(--rlType);
+  font-weight: 430;
+  line-height: 1;
+  letter-spacing: -0.056em;
+  color: var(--rlIvory);
+  margin: 0;
+}
+.rlShell h1 em,
+.rlPaper h3 em,
+.rlShell h2 em {
+  color: var(--rlGold);
+  font-weight: 400;
+}
+.rlShell p,
+.rlPaper p {
+  color: #d7dee7;
+}
+.rlShell p b,
+.rlPaper p b {
+  color: var(--rlIvory);
+  font-weight: 650;
+}
+.rlKicker,
+.rlCaps {
+  font: 500 11px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.135em;
+  color: var(--rlGold);
+}
+.rlKicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rlKicker:before {
+  content: '';
+  display: inline-block;
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+}
+.rlCanvas {
+  position: relative;
+}
+.rlCanvas:before,
+.rlCanvas:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -65px -4.94% 0;
+  z-index: -2;
+}
+.rlCanvas:before {
+  background: url(ocean.webp) no-repeat 50% 50% / cover;
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 70%, transparent);
+  opacity: 0.55;
+}
+.rlCanvas:after {
+  z-index: -1;
+  background: linear-gradient(100deg, #0a0e18 4%, #0a0e18db 31%, transparent 73%);
+}
+.rlHorizon {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  align-items: center;
+  min-height: clamp(533px, calc(100svh - 282px), 900px);
+  position: relative;
+}
+.rlCopy {
+  padding: 15px 0 32px 3%;
+  z-index: 1;
+  position: relative;
+}
+.rlCopy h1 {
+  font-size: clamp(72px, min(7.6vw, 12.45vh), 144px);
+  font-weight: 480;
+  letter-spacing: -0.068em;
+  line-height: 0.987;
+  margin: clamp(18px, 3vh, 50px) 0 clamp(25px, 3.8vh, 56px);
+  white-space: nowrap;
+}
+.rlCopy h1 em {
+  font-size: 0.999em;
+  letter-spacing: -0.059em;
+}
+.rlCopy p {
+  max-width: 25em;
+  font-size: clamp(18px, 1.46vw, 25px);
+  line-height: 1.43;
+  color: #f5f1ea;
+  text-shadow: 0 2px 3px #050a14;
+  letter-spacing: -0.013em;
+  margin: 0.68em 0;
+}
+.rlCopy .rlPrompt {
+  font-size: clamp(16px, 1.23vw, 20px);
+  margin-top: 20px;
+  color: #fff2d9;
+}
+.rlPrompt span {
+  color: #bec9d6;
+}
+.rlActions,
+.rlTuning,
+.rlChoice {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.2vw, 42px);
+  flex-wrap: wrap;
+}
+.rlActions {
+  margin-top: clamp(22px, 3.4vh, 44px);
+}
+.rlTuning {
+  margin-top: clamp(22px, 3.8vh, 51px);
+  gap: clamp(18px, 2vw, 40px);
+}
+.rlTuning button.plain,
+.rlChoice button.plain,
+.rlChoice {
+  font-size: 15px;
+  color: var(--rlAsh);
+  min-height: 39px;
+  font-weight: 450;
+}
+.rlTuning button b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 580;
+  color: var(--rlIvory);
+}
+.rlTuning button:hover b {
+  color: var(--rlGold);
+}
+.rlTuning .rlText {
+  padding-left: clamp(18px, 2vw, 40px);
+  position: relative;
+}
+.rlTuning .rlText:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 1px;
+  background: var(--rlGlass);
+}
+.rlChoice {
+  gap: 16px;
+  margin: 20px 0 0;
+}
+.rlChoice button.plain {
+  gap: 9px;
+  color: var(--rlIvory);
+  padding: 3px 0;
+  border-bottom: 1px solid transparent;
+}
+.rlChoice button.plain[aria-pressed='true'] {
+  border-color: var(--rlGold);
+  color: var(--rlGold);
+}
+.rlInstrument {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rlOrbit {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 652/644;
+  max-width: clamp(524px, calc(100svh - 250px), 910px);
+  isolation: isolate;
+  container-type: inline-size;
+}
+.rlLunar {
+  position: absolute;
+  inset: 6.3% 6.75%;
+  border-radius: 50%;
+  background: url(survey.webp) no-repeat 50% 50% / cover;
+  opacity: 0.57;
+  filter: saturate(0.89) contrast(1.3) brightness(0.86);
+  z-index: -1;
+}
+.rlLunar:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #08162860;
+  box-shadow: inset 0 0 40px 8px #0b111d;
+}
+.rlChart {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.rlTickset {
+  color: #80796a;
+}
+.rlRing {
+  stroke: #bca679;
+  stroke-width: 0.9;
+  opacity: 0.6;
+}
+.rlLink {
+  pointer-events: none;
+}
+.rlLink .rlCore {
+  stroke: #fff2c6;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+.rlLink .rlLight {
+  stroke: #ffb351;
+  stroke-width: 9;
+  filter: url(#rlBloom);
+  opacity: 0.82;
+}
+.rlLink.rlGone .rlCore {
+  stroke: #a6b8c9;
+  stroke-dasharray: 3 9;
+  opacity: 0.48;
+  stroke-width: 1.5;
+}
+.rlGone .rlLight,
+.rlAbsent {
+  visibility: hidden;
+}
+.rlPoint.plain {
+  position: absolute;
+  width: var(--d);
+  aspect-ratio: 1;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: block;
+  z-index: 1;
+  overflow: visible;
+  color: var(--rlIvory);
+}
+.rlPoint .rlMatte,
+.rlPoint .rlCoin,
+.rlPoint .rlIncision {
+  position: absolute;
+  display: block;
+  inset: 0;
+  border-radius: 50%;
+}
+.rlPoint .rlMatte {
+  background: #0b111e;
+  box-shadow:
+    0 0 0 2px #0b111e,
+    0 0 0 3px #c5aa77,
+    0 6px 22px #02060cc4;
+}
+.rlMatte:before {
+  content: '';
+  position: absolute;
+  inset: -7%;
+  border-radius: 50%;
+  border: 1px solid #edd1936e;
+}
+.rlPoint .rlCoin {
+  background-position: var(--fx) var(--fy);
+  background-size: var(--crop) auto;
+  box-shadow: inset 0 0 18px #0d122277;
+  border: 1px solid #ffedcc5c;
+}
+.rlPoint .rlIncision {
+  opacity: 0;
+  inset: -10%;
+  border: 1px solid var(--rlGold);
+  transition: opacity 0.22s;
+}
+.rlPoint:hover .rlIncision,
+.rlPoint:focus-visible .rlIncision {
+  opacity: 1;
+}
+.rlPoint:hover .rlMatte,
+.rlPoint:focus-visible .rlMatte {
+  box-shadow:
+    0 0 0 2px #192332,
+    0 0 0 4px #ffeac0,
+    0 0 35px #ffc98170;
+}
+.rlPoint .rlLegend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  top: calc(100% - 4px);
+  width: 175%;
+  left: -37.5%;
+  text-shadow:
+    0 1px 5px #080d13,
+    1px 1px 4px #080d13;
+  pointer-events: none;
+}
+.rlPoint .rlLegend b {
+  min-width: 55%;
+  background: #0e1420;
+  border: 1px solid #b99c6f8c;
+  display: block;
+  white-space: nowrap;
+  font-weight: 620;
+  font-size: clamp(15px, 2.75cqw, 23px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  padding: 0.16em 0.62em;
+}
+.rlPoint .rlLegend small {
+  font: 500 clamp(9px, 1.66cqw, 14px) / 1.25 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f2daad;
+  width: fit-content;
+  margin-top: 5px;
+  padding: 0 4px;
+  background: #0a121ce0;
+}
+.rlPoint.rlAxis {
+  z-index: 2;
+}
+.rlAxis .rlLegend b {
+  font-size: clamp(21px, 4.1cqw, 36px);
+  font-family: var(--rlType);
+  font-weight: 500;
+  letter-spacing: -0.033em;
+  line-height: 1.13;
+  padding: 0.05em 0.6em 0.14em;
+}
+.rlPoint.rlCut .rlCoin {
+  filter: brightness(0.55) saturate(0.2);
+}
+.rlPoint.rlCut .rlMatte {
+  box-shadow:
+    0 0 0 2px #080e16,
+    0 0 0 3px #c69a83;
+}
+.rlPoint.rlCut .rlIncision {
+  opacity: 1;
+  border: 0;
+}
+.rlPoint.rlCut .rlIncision:before {
+  content: '';
+  position: absolute;
+  height: 3px;
+  top: 50%;
+  left: 2%;
+  right: 2%;
+  transform: rotate(-45deg);
+  background: #f1b696;
+  box-shadow: 0 0 0 2px #140c0caf;
+}
+.rlPoint.rlCut .rlLegend b {
+  color: #dec2ae;
+  border-color: #dca9916e;
+}
+.rlPoint.rlCut .rlLegend small {
+  color: #ffc6a3;
+}
+.rlPole,
+.rlLinkCount.plain {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  font: 500 clamp(10px, 1.82cqw, 16px) var(--mono);
+  color: var(--rlGold);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 6px 8px;
+}
+.rlPole {
+  top: 13%;
+}
+.rlLinkCount.plain {
+  top: 88%;
+  gap: 7px;
+  background: #0b1321cb;
+}
+.rlLinkCount span {
+  font: 500 clamp(19px, 4cqw, 34px) var(--rlType);
+  color: var(--rlIvory);
+}
+.rlDetour {
+  width: 92%;
+  aspect-ratio: 1.24;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  flex-direction: column;
+  position: relative;
+  padding: 6%;
+  box-shadow: inset 0 -50px 135px #070b16;
+}
+.rlDetour > div:first-child {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.rlDetour img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 20%;
+}
+.rlDetour > div:first-child:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(transparent 26%, #090f1c 98%);
+}
+.rlDetour > b {
+  font: 440 clamp(40px, 4vw, 90px) / 1 var(--rlType);
+  letter-spacing: -0.05em;
+}
+.rlDetour p {
+  font-size: 17px;
+  max-width: 28em;
+  margin: 12px 0 0;
+}
+.rlRail {
+  display: grid;
+  grid-template-columns: 1fr 5.1fr 1fr;
+  align-items: center;
+  gap: 2.4%;
+  margin: clamp(8px, 1.7vh, 28px) 0 0;
+  border-top: 1px solid var(--rlGlass);
+  padding: 20px 0 24px;
+}
+.rlBanOrder {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.rlSlot,
+.rlFirstBan.plain {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 4px 6px;
+  min-height: 54px;
+}
+.rlSlot.plain {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+}
+.rlFirstBan.plain {
+  justify-content: center;
+  font-size: 15px;
+  text-align: left;
+  font-weight: 560;
+  color: #d3d8e2;
+}
+.rlFirstBan > span + span svg {
+  color: var(--rlGold);
+}
+.rlFirstBan > span + span {
+  white-space: nowrap;
+}
+.rlSlot small,
+.rlFirstBan small {
+  display: block;
+  font: 500 clamp(10px, 0.78vw, 13px) / 1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  margin-bottom: 5px;
+  color: var(--rlAsh);
+  white-space: nowrap;
+}
+.rlSlot b {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(16px, 1.28vw, 23px);
+  line-height: 1.18;
+  font-weight: 590;
+  letter-spacing: -0.025em;
+}
+.rlSlotAvatar,
+.rlFirstBan > span:first-child {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.rlSlotAvatar,
+.rlSlotAvatar .portrait,
+.rlFirstBan .portrait {
+  width: clamp(35px, 3.15vw, 58px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.rlFirstBan .portrait {
+  width: clamp(28px, 2.45vw, 48px);
+}
+.rlSlotAvatar .portrait,
+.rlFirstBan .portrait {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #9a865c;
+}
+.rlSlot:not(.rlLater):not(.rlVacant) .rlSlotAvatar:after,
+.rlFirstBan > span:first-child:after {
+  content: '';
+  height: 1.5px;
+  background: #efb695;
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 50%;
+  transform: rotate(-45deg);
+  box-shadow: 0 0 2px 1px #0c1019;
+}
+.rlVacant .rlSlotAvatar {
+  border: 1px dashed #576576;
+  border-radius: 50%;
+  color: #9eabbc;
+  font-size: 23px;
+  font-weight: 300;
+}
+.rlNow .rlSlotAvatar {
+  border: 1px solid var(--rlGold);
+  color: var(--rlGold);
+}
+.rlNow b,
+.rlNow small {
+  color: var(--rlGold);
+}
+.rlLater .portrait {
+  filter: grayscale(0.35);
+  opacity: 0.84;
+}
+.rlLater b,
+.rlVacant:not(.rlNow) b {
+  color: var(--rlAsh);
+}
+.rlTurnNo {
+  font: 11px var(--mono);
+  order: -1;
+  color: #afbac8;
+}
+.rlNext.plain {
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--accent);
+  justify-self: flex-end;
+  gap: 12px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+body[data-room='relay'] .credit {
+  border-top: 1px solid var(--rlGlass);
+  font-size: 12px;
+  color: #a6b4c4;
+  line-height: 1.4;
+  padding: 16px 0 22px;
+}
+
+.rlShell .rlActions {
+  row-gap: 10px;
+}
+.rlPending {
+  display: grid;
+  place-items: center;
+  min-height: 66vh;
+  color: var(--rlGold);
+  font: italic 33px/1.1 var(--rlType);
+}
+.rlShell .rlChip,
+.rlPaper .rlChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rlChampion {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  white-space: nowrap;
+  min-width: 0;
+}
+.rlChampion .portrait {
+  width: 29px;
+  height: 29px;
+}
+.rlPaper .rlKicker {
+  margin: 8px 0 22px;
+}
+.rlPaper h3 {
+  font-size: clamp(31px, 3.5vw, 56px);
+  margin: 12px 0 22px;
+  line-height: 1.08;
+}
+.rlPaper p {
+  font: 440 17px/1.51 var(--ui);
+  max-width: 65ch;
+  margin: 12px 0 20px;
+}
+.rlPaper h4 {
+  font-size: 26px;
+  margin: 30px 0 12px;
+  line-height: 1.14;
+}
+.rlPaper details {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rlGlass);
+}
+.rlPaper summary {
+  cursor: pointer;
+  font: 600 16px var(--ui);
+  color: var(--accent);
+}
+.rlPaper a {
+  white-space: normal;
+}
+.rlProofRow,
+.rlLibrary a {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  min-height: 54px;
+  border-top: 1px solid var(--rlGlass);
+}
+.rlProofRow > b {
+  font-size: 15px;
+  text-align: right;
+}
+.rlProofRow b:last-child {
+  color: var(--rlIvory);
+}
+.rlProofRow > span {
+  flex: 1;
+}
+.rlProofRow > span + span {
+  min-width: 95px;
+}
+.rlLibrary a {
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 19px;
+}
+.rlLibrary a:hover {
+  color: var(--rlGold);
+}
+.rlLibrary a:first-child {
+  border-top: 0;
+}
+.rlGridList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+  gap: 0 16px;
+}
+.rlGridList .rlText {
+  justify-content: flex-start;
+  min-height: 48px;
+  border-bottom: 1px solid var(--rlGlass);
+  color: var(--ink);
+  font-size: 15px;
+}
+.rlGridList .rlText:hover {
+  color: var(--rlGold);
+}
+[data-room='relay'] dialog {
+  background: #121c29;
+  box-shadow: 0 28px 160px #02060cdf;
+  border-color: #496071;
+  max-width: min(94vw, 950px);
+}
+[data-room='relay'] dialog.wide {
+  width: min(94vw, 1030px);
+  max-width: min(94vw, 1030px);
+}
+[data-room='relay'] dialog .dialoghead {
+  background: #121c29;
+}
+@media (min-width: 1700px) {
+  .rlRail {
+    margin-top: 30px;
+  }
+  .rlCopy h1 {
+    font-size: clamp(102px, min(7.35vw, 12.2vh), 139px);
+  }
+}
+@media (max-width: 1200px) {
+  .rlCopy {
+    padding-left: 1%;
+  }
+  .rlCopy h1 {
+    font-size: clamp(64px, min(7.53vw, 12.3vh), 100px);
+  }
+  .rlMast {
+    height: 56px;
+  }
+  .rlTuning {
+    gap: 13px;
+  }
+  .rlTuning button.plain {
+    font-size: 14px;
+  }
+  .rlTuning .rlText {
+    padding-left: 13px;
+  }
+  .rlRail {
+    grid-template-columns: 0.92fr 5.2fr 0.77fr;
+    gap: 12px;
+  }
+  .rlSlot,
+  .rlSlot.plain,
+  .rlFirstBan.plain {
+    gap: 11px;
+  }
+  .rlTurnNo {
+    display: none;
+  }
+  .rlNext.plain {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .rlSlotAvatar,
+  .rlSlotAvatar .portrait {
+    width: 33px;
+  }
+  .rlSlot small,
+  .rlFirstBan small {
+    font-size: 10px;
+  }
+  .rlPoint .rlLegend small {
+    font-size: 10px;
+  }
+  .rlPole,
+  .rlLinkCount.plain {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .rlNavigation .rlChapters {
+    gap: 2.5vw;
+  }
+  .rlNavigation button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1000px) {
+  body[data-room='relay'] .bar {
+    height: 62px;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .rlNavigation .rlChapters span {
+    display: none;
+  }
+  .rlKicker,
+  .rlCaps {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+  }
+  .rlHorizon {
+    min-height: 475px;
+  }
+  .rlCopy h1 {
+    font-size: 7.64vw;
+  }
+  .rlCopy p {
+    font-size: 17px;
+  }
+  .rlPoint .rlLegend b {
+    font-size: 14px;
+  }
+  .rlPoint.rlAxis .rlLegend b {
+    font-size: 20px;
+  }
+  .rlShell .rlCta,
+  .rlPaper .rlCta {
+    min-height: 47px;
+    font-size: 15px;
+    padding: 10px 17px;
+    gap: 17px;
+  }
+  .rlTuning .rlText {
+    padding-left: 13px;
+  }
+  .rlActions {
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .rlTuning {
+    margin-top: 16px;
+  }
+  .rlTuning button.plain {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .rlChoice {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .rlRail {
+    grid-template-columns: 1fr 5.5fr;
+  }
+  .rlNext.plain {
+    display: none;
+  }
+  .rlFirstBan.plain {
+    padding-left: 0;
+  }
+  .rlPoint .rlLegend small {
+    font-size: 9px;
+  }
+  .rlPoint .rlLegend {
+    top: 95%;
+  }
+}
+@media (max-width: 840px) {
+  .rlRail {
+    display: block;
+  }
+  .rlFirstBan.plain {
+    display: none;
+  }
+  .rlMast .rlEra {
+    font-size: 12px;
+  }
+  .rlMast .rlTools {
+    gap: 18px;
+  }
+  .rlMast .rlNote {
+    gap: 8px;
+  }
+  .rlTuning,
+  .rlActions {
+    column-gap: 13px;
+  }
+  .rlShell .rlText {
+    font-size: 14px;
+  }
+  .rlShell .rlTuning .rlText,
+  .rlShell .rlTuning button {
+    font-size: 13px;
+  }
+  .rlPoint .rlLegend small {
+    display: none;
+  }
+  .rlShell .rlCta {
+    gap: 14px;
+    padding: 10px 14px;
+  }
+  .rlPoint .rlLegend b {
+    font-size: 13px;
+  }
+  .rlPoint.rlAxis .rlLegend b {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px) {
+  body[data-room='relay'] .bar {
+    height: auto;
+    position: relative;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  body[data-room='relay'] header .brand {
+    height: 55px;
+    font-size: 21px;
+  }
+  body[data-room='relay'] header .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  [data-room='relay'] .rlNavigation {
+    flex: 0 0 100%;
+    height: 43px;
+  }
+  .rlNavigation .rlArchive {
+    position: absolute;
+    top: 7px;
+    right: 0;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .rlNavigation .rlChapters {
+    gap: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rlNavigation .rlChapters button {
+    font-size: 14px;
+  }
+  .rlMast {
+    height: 54px;
+    gap: 8px;
+  }
+  .rlMast .rlGame button.plain {
+    font-size: 14px;
+  }
+  .rlMast .rlEra,
+  .rlMast .rlHair {
+    display: none;
+  }
+  .rlMast .rlTools .plain {
+    min-width: 34px;
+    gap: 5px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .rlMast .rlTools .plain:last-child span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rlMast .rlTools {
+    gap: 12px;
+  }
+  .rlHorizon {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .rlCopy {
+    padding: 12px 1% 0;
+    display: contents;
+  }
+  .rlCopy .rlKicker {
+    order: 0;
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .rlCopy h1 {
+    order: 1;
+    white-space: normal;
+    font-size: clamp(48px, 8.5vw, 64px);
+    text-align: center;
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+    margin: 3px 0;
+  }
+  .rlCopy h1 br {
+    display: none;
+  }
+  .rlCopy h1 br + em:before {
+    content: ' ';
+  }
+  .rlCopy h1 em + br {
+    display: initial;
+  }
+  .rlCopy p {
+    order: 2;
+    text-align: center;
+    margin: 0 auto;
+    max-width: 33em;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .rlCopy .rlPrompt {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--rlGold);
+  }
+  .rlInstrument {
+    order: 3;
+    width: 100%;
+    margin: 2px 0;
+  }
+  .rlOrbit {
+    position: relative;
+    max-width: 445px;
+    width: min(100%, 60vh);
+  }
+  .rlActions {
+    order: 4;
+    justify-content: center;
+    margin: 2px 0;
+    gap: 22px;
+  }
+  .rlTuning {
+    order: 5;
+    margin: 0;
+    justify-content: center;
+  }
+  .rlChoice {
+    order: 2;
+    justify-content: center;
+    margin: 0;
+    gap: 15px;
+  }
+  .rlPoint .rlLegend b {
+    font-size: clamp(12px, 3.38cqw, 16px);
+    line-height: 1.15;
+    padding: 0.17em 0.4em;
+  }
+  .rlPoint.rlAxis .rlLegend b {
+    font-size: clamp(17px, 4.6cqw, 24px);
+  }
+  .rlPoint .rlMatte {
+    box-shadow:
+      0 0 0 1.5px #0b111e,
+      0 0 0 2.5px #c5aa77,
+      0 4px 15px #02060cb8;
+  }
+  .rlPole,
+  .rlLinkCount.plain {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .rlLinkCount.plain {
+    padding: 3px;
+    gap: 4px;
+  }
+  .rlPole {
+    top: 14%;
+  }
+  .rlLinkCount.plain {
+    top: 86%;
+  }
+  .rlLinkCount span {
+    font-size: 18px;
+  }
+  .rlRail {
+    margin: 10px 0 0;
+    padding: 15px 0;
+  }
+  .rlShell .rlTuning button {
+    font-size: 14px;
+  }
+  .rlSlot,
+  .rlSlot.plain {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .rlSlotAvatar,
+  .rlSlotAvatar .portrait {
+    width: 33px;
+  }
+  .rlSlot b {
+    font-size: 14px;
+  }
+  .rlSlot small {
+    font-size: 9px;
+    white-space: normal;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .rlCanvas:before {
+    background-position: 36% 80%;
+    mask-image: linear-gradient(180deg, transparent 4%, #000 43%, transparent 91%);
+    opacity: 0.45;
+  }
+  .rlCanvas:after {
+    background: linear-gradient(180deg, var(--rlDeep), transparent 38%, transparent 65%, var(--rlDeep) 90%);
+  }
+  body[data-room='relay'] .credit {
+    font-size: 11px;
+  }
+  .rlDetour {
+    width: 100%;
+    min-height: 310px;
+    aspect-ratio: 1.28;
+  }
+  .rlProofRow {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .rlProofRow b:last-child {
+    font-size: 14px;
+  }
+  .rlPaper p {
+    font-size: 16px;
+  }
+  .rlGridList {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 8px;
+  }
+  .rlGridList .rlChampion {
+    font-size: 13px;
+  }
+  .rlGridList .portrait {
+    width: 23px;
+    height: 23px;
+  }
+}
+@media (max-width: 480px) {
+  .rlCopy h1 {
+    font-size: clamp(47px, 13.1vw, 61px);
+  }
+  .rlCopy h1 br {
+    display: initial;
+  }
+  .rlCopy h1 br + em:before {
+    content: none;
+  }
+  .rlMast .rlTools .plain:first-child span {
+    font-size: 0;
+  }
+  .rlMast .rlTools .plain:first-child span:after {
+    content: 'Evidence';
+    font-size: 13px;
+  }
+  .rlSlot small {
+    font-size: 0;
+  }
+  .rlSlot small:after {
+    content: 'C9';
+    font-size: 10px;
+  }
+  .rlTheir small:after {
+    content: 'TL';
+  }
+  .rlSlot b {
+    font-size: clamp(12px, 3.45vw, 15px);
+  }
+  .rlNext.plain {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .rlMast .rlTools {
+    gap: 6px;
+  }
+  .rlMast .rlTools .plain:first-child span:after {
+    content: none;
+  }
+  .rlMast .rlTools .plain:first-child {
+    gap: 0;
+  }
+  .rlCopy p {
+    font-size: 15px;
+  }
+  .rlActions {
+    gap: 13px;
+  }
+  .rlShell .rlTuning button {
+    font-size: 13px;
+  }
+  .rlGridList {
+    grid-template-columns: 1fr;
+  }
+  .rlPoint .rlLegend b {
+    font-size: 11px;
+  }
+  .rlLinkCount span {
+    font-size: 16px;
+  }
+}
+
+.rlOrbit .rlChart {
+  position: relative;
+}
+.rlBrass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: brightness(0.91) contrast(1.12) saturate(0.97);
+}
+.rlOrbit .rlPoint:not(:hover):not(:focus-visible) .rlMatte {
+  box-shadow: 0 1px 6px #15121ad9;
+}
+.rlOrbit .rlPoint .rlMatte:before {
+  border: 0;
+}
+.rlOrbit .rlTickset {
+  color: #e0cca2;
+}
+@media (min-width: 761px) and (max-width: 920px) {
+  .rlMast .rlTools .plain:last-child span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 760px) {
+  .rlCanvas .rlKicker {
+    font-size: 9.5px;
+  }
+  .rlMast {
+    height: auto;
+    min-height: 60px;
+  }
+  .rlMast .rlNote {
+    display: block;
+  }
+  .rlMast .rlEra {
+    display: block;
+    font: 11px/1.2 var(--ui);
+    letter-spacing: -0.01em;
+  }
+  .rlMast .rlGame button.plain {
+    min-height: 31px;
+  }
+}
+
+.rlEra span {
+  margin-inline: 8px;
+  color: #9eb1c5;
+}
+.rlPoint .rlLegend b {
+  pointer-events: auto;
+}
+.rlPoint.rlNoArc:not(.rlCut) .rlCoin {
+  filter: saturate(0.5) brightness(0.7);
+}
+.rlPole b {
+  display: none;
+  font: inherit;
+  white-space: nowrap;
+  color: #fff3c9;
+}
+.rlPreview .rlPole b {
+  display: block;
+}
+.rlPreview .rlPole span {
+  display: none;
+}
+.rlLink.rlAlive {
+  transition: opacity 0.16s ease;
+}
+.rlPreview .rlAlive:not(.rlTouched) {
+  opacity: 0.25;
+}
+.rlPreview .rlTouched .rlLight {
+  stroke: #ff8d54;
+}
+.rlPreview .rlTouched .rlCore {
+  stroke: #ffe3ac;
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+}
+@media (max-width: 760px) {
+  .rlEra span {
+    margin-inline: 1px;
+  }
+  .rlNavigation .rlChapters button[aria-current]:before {
+    bottom: 0;
+    width: 6px;
+    height: 6px;
+  }
+  .rlMast .rlEra {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 370px) {
+  .rlLinkCount.plain {
+    top: 88.7%;
+    gap: 2px;
+    font-size: 9px;
+    padding-inline: 2px;
+    letter-spacing: 0.03em;
+  }
+  .rlLinkCount.plain svg {
+    width: 11px;
+  }
+  .rlLinkCount.plain span {
+    font-size: 15px;
+  }
+  .rlMast .rlEra {
+    font-size: 10px;
+  }
+}
+
+[data-room='relay']:has(main[aria-busy='true']) :is(.rlShell, .rlPaper, .rlChapters) {
+  cursor: progress;
+}
+[data-room='relay']:has(main[aria-busy='true']) :is(.rlShell, .rlPaper, .rlChapters) button {
+  pointer-events: none;
+}

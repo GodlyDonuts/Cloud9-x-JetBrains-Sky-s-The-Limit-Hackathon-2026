@@ -1,0 +1,138 @@
+/* When a counterpick defeats every completion, the map gives way to
+   the locked pair. Each radial mark stands for a role-complete answer. */
+.wvObjection,.prLocked{margin-top:18px;width:100%}
+.prLocked{border-top:1px solid var(--line);padding-top:15px;color:var(--muted)}
+.prLocked .textlink{color:var(--accent);margin-top:7px}
+.wvChallengeTitle,.prHead,.prCounts,.prCounts>span,.prCore b,.prPair {
+  display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+.wvChallengeTitle{font:650 15px/1.3 var(--ui);margin-bottom:8px}
+.wvChallengeTitle button.plain{min-height:27px;font-size:14px;color:var(--accent);gap:4px}
+.wvChallengeTitle button.plain:hover{text-decoration:underline;text-underline-offset:3px}
+.wvCredit,.prImage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wvCredit button{padding:7px 9px;border:1px solid #aaa190;border-radius:2px;background:none;gap:8px}
+.wvCredit button b{font:12px/1.3 var(--mono);text-transform:uppercase;color:#5a534a;margin-left:auto}
+.wvCredit button[aria-pressed=true]{background:#7e4218;border-color:#7e4218;color:#fff9e7}
+.wvCredit button[aria-pressed=true] b{color:inherit}
+.wvCredit button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.wvCredit button[aria-pressed=true]:hover{background:#633011}
+.wvCredit .portrait,.prAudit .portrait{width:25px;height:25px}
+.prQuick .wvInspect{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:10px;border-top:1px solid var(--line)}
+.prQuick .wvInspect button.plain{gap:4px;border:0;justify-content:space-between;min-width:0}
+.prQuick .wvInspect b{font-size:clamp(14px,1.07vw,18px)}
+.prQuick .wvInspect small{font-size:10.5px;letter-spacing:.025em}
+.prQuick .wvActions button.textlink,.prStudy .wvActions button.textlink{align-self:center}
+.prStudy .wvStage{align-items:stretch}
+.prFigure{container-type:inline-size;width:100%}
+.prHead{min-height:43px;gap:12px;padding-block:6px}
+.prHead>span{font:500 clamp(15px,2.3cqw,24px)/1.14 var(--ui)}
+.prHead button{font:550 15px/1.3 var(--ui);color:var(--gold);gap:5px;min-height:30px}
+.prHead button:hover{text-decoration:underline;text-underline-offset:4px}
+.prImage{gap:1px;position:relative;isolation:isolate;background:#a5906a;aspect-ratio:2.68}
+.prPick{overflow:hidden;position:relative;background:#101d2b}
+.prArt{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.prPick .prArt{height:144%;top:-13%;object-position:69% 31%}
+.prPick .prArt[data-name=Sejuani]{object-position:76% 10%;top:0}
+.prPick .prArt[data-name=Wukong]{object-position:92% 20%}
+.prPick .prArt[data-name=Gragas]{object-position:43% 25%}
+.prPick>span{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;padding:3cqw;position:absolute;inset:0;
+ background:linear-gradient(transparent 51%,rgba(4,11,22,.45) 72%,#040c18 100%);text-shadow:0 2px 8px #020916}
+.prPick:nth-child(2)>span{align-items:flex-end}
+.prPick small,.prCore small,.prCore>span{font:12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.prPick small{color:#f5d49a}
+.prPick strong{font:460 5.1cqw/1 var(--display);letter-spacing:-.044em}
+button.prRing{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27%;aspect-ratio:1;min-height:0;padding:0;
+  border:none;border-radius:50%;background:#04101d;box-shadow:0 4px 29px #02071488}
+.prRing>svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.prRing:hover>svg circle{stroke:var(--ink)}
+.prRing:hover .prCore b{text-decoration:underline;text-underline-offset:4px}
+.prCore{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.39cqw}
+.prCore small,.prCore>span{font-size:clamp(10px,1.3cqw,15px);letter-spacing:.08em}
+.prCore small{color:var(--gold)}
+.prCore strong{font:460 6.5cqw/.99 var(--display);letter-spacing:-.055em}
+.prCore strong i{font:400 2.7cqw/1 var(--display);letter-spacing:0;color:#c5c4bc}
+.prCore b{font:540 clamp(13px,1.62cqw,18px)/1.2 var(--ui);color:var(--gold);gap:5px;margin-top:.6cqw}
+.prCounts{padding:12px 0;font-size:clamp(15px,1.95cqw,20px)}
+.prCounts i{width:3px;height:14px;background:#8798ab;transform:rotate(20deg)}
+.prCounts>span:nth-child(2) i{height:18px;background:var(--side)}
+.prCounts>span:last-child{color:var(--river)}
+.prPrior{font:440 clamp(14px,1.86cqw,19px)/1.4 var(--ui);color:var(--muted);border-top:1px solid var(--line);padding:10px 0 8px}
+.prPrior strong{color:var(--ink);font-weight:550}
+.prPair{display:inline-flex;justify-content:flex-start;gap:6px}
+.prPair .portrait+.portrait{margin-left:-9px}
+.prAudit th,.prAudit td{white-space:nowrap}
+.prBans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:0 18px}
+.prBans button.plain{justify-content:flex-start;min-height:46px;border-block-start:1px solid var(--line);gap:8px}
+.prBans button small{margin-left:auto;font-size:14px;color:var(--muted)}
+.prBans button[aria-pressed=true],.prBans button:hover{color:var(--gold)}
+@container (max-width:610px){
+  .prHead{flex-wrap:wrap;gap:2px}
+  .prHead>span{font-size:16px}
+  .prHead button,.prCounts,.prPrior{font-size:14px}
+  .prImage{aspect-ratio:1.82}
+  .prPick .prArt{height:126%;top:-6%}
+  .prPick .prArt[data-name=Wukong]{object-position:80% 30%}
+  .prPick>span{padding:3.7cqw}
+  .prPick strong{font-size:6.7cqw}
+  .prPick small{font-size:10px;letter-spacing:.03em}
+  button.prRing{width:36%;top:53%}
+  .prCore strong{font-size:8cqw}
+  .prCore strong i{font-size:4cqw}
+  .prCore small{display:none}
+  .prCore b{gap:3px;font-size:12px}
+  .prCore>span{font-size:9px}
+}
+@container (max-width:416px){
+  .prHead>span{width:100%;font-size:18px}
+  .prImage{aspect-ratio:1.64}
+  .prCounts{flex-wrap:wrap;gap:5px 9px;font-size:13px}
+  .prCounts>span:last-child{min-width:100%}
+  .prPrior{padding-block:7px}
+}
+@media(min-width:1000px) and (max-height:850px){
+  .prQuick .wvPaper h2,.prStudy .wvPaper h2{font-size:clamp(35px,2.9vw,48px);margin:9px 0}
+  .prQuick .wvPaper p,.prStudy .wvPaper p{line-height:1.33}
+  .prQuick .wvInspect{margin-top:10px}
+  .prQuick .wvInspect button.plain{padding:8px 0}
+  .wvObjection{margin-top:10px}
+  .prQuick .wvActions,.prStudy .wvActions{margin-top:14px;gap:8px}
+  .prFigure .prImage{aspect-ratio:2.9}
+}
+@media(min-width:1000px) and (max-width:1230px),(max-width:410px){
+  .wvCredit button{gap:6px;font-size:14px;padding-inline:7px}
+  .wvCredit button b{font-size:11px}
+  .wvCredit .portrait{width:22px;height:22px}
+  .prQuick .wvInspect button small{font-size:10px;letter-spacing:0}
+  .prQuick .wvInspect button b{font-size:14px}
+}
+@media(min-width:731px) and (max-width:999px){
+  .prQuick .wvPaper .wvActions,.prStudy .wvPaper .wvActions{grid-row:2 / span 4;align-self:end}
+  .prQuick .wvPaper .wvObjection,.prStudy .wvPaper .wvObjection,.prStudy .prLocked{grid-column:1;margin-top:10px}
+}
+@media(max-width:730px){
+  .wvMain.prStudy .wvStage{padding-top:0}
+  .prQuick .wvPaper,.prStudy .wvPaper{padding:18px 15px}
+  .prQuick .wvPaper h2,.prStudy .wvPaper h2{margin:7px 0 10px;font-size:clamp(26px,7.3vw,40px)}
+  .prQuick .wvPaper p,.prStudy .wvPaper p{font-size:15px;line-height:1.36}
+  .prQuick .wvInspect{margin-top:11px}
+  .wvObjection{margin-top:9px}
+  .prQuick .wvActions,.prStudy .wvActions{margin-top:14px;gap:7px}
+}
+@media(max-width:356px){
+  .prQuick .wvInspect button.plain svg{width:12px}
+  .prQuick .wvInspect button small{font-size:9px}
+  .prQuick .wvInspect button b{font-size:13px}
+  .wvCredit button{font-size:13px;padding:5px;gap:5px}
+  .wvCredit .portrait{width:19px;height:19px}
+  .wvChallengeTitle{font-size:14px}
+}
+
+.prAudit :is(td,th){padding:10px 7px;min-width:0}
+.prAudit th[scope=row]{font:520 15px/1.3 var(--ui);color:var(--ink);background:none}
+.prPair small{display:block;color:var(--muted);font:420 13px/1.35 var(--ui)}
+@media(max-width:596px){
+  .prAudit .portrait{display:none}
+  .prAudit :is(td,th),.prAudit th[scope=row]{font-size:13px;padding:9px 5px;white-space:normal;line-height:1.3}
+  .prAudit small,.prAudit thead th{font-size:12px}
+  .prOrders :is(td,th){padding-inline:3px}
+}

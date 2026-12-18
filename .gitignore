@@ -30,3 +30,9 @@ dist/
 .next/
 target/
 coverage/
+
+/API.md
+
+# Private coach exports
+/output/
+/tmp/

@@ -1,0 +1,214 @@
+.mbDesk{--paper:#f1e9d8;--navy:#142333;--burn:#7c4829;--warm:#f6cc8d}
+.mbStrip,.mbStrip>div,.mbStrip>div>span,.mbStrip>a,.mbBans,.mbSelect,.mbFoot,.mbFoot a,.mbKey,.mbKey>span,.mbMark,.mbTools,.mbTests button{display:flex;align-items:center}
+.mbStrip,.mbFoot{gap:24px;padding-block:16px;font-size:14px}
+.mbStrip{border-bottom:1px solid var(--line)}
+.mbStrip a,.mbFoot a{gap:8px;text-decoration:none}
+.mbStrip a:hover,.mbFoot a:hover{text-decoration:underline}
+.mbStrip>div{gap:13px;font:400 27px/1.1 var(--display);letter-spacing:-.04em;margin-right:auto}
+.mbStrip>div>em{font-size:19px;color:var(--warm)}
+.mbStrip>div>span{gap:4px}
+.mbStrip .portrait{width:30px;height:30px;display:block}
+.mbEyebrow,.mbKey,.mbSelect>span:not(.portrait),.mbPlay small,.mbTests label,.mbFilm>div>span:first-child{font:11px/1.45 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.mbStrip .mbEyebrow,.mbFoot span,.mbTests .mbEyebrow,.mbTests label{color:var(--muted)}
+.mbSpread{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(335px,1fr);align-items:stretch}
+.mbLeft{min-width:0;display:grid;grid-template-rows:1fr auto}
+.mbDial{position:relative;isolation:isolate;min-height:clamp(375px,30vw,526px);background:#160e12;overflow:hidden;container-type:inline-size}
+.mbDial>img,.mbDial:before{position:absolute;inset:0;height:100%;width:100%;z-index:-2;object-fit:cover;object-position:58% 50%}
+.mbDial:before{content:'';z-index:-1;background:linear-gradient(90deg,#100a10f5,#0e07107d 37%,transparent 65%),linear-gradient(0deg,#0b0710df,transparent 23%)}
+.mbReading{position:absolute;left:6%;top:47%;transform:translateY(-50%);color:#fff4df;text-shadow:0 1px 14px #000a}
+.mbReading .mbEyebrow{color:var(--warm)}
+.mbReading p{color:#fff4df;font:400 clamp(18px,3.15cqw,37px)/1.18 var(--display);letter-spacing:-.028em;margin:18px 0 0}
+.mbValue{display:flex;align-items:baseline;font:400 clamp(20px,4.4cqw,62px)/1 var(--display);letter-spacing:-.08em;gap:.25em;margin-top:23px}
+.mbValue b{font:400 clamp(72px,14cqw,172px)/.97 var(--display);letter-spacing:-.078em}
+.mbValue i{font:italic 400 .82em var(--display);color:var(--warm);margin-right:4px}
+.mbKey{position:absolute;bottom:23px;left:6%;gap:17px;color:#f7e6cb;font-size:10px}
+.mbKey>span{gap:7px}
+.mbKey>span:before{content:'';height:12px;width:3px;background:#fa9e85}
+.mbKey>.held:before{background:#ffdf8b}
+.mbKey>span:last-child:before{height:8px;width:8px;border-radius:50%;background:#fff}
+.mbDial>.plain:last-child{position:absolute;bottom:19px;right:5%;font-size:15px;color:#fff0d1;min-height:26px}
+.mbDial>.plain:last-child:hover{text-decoration:underline}
+.mbDial button.mbFace{position:absolute;top:50%;left:72%;transform:translate(-50%,-50%);width:46%;border-radius:50%;aspect-ratio:1;max-height:98%}
+.mbWheel{width:100%;height:100%;overflow:visible;fill:#fff;stroke:#201218;stroke-width:2}
+.mbWheel .mbRim{fill:none;stroke:#ffdfbc85;stroke-width:.8}
+.mbWheel path{stroke-width:3;filter:drop-shadow(1px 1px 1px #170a0e)}
+.mbWheel .yes{stroke:#ffdf8b;stroke-width:4}
+.mbWheel .no{stroke:#eea493;stroke-width:2.5}
+.mbFace:hover .mbRim{stroke:#fff4e3;stroke-width:1.7}
+.mbBans{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4%;padding:12px 5%;background:#101c29;border-top:1px solid var(--line)}
+.mbBans>svg{color:var(--gold)}
+.mbSelect{position:relative;width:100%;gap:13px;color:var(--muted);padding:5px 0}
+.mbSelect b{display:block;overflow-wrap:anywhere;color:var(--ink);font:500 20px/1.24 var(--ui);letter-spacing:-.02em;text-transform:none}
+.mbSelect svg{margin-left:auto;color:var(--gold)}
+.mbSelect .portrait,.mbPlay .portrait{width:40px;height:40px;border:1px solid #c5a573}
+.mbSelect select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.mbSelect:focus-within,.mbSelect:hover{outline:1px solid var(--gold);outline-offset:3px}
+.mbPage{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:var(--paper);color:var(--navy);padding:clamp(24px,3.1vw,54px)}
+.mbPage>.mbEyebrow,.mbPage em{color:var(--burn)}
+.mbPage h1{font:400 clamp(46px,4.2vw,76px)/1.04 var(--display);letter-spacing:-.062em;margin:15px 0 0;text-wrap:balance}
+.mbPage p,.mbPage p strong{color:var(--navy)}
+.mbPage p{font-size:clamp(16px,1.21vw,20px);line-height:1.42;margin:15px 0 20px}
+.mbPage .primary{background:#132438;border:0;border-radius:1px;color:#fff5e5;min-height:46px;padding:11px 17px;font:600 16px/1.25 var(--ui);gap:14px;text-align:left}
+.mbPage .primary:hover{color:#fff4df;background:#283f51}
+.mbPage button.plain{color:#74411f;font-weight:600;font-size:15px;min-height:36px;text-align:left}
+.mbPage button.plain:hover{text-decoration:underline}
+.mbPage .mbPlay{color:var(--navy);border-block:1px solid #c4b8a4;display:flex;width:100%;justify-content:flex-start;align-items:center;padding:13px 0;gap:13px;margin-bottom:21px}
+.mbPlay .portrait{width:36px;height:36px}
+.mbPlay .portrait+.portrait{margin-left:-9px}
+.mbPlay span:first-child{display:flex;flex-shrink:0}
+.mbPlay small{display:block;color:var(--burn);margin-bottom:1px}
+.mbPlay b{color:var(--navy);font-size:17px;line-height:1.2}
+.mbPlay svg{margin-left:auto}
+.mbPage :focus-visible{outline-color:var(--burn)}
+.mbTests{display:flex;gap:14px 2%;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding-block:21px;flex-wrap:wrap}
+.mbTests strong{display:block;color:var(--gold);font:400 32px/1.22 var(--display);letter-spacing:-.035em}
+.mbTests strong em{font-size:20px}
+.mbTests label{display:flex;flex-direction:column;gap:4px}
+.mbTests select{padding:4px 7px;font:500 15px/1.3 var(--ui);min-height:35px;color:var(--ink)}
+.mbTests button.plain{gap:9px;min-height:42px;font-size:15px}
+.mbTests button i{border:1px solid #657887;width:19px;height:19px;line-height:17px;font-style:normal;flex-shrink:0}
+.mbTests button[aria-pressed=true] i{background:var(--gold);border-color:var(--gold);color:#102338}
+.mbFoot{padding-bottom:29px}
+.mbFoot span{margin-left:auto}
+.mbNotes h3{font:400 40px/1.12 var(--display);letter-spacing:-.045em;margin:18px 0}
+.mbNotes p{line-height:1.5;color:#cfdae5}
+.mbNotes button.plain,.mbNotes a{color:var(--gold);min-height:33px}
+.mbNotes button.plain:hover{text-decoration:underline}
+.mbTools{gap:9%;border-block:1px solid var(--line);padding:13px 0;font:14px var(--ui);color:var(--muted)}
+.mbTools b{display:block;font:500 16px var(--ui);color:var(--gold)}
+.mbMark{gap:8px}
+.mbMark .portrait{flex:none}
+.mbLines button.plain{display:grid;width:100%;grid-template-columns:55px 1fr 20px 1fr minmax(95px,1fr);gap:9px;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);text-align:left}
+.mbLines button b{font:11px var(--mono);text-transform:uppercase;color:#ffae98}
+.mbLines button.mbGood b{color:var(--gold)}
+.mbLines button small{font-size:13px;color:var(--muted);text-align:right}
+.mbFilm>div{display:grid;grid-template-columns:43px 1fr 2fr;padding:9px 0;align-items:center;border-top:1px solid var(--line)}
+.mbFilm>div>span:first-child{color:var(--gold)}
+
+.mbNotes td,.mbNotes th{white-space:normal}
+.mbNotes table{width:100%}
+.mbNotes h4{margin-top:20px}
+.mbNotes .row{gap:16px}
+.mbNotes button.plain{font-size:15px}
+.mbNotes .mbMark{color:var(--ink)}
+.mbTests button:hover i{border-color:var(--gold)}
+.mbFoot .plain,.mbFoot a,.mbStrip>a,.mbStrip button.plain{min-height:32px}
+.mbReading .mbEyebrow{max-width:34cqw}
+@media(min-width:961px) and (max-height:800px){
+ .mbStrip{padding-block:9px}
+ .mbPage{padding:24px clamp(23px,2.4vw,38px)}
+ .mbPage h1{margin-top:11px;font-size:clamp(46px,3.92vw,61px)}
+ .mbPage p{margin:12px 0 14px}
+ .mbPage .mbPlay{margin-bottom:14px}
+ .mbDial{min-height:clamp(300px,27.6vw,400px)}
+ .mbBans{padding-block:9px}
+ .mbTests{padding-block:14px}
+ .mbDial button.mbFace{top:47%;width:43%;max-height:94%}
+ .mbDial>.plain:last-child{bottom:12px}
+ .mbKey{bottom:18px}
+}
+@media(max-width:1100px){
+ .mbStrip{gap:15px}
+ .mbStrip>div{font-size:23px;gap:8px}
+ .mbStrip .portrait{width:25px;height:25px}
+ .mbTests{gap:9px 1.5%}
+ .mbTests button.plain{font-size:14px}
+ .mbKey{gap:10px}
+ .mbSelect .portrait{width:32px;height:32px}
+ .mbSelect{gap:9px}
+ .mbSelect b{font-size:17px}
+ .mbDial>img{object-position:67% 48%}
+}
+@media(max-width:960px){
+ .mbStrip{flex-wrap:wrap;gap:10px 14px}
+ .mbStrip>div{margin:auto}
+ .mbStrip .mbEyebrow{width:100%;text-align:center;order:4}
+ .mbTests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+ .mbTests button.plain{justify-content:flex-start;text-align:left}
+ .mbTests button.plain:last-child{grid-column:3;grid-row:1;justify-content:flex-end;color:var(--gold)}
+ .mbSpread{grid-template-columns:minmax(0,1.65fr) minmax(304px,1fr)}
+ .mbPage{padding:23px}
+ .mbPage h1{font-size:42px}
+ .mbSelect .portrait{width:29px;height:29px}
+ .mbBans{padding:10px 3%;gap:12px}
+ .mbSelect>span:not(.portrait){letter-spacing:.01em;font-size:10px}
+ .mbKey{bottom:18px}
+ .mbDial>.plain:last-child{font-size:14px;bottom:12px}
+ .mbDial>img{object-position:70% 48%}
+ .mbDial button.mbFace{width:50%}
+ .mbFoot{gap:14px}
+}
+@media(max-width:795px){
+ .mbSpread{display:block}
+ .mbDial{min-height:0;aspect-ratio:2.07}
+ .mbStrip{padding:11px 0;justify-content:space-between;gap:5px}
+ .mbStrip>div{order:4;width:100%;justify-content:center;margin:5px 0}
+ .mbStrip .mbEyebrow{order:0;width:auto}
+ .mbPage{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;padding:24px;align-items:center}
+ .mbPage>.mbEyebrow{grid-column:1/-1}
+ .mbPage h1,.mbPage p{margin:0;grid-column:1}
+ .mbPage .mbPlay{grid-column:2;grid-row:2;margin:0}
+ .mbPage button.primary{grid-column:2;grid-row:3}
+ .mbPage>button:last-child{grid-column:2}
+ .mbBans{padding:8px 6%;gap:6%}
+ .mbFoot{flex-wrap:wrap;padding:11px 0;gap:4px 18px}
+ .mbFoot span{display:none}
+ .mbFoot a{margin-left:auto}
+ .mbSelect>span:not(.portrait){font-size:11px}
+ .mbDial button.mbFace{width:45%;top:47%}
+ .mbNotes td,.mbNotes th{padding:9px 6px;font-size:14px}
+ .mbLines button.plain{grid-template-columns:1fr 18px 1fr;gap:7px;font-size:14px}
+ .mbLines button b{grid-column:1;grid-row:1}
+ .mbLines button small{grid-column:2/4;grid-row:1}
+}
+@media(max-width:599px){
+ .mbStrip>div{display:none}
+ .mbStrip .mbEyebrow{width:100%;order:3;text-align:left;font-size:10px}
+ .mbStrip{padding:5px 0 9px}
+ .mbDial{aspect-ratio:1.72}
+ .mbReading .mbEyebrow,.mbKey{font-size:9px;letter-spacing:.035em}
+ .mbReading{top:46%;left:5%}
+ .mbReading p{margin:6px 0 0;font-size:clamp(15px,4.3cqw,24px)}
+ .mbValue{font-size:5.5cqw;margin-top:10px}
+ .mbValue b{font-size:16cqw}
+ .mbDial button.mbFace{width:51%}
+ .mbKey{bottom:11px;left:5%}
+ .mbKey>span{gap:5px}
+ .mbDial>.plain:last-child{font-size:13px;bottom:5px}
+ .mbBans{padding:6px 4%;gap:2%}
+ .mbSelect{gap:6px}
+ .mbSelect .portrait{width:26px;height:26px}
+ .mbSelect>span:not(.portrait){font-size:9px}
+ .mbSelect b{font-size:16px}
+ .mbPage{display:flex;align-items:flex-start;gap:0;padding:22px 6% 14px}
+ .mbPage h1{font-size:clamp(34px,10.3vw,52px);margin:10px 0}
+ .mbPage p{font-size:16px}
+ .mbPage .mbPlay{margin:14px 0;padding:10px 0}
+ .mbPage .primary{min-height:43px}
+ .mbPage>button:last-child{min-height:35px}
+ .mbTests{grid-template-columns:1fr 1fr;gap:8px 14px;padding:15px 0}
+ .mbTests label,.mbTests .mbEyebrow{font-size:10px;letter-spacing:.025em}
+ .mbTests label select{font-size:14px}
+ .mbTests button.plain:last-child{grid-area:auto;justify-content:flex-start}
+ .mbTests button.plain{gap:7px;font-size:14px}
+ .mbFoot,.mbFoot .plain{font-size:13px}
+ .mbNotes td button.plain,.mbNotes .mbMark{font-size:13px}
+ .mbNotes .mbMark .portrait{width:20px;height:20px}
+}
+@media(max-width:375px){
+ .mbKey{font-size:8px;gap:7px}
+ .mbReading .mbEyebrow{font-size:8px;max-width:40cqw}
+ .mbDial>.plain:last-child{gap:3px;font-size:12px}
+ .mbPage .mbPlay{gap:9px}
+ .mbSelect>svg{width:11px}
+ .mbSelect .portrait{width:22px;height:22px}
+ .mbSelect>span:not(.portrait){min-width:0}
+ .mbBans>svg{width:10px}
+ .mbBans{padding-inline:9px;gap:7px}
+ .mbSelect>span:not(.portrait){font-size:8px}
+ .mbSelect b{font-size:14px}
+ .mbPlay b{font-size:16px}
+ .mbPlay .portrait{width:30px;height:30px}
+ .mbFoot{gap:6px 11px}
+ .mbFoot .plain svg{display:none}
+}

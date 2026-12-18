@@ -1,0 +1,211 @@
+/* The last two bans. The selected incoming ban moves the same player between duties. */
+.swDesk,.pbDesk{--lp-rule:#354354;--sw-paper:#eee6d4;--sw-ink:#182536;--sw-red:#8b4217;--sw-weak:#566577;--sw-line:#bdb29e;--sw-blue:#9adedc;--sw-miss:#ff9079}
+.swMast{border-bottom:1px solid var(--lp-rule)}
+.swMast .lpMeta{margin-right:auto}
+.swBody{display:grid;grid-template-columns:1.78fr 1fr;min-height:clamp(394px,51svh,660px)}
+.swArt{position:relative;isolation:isolate;overflow:hidden;background:#08121d}
+.swArt .ptPortrait{object-position:50% 22%!important}
+.swArt:after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(90deg,#050c1aa6,transparent 72%),linear-gradient(180deg,transparent 12%,#0409124a 46%,#040d19e6 89%,#07101c)}
+.swCall{position:absolute;left:5.5%;right:5%;bottom:8.3%}
+.swCall h1{font:400 clamp(80px,min(8.3vw,12.8svh),154px)/.95 var(--display);letter-spacing:-.074em;color:var(--ink);margin:15px 0 23px}
+.swCall h1 em{color:#ffdda0;letter-spacing:-.079em}
+.swCall .lpMeta{color:#ffdfad;margin:0;text-shadow:0 1px 3px #040914}
+.swIntro{max-width:42ch;margin:0 0 17px;color:#fff7e7;font:400 clamp(17px,1.35vw,23px)/1.4 var(--ui)}
+.swCall button.plain{font-size:15px;color:var(--gold);font-weight:500}
+.swCall button.plain:hover{text-decoration:underline;text-underline-offset:.24em}
+.swBench{display:flex;flex-direction:column;justify-content:center;background:var(--sw-paper);color:var(--sw-ink);padding:clamp(23px,2.9svh,53px) clamp(24px,2.6vw,51px)}
+.swBench .lpMeta{color:#753807;letter-spacing:.09em}
+.swBench h2{margin:11px 0 17px;font:400 clamp(38px,3.45vw,67px)/1.04 var(--display);letter-spacing:-.061em}
+.swBench :focus-visible{outline-color:#7a3c08}
+.swBench h2 em{color:var(--sw-red)}
+.swToggle,.swRow,.swChoices,.swKey,.swKey span,.swBelow,.swEnd b,.swTurn,.swPlan{display:flex;align-items:center}
+.swToggle{display:grid;grid-template-columns:1fr 1fr}
+.swToggle button{color:#192536;background:none;border-radius:0;border:1px solid #b2a68f;min-height:48px;font:600 17px var(--ui)}
+.swToggle button:first-child{border-right:0}
+.swToggle button[aria-pressed=true]{background:#172536;border-color:#172536;color:#ffdfa8}
+.swToggle button .portrait,.swPath .portrait,.swEnd .portrait{height:26px;width:26px}
+.swToggle button[aria-pressed=false]:hover{background:#e1d5bc}
+.swPath{padding:12px 0 14px}
+.swPath button.swTurn{display:grid;grid-template-columns:21px 1fr minmax(48%,1.3fr) 16px;gap:12px;width:100%;justify-items:start;min-height:42px;border-bottom:1px solid #c1b6a1}
+.swTurn>span:first-child,.swTurn small,.swEnd small{font:11px var(--mono);letter-spacing:.05em;color:#4b535c;text-transform:uppercase}
+.swTurn .lpUnit,.swEnd .lpUnit{font:600 clamp(16px,1.23vw,20px) var(--ui)}
+.swTurn>span:first-child,.swBench button.plain:hover,.swBench .textlink{color:#823e0d}
+.swBench .textlink:hover{color:#4d2105}
+.swEnd.plain{width:100%;justify-content:space-between;text-align:left;gap:4px}
+.swEnd b{gap:12px;margin-top:7px;font-size:14px;font-weight:400;flex-wrap:wrap}
+.swEnd .lpUnit{font-weight:700}
+.swEnd small{display:block}
+.swPlan{font-size:14px;color:#414e5b;margin:7px 0 0}
+.swLineup{padding:16px 0 14px;border-block:1px solid var(--lp-rule)}
+.swRow{gap:24px;justify-content:space-between;flex-wrap:wrap}
+.swRow h3{margin:0;font:400 clamp(24px,2.1vw,41px)/1.16 var(--display);letter-spacing:-.044em}
+.swRow h3 em{color:var(--gold)}
+.swKey{margin-left:auto;font-size:14px;gap:20px;color:var(--muted)}
+.swKey span{gap:7px}
+.swKey span:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sw-blue)}
+.swKey span:nth-child(2):before{background:var(--gold)}
+.swKey span:nth-child(3):before{background:var(--sw-miss)}
+.swChoices{margin:15px 0;justify-content:space-between;gap:3px}
+button.swReply.plain{position:relative;min-height:63px;flex-direction:column;flex:1 1 0;min-width:0;gap:7px;color:#ccd7e3;font:500 clamp(12px,.98vw,16px)/1.2 var(--ui);white-space:nowrap}
+.swReply .portrait{width:clamp(35px,3vw,57px);height:auto;aspect-ratio:1;box-shadow:0 0 0 1px #3d4b5c;position:relative}
+.swReply .portrait:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--sw-blue);position:absolute;right:0;bottom:0;box-shadow:0 0 0 2px var(--ground)}
+.swReply.new .portrait:after{background:var(--gold)}
+.swReply.out .portrait:after{background:var(--sw-miss)}
+.swReply[aria-pressed=true] .portrait,.swReply:hover .portrait{box-shadow:0 0 0 3px var(--ground),0 0 0 4px var(--gold)}
+button.swReply[aria-pressed=true],button.swReply:hover{color:var(--gold)}
+.swHint{font-size:14px;color:var(--muted)}
+.swHint span{margin-right:auto}
+.swBelow{padding:16px 0;gap:clamp(20px,3vw,55px)}
+.swBelow button.plain{color:var(--muted);min-height:30px}
+.swBelow button.plain:hover,.swHint button.plain:hover{color:var(--gold)}
+.swBelow button.primary{margin-left:auto;font-size:16px;padding:10px 19px;border-radius:1px}
+.swBans button.plain,.swBans .swLabels,.swAudit>div,.swAudit button.plain{width:100%;display:grid;gap:15px;align-items:center;grid-template-columns:1.4fr 1fr 1fr;text-align:right;min-height:53px;padding:9px 8px;border-bottom:1px solid var(--line)}
+.swBans.swMore button.plain,.swBans.swMore .swLabels{grid-template-columns:1.5fr 1fr 1fr 1fr}
+.swBans>*>span:first-child,.swAudit>*>span:first-child{text-align:left}
+.swBans button.plain:hover,.swAudit button.plain:hover{background:#192738;color:var(--gold)}
+.swBans .swLabels,.swAudit>div{font-size:14px;color:var(--muted)}
+.swBans small{display:block;margin-top:5px;padding-left:39px;color:var(--gold);font-size:12px}
+.swNotes .lpTeam{margin:11px 0}
+.swNotes .ptRow>span:last-child{flex-shrink:1;text-align:right;justify-content:flex-end}
+.swNotes .ptRow b{font:500 16px/1.3 var(--ui)}
+.swNotes .swFinding{border-block:1px solid var(--line);padding:19px 0;margin:20px 0}
+.swFinding>strong{font:400 36px/1 var(--display);letter-spacing:-.05em;color:var(--gold)}
+.swNotes label{width:100%;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.swNotes label select{width:50%}
+
+.swArt.swBreak h1{font-size:clamp(61px,min(6.4vw,10.8svh),121px)}
+.swBreak h1 em{display:block}
+.swBreak:after{background:linear-gradient(90deg,#03101dcc 4%,#040a153b 70%,transparent),linear-gradient(0deg,#050b17 2%,transparent 80%)}
+.swCall h1:focus,.ptProof h1:focus,.lpCaption h1:focus{outline:0}
+.swArt .ptPortrait{object-position:50% 30%!important}
+@media(max-height:800px) and (min-width:1070px){
+ .swBody{min-height:365px}
+ .swBench{padding-block:20px}
+ .swPath button.swTurn{min-height:39px}
+ .swPath{padding:9px 0 11px}
+ .swToggle button{min-height:43px}
+ .swPlan{margin-top:6px}
+ .swLineup{padding-block:14px}
+ .swChoices{margin:13px 0}
+ .swBelow{padding:11px 0}
+ .swBelow button.primary{min-height:40px;padding:8px 16px}
+ .swBench h2{margin:9px 0 14px}
+}
+@media(max-width:1220px){
+ .swBody{grid-template-columns:1.6fr 1fr}
+ .swCall h1{font-size:min(8.45vw,95px)}
+ .swBench{padding-inline:21px}
+ .swBench .lpMeta{font-size:10px}
+ .swIntro{font-size:17px;max-width:37ch}
+ .swCall .lpMeta{font-size:11px}
+ .swPlan{font-size:13px}
+ .swChoices{gap:4px}
+ button.swReply.plain{font-size:12px}
+ .swBelow{gap:20px}
+ .swBelow button.primary{font-size:15px}
+ .swKey span{font-size:13px}
+}
+@media(max-width:1120px){
+ .swBody{grid-template-columns:1.4fr 1fr}
+ .swBench{padding:23px}
+ .swBench h2{font-size:39px}
+ .swCall h1{font-size:7.5vw}
+ .swCall button.plain{font-size:14px}
+ .swChoices{display:grid;grid-template-columns:repeat(9,1fr);gap:13px 6px}
+ .swBelow{flex-wrap:wrap;gap:7px 18px}
+ .swBelow button.primary{font-size:14px;padding-inline:13px}
+ .swReply .portrait{width:39px}
+ .swRow h3{font-size:25px}
+ .swHint{gap:15px}
+}
+@media(max-width:945px){
+ .swBody{grid-template-columns:1.16fr 1fr}
+ .swBench{padding:19px}
+ .swBench h2{font-size:35px}
+ .swBench .lpMeta{letter-spacing:.02em}
+ .swArt .ptPortrait{object-position:55% 35%!important}
+ .swCall{bottom:6.5%}
+ .swCall h1{font-size:clamp(58px,7.5vw,75px);line-height:.98}
+ .swArt.swBreak h1{font-size:56px}
+ .swCall h1 em{display:block}
+ .swIntro{font-size:16px}
+ .swPath button.swTurn{gap:8px}
+ .swPath button.swTurn small,.swEnd small{letter-spacing:0;font-size:11px}
+ .swChoices{grid-template-columns:repeat(9,minmax(0,1fr))}
+ .swKey{gap:12px;margin:0}
+ .swRow{gap:12px}
+ .swBelow button.plain{font-size:14px}
+ .swMast{gap:15px}
+ .swMast .lpMeta{padding-left:13px;letter-spacing:.04em}
+ .swHint .plain{margin-left:10px}
+}
+@media(max-width:825px){
+ .lpMast.swMast a{margin-right:auto}
+ .swBody{grid-template-columns:1fr minmax(344px,1fr)}
+ .swBench{padding-inline:17px}
+ .swBench .lpMeta{font-size:10px}
+ .swArt .ptPortrait{object-position:56% center!important}
+ .swCall h1{font-size:57px}
+ .swKey{order:4;width:100%}
+ .swIntro{font-size:16px}
+ .swCall .lpMeta,.swCall button.plain{font-size:12px}
+ .swArt.swBreak h1{font-size:49px}
+ .swBelow button.primary{margin-left:0}
+}
+@media(max-width:715px){
+ .swBody{display:block}
+ .swArt{min-height:clamp(325px,67vw,380px)}
+ .swArt .ptPortrait{object-position:49% 22%!important}
+ .swCall h1,.swArt.swBreak h1{font-size:clamp(45px,10.8vw,61px);margin:10px 0 15px;max-width:100%}
+ .swCall h1 em{display:inline}
+ .swCall .lpMeta{font-size:10px}
+ .swCall button.plain{font-size:14px}
+ .swIntro{font-size:15px;margin-bottom:10px}
+ .swBench{padding:20px 24px}
+ .swPath button.swTurn{min-height:41px}
+ .swEnd b{flex-wrap:wrap}
+ .swReply .portrait{width:34px}
+ .swChoices{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .swBelow,.swHint{gap:9px 19px}
+ .swHint .plain{margin:0}
+ .swHint>span{width:100%}
+ .swBelow button.primary{width:100%;order:-1;min-height:48px;font-size:16px}
+ .swLineup{padding-block:22px}
+ .swBelow button.plain,.swHint button.plain,.swBelow .textlink{font-size:13px}
+ .swRow h3{font-size:23px}
+ .swAudit button.plain,.swBans button.plain,.swBans .swLabels{font-size:13px;gap:6px;padding-inline:4px}
+ .swAudit>div,.swAudit button.plain{grid-template-columns:1.25fr .65fr 1fr}
+ .swBans .lpUnit,.swNotes .ptRow b{white-space:normal}
+}
+@media(max-width:540px){
+ .swMast{gap:10px}
+ .swMast button.plain{min-height:28px;font-size:13px;gap:4px}
+ .swMast button.plain svg{display:none}
+ .swBench h2{margin:8px 0 15px}
+ .swBench{padding-inline:17px}
+ .swChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .swChoices button.swReply.plain{font-size:12px}
+ .swNotes .swBans.swMore button.plain,.swNotes .swBans.swMore .swLabels{grid-template-columns:1.2fr .85fr .85fr .75fr;font-size:12px}
+ .swBans .portrait{display:none}
+ .swBans small{padding:0;font-size:11px}
+ .swNotes .ptRow>span:last-child{max-width:42%;font-size:13px}
+ .swNotes .ptRow b{font-size:15px}
+}
+@media(max-width:370px){
+ .swChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .swMast{gap:5px}
+ .swMast button.plain{font-size:12px;margin-left:4px}
+ .swArt .swCall h1{font-size:41px}
+ .swBench h2{font-size:31px}
+ .swToggle button{font-size:15px;min-height:43px}
+ .swKey{gap:10px}
+ .swKey span{font-size:12px}
+}
+
+.swPortal,.lpUnder>a.swPortal{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--gold);font:500 14px var(--ui);min-height:30px}
+.swPortal:hover,.lpUnder>a.swPortal:hover{text-decoration:underline;text-underline-offset:4px}
+.lpUnder>a.swPortal{margin-left:auto}
+.lpUnder>a.swPortal+a{margin-left:0}
+@media(max-width:1100px){
+ .lpUnder>a.swPortal{margin-left:0}
+}

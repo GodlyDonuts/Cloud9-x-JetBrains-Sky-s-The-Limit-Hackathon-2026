@@ -1,0 +1,1946 @@
+{
+  "evidence": "Retrospective forecast evaluated against observed stage drafts",
+  "forecast_sha256": "81c432c8ec43da090640861176ee153c405036e54295c98c45f5be8ae62697aa",
+  "leagues": {
+    "LCK": {
+      "forecast_teams": 40,
+      "forecast_teams_with_series": 30,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 3783,
+          "false_alarm": 34,
+          "hit": 86,
+          "miss": 492,
+          "opportunity_maps": 2017,
+          "opportunity_series": 1029,
+          "queued": 160,
+          "queued_unresolved": 40,
+          "repeat_hits": 56,
+          "same_patch_opportunity_series": 316,
+          "unresolved": 1400
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 3782,
+          "false_alarm": 35,
+          "hit": 85,
+          "miss": 493,
+          "opportunity_maps": 1788,
+          "opportunity_series": 988,
+          "queued": 160,
+          "queued_unresolved": 40,
+          "repeat_hits": 59,
+          "same_patch_opportunity_series": 354,
+          "unresolved": 1400
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 3786,
+          "false_alarm": 31,
+          "hit": 88,
+          "miss": 490,
+          "opportunity_maps": 1713,
+          "opportunity_series": 954,
+          "queued": 160,
+          "queued_unresolved": 41,
+          "repeat_hits": 52,
+          "same_patch_opportunity_series": 331,
+          "unresolved": 1400
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 3768,
+          "false_alarm": 49,
+          "hit": 71,
+          "miss": 507,
+          "opportunity_maps": 2330,
+          "opportunity_series": 1071,
+          "queued": 160,
+          "queued_unresolved": 40,
+          "repeat_hits": 42,
+          "same_patch_opportunity_series": 234,
+          "unresolved": 1400
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 3787,
+          "false_alarm": 30,
+          "hit": 90,
+          "miss": 488,
+          "opportunity_maps": 1958,
+          "opportunity_series": 1029,
+          "queued": 160,
+          "queued_unresolved": 40,
+          "repeat_hits": 58,
+          "same_patch_opportunity_series": 330,
+          "unresolved": 1400
+        }
+      },
+      "outside_prior_universe": 46,
+      "positive": 578,
+      "registered": 5795,
+      "repeat_positive": 255,
+      "resolved": 4395,
+      "valid_games": 383,
+      "valid_series": 143
+    },
+    "LPL": {
+      "forecast_teams": 60,
+      "forecast_teams_with_series": 54,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 6506,
+          "false_alarm": 73,
+          "hit": 136,
+          "miss": 944,
+          "opportunity_maps": 3376,
+          "opportunity_series": 1802,
+          "queued": 240,
+          "queued_unresolved": 31,
+          "repeat_hits": 81,
+          "same_patch_opportunity_series": 374,
+          "unresolved": 1384
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 6515,
+          "false_alarm": 64,
+          "hit": 141,
+          "miss": 939,
+          "opportunity_maps": 2864,
+          "opportunity_series": 1708,
+          "queued": 240,
+          "queued_unresolved": 35,
+          "repeat_hits": 92,
+          "same_patch_opportunity_series": 396,
+          "unresolved": 1384
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 6518,
+          "false_alarm": 61,
+          "hit": 140,
+          "miss": 940,
+          "opportunity_maps": 2751,
+          "opportunity_series": 1644,
+          "queued": 240,
+          "queued_unresolved": 39,
+          "repeat_hits": 98,
+          "same_patch_opportunity_series": 383,
+          "unresolved": 1384
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 6483,
+          "false_alarm": 96,
+          "hit": 109,
+          "miss": 971,
+          "opportunity_maps": 3691,
+          "opportunity_series": 1844,
+          "queued": 240,
+          "queued_unresolved": 35,
+          "repeat_hits": 66,
+          "same_patch_opportunity_series": 272,
+          "unresolved": 1384
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 6511,
+          "false_alarm": 68,
+          "hit": 138,
+          "miss": 942,
+          "opportunity_maps": 3298,
+          "opportunity_series": 1757,
+          "queued": 240,
+          "queued_unresolved": 34,
+          "repeat_hits": 82,
+          "same_patch_opportunity_series": 380,
+          "unresolved": 1384
+        }
+      },
+      "outside_prior_universe": 68,
+      "positive": 1080,
+      "registered": 9043,
+      "repeat_positive": 483,
+      "resolved": 7659,
+      "valid_games": 601,
+      "valid_series": 251
+    }
+  },
+  "periods": [
+    {
+      "cutoff": "2025-02-15",
+      "end": "2025-04-01",
+      "forecast_teams": 26,
+      "forecast_teams_with_series": 20,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 1957,
+          "false_alarm": 28,
+          "hit": 49,
+          "miss": 536,
+          "opportunity_maps": 604,
+          "opportunity_series": 467,
+          "queued": 104,
+          "queued_unresolved": 27,
+          "repeat_hits": 25,
+          "same_patch_opportunity_series": 55,
+          "unresolved": 823
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 1957,
+          "false_alarm": 28,
+          "hit": 49,
+          "miss": 536,
+          "opportunity_maps": 608,
+          "opportunity_series": 472,
+          "queued": 104,
+          "queued_unresolved": 27,
+          "repeat_hits": 27,
+          "same_patch_opportunity_series": 59,
+          "unresolved": 823
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 1962,
+          "false_alarm": 23,
+          "hit": 52,
+          "miss": 533,
+          "opportunity_maps": 547,
+          "opportunity_series": 441,
+          "queued": 104,
+          "queued_unresolved": 29,
+          "repeat_hits": 34,
+          "same_patch_opportunity_series": 59,
+          "unresolved": 823
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 1945,
+          "false_alarm": 40,
+          "hit": 37,
+          "miss": 548,
+          "opportunity_maps": 854,
+          "opportunity_series": 509,
+          "queued": 104,
+          "queued_unresolved": 27,
+          "repeat_hits": 18,
+          "same_patch_opportunity_series": 22,
+          "unresolved": 823
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 1966,
+          "false_alarm": 19,
+          "hit": 58,
+          "miss": 527,
+          "opportunity_maps": 571,
+          "opportunity_series": 443,
+          "queued": 104,
+          "queued_unresolved": 27,
+          "repeat_hits": 30,
+          "same_patch_opportunity_series": 53,
+          "unresolved": 823
+        }
+      },
+      "outside_prior_universe": 30,
+      "positive": 585,
+      "registered": 3393,
+      "repeat_positive": 223,
+      "resolved": 2570,
+      "targets": {
+        "LCK": {
+          "cutoff": "2025-02-15",
+          "end": "2025-04-01",
+          "forecast_teams": 10,
+          "forecast_teams_with_series": 4,
+          "holdout_audit": {
+            "patch_games": {
+              "15.03": 27
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 27,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 27,
+            "valid_series": 6
+          },
+          "league": "LCK",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 366,
+              "false_alarm": 6,
+              "hit": 10,
+              "miss": 113,
+              "opportunity_maps": 93,
+              "opportunity_series": 47,
+              "queued": 40,
+              "queued_unresolved": 24,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 41,
+              "unresolved": 744
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 364,
+              "false_alarm": 8,
+              "hit": 8,
+              "miss": 115,
+              "opportunity_maps": 94,
+              "opportunity_series": 47,
+              "queued": 40,
+              "queued_unresolved": 24,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 45,
+              "unresolved": 744
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 365,
+              "false_alarm": 7,
+              "hit": 9,
+              "miss": 114,
+              "opportunity_maps": 82,
+              "opportunity_series": 47,
+              "queued": 40,
+              "queued_unresolved": 24,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 45,
+              "unresolved": 744
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 364,
+              "false_alarm": 8,
+              "hit": 8,
+              "miss": 115,
+              "opportunity_maps": 171,
+              "opportunity_series": 48,
+              "queued": 40,
+              "queued_unresolved": 24,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 9,
+              "unresolved": 744
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 368,
+              "false_alarm": 4,
+              "hit": 12,
+              "miss": 111,
+              "opportunity_maps": 87,
+              "opportunity_series": 47,
+              "queued": 40,
+              "queued_unresolved": 24,
+              "repeat_hits": 4,
+              "same_patch_opportunity_series": 41,
+              "unresolved": 744
+            }
+          },
+          "outside_prior_universe": 11,
+          "positive": 123,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 82,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 82,
+              "valid_series": 32
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 45,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 45,
+              "valid_series": 45
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 82,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 82,
+              "valid_series": 22
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 26,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 26,
+              "valid_series": 12
+            }
+          },
+          "registered": 1239,
+          "repeat_positive": 31,
+          "resolved": 495,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 10,
+              "domestic_priority": 8,
+              "foreign_only": 9,
+              "one_off_recency": 8,
+              "regional_player": 12
+            },
+            "game_one": {
+              "domestic_one_off": 3,
+              "domestic_priority": 3,
+              "foreign_only": 3,
+              "one_off_recency": 2,
+              "regional_player": 5
+            }
+          },
+          "valid_games": 27,
+          "valid_series": 6
+        },
+        "LPL": {
+          "cutoff": "2025-02-15",
+          "end": "2025-04-01",
+          "forecast_teams": 16,
+          "forecast_teams_with_series": 16,
+          "holdout_audit": {
+            "patch_games": {
+              "15.02": 6,
+              "15.04": 42,
+              "15.06": 56
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 108,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 2,
+            "valid_games": 104,
+            "valid_series": 63
+          },
+          "league": "LPL",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1591,
+              "false_alarm": 22,
+              "hit": 39,
+              "miss": 423,
+              "opportunity_maps": 511,
+              "opportunity_series": 420,
+              "queued": 64,
+              "queued_unresolved": 3,
+              "repeat_hits": 22,
+              "same_patch_opportunity_series": 14,
+              "unresolved": 79
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1593,
+              "false_alarm": 20,
+              "hit": 41,
+              "miss": 421,
+              "opportunity_maps": 514,
+              "opportunity_series": 425,
+              "queued": 64,
+              "queued_unresolved": 3,
+              "repeat_hits": 24,
+              "same_patch_opportunity_series": 14,
+              "unresolved": 79
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1597,
+              "false_alarm": 16,
+              "hit": 43,
+              "miss": 419,
+              "opportunity_maps": 465,
+              "opportunity_series": 394,
+              "queued": 64,
+              "queued_unresolved": 5,
+              "repeat_hits": 31,
+              "same_patch_opportunity_series": 14,
+              "unresolved": 79
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1581,
+              "false_alarm": 32,
+              "hit": 29,
+              "miss": 433,
+              "opportunity_maps": 683,
+              "opportunity_series": 461,
+              "queued": 64,
+              "queued_unresolved": 3,
+              "repeat_hits": 16,
+              "same_patch_opportunity_series": 13,
+              "unresolved": 79
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1598,
+              "false_alarm": 15,
+              "hit": 46,
+              "miss": 416,
+              "opportunity_maps": 484,
+              "opportunity_series": 396,
+              "queued": 64,
+              "queued_unresolved": 3,
+              "repeat_hits": 26,
+              "same_patch_opportunity_series": 12,
+              "unresolved": 79
+            }
+          },
+          "outside_prior_universe": 19,
+          "positive": 462,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 82,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 82,
+              "valid_series": 32
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 45,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 45,
+              "valid_series": 45
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 82,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 82,
+              "valid_series": 22
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 26,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 26,
+              "valid_series": 12
+            }
+          },
+          "registered": 2154,
+          "repeat_positive": 192,
+          "resolved": 2075,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 35,
+              "domestic_priority": 36,
+              "foreign_only": 39,
+              "one_off_recency": 24,
+              "regional_player": 41
+            },
+            "game_one": {
+              "domestic_one_off": 30,
+              "domestic_priority": 31,
+              "foreign_only": 37,
+              "one_off_recency": 20,
+              "regional_player": 36
+            }
+          },
+          "valid_games": 104,
+          "valid_series": 63
+        }
+      },
+      "valid_games": 131,
+      "valid_series": 69
+    },
+    {
+      "cutoff": "2025-04-10",
+      "end": "2025-05-25",
+      "forecast_teams": 26,
+      "forecast_teams_with_series": 26,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 3110,
+          "false_alarm": 12,
+          "hit": 92,
+          "miss": 534,
+          "opportunity_maps": 1826,
+          "opportunity_series": 1096,
+          "queued": 104,
+          "queued_unresolved": 0,
+          "repeat_hits": 69,
+          "same_patch_opportunity_series": 252,
+          "unresolved": 71
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 3109,
+          "false_alarm": 13,
+          "hit": 89,
+          "miss": 537,
+          "opportunity_maps": 1653,
+          "opportunity_series": 1038,
+          "queued": 104,
+          "queued_unresolved": 2,
+          "repeat_hits": 71,
+          "same_patch_opportunity_series": 258,
+          "unresolved": 71
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 3107,
+          "false_alarm": 15,
+          "hit": 86,
+          "miss": 540,
+          "opportunity_maps": 1563,
+          "opportunity_series": 985,
+          "queued": 104,
+          "queued_unresolved": 3,
+          "repeat_hits": 61,
+          "same_patch_opportunity_series": 232,
+          "unresolved": 71
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 3097,
+          "false_alarm": 25,
+          "hit": 76,
+          "miss": 550,
+          "opportunity_maps": 2125,
+          "opportunity_series": 1149,
+          "queued": 104,
+          "queued_unresolved": 3,
+          "repeat_hits": 55,
+          "same_patch_opportunity_series": 208,
+          "unresolved": 71
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 3109,
+          "false_alarm": 13,
+          "hit": 89,
+          "miss": 537,
+          "opportunity_maps": 1768,
+          "opportunity_series": 1081,
+          "queued": 104,
+          "queued_unresolved": 2,
+          "repeat_hits": 66,
+          "same_patch_opportunity_series": 255,
+          "unresolved": 71
+        }
+      },
+      "outside_prior_universe": 46,
+      "positive": 626,
+      "registered": 3819,
+      "repeat_positive": 336,
+      "resolved": 3748,
+      "targets": {
+        "LCK": {
+          "cutoff": "2025-04-10",
+          "end": "2025-05-25",
+          "forecast_teams": 10,
+          "forecast_teams_with_series": 10,
+          "holdout_audit": {
+            "patch_games": {
+              "15.07": 45,
+              "15.08": 47,
+              "15.09": 48,
+              "15.10": 19
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 159,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 159,
+            "valid_series": 66
+          },
+          "league": "LCK",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1199,
+              "false_alarm": 2,
+              "hit": 38,
+              "miss": 228,
+              "opportunity_maps": 663,
+              "opportunity_series": 426,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 31,
+              "same_patch_opportunity_series": 109,
+              "unresolved": 3
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1197,
+              "false_alarm": 4,
+              "hit": 36,
+              "miss": 230,
+              "opportunity_maps": 614,
+              "opportunity_series": 406,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 32,
+              "same_patch_opportunity_series": 119,
+              "unresolved": 3
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1198,
+              "false_alarm": 3,
+              "hit": 36,
+              "miss": 230,
+              "opportunity_maps": 558,
+              "opportunity_series": 368,
+              "queued": 40,
+              "queued_unresolved": 1,
+              "repeat_hits": 24,
+              "same_patch_opportunity_series": 97,
+              "unresolved": 3
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1192,
+              "false_alarm": 9,
+              "hit": 31,
+              "miss": 235,
+              "opportunity_maps": 872,
+              "opportunity_series": 471,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 22,
+              "same_patch_opportunity_series": 89,
+              "unresolved": 3
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1199,
+              "false_alarm": 2,
+              "hit": 38,
+              "miss": 228,
+              "opportunity_maps": 658,
+              "opportunity_series": 427,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 28,
+              "same_patch_opportunity_series": 113,
+              "unresolved": 3
+            }
+          },
+          "outside_prior_universe": 17,
+          "positive": 266,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 138,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 138,
+              "valid_series": 50
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 116,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 116,
+              "valid_series": 73
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 220,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 216,
+              "valid_series": 97
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 34,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 34,
+              "valid_series": 20
+            }
+          },
+          "registered": 1470,
+          "repeat_positive": 146,
+          "resolved": 1467,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 31,
+              "domestic_priority": 32,
+              "foreign_only": 30,
+              "one_off_recency": 23,
+              "regional_player": 30
+            },
+            "game_one": {
+              "domestic_one_off": 31,
+              "domestic_priority": 33,
+              "foreign_only": 30,
+              "one_off_recency": 24,
+              "regional_player": 31
+            }
+          },
+          "valid_games": 159,
+          "valid_series": 66
+        },
+        "LPL": {
+          "cutoff": "2025-04-10",
+          "end": "2025-05-25",
+          "forecast_teams": 16,
+          "forecast_teams_with_series": 16,
+          "holdout_audit": {
+            "patch_games": {
+              "15.07": 52,
+              "15.08": 76,
+              "15.09": 101,
+              "15.10": 3
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 232,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 232,
+            "valid_series": 94
+          },
+          "league": "LPL",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1911,
+              "false_alarm": 10,
+              "hit": 54,
+              "miss": 306,
+              "opportunity_maps": 1163,
+              "opportunity_series": 670,
+              "queued": 64,
+              "queued_unresolved": 0,
+              "repeat_hits": 38,
+              "same_patch_opportunity_series": 143,
+              "unresolved": 68
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1912,
+              "false_alarm": 9,
+              "hit": 53,
+              "miss": 307,
+              "opportunity_maps": 1039,
+              "opportunity_series": 632,
+              "queued": 64,
+              "queued_unresolved": 2,
+              "repeat_hits": 39,
+              "same_patch_opportunity_series": 139,
+              "unresolved": 68
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1909,
+              "false_alarm": 12,
+              "hit": 50,
+              "miss": 310,
+              "opportunity_maps": 1005,
+              "opportunity_series": 617,
+              "queued": 64,
+              "queued_unresolved": 2,
+              "repeat_hits": 37,
+              "same_patch_opportunity_series": 135,
+              "unresolved": 68
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1905,
+              "false_alarm": 16,
+              "hit": 45,
+              "miss": 315,
+              "opportunity_maps": 1253,
+              "opportunity_series": 678,
+              "queued": 64,
+              "queued_unresolved": 3,
+              "repeat_hits": 33,
+              "same_patch_opportunity_series": 119,
+              "unresolved": 68
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1910,
+              "false_alarm": 11,
+              "hit": 51,
+              "miss": 309,
+              "opportunity_maps": 1110,
+              "opportunity_series": 654,
+              "queued": 64,
+              "queued_unresolved": 2,
+              "repeat_hits": 38,
+              "same_patch_opportunity_series": 142,
+              "unresolved": 68
+            }
+          },
+          "outside_prior_universe": 29,
+          "positive": 360,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 138,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 138,
+              "valid_series": 50
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 116,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 116,
+              "valid_series": 73
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 220,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 216,
+              "valid_series": 97
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 34,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 34,
+              "valid_series": 20
+            }
+          },
+          "registered": 2349,
+          "repeat_positive": 190,
+          "resolved": 2281,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 47,
+              "domestic_priority": 50,
+              "foreign_only": 48,
+              "one_off_recency": 39,
+              "regional_player": 46
+            },
+            "game_one": {
+              "domestic_one_off": 36,
+              "domestic_priority": 39,
+              "foreign_only": 34,
+              "one_off_recency": 30,
+              "regional_player": 35
+            }
+          },
+          "valid_games": 232,
+          "valid_series": 94
+        }
+      },
+      "valid_games": 391,
+      "valid_series": 160
+    },
+    {
+      "cutoff": "2025-07-25",
+      "end": "2025-09-08",
+      "forecast_teams": 24,
+      "forecast_teams_with_series": 24,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 3352,
+          "false_alarm": 35,
+          "hit": 61,
+          "miss": 267,
+          "opportunity_maps": 2325,
+          "opportunity_series": 1071,
+          "queued": 96,
+          "queued_unresolved": 0,
+          "repeat_hits": 39,
+          "same_patch_opportunity_series": 210,
+          "unresolved": 63
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 3361,
+          "false_alarm": 26,
+          "hit": 69,
+          "miss": 259,
+          "opportunity_maps": 1866,
+          "opportunity_series": 992,
+          "queued": 96,
+          "queued_unresolved": 1,
+          "repeat_hits": 48,
+          "same_patch_opportunity_series": 242,
+          "unresolved": 63
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 3363,
+          "false_alarm": 24,
+          "hit": 69,
+          "miss": 259,
+          "opportunity_maps": 1858,
+          "opportunity_series": 979,
+          "queued": 96,
+          "queued_unresolved": 3,
+          "repeat_hits": 50,
+          "same_patch_opportunity_series": 230,
+          "unresolved": 63
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 3338,
+          "false_alarm": 49,
+          "hit": 46,
+          "miss": 282,
+          "opportunity_maps": 2411,
+          "opportunity_series": 1066,
+          "queued": 96,
+          "queued_unresolved": 1,
+          "repeat_hits": 31,
+          "same_patch_opportunity_series": 153,
+          "unresolved": 63
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 3351,
+          "false_alarm": 36,
+          "hit": 59,
+          "miss": 269,
+          "opportunity_maps": 2285,
+          "opportunity_series": 1065,
+          "queued": 96,
+          "queued_unresolved": 1,
+          "repeat_hits": 38,
+          "same_patch_opportunity_series": 215,
+          "unresolved": 63
+        }
+      },
+      "outside_prior_universe": 34,
+      "positive": 328,
+      "registered": 3778,
+      "repeat_positive": 159,
+      "resolved": 3715,
+      "targets": {
+        "LCK": {
+          "cutoff": "2025-07-25",
+          "end": "2025-09-08",
+          "forecast_teams": 10,
+          "forecast_teams_with_series": 10,
+          "holdout_audit": {
+            "patch_games": {
+              "15.14": 37,
+              "15.15": 48,
+              "15.16": 51,
+              "15.17": 21
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 157,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 157,
+            "valid_series": 61
+          },
+          "league": "LCK",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1363,
+              "false_alarm": 11,
+              "hit": 29,
+              "miss": 110,
+              "opportunity_maps": 1021,
+              "opportunity_series": 478,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 20,
+              "same_patch_opportunity_series": 101,
+              "unresolved": 14
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1365,
+              "false_alarm": 9,
+              "hit": 31,
+              "miss": 108,
+              "opportunity_maps": 871,
+              "opportunity_series": 457,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 21,
+              "same_patch_opportunity_series": 115,
+              "unresolved": 14
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1365,
+              "false_alarm": 9,
+              "hit": 31,
+              "miss": 108,
+              "opportunity_maps": 873,
+              "opportunity_series": 462,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 23,
+              "same_patch_opportunity_series": 112,
+              "unresolved": 14
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1357,
+              "false_alarm": 17,
+              "hit": 23,
+              "miss": 116,
+              "opportunity_maps": 1039,
+              "opportunity_series": 474,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 17,
+              "same_patch_opportunity_series": 81,
+              "unresolved": 14
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1363,
+              "false_alarm": 11,
+              "hit": 29,
+              "miss": 110,
+              "opportunity_maps": 981,
+              "opportunity_series": 477,
+              "queued": 40,
+              "queued_unresolved": 0,
+              "repeat_hits": 22,
+              "same_patch_opportunity_series": 102,
+              "unresolved": 14
+            }
+          },
+          "outside_prior_universe": 16,
+          "positive": 139,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 358,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 358,
+              "valid_series": 138
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 223,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 223,
+              "valid_series": 113
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 552,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 548,
+              "valid_series": 221
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 121,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 121,
+              "valid_series": 64
+            }
+          },
+          "registered": 1527,
+          "repeat_positive": 70,
+          "resolved": 1513,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 26,
+              "domestic_priority": 27,
+              "foreign_only": 28,
+              "one_off_recency": 20,
+              "regional_player": 26
+            },
+            "game_one": {
+              "domestic_one_off": 14,
+              "domestic_priority": 19,
+              "foreign_only": 19,
+              "one_off_recency": 13,
+              "regional_player": 17
+            }
+          },
+          "valid_games": 157,
+          "valid_series": 61
+        },
+        "LPL": {
+          "cutoff": "2025-07-25",
+          "end": "2025-09-08",
+          "forecast_teams": 14,
+          "forecast_teams_with_series": 14,
+          "holdout_audit": {
+            "patch_games": {
+              "15.14": 51,
+              "15.15": 81,
+              "15.16": 63,
+              "15.17": 8
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 203,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 203,
+            "valid_series": 79
+          },
+          "league": "LPL",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1989,
+              "false_alarm": 24,
+              "hit": 32,
+              "miss": 157,
+              "opportunity_maps": 1304,
+              "opportunity_series": 593,
+              "queued": 56,
+              "queued_unresolved": 0,
+              "repeat_hits": 19,
+              "same_patch_opportunity_series": 109,
+              "unresolved": 49
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1996,
+              "false_alarm": 17,
+              "hit": 38,
+              "miss": 151,
+              "opportunity_maps": 995,
+              "opportunity_series": 535,
+              "queued": 56,
+              "queued_unresolved": 1,
+              "repeat_hits": 27,
+              "same_patch_opportunity_series": 127,
+              "unresolved": 49
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1998,
+              "false_alarm": 15,
+              "hit": 38,
+              "miss": 151,
+              "opportunity_maps": 985,
+              "opportunity_series": 517,
+              "queued": 56,
+              "queued_unresolved": 3,
+              "repeat_hits": 27,
+              "same_patch_opportunity_series": 118,
+              "unresolved": 49
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1981,
+              "false_alarm": 32,
+              "hit": 23,
+              "miss": 166,
+              "opportunity_maps": 1372,
+              "opportunity_series": 592,
+              "queued": 56,
+              "queued_unresolved": 1,
+              "repeat_hits": 14,
+              "same_patch_opportunity_series": 72,
+              "unresolved": 49
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1988,
+              "false_alarm": 25,
+              "hit": 30,
+              "miss": 159,
+              "opportunity_maps": 1304,
+              "opportunity_series": 588,
+              "queued": 56,
+              "queued_unresolved": 1,
+              "repeat_hits": 16,
+              "same_patch_opportunity_series": 113,
+              "unresolved": 49
+            }
+          },
+          "outside_prior_universe": 18,
+          "positive": 189,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 358,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 358,
+              "valid_series": 138
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 223,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 223,
+              "valid_series": 113
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 552,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 548,
+              "valid_series": 221
+            },
+            "LTA N": {
+              "boundary_groups": 0,
+              "indexed_games": 121,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 121,
+              "valid_series": 64
+            }
+          },
+          "registered": 2251,
+          "repeat_positive": 89,
+          "resolved": 2202,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 26,
+              "domestic_priority": 35,
+              "foreign_only": 36,
+              "one_off_recency": 19,
+              "regional_player": 25
+            },
+            "game_one": {
+              "domestic_one_off": 11,
+              "domestic_priority": 21,
+              "foreign_only": 24,
+              "one_off_recency": 9,
+              "regional_player": 12
+            }
+          },
+          "valid_games": 203,
+          "valid_series": 79
+        }
+      },
+      "valid_games": 360,
+      "valid_series": 140
+    },
+    {
+      "cutoff": "2025-09-08",
+      "end": "2025-10-23",
+      "forecast_teams": 24,
+      "forecast_teams_with_series": 14,
+      "methods": {
+        "domestic_one_off": {
+          "blank_slots": 0,
+          "correct_rejection": 1870,
+          "false_alarm": 32,
+          "hit": 20,
+          "miss": 99,
+          "opportunity_maps": 638,
+          "opportunity_series": 197,
+          "queued": 96,
+          "queued_unresolved": 44,
+          "repeat_hits": 4,
+          "same_patch_opportunity_series": 173,
+          "unresolved": 1827
+        },
+        "domestic_priority": {
+          "blank_slots": 0,
+          "correct_rejection": 1870,
+          "false_alarm": 32,
+          "hit": 19,
+          "miss": 100,
+          "opportunity_maps": 525,
+          "opportunity_series": 194,
+          "queued": 96,
+          "queued_unresolved": 45,
+          "repeat_hits": 5,
+          "same_patch_opportunity_series": 191,
+          "unresolved": 1827
+        },
+        "foreign_only": {
+          "blank_slots": 0,
+          "correct_rejection": 1872,
+          "false_alarm": 30,
+          "hit": 21,
+          "miss": 98,
+          "opportunity_maps": 496,
+          "opportunity_series": 193,
+          "queued": 96,
+          "queued_unresolved": 45,
+          "repeat_hits": 5,
+          "same_patch_opportunity_series": 193,
+          "unresolved": 1827
+        },
+        "one_off_recency": {
+          "blank_slots": 0,
+          "correct_rejection": 1871,
+          "false_alarm": 31,
+          "hit": 21,
+          "miss": 98,
+          "opportunity_maps": 631,
+          "opportunity_series": 191,
+          "queued": 96,
+          "queued_unresolved": 44,
+          "repeat_hits": 4,
+          "same_patch_opportunity_series": 123,
+          "unresolved": 1827
+        },
+        "regional_player": {
+          "blank_slots": 0,
+          "correct_rejection": 1872,
+          "false_alarm": 30,
+          "hit": 22,
+          "miss": 97,
+          "opportunity_maps": 632,
+          "opportunity_series": 197,
+          "queued": 96,
+          "queued_unresolved": 44,
+          "repeat_hits": 6,
+          "same_patch_opportunity_series": 187,
+          "unresolved": 1827
+        }
+      },
+      "outside_prior_universe": 4,
+      "positive": 119,
+      "registered": 3848,
+      "repeat_positive": 20,
+      "resolved": 2021,
+      "targets": {
+        "LCK": {
+          "cutoff": "2025-09-08",
+          "end": "2025-10-23",
+          "forecast_teams": 10,
+          "forecast_teams_with_series": 6,
+          "holdout_audit": {
+            "patch_games": {
+              "15.17": 40
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 40,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 40,
+            "valid_series": 10
+          },
+          "league": "LCK",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 855,
+              "false_alarm": 15,
+              "hit": 9,
+              "miss": 41,
+              "opportunity_maps": 240,
+              "opportunity_series": 78,
+              "queued": 40,
+              "queued_unresolved": 16,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 65,
+              "unresolved": 639
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 856,
+              "false_alarm": 14,
+              "hit": 10,
+              "miss": 40,
+              "opportunity_maps": 209,
+              "opportunity_series": 78,
+              "queued": 40,
+              "queued_unresolved": 16,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 75,
+              "unresolved": 639
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 858,
+              "false_alarm": 12,
+              "hit": 12,
+              "miss": 38,
+              "opportunity_maps": 200,
+              "opportunity_series": 77,
+              "queued": 40,
+              "queued_unresolved": 16,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 77,
+              "unresolved": 639
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 855,
+              "false_alarm": 15,
+              "hit": 9,
+              "miss": 41,
+              "opportunity_maps": 248,
+              "opportunity_series": 78,
+              "queued": 40,
+              "queued_unresolved": 16,
+              "repeat_hits": 1,
+              "same_patch_opportunity_series": 55,
+              "unresolved": 639
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 857,
+              "false_alarm": 13,
+              "hit": 11,
+              "miss": 39,
+              "opportunity_maps": 232,
+              "opportunity_series": 78,
+              "queued": 40,
+              "queued_unresolved": 16,
+              "repeat_hits": 4,
+              "same_patch_opportunity_series": 74,
+              "unresolved": 639
+            }
+          },
+          "outside_prior_universe": 2,
+          "positive": 50,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 515,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 515,
+              "valid_series": 199
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 281,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 281,
+              "valid_series": 136
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 755,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 751,
+              "valid_series": 300
+            },
+            "LTA N": {
+              "boundary_groups": 1,
+              "indexed_games": 189,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 185,
+              "valid_series": 85
+            }
+          },
+          "registered": 1559,
+          "repeat_positive": 8,
+          "resolved": 920,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 9,
+              "domestic_priority": 10,
+              "foreign_only": 12,
+              "one_off_recency": 9,
+              "regional_player": 11
+            },
+            "game_one": {
+              "domestic_one_off": 4,
+              "domestic_priority": 6,
+              "foreign_only": 6,
+              "one_off_recency": 4,
+              "regional_player": 5
+            }
+          },
+          "valid_games": 40,
+          "valid_series": 10
+        },
+        "LPL": {
+          "cutoff": "2025-09-08",
+          "end": "2025-10-23",
+          "forecast_teams": 14,
+          "forecast_teams_with_series": 8,
+          "holdout_audit": {
+            "patch_games": {
+              "15.17": 62
+            },
+            "previous_pick_conflicts": 0
+          },
+          "holdout_coverage": {
+            "boundary_groups": 0,
+            "indexed_games": 62,
+            "invalid_draft_groups": 0,
+            "invalid_groups": 0,
+            "valid_games": 62,
+            "valid_series": 15
+          },
+          "league": "LPL",
+          "methods": {
+            "domestic_one_off": {
+              "blank_slots": 0,
+              "correct_rejection": 1015,
+              "false_alarm": 17,
+              "hit": 11,
+              "miss": 58,
+              "opportunity_maps": 398,
+              "opportunity_series": 119,
+              "queued": 56,
+              "queued_unresolved": 28,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 108,
+              "unresolved": 1188
+            },
+            "domestic_priority": {
+              "blank_slots": 0,
+              "correct_rejection": 1014,
+              "false_alarm": 18,
+              "hit": 9,
+              "miss": 60,
+              "opportunity_maps": 316,
+              "opportunity_series": 116,
+              "queued": 56,
+              "queued_unresolved": 29,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 116,
+              "unresolved": 1188
+            },
+            "foreign_only": {
+              "blank_slots": 0,
+              "correct_rejection": 1014,
+              "false_alarm": 18,
+              "hit": 9,
+              "miss": 60,
+              "opportunity_maps": 296,
+              "opportunity_series": 116,
+              "queued": 56,
+              "queued_unresolved": 29,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 116,
+              "unresolved": 1188
+            },
+            "one_off_recency": {
+              "blank_slots": 0,
+              "correct_rejection": 1016,
+              "false_alarm": 16,
+              "hit": 12,
+              "miss": 57,
+              "opportunity_maps": 383,
+              "opportunity_series": 113,
+              "queued": 56,
+              "queued_unresolved": 28,
+              "repeat_hits": 3,
+              "same_patch_opportunity_series": 68,
+              "unresolved": 1188
+            },
+            "regional_player": {
+              "blank_slots": 0,
+              "correct_rejection": 1015,
+              "false_alarm": 17,
+              "hit": 11,
+              "miss": 58,
+              "opportunity_maps": 400,
+              "opportunity_series": 119,
+              "queued": 56,
+              "queued_unresolved": 28,
+              "repeat_hits": 2,
+              "same_patch_opportunity_series": 113,
+              "unresolved": 1188
+            }
+          },
+          "outside_prior_universe": 2,
+          "positive": 69,
+          "prior_coverage": {
+            "LCK": {
+              "boundary_groups": 0,
+              "indexed_games": 515,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 515,
+              "valid_series": 199
+            },
+            "LEC": {
+              "boundary_groups": 0,
+              "indexed_games": 281,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 281,
+              "valid_series": 136
+            },
+            "LPL": {
+              "boundary_groups": 0,
+              "indexed_games": 755,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 2,
+              "valid_games": 751,
+              "valid_series": 300
+            },
+            "LTA N": {
+              "boundary_groups": 1,
+              "indexed_games": 189,
+              "invalid_draft_groups": 0,
+              "invalid_groups": 0,
+              "valid_games": 185,
+              "valid_series": 85
+            }
+          },
+          "registered": 2289,
+          "repeat_positive": 12,
+          "resolved": 1101,
+          "sensitivity": {
+            "exact_lineup": {
+              "domestic_one_off": 11,
+              "domestic_priority": 9,
+              "foreign_only": 9,
+              "one_off_recency": 11,
+              "regional_player": 11
+            },
+            "game_one": {
+              "domestic_one_off": 5,
+              "domestic_priority": 6,
+              "foreign_only": 6,
+              "one_off_recency": 4,
+              "regional_player": 5
+            }
+          },
+          "valid_games": 62,
+          "valid_series": 15
+        }
+      },
+      "valid_games": 102,
+      "valid_series": 25
+    }
+  ],
+  "pooled": {
+    "forecast_teams": 100,
+    "forecast_teams_with_series": 84,
+    "methods": {
+      "domestic_one_off": {
+        "blank_slots": 0,
+        "correct_rejection": 10289,
+        "false_alarm": 107,
+        "hit": 222,
+        "miss": 1436,
+        "opportunity_maps": 5393,
+        "opportunity_series": 2831,
+        "queued": 400,
+        "queued_unresolved": 71,
+        "repeat_hits": 137,
+        "same_patch_opportunity_series": 690,
+        "unresolved": 2784
+      },
+      "domestic_priority": {
+        "blank_slots": 0,
+        "correct_rejection": 10297,
+        "false_alarm": 99,
+        "hit": 226,
+        "miss": 1432,
+        "opportunity_maps": 4652,
+        "opportunity_series": 2696,
+        "queued": 400,
+        "queued_unresolved": 75,
+        "repeat_hits": 151,
+        "same_patch_opportunity_series": 750,
+        "unresolved": 2784
+      },
+      "foreign_only": {
+        "blank_slots": 0,
+        "correct_rejection": 10304,
+        "false_alarm": 92,
+        "hit": 228,
+        "miss": 1430,
+        "opportunity_maps": 4464,
+        "opportunity_series": 2598,
+        "queued": 400,
+        "queued_unresolved": 80,
+        "repeat_hits": 150,
+        "same_patch_opportunity_series": 714,
+        "unresolved": 2784
+      },
+      "one_off_recency": {
+        "blank_slots": 0,
+        "correct_rejection": 10251,
+        "false_alarm": 145,
+        "hit": 180,
+        "miss": 1478,
+        "opportunity_maps": 6021,
+        "opportunity_series": 2915,
+        "queued": 400,
+        "queued_unresolved": 75,
+        "repeat_hits": 108,
+        "same_patch_opportunity_series": 506,
+        "unresolved": 2784
+      },
+      "regional_player": {
+        "blank_slots": 0,
+        "correct_rejection": 10298,
+        "false_alarm": 98,
+        "hit": 228,
+        "miss": 1430,
+        "opportunity_maps": 5256,
+        "opportunity_series": 2786,
+        "queued": 400,
+        "queued_unresolved": 74,
+        "repeat_hits": 140,
+        "same_patch_opportunity_series": 710,
+        "unresolved": 2784
+      }
+    },
+    "outside_prior_universe": 114,
+    "positive": 1658,
+    "registered": 14838,
+    "repeat_positive": 738,
+    "resolved": 12054,
+    "valid_games": 984,
+    "valid_series": 394
+  },
+  "provenance": {
+    "adaptation": "MĒTIS reconstructs series and publishes filtered aggregate counts.",
+    "attribution": "ChainCC. League of Legends esports match dataset (2025; accessed 2026-12-17).",
+    "files": {
+      "players": {
+        "filename": "chaincc-players-2025.csv.gz",
+        "sha256": "a6ef1a84215997b505c39b7320aa489c71aef7f8ddd4078ed40c66715b516622",
+        "url": "https://chaincc.lol/data/chaincc-players-2025.csv.gz"
+      },
+      "teams": {
+        "filename": "chaincc-teams-2025.csv.gz",
+        "sha256": "ec80756f4626510869ae0b7970ddb1812f1e9d7d8d37ab29685a2ce3a118094e",
+        "url": "https://chaincc.lol/data/chaincc-teams-2025.csv.gz"
+      }
+    },
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://chaincc.lol/free/data",
+    "protocol_sha256": "cd3b11f9a8bffee2fdb50b6067830fde175aaef1d392ec41c4581da289145354"
+  },
+  "schema": 1,
+  "sensitivity": {
+    "exact_lineup": {
+      "domestic_one_off": 195,
+      "domestic_priority": 207,
+      "foreign_only": 211,
+      "one_off_recency": 153,
+      "regional_player": 202
+    },
+    "game_one": {
+      "domestic_one_off": 134,
+      "domestic_priority": 158,
+      "foreign_only": 159,
+      "one_off_recency": 106,
+      "regional_player": 146
+    }
+  },
+  "slots_per_team": 4,
+  "transport": {
+    "by_date": {
+      "2025-02-15": {
+        "domestic_one_off": 9,
+        "domestic_priority": 9,
+        "foreign_only": 6,
+        "one_off_recency": 21
+      },
+      "2025-04-10": {
+        "domestic_one_off": -3,
+        "domestic_priority": 0,
+        "foreign_only": 3,
+        "one_off_recency": 13
+      },
+      "2025-07-25": {
+        "domestic_one_off": -2,
+        "domestic_priority": -10,
+        "foreign_only": -10,
+        "one_off_recency": 13
+      },
+      "2025-09-08": {
+        "domestic_one_off": 2,
+        "domestic_priority": 3,
+        "foreign_only": 1,
+        "one_off_recency": 1
+      }
+    },
+    "by_league": {
+      "LCK": {
+        "domestic_one_off": 4,
+        "domestic_priority": 5,
+        "foreign_only": 2,
+        "one_off_recency": 19
+      },
+      "LPL": {
+        "domestic_one_off": 2,
+        "domestic_priority": -3,
+        "foreign_only": -2,
+        "one_off_recency": 29
+      }
+    },
+    "hit_difference": {
+      "domestic_one_off": 6,
+      "domestic_priority": 2,
+      "foreign_only": 0,
+      "one_off_recency": 48
+    },
+    "leave_one_date_out_difference": {
+      "domestic_one_off": [
+        -3,
+        9
+      ],
+      "domestic_priority": [
+        -7,
+        12
+      ],
+      "foreign_only": [
+        -6,
+        10
+      ],
+      "one_off_recency": [
+        27,
+        47
+      ]
+    },
+    "leave_one_organization_out_difference": {
+      "domestic_one_off": [
+        4,
+        8
+      ],
+      "domestic_priority": [
+        -1,
+        4
+      ],
+      "foreign_only": [
+        -3,
+        4
+      ],
+      "one_off_recency": [
+        43,
+        49
+      ]
+    },
+    "passed": false,
+    "strict_period_wins": [
+      "2025-02-15",
+      "2025-09-08"
+    ]
+  }
+}

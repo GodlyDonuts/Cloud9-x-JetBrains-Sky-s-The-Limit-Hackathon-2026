@@ -1,0 +1,37 @@
+# Will a fourth body arrive?
+
+Frozen 17 December 2026 before opening the Worlds tracking labels. This is a retrospective test of an observer-side preparation cue. It cannot identify a team’s call or what its players saw. It predicts a measured headcount, never the owner of the objective, a fight, or a match.
+
+The initial idea is that a team showing few players near a pit can still assemble four. Does the setup outside the circle tell us more than the number already inside? If a model passes, use it to prioritize examples for replay. A cue from these events cannot be transported to another patch or club without a separate test.
+
+## Provenance and prior exposure
+
+Use only the CC BY-SA 4.0 data release by Zheng Gao, Zhenyu Liu, Yifan Yang and Xiaoyu Li, [Allocation Before the Clock](https://github.com/ZhengGao-30/lol-setups/tree/b782a79e2f34342c0f1722f6bb7990790201aa69/data), commit `b782a79e2f34342c0f1722f6bb7990790201aa69`. Reuse manifests adapted from Leaguepedia contributors (CC BY-SA 3.0) under the release’s CC BY-SA 4.0 terms. Riot Games owns underlying game data and does not endorse this work. No player identification, media or private match feed. The authors request noncommercial use. Keep the derived study separate from the application code.
+
+Before this test the release paper and card had been read for aggregate setup findings, total records, event counts and tracking limitations. Schemas, file sizes, row counts, anchor coverage at MSI and an example source manifest row were inspected. The total size of the Worlds event was known. No Worlds player positions, fitted predictions or test metrics for this task were examined. The initial example source row was the first dragon, which is outside the decision population. These are later public records, not a contemporaneous live forecast.
+
+## Measurement
+
+- Fit on all 80 MSI 2025 games. Hold out all 84 Worlds 2025 games. Use whole event series from the corresponding core manifests. Verify unique match keys, consistent teams and sides, series separation and chronology between tournaments. Group by MatchId. Never use maps from a later event in a fit.
+- Include dragons from the second spawn onward, Herald and Baron. Exclude dragon one (lane-opening timing), Elder, grubs and Atakhan. Exclude no rows based on whether the objective was taken. The released spawn time is a retrospective schedule anchor. No kill time, gold, score, team identity, draft, later role, match duration or result can enter a predictor.
+- Define minute `t = floor((spawn_s − 5) / 60)`. The cue occurs about 5 to 65 seconds before spawn. The readout is exactly one minute tick later, from just before spawn to roughly 55 seconds after. It can occur after the objective ends. It is deliberately aligned to the schedule, not to the kill.
+- Only use track state `pin`, which the source tracker fixes to a V5 timeline anchor. Match the nearest minute within two seconds. Require unique finite map positions, participant IDs 1–10 (blue 1–5, red 6–10) and one shared frame for a minute. Drop an inconsistent minute. Require ten anchors at the cue. Treat all other track states as unknown, including death tags. Broadcast detections, interpolation and the release’s setup tables may include later evidence. They cannot enter a prediction or target.
+- Use fixed approximate map locations (9,860, 4,410) for lower river and (5,000, 10,470) for upper. A presence means a straight-line distance at most 3,000 engine units. This includes nearby approaches and may cross walls. No reachability or vision is inferred.
+- Each team contributes a row. At the next tick label one if at least four of its five positions are inside. Label zero if even counting all missing positions as inside cannot bring the count to four. Otherwise mark unresolved. Report missingness and both extremes for unresolved team outcomes. Repeat with all ten required at the next tick and separately with radii 2,500 and 3,500, refitting only on MSI at each radius. Identity-specific error in role fields must be considered in interpretation. Players are anonymous.
+
+## Frozen models
+
+All regressions use MSI means and population scales and deterministic double-precision logistic regression. Minimize summed natural log loss plus `4 × sum(beta²)` over nonintercept parameters. The intercept has no penalty. Stop a Newton solve at maximum absolute step below 1e-9 or after 100 steps and reject nonconvergence. Keep constant columns centered at zero. No hyperparameter selection. One row has one unit of training weight. The standalone base rate uses add-one smoothing.
+
+1. Base rate across eligible MSI rows.
+2. Clock. Indicators for Herald and Baron, blue side, cue minute, spawn lead in seconds, dragon spawn number (zero otherwise).
+3. Count. Clock plus own and opposing numbers in the circle, and indicators for whether each already has four.
+4. Distance. Count plus all five sorted distances on each team, truncated at 12,000 units. This is the role-blind comparison.
+5. Formation. Distance plus, for each team, distances to pit of jungle and support, their separation, distance to the fourth player minus distance to the third, number within 2,000 units of the team’s starting corner (500, 500 or 14,300, 14,300), and the smallest possible maximum separation among any four teammates. Cap distances at 12,000 before differencing. Team slots use the published participant convention. No personal features.
+
+## Decision rules
+
+- Primary score is paired reduction in mean squared error (Brier loss) on labeled team rows from Worlds. Require at least 150 labeled rows, 20 series and 25 positives. Average losses within a series first, then weight series equally. Resample whole series with replacement 4,000 times using Python’s `Random(91725)`. Report the 2.5th and 97.5th percentile order statistics of gains using zero-based floor indices at `p × (n − 1)`. Use shared draws for all comparisons.
+- The formation rule qualifies for a historical review cue only with at least 0.005 absolute gain over each of base, clock and count, a positive lower endpoint against count, and positive point gains against count on both radii and the ten-pin sensitivity. If it fails, show historical examples and abstain from routing by score. Claim additional value for roles and group shape only if that first gate passes and formation beats distance by at least 0.003 with a positive lower endpoint. Report all losses even if a stronger rule fails. Also report pooled row losses, sample composition, league-event calibration in four probability bins [0,.25), [.25,.5), [.5,.75), [.75,1], and outcomes for teams with zero, one, two, three, or four-plus inside at cue. Use no other model to declare a success.
+- Separately report the fraction of opposing team pairs with different later presence despite equal counts at the cue, and the frequency of a strict numerical lead changing hands at the next tick. Require ten known positions at both ends for these paired summaries. Provide concrete positive and negative examples, selected after evaluation and explicitly labeled retrospective. Illustrative high-frequency tracks must distinguish detector output, anchor observations and missing positions. They do not adjudicate movement mechanics.
+- Repeated teams, select international tournaments, the differing patches, availability of VOD alignments, map orientation and missing anchors limit transport. Keep both pipeline and digest. This private checkpoint is a record of work order, not a third-party timestamp.

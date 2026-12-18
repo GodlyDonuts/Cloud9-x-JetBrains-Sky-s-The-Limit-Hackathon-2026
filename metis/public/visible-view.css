@@ -1,0 +1,126 @@
+/* The flex study. Both role registers share one row of champions. */
+.vsSpread,.vsReview,.vsSources,.vsActual{display:grid}
+.vsSpread{grid-template-columns:22% minmax(0,1fr) minmax(346px,30%);border-block:1px solid var(--line);background:#0a1725}
+.vsSpread.noPlate{grid-template-columns:minmax(0,1fr) minmax(346px,36%)}
+.vsArt{position:relative;isolation:isolate}
+.vsArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.vsInstrument,.vsPaper,.vsIdentity,.vsCall,.vsResult,.vsSources article,.vsEdge>div,.vsActual>div{display:flex;flex-direction:column;align-items:flex-start}
+.vsInstrument,.vsPaper{padding:clamp(24px,2.3vw,44px)}
+.vsInstrument{justify-content:center}
+.vsInstrument .eyebrow,.vsSources .eyebrow,.vsReview header .eyebrow{color:var(--accent)}
+.vsInstrument h2{font:400 clamp(35px,3.08vw,52px)/1.16 var(--display);letter-spacing:-.05em;margin:10px 0 5px}
+.vsInstrument h2 em,.vsPaper em{font-weight:400}
+.vsInstrument p,.vsReview p,.vsReview span{color:var(--muted);margin:0}
+.vsScore{margin:26px 0 20px;width:100%}
+.vLine0{--trace:var(--river)}
+.vLine1{--trace:var(--side)}
+.vsRegister,.vsCount,.vsLower,.vsBack,.vsExamples,.vsEdge{display:flex;align-items:center;gap:12px}
+.vsRegister{justify-content:space-between;padding:12px 0 2px;border-top:1px solid var(--line)}
+.vsRegister.vLine1{padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
+.vsRegister .vsIdentity{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 14px;flex:1}
+.vsIdentity strong{font:400 clamp(24px,1.95vw,35px)/1.15 var(--display);letter-spacing:-.035em;color:var(--trace);grid-row:1/3;align-self:center}
+.vsIdentity span,.vsIdentity button.plain,.vsKey,.vsKey button.textlink{font:500 14px/1.35 var(--ui);white-space:normal}
+.vsIdentity button.plain{color:var(--muted);gap:5px;justify-self:start}
+.vsIdentity button:hover{color:var(--trace)}
+.vsCount{gap:10px;color:var(--trace)}
+.vsCount b{font:400 clamp(31px,2.7vw,52px)/1 var(--display);letter-spacing:-.045em}
+.vsCount span{font:11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.vsStrings{position:relative;height:clamp(165px,13vw,240px);min-width:0}
+.vsStrings svg,.vsKeys{width:100%;height:100%;position:absolute;inset:0}
+.vsStrings path{fill:none;stroke:var(--trace);stroke-width:1;opacity:.53;vector-effect:non-scaling-stroke}
+.vsStrings.vsSelected path{opacity:.08}
+.vsStrings path.live{opacity:1;stroke-width:1.5}
+.vsKeys{display:flex;align-items:center;height:auto}
+.vsKeys button.plain{flex:1;min-width:0;min-height:40px}
+.vsKeys .portrait{width:min(80%,40px);aspect-ratio:1;height:auto;box-shadow:0 0 0 1px #afa48c,0 0 0 3px #0a1725}
+.vsKeys button:not(.linked)[aria-pressed=false] .portrait{opacity:1}
+.vsSelected .vsKeys button:not(.linked)[aria-pressed=false]:not(:hover,:focus-visible) .portrait{opacity:.35}
+.vsKeys button:is(:hover,:focus-visible,[aria-pressed=true]) .portrait{scale:1.18;box-shadow:0 0 0 2px #ffe2a9,0 0 0 4px #0a1725}
+.vsKey{color:var(--muted);min-height:22px}
+.vsPaper{background:#efe8d8;color:#0c1a27;justify-content:space-between;gap:25px}
+.vsPaper :focus-visible{outline-color:#7e400f}
+.vsPaper .eyebrow{color:#724c24;letter-spacing:.07em}
+.vsPaper h3{font:400 clamp(34px,2.8vw,52px)/1.045 var(--display);letter-spacing:-.04em;color:#112031;margin:13px 0}
+.vsPaper h3 .portrait{margin-right:6px;vertical-align:baseline}
+.vsPaper p,.vsPaper span:not(.portrait){font:450 clamp(15px,1.06vw,19px)/1.45 var(--ui);margin:9px 0;color:#344452}
+.vsPaper p strong{color:#0c1a27;font-weight:700}
+.vsPaper button.textlink{color:#754316;margin-top:5px;font-weight:650}
+.vsPaper button.primary,.vsPaper .vsChoice button[aria-pressed=true]{background:#112333;color:#fff8e9;border-color:#112333}
+.vsPaper button.primary:hover{background:#243c54}
+.vsCall,.vsPaper button.primary{width:100%}
+.vsSafety{padding:22px 0 12px}
+.vsSafety strong{font:500 clamp(22px,1.75vw,32px)/1.2 var(--display);letter-spacing:-.034em;display:block;margin-top:7px}
+.vsPaper .vsSafety p{font-size:14px;margin:4px 0 10px}
+.vsPaper button.primary{min-height:45px}
+.vsChoice{display:flex;width:100%}
+.vsChoice button{flex:1 1 auto;background:none;border:1px solid #a7a399;color:#192a37;font:600 14px var(--ui);padding:5px;min-height:37px;white-space:nowrap;border-radius:0}
+.vsChoice button+button{margin-left:-1px}
+.vsChoice button:hover{background:#dfd4bf}
+.vsPartners small,.vsActual small{font:11px var(--mono);letter-spacing:.065em;text-transform:uppercase;display:block}
+.vsPartners>div{margin:12px 0 9px}
+.vsPaper .vsPartners span{font-size:15px;display:block;margin:5px 0;color:#142335}
+.vsPaper .vsPartners+p{font-size:14px}
+.vsLower,.vsBack{gap:24px;font-size:14px;padding:14px 0;color:var(--muted);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.vsLower>span,.vsBack>span{margin-right:auto}
+.vsBack{color:var(--gold);border-top:1px solid var(--line);margin-bottom:14px}
+.vsExamples{flex-wrap:wrap;gap:15px 26px;padding:14px 0;border-bottom:1px solid var(--line)}
+.vsExamples button.plain{color:var(--ink);font-weight:500}
+.vsExamples button.plain:hover{color:var(--accent)}
+.vsActual{grid-template-columns:repeat(auto-fit,minmax(103px,1fr));gap:12px}
+.vsActual>div{border-top:1px solid var(--line);padding:9px 0;gap:3px;color:var(--muted);font-size:14px}
+.vsActual .portrait{margin:6px 0}
+.vsActual b{font-size:16px;color:var(--ink)}
+.vsReview{grid-template-columns:37% 1fr;gap:4%;border-block:1px solid var(--line);padding:32px 0}
+.vsReview header{border-bottom:none}
+.vsReview h2{margin:14px 0}
+.vsReview h3{font:400 32px/1.2 var(--display);margin:9px 0 14px}
+.vsReview p{margin:8px 0}
+.vsReview .row{margin:22px 0}
+.vsSources{grid-template-columns:1fr 1fr}
+.vsSources article{border-left:1px solid var(--line);padding:0 8%}
+.vsSources article:last-child{padding-right:0}
+.vsEdge{padding:9px 0;font-size:16px}
+.vsEdge span{font-size:14px}
+.vsResult{margin-top:auto;width:100%;border-top:1px solid var(--line);padding:10px 0 0}
+.vsResult button{margin-top:14px}
+.vsAudit th,.vsAudit td{white-space:nowrap}
+.vsAudit td .textlink{font-size:14px}
+@media (prefers-reduced-motion:no-preference){.vsKeys .portrait,.vsStrings path{transition:scale .15s,opacity .18s}}
+@media (max-width:1200px){
+ .vsSpread{grid-template-columns:19% minmax(0,1fr) minmax(315px,30%)}
+ .vsPaper,.vsInstrument{padding:24px}
+ .vsPaper .eyebrow{font-size:11px}
+}
+@media (max-width:1050px){
+ .vsSpread{grid-template-columns:25% minmax(0,1fr)}
+ .vsSpread.noPlate,.vsReview{grid-template-columns:1fr;gap:0}
+ .vsPaper{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}
+ .vsLower{gap:13px}
+ .vsSources article:first-child{border:none;padding-left:0}
+}
+@media (max-width:740px){
+ .vsSpread{grid-template-columns:minmax(0,1fr)}
+ .vsArt{height:180px}
+ .vsArt img{object-position:50% 27%}
+ .vsPaper{display:flex;align-items:stretch}
+ .vsInstrument,.vsPaper{padding:23px 18px;gap:0}
+ .vsCall{margin-top:22px}
+ .vsStrings{height:148px}
+ .vsKeys .portrait{box-shadow:0 0 0 1px #9c876d}
+ .vsKeys button.plain{min-height:44px}
+ .vsIdentity button.plain,.vsIdentity span,.vsKey{font-size:13px}
+ .vsCount{gap:5px}
+ .vsCount span{font-size:10px}
+ .vsRegister .vsIdentity{gap:1px 9px}
+ .vsLower,.vsBack{align-items:flex-start;flex-direction:column;gap:10px}
+ .vsSources{display:block}
+ .vsSources article,.vsSources article:first-child{border:none;border-top:1px solid var(--line);padding:19px 0}
+}
+@media(max-width:390px){
+ .vsCount{flex-direction:column-reverse;gap:3px}
+ .vsInstrument h2{font-size:31px}
+ .vsInstrument,.vsPaper{padding:20px 12px}
+}
+
+body:has(dialog[open] .vsBlind) .vsSpread{visibility:hidden}
+dialog:has(.vsBlind)::backdrop{background:#050e18ed}
