@@ -33,6 +33,54 @@ def coverage(branch, bans):
     return cells, dict(sorted(cover.items()))
 
 
+def ledger(branch, blocked):
+    """Compress what can still be rehearsed after the four bans.
+
+    Emit one entry per fixed assignment, not one per favorable last pick.
+    Tiers group fourths by the number of credits we can remove before a
+    plan fails. River tiers are the minimum number of starters, preserving
+    the alternative diver test. Side tiers are the maximum enemy entries.
+    A hexadecimal word indexes the fourths, in the returned order.
+    """
+    fourths = branch.fourths(blocked)
+    tiers = defaultdict(lambda: defaultdict(int))
+    rows = {}
+    for index, fourth in enumerate(fourths):
+        for route, live, lost in branch.answers(blocked, fourth):
+            if lost:
+                continue
+            enemies = [
+                tools
+                for name, tools in branch.lasts[fourth].items()
+                if branch.codes[name] & live
+            ]
+            river = route.mode == "river"
+            if river:
+                need = max(
+                    [2]
+                    + [
+                        len(enemy["reset"]) + 1
+                        for enemy in enemies
+                        if len(route.tags["reach"]) <= len(enemy["anchor"])
+                    ]
+                )
+            else:
+                need = max(len(enemy["start"]) for enemy in enemies)
+            supply = route.tags["start" if river else "reset"]
+            for seat in route.seats:
+                roles = tuple(seat["mapping"][r] for r in ROLES)
+                key = roles, route.mode, seat["solo"], seat["holder"], seat["mover"]
+                rows[key] = dict(**seat, credits=supply)
+                tiers[key][need] |= 1 << index
+    return dict(
+        fourths=fourths,
+        entries=[
+            dict(**rows[k], tiers={n: hex(bits) for n, bits in tiers[k].items()})
+            for k in sorted(rows)
+        ],
+    )
+
+
 def menus(cells, cover, budget, prefer="side"):
     """Lexicographic trade-off. First cover as many of the 36 calls as possible.
 
@@ -92,7 +140,7 @@ def menus(cells, cover, budget, prefer="side"):
                         if mode == m and cover[k] & (1 << i)
                     ]
                     for m in MODES
-                }
+                },
             )
             for k in keys
         ],

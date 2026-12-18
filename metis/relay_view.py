@@ -11,7 +11,7 @@ from .catalog import ROLES
 from .clubs import CURRENT, earlier, evidence
 from .draft import picks
 from .relay import GOALS, MODES, PATCH, VARIANTS, exercise
-from .relay_book import practice
+from .relay_book import ledger, practice
 from .relay_graph import FIRST, FOLLOW, OPEN, REPLY, opening
 from .relay_study import report
 
@@ -217,6 +217,7 @@ def play(key, mid, opener, third, goal, forced, fourth):
         bans=selected,
         available=branch.free,
         fourths=outcomes,
+        sheet=ledger(branch, mask),
         fourth=fourth,
         **details
     )

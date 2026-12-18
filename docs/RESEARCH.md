@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · Can the four get out?
+
+[The missing ban](RELAY.md). In the December roster replay, three of 141 possible fifth turns preserve two distinct finishes against all later bans and supported picks, **conditional on unchanged turns 6–12**. Only one of 139 later bans works after the early Maokai change and Liquid’s Ambessa. Cloud9 should remove Poppy. A subsequent Kennen ban forces the Xin Zhao ban. A Zyra ban forces Cloud9 to keep Xin Zhao. A separate search checked the contingent response on 19,320 ordered Liquid ban histories. Earlier mid changes break this result.
+
+After the Kennen line, a single Jax–Zyra lineup covers both calls for 17 of 18 fourths. The exception is Liquid taking Jax. In this exact position requiring two players for the clear and rotation still permits 36 of 36 fourth-and-call combinations with three lineups. Blaber can take the wave and Loki can move. Removing Taliyah’s shove leaves nine side calls uncovered even with **all** modeled lineups. Two cover the same 27 cases as three. This finding makes the handoff and the timing of the shove a more useful first drill than adding a fourth top champion.
+
+The terminal and all-turn questions differ. Existence of an assignment under these four bans does not mean it survives a different ban order. In particular, a separate clear and rotation is much less reliable before Liquid has spent its bans. No spell, game or scrim outcome is inferred. The [practice table tests](../tests/test_relay_ledger.py) independently rebuild the assignments for all 16 combinations of four changes to Cloud9’s jobs.
+
 ## 18 December UTC · What one answer is worth
 
 [Maokai fourth](MAOKAI.md). Giving both teams one additional role produced four Cloud9 repairs in 76 earlier-league alternatives against two older Liquid threats. Qiyana has prior player evidence outside that sample. Widening the opposition again left a single fourth pick without a response after banning Gragas. A declared last pick makes all eight possible endings answerable one by one. Asking whether the last will be K’Sante is sufficient if Liquid is bound by the answer. Actual last pick remains theirs. One hidden role, one visible pair, and a two-name last-pick menu are sufficient to break every Cloud9 finish.
