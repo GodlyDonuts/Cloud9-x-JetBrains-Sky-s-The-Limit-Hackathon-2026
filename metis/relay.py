@@ -62,6 +62,25 @@ CLOCK_RULES = {
     "pin-senior": dict(senior=True),
     "pin-no-poppy": dict(edits=()),
 }
+
+
+# The Annie exercise has the same two Poppy roles as pin-both. Vary
+# the two Liquid jungle permissions, the senior filter, K'Sante's start
+# credit and the Blaber Lillia exception. Match credits on both teams.
+def fifth_rules(bits):
+    if type(bits) is not int or bits not in range(32):
+        raise ValueError("Choose a defined Annie roster assumption.")
+    edits = [JUNGLE, TOP]
+    for flag, name in ((1, "Skarner"), (2, "Nidalee")):
+        if bits & flag:
+            edits.append(("S", "Jungle", name, True))
+    if bits & 16:
+        edits.append(("F", "Jungle", "Lillia", True))
+    return replace(
+        CLOCK, edits=tuple(edits), senior=bool(bits & 4), ksante=not bits & 8
+    )
+
+
 VARIANTS = {
     "full": Rules(),
     "senior": Rules(senior=True),
@@ -94,6 +113,7 @@ VARIANTS = {
     "archive": Rules(archive=True),
     "signal": Rules(edits=(JUNGLE,), xin=True),
     "pin": CLOCK,
+    **{f"fifth-{bits}": fifth_rules(bits) for bits in range(32)},
     **{k: replace(CLOCK, **v) for k, v in CLOCK_RULES.items()},
     "early": Rules(edits=FLEX, early=(4, "Maokai")),
     "early-gragas": Rules(edits=FLEX, early=(4, "Gragas")),

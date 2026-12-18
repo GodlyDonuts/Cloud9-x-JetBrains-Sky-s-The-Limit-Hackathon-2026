@@ -186,7 +186,7 @@ export function createRelayApi(data) {
     const {
       case: key = 'flex',
       mid = 'Viktor',
-      opener = key.startsWith('tf') ? 'Twisted Fate' : 'Taliyah',
+      opener = key.startsWith('fifth-') ? 'Annie' : key.startsWith('tf') ? 'Twisted Fate' : 'Taliyah',
       third = 'Ezreal',
       goal = 'both',
       bans: forced = [],

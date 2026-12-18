@@ -290,6 +290,7 @@ PUBLIC = {
     "relay-pressure.js",
     "relay-counter.js",
     "relay-counter.css",
+    "fifth-solver.js",
     "relay-wall.css",
     "relay-wall.js",
     "relay-pin.js",

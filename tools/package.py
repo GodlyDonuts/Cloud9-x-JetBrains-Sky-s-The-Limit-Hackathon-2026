@@ -24,6 +24,7 @@ ROOT_FILES = {
     "metis/open/earlier-roles.json",
     "metis/open/roster-window.json",
     "metis/open/last-seats.json",
+    "metis/open/first-contact.json",
     "metis/open/closing-weights.json",
     "metis/open/closing-forecasts.json",
     "metis/open/closing-results.json",
@@ -47,6 +48,7 @@ ROOT_FILES = {
     "tools/portable-solver.mjs",
     "tools/verify_portable.mjs",
     "tools/verify_pressure.mjs",
+    "tools/verify_fifth.mjs",
     "tools/verify_pin.mjs",
 }
 REQUIRED = (ROOT_FILES - {"LICENSE", "LICENSE.md"}) | {

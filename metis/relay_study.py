@@ -45,6 +45,8 @@ def measure(case):
     study = Exercise(VARIANTS[case])
     if case in ("full", "zyra", "flex"):
         openers = list(study.openers)
+    elif case.startswith("fifth-"):
+        openers = ["Annie"]
     elif case in ("signal", "pin"):
         openers = ["Sejuani", "Skarner", "Jax", "Taliyah", "Vi"]
     elif case.startswith("pin-"):

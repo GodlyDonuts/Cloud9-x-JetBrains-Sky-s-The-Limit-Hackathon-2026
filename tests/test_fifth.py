@@ -1,0 +1,178 @@
+"""The champion cap, role exceptions and archive are separate claims."""
+
+from dataclasses import replace
+import hashlib
+import os
+from pathlib import Path
+import unittest
+
+from metis.draft import snapshot, validate
+from metis.fifth import archive, check_roles, inputs
+from metis.lab import DEFAULT
+from metis.relay import exercise, fifth_rules
+from metis.relay_view import api
+from tools.first_contact import EXPECTED, TARGET, rebuild
+from tools.verify_fifth import (
+    Audit,
+    FOURS,
+    FOUR,
+    LILLIA,
+    PATCH,
+    REBUILD,
+    K,
+    X,
+    check_floor,
+    canonical,
+    verify_exceptions,
+)
+
+
+class Five(unittest.TestCase):
+    def test_role_products_and_new_denominators(self):
+        for bits in range(32):
+            study = exercise(fifth_rules(bits))
+            a = Audit(bits)
+            pairs, orders = check_roles(study)
+            self.assertEqual(orders, len(a.ends))
+            self.assertEqual(pairs, len(a.top) * len(a.jungle) - 1)
+            self.assertEqual(set(study.thirds("Annie")), a.thirds)
+            real = {
+                (s["mapping"]["Top"], s["mapping"]["Jungle"])
+                for r in study.routes["Annie"]
+                if r.mode == "river"
+                for s in r.seats
+            }
+            self.assertEqual(real, set(a.cards))
+            self.assertTrue(a.protected(PATCH, REBUILD) >= 3)
+        for bits in (-1, False, 32, 16.0):
+            with self.assertRaises(ValueError):
+                fifth_rules(bits)
+
+    def test_four_to_five_and_back(self):
+        for bits, expected in ((0, FOUR), (1, set()), (17, LILLIA)):
+            a = Audit(bits)
+            study = a.candidates()
+            self.assertEqual(len(study["valid"]), FOURS.get(bits, 0))
+            self.assertEqual(canonical(study["valid"]), canonical(expected))
+            self.assertTrue(all(a.protected(b) >= 3 for b in expected))
+            if not bits:
+                self.assertEqual(
+                    [study[k] for k in ("total", "remaining", "live")],
+                    [10009125, 123410, 252],
+                )
+
+    def test_scan_all_singletons_and_unavailable_starter(self):
+        verify_exceptions()
+        source = inputs()
+        game = source["game"]
+        self.assertEqual(game["ref"], "LOLTMNT01_382451")
+        self.assertTrue(
+            {"Josedeodo", "Yeon", "CoreJJ"} <= {p for p, _ in game["sides"][0]["roles"]}
+        )
+        self.assertEqual(source["ownGame"]["ref"], "LOLTMNT02_479649")
+        self.assertFalse(source["ownGame"]["sides"][1]["won"])
+        self.assertEqual(len(source["singles"]), 37)
+        self.assertNotIn(
+            ("S", "Jungle", "Poppy"),
+            {(r["seat"], r["role"], r["name"]) for r in source["singles"]},
+        )
+
+    def test_replay_bound_and_direct_hold(self):
+        for bits, third, fourth, bans, want in [
+            (1, "Gnar", "Skarner", ["Jax", X, K, "Pantheon"], ("Jayce", "Wukong")),
+            (17, "Gnar", "Skarner", ["Jax", X, K, "Pantheon"], ("Kennen", "Lillia")),
+            (15, K, X, ["Ambessa", "Pantheon", "Gnar", "Aatrox"], ("Jax", "Vi")),
+            (1, K, "Maokai", ["Ambessa", X, "Gnar", "Pantheon"], ("Jax", "Vi")),
+        ]:
+            r = api(
+                dict(
+                    case=f"fifth-{bits}",
+                    goal="react",
+                    third=third,
+                    fourth=fourth,
+                    bans=bans,
+                )
+            )
+            self.assertEqual(
+                (r["opener"], r["third"], r["fourth"]), ("Annie", third, fourth)
+            )
+            self.assertEqual(r["bans"], bans)
+            found = [
+                t
+                for t in r["trials"]
+                if t["mode"] == "river"
+                and any(
+                    (s["mapping"]["Top"], s["mapping"]["Jungle"]) == want
+                    for s in t["seats"]
+                )
+            ]
+            self.assertEqual(len(found), 1)
+            case = found[0]
+            self.assertEqual(case["lost"], [])
+            self.assertEqual(case["lasts"], ["Corki", "Ezreal", "Senna"])
+            for end in case["lasts"]:
+                validate(
+                    snapshot(DEFAULT)[:-1]
+                    + [r["prefix"] + ["Annie", third, *bans, fourth, *want, end]]
+                )
+
+    def test_falsify_the_opener(self):
+        # Rerun the *unrestricted* solver with Annie as follow-up only.
+        b = exercise(replace(fifth_rules(1), strip=(("Annie", "start"),)))
+        failures = {
+            n
+            for n in b.thirds("Annie")
+            if not b.branch("Annie", n).policy("river").holds()
+        }
+        self.assertEqual(
+            failures,
+            {"Corki", "Ezreal", "Gragas", K, "Maokai", "Poppy", "Senna", X},
+        )
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_carry_and_starter_contrast(self):
+        self.assertEqual(hashlib.sha256(TARGET.read_bytes()).hexdigest(), EXPECTED)
+        d = archive()
+        self.assertEqual((d["scope"]["games"], d["scope"]["priorBoard"]), (9501, 261))
+        self.assertEqual(d["scope"]["unknown"], {})
+        self.assertEqual(d["inclusive"]["scope"]["games"], 9962)
+        examples = [
+            g
+            for g in d["games"] + d["inclusive"]["games"]
+            if [v[1] for v in g["roles"]]
+            == ["Jayce", "Wukong", "Annie", "Yunara", "Lulu"]
+        ]
+        self.assertEqual(len(examples), 2)
+        self.assertEqual([g["other"][2] for g in examples], ["Viktor", "Viktor"])
+        self.assertEqual([g["won"] for g in examples], [True, False])
+        self.assertEqual(
+            [
+                (sum(g["gold"][1]), sum(g["gold"][1][1:3]), g["gold"][1][3])
+                for g in examples
+            ],
+            [(3455, 1545, 1196), (1935, -1137, 2257)],
+        )
+        self.assertEqual(d["pairs"]["Jayce|Wukong"]["withCore"], 2)
+        self.assertEqual(d["pairs"]["Jayce|Wukong"]["all"], 67)
+        self.assertEqual(d["pairs"].get("Kennen|Lillia"), None)
+
+    def test_club_ids_change_the_number_and_preserve_the_pivot(self):
+        d = archive()
+        for table, floor in ((d, 26), (d["inclusive"], 27)):
+            for bits in (1, 15, 16):
+                check_floor(Audit(bits), table, floor)
+            self.assertEqual(len(table["examples"]["Jax|Vi"]), floor)
+            for k, rows in table["examples"].items():
+                self.assertEqual(
+                    sum(r[6] == "16.11" for r in rows), table["pairs"][k]["priorBoard"]
+                )
+                self.assertTrue(all(r[0] < "2026-06-13" for r in rows))
+        diff = lambda v: set(r[5] for r in v["examples"]["Jax|Vi"])
+        self.assertEqual(diff(d["inclusive"]) - diff(d), {"LOLTMNT06_167142"})
+
+    @unittest.skipUnless(
+        os.getenv("METIS_RELEASE_SNAPSHOTS"), "optional 2026 public files"
+    )
+    def test_archive_rebuild(self):
+        rebuild(Path(os.environ["METIS_RELEASE_SNAPSHOTS"]))

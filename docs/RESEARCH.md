@@ -4,6 +4,16 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · Can a single game change the practice list?
+
+[The fifth pair](FIFTH.md). After searching the weaknesses in the Sejuani and Taliyah lines, we gave Liquid both Poppy roles and let K’Sante initiate or peel. We allowed Cloud9 to commit to river on Annie at turn 11. Optimizing over full assigned lineups gives six different sets of four under the starting role filter. One extra Skarner game knocks them all out. Blaber’s Lillia gives six back. A disproof attempt admitted the other fifteen one-offs together, including Galio and Kha’Zix. None rescues four. Removing the independent start from Lillia also defeats that repair. Dropping Annie’s start breaks eight third picks even with no preparation cap.
+
+We looked up the calculated fifth pair only after the continuity search. Our first three Jayce/Wukong leads had engage supports. A wider join disproved that pattern. All five champions in role appeared twice into Viktor, with opposing game outcomes. In the loss, Yunara held the bigger individual lead at 15 while the two modeled initiators were behind. That is a matched scrim question, with different opponents, regions, gold totals and patches to control. Lillia’s single start came in October, in a loss.
+
+If the entire list can change, every row can have at least 26 earlier co-starts and one on the board patch. An apparent exact count had a data-quality sensitivity. One EBL game lacked a stable club ID. Including all such valid matches moves 26 to 27 and changes the optimizer’s preferred pairs. The pivotal Jax/Vi stays compulsory and has no prior co-start with Annie mid. The number changed while the rehearsal priority held.
+
+`python3 -m tools.verify_fifth --all --client` agreed with the independent implementation on 32 settings and the two archive filters. The chronology is a retrospective robustness check. The exercise never entered the locked forecasting protocols.
+
 ## 18 December UTC · How much room does Loki need?
 
 [Our wall, their pin](WALL.md) connects the recorded comparison to a separate synthetic charge test. With exact sight a level wall gives Yeon 53 units in the starting drill. A 70-unit uncertainty radius admits a Poppy pin. The closest tenth-degree correction to reach a +25 target fails with a 2° aim error. A centered −9° command passes. At ±250 no angle clears the duo until they move. With the aim error included the smallest tested backstep is 75 units.

@@ -22,6 +22,10 @@ To generate the single-file edition yourself, run `python3 -m tools.portable` an
 
 For a predictable address use `python3 run.py --port 8765 --no-browser` and open [MĒTIS](http://127.0.0.1:8765/#relay). The local links in the study notes assume this port. External film and evidence links are optional. Save any working series or notes before refreshing.
 
+## The fifth pair
+
+One Liquid game changes the minimum number of top and jungle assignments Cloud9 must prepare under an Annie river plan. [Reproduce the search and both counterexamples](docs/FIFTH.md). The independent check runs with `python3 -m tools.verify_fifth`. The optional `--all --client` comparison uses Node 22+.
+
 ## Play the missing ban
 
 1. **Try to break every link.** Each link joins two Liquid picks that can close Cloud9’s river plan after Ambessa and Kennen are banned. Try Poppy, then Maokai. A surviving pair still stops the plan. Click the number of remaining links for the proof.

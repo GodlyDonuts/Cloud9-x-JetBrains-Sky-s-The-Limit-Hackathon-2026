@@ -10,6 +10,7 @@ from functools import lru_cache
 from .catalog import ROLES
 from .clubs import CURRENT, earlier, evidence, lane_opponents, last_seats
 from .draft import picks
+from .fifth import inputs as fifth_inputs
 from .relay import GOALS, MODES, PATCH, VARIANTS, exercise
 from .relay_book import ledger, practice
 from .relay_graph import FIRST, FOLLOW, OPEN, REPLY, opening
@@ -68,6 +69,7 @@ def desk():
         graphs=opening(),
         players=CURRENT,
         lastSeats=last_seats(),
+        fifth=fifth_inputs(),
         opponents=lane_opponents(),
         roles=ROLES,
         counts=evidence_rows,
@@ -305,6 +307,11 @@ def api(config):
     bans = config.get("bans", [])
     if type(bans) is not list or len(bans) > 4 or any(type(n) is not str for n in bans):
         raise ValueError("Choose up to four distinct bans.")
-    opener = config.get("opener", "Twisted Fate" if key.startswith("tf") else OPEN)
+    default = (
+        "Annie"
+        if key.startswith("fifth-")
+        else "Twisted Fate" if key.startswith("tf") else OPEN
+    )
+    opener = config.get("opener", default)
     third = config.get("third", REPLY)
     return play(key, mid, opener, third, goal, tuple(bans), config.get("fourth"))
