@@ -108,6 +108,32 @@ class MaokaiTests(TestCase):
                     r["options"],
                 )
 
+    def test_advance_notice_never_steals_the_announced_pick(self):
+        d = api({})
+        yes = d["notice"]["answers"]["K'Sante"]
+        self.assertEqual(d["notice"]["questions"], ["K'Sante"])
+        self.assertEqual(d["notice"]["same"], [])
+        self.assertEqual((len(yes["yes"]), len(yes["no"])), (2, 4))
+        self.assertEqual(len(d["notice"]["minimumMenu"]), 2)
+        self.assertEqual(api({"ban": "K'Sante"})["notice"]["unanswerable"], ["Gragas"])
+        for ban in BANS:
+            s = position(ban, "none")
+            for f, lasts in s.worlds.items():
+                n = s.advance_notice(f)
+                for key, options in n["answers"].items():
+                    for k, targets in (("yes", {key}), ("no", set(lasts) - {key})):
+                        expected = [
+                            i
+                            for i, r in enumerate(s.routes)
+                            if targets
+                            and not set(r.pair) & (targets | {f})
+                            and all(
+                                not threats(r, s.tools[f][last], False)
+                                for last in targets
+                            )
+                        ]
+                        self.assertEqual(options[k], expected)
+
     def test_credits_and_scope(self):
         def check(veto):
             return api({"veto": veto})

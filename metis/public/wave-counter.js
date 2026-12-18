@@ -217,6 +217,7 @@ export function counterDecision(ctx, s) {
   <div class="mxOptions">${next}</div>
   <div class="wvActions">
     ${change}
+    ${failAll && !r.veto && role === 'Hidden' ? `<a class="qeBridge" href="#qiyana">Find another answer ${icon('arrow',16)}</a>` : ''}
     ${button('wvAllPairs', 'Inspect all ' + r.rows.length + ' pairs ' + icon('arrow', 15), 'textlink')}
     ${button('wvProofNote', 'Scout brief ' + icon('book', 15), 'textlink')}
   </div>`

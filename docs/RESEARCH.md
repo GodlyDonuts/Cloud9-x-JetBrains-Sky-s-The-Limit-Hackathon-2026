@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · What one answer is worth
+
+[Maokai fourth](MAOKAI.md). Giving both teams one additional role produced four Cloud9 repairs in 76 earlier-league alternatives against two older Liquid threats. Qiyana has prior player evidence outside that sample. Widening the opposition again left a single fourth pick without a response after banning Gragas. A declared last pick makes all eight possible endings answerable one by one. Asking whether the last will be K’Sante is sufficient if Liquid is bound by the answer. Actual last pick remains theirs. One hidden role, one visible pair, and a two-name last-pick menu are sufficient to break every Cloud9 finish.
+
+A model restriction that prevents Neeko starting the fight removes the need for Qiyana in this case. It cannot be earned by recognizing a disguise alone. Earlier use of two jungle additions also suffices to defeat all 137 bans even against a much more generous Cloud9 pool, conditional on the original spell rulings.
+
+The [later role comparison](LIQUID_SCOPE.md) is exploratory. The highlighted final was known. Four role pairs out of 388 reachable combinations stopped both fixed Qiyana finishes without taking the picks. One appeared in 41 later Liquid games and **lost**. The observed first double pick included Maokai. The final pick was Gragas. The draft order differed, and neither the match outcome nor the later use is an evaluation of foresight. All misses are available in the game strip.
+
 ## 18 December UTC · The ban Liquid paid for
 
 [May game two](MAY.md). Changing turn 15 to Gnar guarantees an earlier Thanatos–Blaber pairing that passes the attack check and denies every Liquid plan under the stated rules. A second independent enumeration agrees on 294/21,756 ordered ban pairs. Requiring earlier Liquid pairs too, allowing unfamiliar Cloud9 pairs, accepting simultaneous plans or removing Gnar’s engage removes the unique recommendation. Adding Caitlyn zone makes the test impossible. All are post-result variations of the same draft.

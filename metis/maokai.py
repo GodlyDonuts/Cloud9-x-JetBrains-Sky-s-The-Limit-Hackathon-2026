@@ -121,6 +121,47 @@ class Position:
             None,
         )
 
+    def advance_notice(self, fourth):
+        """A diagnostic oracle. Keep every name the oracle says is possible.
+
+        A yes fixes that last pick in advance, a no reserves every other
+        name. A Cloud9 plan may not take one of the declared names itself.
+        This stricter test measures information alone, without denial.
+        """
+        names = self.worlds[fourth]
+        choices = {
+            n: sum(
+                1 << i
+                for i, route in enumerate(self.routes)
+                if fourth not in route.pair
+                and n not in route.pair
+                and n not in self.losses[fourth, i]
+            )
+            for n in names
+        }
+
+        def common(subset):
+            if not subset:
+                return []
+            mask = (1 << len(self.routes)) - 1
+            for n in subset:
+                mask &= choices[n]
+            return ids(mask)
+
+        early = {
+            n: dict(yes=ids(k), no=common(choices.keys() - {n}))
+            for n, k in choices.items()
+        }
+        distinct = hitting_sets(k for k in choices.values() if k)
+        best = min(distinct, key=lambda m: (m.bit_count(), ids(m)), default=0)
+        return dict(
+            answers=early,
+            unanswerable=[n for n, v in choices.items() if not v],
+            questions=[n for n, v in early.items() if v["yes"] and v["no"]],
+            same=common(names),
+            minimumMenu=ids(best),
+        )
+
     def detail(self, fourth):
         if fourth not in self.partners:
             raise ValueError("Choose a supported fourth pick.")
@@ -168,6 +209,7 @@ class Position:
         return dict(
             fourth=fourth,
             alternatives=self.tools[fourth],
+            notice=self.advance_notice(fourth),
             assignments={
                 last: sorted(self.assignments[fourth, last])
                 for last in self.worlds[fourth]

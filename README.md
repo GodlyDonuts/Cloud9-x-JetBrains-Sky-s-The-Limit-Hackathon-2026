@@ -30,6 +30,12 @@ Short route for film review · [Play the Gragas flex](http://127.0.0.1:8765/#wav
 
 [Operator guide](docs/DEMO.md) · [Other coaching workflows](docs/PLAYBOOK.md) · [Research log](docs/RESEARCH.md) · [Method and limits](docs/WAVE.md)
 
+## Who stops Qiyana?
+
+[Play the 38 fourth picks](http://127.0.0.1:8765/#qiyana) or choose **Find another answer** in the Gragas study. Blaber has two earlier Qiyana games with this roster in Korea. Both used Rumble, locked here. Try a new top partner. Click the red diamond, choose a river or side play and let Liquid take the last pick. **Reveal their last early** isolates exactly which information would change the decision.
+
+**Later games** compares every flagged role pair with all 41 Liquid games in a bounded public window. One pair appeared. Liquid lost. The October final was already known. **Practice** lets staff test whether keeping Neeko out could save a rehearsal slot. [Research and counterexamples](docs/MAOKAI.md)
+
 ## A hit, a miss, and your own call
 
 Choose **[Forecast the last pick](http://127.0.0.1:8765/#read)** in Match Study. In game two, Cloud9 take one of the two proposed names. Reveal Liquid’s reply. Advance one game and repeat. This time the model misses. Inspect why the third name fell just short, then trace the pairings Liquid had left.

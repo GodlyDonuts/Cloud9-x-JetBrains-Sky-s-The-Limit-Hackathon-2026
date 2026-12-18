@@ -6,6 +6,7 @@ import {roleStudy} from './visible-view.js'
 import {motionDesk} from './motion.js'
 import {returnDesk} from './returns.js'
 import {mayDesk} from './may.js'
+import {decisiveDesk} from './decisive.js'
 import {travelDesk} from './travel.js'
 import {prepDesk} from './prep.js'
 import {switchDesk} from './switch-desk.js'
@@ -84,7 +85,7 @@ import {unavailable,championQuery,seriesRoom, evidenceRoom, practiceRoom, practi
 
 const $ = s=>document.querySelector(s)
 const main=$('#main'), dialog=$('#drawer'), status=$('#status')
-const page=()=>!location.hash||location.hash==='#wave/flex'?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel','may'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
+const page=()=>!location.hash||location.hash==='#wave/flex'?'wave':/^#read(?:\/(?:(?:call\/)?[ctr]\d+|test|retest))?$/.test(location.hash)?'read':/^#returns(?:\/\d+)?$/.test(location.hash)?'returns':['wave','series','practice','evidence','forecast','film','book','motion','infernal','last','partners','switch','prep','travel','may','qiyana'].includes(location.hash.slice(1))?location.hash.slice(1):'lab'
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const date = d=>new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const routes=['River collapse','Side pressure']
@@ -211,6 +212,8 @@ const comparison=assignmentDesk({api,show,close:()=>dialog.close(),render,contex
 })
 const reader=readDesk({api,active:()=>page()==='read',render,show,close:()=>dialog.close(),fail,save:downloadText,
   focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date},working:()=>({config:C,data:D,history:seatHistory})})
+const decisive=decisiveDesk({api,active:()=>page()==='qiyana',render,show,close:()=>dialog.close(),save:downloadText,ctx:{button,icon,esc,date,choices},
+  focus:selector=>focusHeading(main.querySelector(selector)),ocean:async()=>{await matchDesk.start();if(page()==='qiyana'){location.hash='wave';await matchDesk.act('wvOcean')}}})
 const may=mayDesk({api,active:()=>page()==='may',render,show,close:()=>dialog.close(),save:downloadText,ctx:{button,icon,esc,date,choices}})
 const traveller=travelDesk({api,active:()=>page()==='travel',render,show,close:()=>dialog.close(),fail,save:downloadText,
   focus:selector=>focusHeading(main.querySelector(selector)),ctx:{button,icon,esc,date},book:(situation,menu)=>prepared.start('sequential',situation,menu)})
@@ -428,11 +431,15 @@ function buildRoom(){
   const key=page()
   document.body.dataset.room=key
   document.body.classList.toggle('atRift',!!(key==='lab'&&(R?.plans||D.visible)&&!D.defense&&!blind))
-  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['read','last','partners','switch','prep','travel','may'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
-  document.title='MĒTIS · '+(key==='may'?'Who bans Gnar?':key==='read'?'The last word':key==='travel'?'Whose Gwen?':key==='prep'?'Before the bans':key==='switch'?'Ban him. Keep him.':key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+(['read','last','partners','switch','prep','travel','may','qiyana'].includes(key)?'wave':['returns','infernal'].includes(key)?'forecast':key==='film'?'motion':key==='book'?'lab':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+  document.title='MĒTIS · '+(key==='qiyana'?'The fourth pick':key==='may'?'Who bans Gnar?':key==='read'?'The last word':key==='travel'?'Whose Gwen?':key==='prep'?'Before the bans':key==='switch'?'Ban him. Keep him.':key==='partners'?'Draft partners':key==='last'?'The fourth partner':key==='infernal'?'The second life of Vi':key==='returns'?'A ban comes back':key==='film'?'Film room':key==='book'?'Second bans':$('nav [aria-current]').textContent)
   const ctx={D,C,R,M,view,reply,answer,button,icon,esc,choices,match:match(),routes,tab,budget,drillPriority,date,seatHistory,repertoire:comparison.state(),assignment:comparison.trial(),report,transfer,horizon,draftQuery,privateReport,customRoster,fixedMemo,unseal,audit,defenseAudit,rolePage,flexReveal,flexStudy,tactics}
   if(key==='wave'){
     main.innerHTML=matchDesk.view()
+    return
+  }
+  if(key==='qiyana'){
+    main.innerHTML=decisive.view()
     return
   }
   if(key==='may'){
@@ -649,6 +656,7 @@ async function action(key,value) {
   if(busy)return
   if(key.startsWith('run')&&page()==='practice')return runAction(key,value,{show,dialog,render,focusHeading})
   if(/^fc[A-Z]/.test(key)&&['series','read'].includes(page()))return reader.act(key,value)
+  if(/^qe[A-Z]/.test(key)&&page()==='qiyana')return decisive.act(key,value)
   if(/^mb[A-Z]/.test(key)&&page()==='may')return may.act(key,value)
   if(/^tr[A-Z]/.test(key)&&page()==='travel')return traveller.act(key,value)
   if(/^pb[A-Z]/.test(key)&&page()==='prep')return prepared.act(key,value)

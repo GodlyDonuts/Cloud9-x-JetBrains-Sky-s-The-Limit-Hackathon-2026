@@ -38,6 +38,12 @@ For each ban, replace the narrow opponent test with the baseline plus **at most 
 
 To reproduce the minimum, intersect the losing last picks across **all** map plans for each visible pair. A role-complete pair with no plan still requires a legal last. Find a smallest set hitting every intersection. Separately cover the answerable fourth picks with as few Cloud9 plans as possible. Break ties by fewer unobserved role assignments, fewer distinct champion-role assignments, more local starts and deterministic order.
 
+## If Liquid had to declare the last pick
+
+Choose **Reveal their last early** after committing to a pair. This is a deliberate information advantage. Keep all the names compatible with Liquid’s declaration available to them. A Cloud9 answer may not take one of them. If Liquid must name the exact last, all eight have an answer after banning Gragas and seeing Maokai fourth. In the actual turn order, zero plans cover all eight.
+
+Ask just one yes-or-no question about a single name. Only **“Is it K’Sante?”** separates the eight possible lasts into two groups that each admit a single response without stealing. If yes, two side plans work, including Ambessa and Xin Zhao. If no, four river plans cover the other seven, including Malphite and Qiyana. This thought experiment cannot license reading a future pick or assuming an opponent sticks to its intended answer. It identifies which uncertainty would be worth resolving. Change the ban to K’Sante and even an exact declaration leaves Gragas unanswered.
+
 ## A stronger attempt to refute the ban
 
 Even broad Cloud9 practice cannot guarantee this draft under all threat assumptions. The second audit tests every subset of five Liquid permissions, including both older options, plus Maokai, Poppy and Qiyana jungle. Test each subset once as a joint expansion and once as uncertainty over zero or one addition. Test all 137 bans, all 76 league additions, all 2,850 pairs, jungle Gragas separately and in 76 more pairs, and the generous upper bound of all 77 at once. Two inclusion-minimal Liquid sets defeat even the upper bound under each interpretation. Both require Maokai jungle, joined by either Poppy jungle or Gragas jungle.
