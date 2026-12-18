@@ -27,6 +27,8 @@ ROOT_FILES = {
     "metis/open/closing-lcs.json",
     "metis/open/first-pair-weights.json",
     "metis/open/challenge-forecasts.json",
+    "metis/open/challenge-results.json",
+    "metis/open/challenge-margins.json",
     "metis/open/release-weights.json",
     "metis/open/releases.json",
     "metis/open/release-inputs.json",

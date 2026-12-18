@@ -172,3 +172,10 @@ described under `closing-history.json`. The transformed ledger with ordered
 opening records and derived model rankings is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 See [the forecast record](../../docs/CHALLENGE_FORECASTS.md). Accessed
 December 17, 2026 Eastern. No endorsement is implied.
+
+`challenge-results.json` joins those public predictions with the remaining
+draft actions and derives scores at the club and map level. The separate
+`challenge-margins.json` summarizes additive components of 103,229 earlier
+candidate scores. Both adapt the same ChainCC and Leaguepedia sources as
+`challenge-forecasts.json`. They are released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+[Results, errors and reproduction](../../docs/CHALLENGE.md).

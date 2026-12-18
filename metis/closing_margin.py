@@ -20,7 +20,10 @@ GROUPS = (
         "Open role",
         "role_log simple_log role_match simple_match lane_recent lane_all lane_last seen_field",
     ),
-    ("Field and patch", "picks_all picks_42 picks_14 season patch league_42 league_year"),
+    (
+        "Field and patch",
+        "picks_all picks_42 picks_14 season patch league_42 league_year",
+    ),
     (
         "Draft timing and bans",
         "closer_all last_all closer_42 last_42 second_all bans_42 bans_14 bans_all "
@@ -132,9 +135,26 @@ def _decode(packed, names):
     )
 
 
+@lru_cache(maxsize=1)
+def _replication():
+    from .challenge_records import FORECAST
+
+    path = DATA / "challenge-margins.json"
+    if (
+        file_sha256(path)
+        != "e90a111bb780cd011dc29fddf9f45bf455ae3338bd5be1193f6957c1c6d9a5bd"
+    ):
+        raise ValueError("Replication score archive changed.")
+    raw = json.loads(path.read_bytes())
+    expected = dict(forecasts=FORECAST, groups=object_sha256(GROUPS), weights=WEIGHTS)
+    if raw["format"] != FORMAT or raw["bindings"] != expected:
+        raise ValueError("Replication scores do not match the frozen ranking.")
+    return tuple(raw["champions"]), raw["rows"]
+
+
 @lru_cache(maxsize=32)
 def _cached_row(key):
-    names, rows = _archive()
+    names, rows = _replication() if key.startswith("r") else _archive()
     if key not in rows:
         raise ValueError("Choose an available replay.")
     return _decode(rows[key], names)
