@@ -1,0 +1,253 @@
+"""Read-only endpoints for the December roster rehearsal.
+
+The graph is a necessary-condition proof. Picking a name always re-enters
+the full game tree. A projected ending never supplies a prior decision.
+"""
+
+from dataclasses import replace
+from functools import lru_cache
+
+from .catalog import ROLES
+from .clubs import CURRENT, earlier, evidence
+from .draft import picks
+from .relay import GOALS, MODES, PATCH, VARIANTS, exercise
+from .relay_book import practice
+from .relay_graph import FIRST, FOLLOW, OPEN, REPLY, opening
+from .relay_study import report
+
+
+@lru_cache(maxsize=1)
+def comparisons():
+    return report()
+
+
+@lru_cache(maxsize=1)
+def samples():
+    return evidence(), earlier(), evidence(senior=True)
+
+
+def card(name, champion):
+    current, previous, senior = samples()
+    if name not in current or champion not in exercise().tags:
+        raise ValueError("Choose a known player and champion.")
+    return dict(
+        player=name,
+        champion=champion,
+        starts=current[name].get(champion, ()),
+        earlier=previous[name].get(champion, ()),
+        senior=len(senior[name].get(champion, ())),
+        total=sum(map(len, current[name].values())),
+    )
+
+
+@lru_cache(maxsize=1)
+def desk():
+    study = exercise()
+    current, past, senior = samples()
+
+    def tally(player, rows):
+        return sum(map(len, rows[player].values()))
+
+    evidence_rows = {
+        n: dict(
+            total=tally(n, current),
+            senior=tally(n, senior),
+            past=tally(n, past),
+            champs={
+                c: [len(rows[n].get(c, ())) for rows in (current, senior, past)]
+                for c in sorted(current[n].keys() | past[n].keys())
+            },
+        )
+        for n in current
+    }
+    yeon = {g["ref"] for g in current["Yeon"]["Yunara"]}
+    duo = [g for g in current["CoreJJ"]["Lulu"] if g["ref"] in yeon]
+    return dict(
+        **comparisons(),
+        practice=practice(),
+        graphs=opening(),
+        players=CURRENT,
+        roles=ROLES,
+        counts=evidence_rows,
+        duo=duo,
+        starts=card("Loki", OPEN)["starts"],
+        patch=PATCH,
+        prefix=study.prefix,
+        previous=[picks(g) for g in study.previous],
+        available=study.free
+    )
+
+
+def prefer(legal, ranking):
+    return next((n for n in ranking if n in legal), legal[0])
+
+
+def continuation(branch, goal, forced):
+    """At each turn, keep all securing options. Tie-breaks only pick a witness."""
+    policy = branch.policy(goal)
+    path = []
+    selected = []
+    # Prioritize a short human-readable counter. Filter by the solved
+    # actions first, so a displayed preference never changes the answer.
+    preferences = (
+        (FIRST, "Poppy", "Xin Zhao", "Kennen", "Zyra", "Gnar"),
+        ("Poppy", "Gragas", "Maokai", "K'Sante", "Xin Zhao", "Gnar"),
+        (FOLLOW, "Zyra", "Xin Zhao", "Poppy", "Gnar", "Jax"),
+        ("Maokai", "Xin Zhao", "K'Sante", "Gragas", "Poppy", "Gnar", "Wukong"),
+    )
+    for i, ranking in enumerate(preferences):
+        eligible = [n for n in branch.free if n not in selected]
+        holds = policy.options(selected)
+        good = holds if i % 2 else [n for n in eligible if n not in holds]
+        # When both paths cannot be protected, keep at least one if possible.
+        if i % 2 and not good and goal != "either":
+            good = branch.policy("either").options(selected)
+        auto = prefer(good or eligible, ranking)
+        taken = forced[i] if i < len(forced) else auto
+        path.append(
+            dict(
+                turn=13 + i,
+                chosen=taken,
+                preferred=auto,
+                holds=holds,
+                available=len(eligible),
+                keeps=taken in holds,
+            )
+        )
+        selected.append(taken)
+    return path, selected
+
+
+def score(rows):
+    passing = {
+        mode: {r.pair for r, live, lost in rows if r.mode == mode and not lost}
+        for mode in MODES
+    }
+    over = {
+        mode: {
+            tuple(seat["mapping"][role] for role in ROLES)
+            for r, live, lost in rows
+            if r.mode == mode and not lost
+            for seat in r.seats
+        }
+        for mode in MODES
+    }
+    river, side = passing.values()
+    return dict(
+        river=len(river),
+        side=len(side),
+        both=bool(river and side and len(river | side) > 1),
+        either=bool(river or side),
+        same=bool(over["river"] & over["side"]),
+        pairs=len({r.pair for r, live, lost in rows}),
+    )
+
+
+def ending(branch, blocked, fourth):
+    rows = branch.answers(blocked, fourth)
+    study = branch.study
+    trials = []
+    for i, (r, possible, lost) in enumerate(rows):
+        trials.append(
+            dict(
+                id=i,
+                mode=r.mode,
+                pair=r.pair,
+                seats=r.seats,
+                tools=r.tags,
+                lasts=branch.names(possible),
+                lost=branch.names(lost),
+            )
+        )
+    enemies = {}
+    for last, tools in sorted(branch.lasts[fourth].items()):
+        if not branch.codes[last] & blocked:
+            seats = study.replies[branch.third][tuple(sorted((fourth, last)))]
+            enemies[last] = dict(seats=seats, tools=tools)
+    return dict(trials=trials, enemies=enemies)
+
+
+@lru_cache(maxsize=12)
+def branch_for(key, mid, opener, third):
+    rule = VARIANTS[key]
+    if mid != rule.mid:
+        rule = replace(rule, mid=mid)
+    return exercise(rule).branch(opener, third)
+
+
+@lru_cache(maxsize=48)
+def play(key, mid, opener, third, goal, forced, fourth):
+    branch = branch_for(key, mid, opener, third)
+    study = branch.study
+    branch.mask_of(forced)
+    path, selected = continuation(branch, goal, forced)
+    mask = branch.mask_of(selected)
+    outcomes = {f: score(branch.answers(mask, f)) for f in branch.fourths(mask)}
+    if fourth and fourth not in outcomes:
+        raise ValueError("Choose a Liquid fourth with a possible last pick.")
+    if not fourth and outcomes:
+        # Show a real counterexample whenever the goal fails. Prefer the
+        # same visible fourth when comparing multiple ban decisions.
+        broken = [f for f, d in outcomes.items() if not d[goal]]
+        fourth = prefer(
+            broken or list(outcomes),
+            ("Gragas", "Poppy", "K'Sante", "Ambessa", "Wukong", "Ezreal", "Maokai"),
+        )
+    details = ending(branch, mask, fourth) if fourth else dict(trials=[], enemies={})
+    guarantees = branch.guarantees()
+    row = comparisons()["cases"].get(key, {}).get(opener)
+    if row and mid == "Viktor":
+        if any((third in row[g]) != guarantees[g] for g in GOALS):
+            raise ValueError(
+                "Live results differ from the comparison. Rebuild the study."
+            )
+    return dict(
+        case=key,
+        mid=mid,
+        opener=opener,
+        third=third,
+        goal=goal,
+        guarantees=guarantees,
+        prefix=study.prefix,
+        locks=sorted(study.locked),
+        picks=study.picks,
+        pools=study.pools,
+        edits=study.edits,
+        path=path,
+        bans=selected,
+        available=branch.free,
+        fourths=outcomes,
+        fourth=fourth,
+        **details
+    )
+
+
+def api(config):
+    if not isinstance(config, dict):
+        raise ValueError("Use a relay settings object.")
+    if not config:
+        return desk()
+    if set(config) == {"player", "champion"} and all(
+        type(n) is str for n in config.values()
+    ):
+        return card(config["player"], config["champion"])
+    allowed = {"case", "mid", "opener", "third", "bans", "fourth", "goal"}
+    if set(config) - allowed or any(
+        type(value) is not str for k, value in config.items() if k != "bans"
+    ):
+        raise ValueError("Choose a valid study and actions.")
+    key = config.get("case", "flex")
+    if key not in VARIANTS:
+        raise ValueError("Choose a known study.")
+    mid = config.get("mid", "Viktor")
+    if mid != "Viktor" and (key != "early" or not comparisons()["pivots"].get(mid)):
+        raise ValueError("Choose an available mid from the earlier Maokai study.")
+    goal = config.get("goal", "both")
+    if goal not in GOALS:
+        raise ValueError("Unknown guarantee.")
+    bans = config.get("bans", [])
+    if type(bans) is not list or len(bans) > 4 or any(type(n) is not str for n in bans):
+        raise ValueError("Choose up to four distinct bans.")
+    opener = config.get("opener", "Twisted Fate" if key.startswith("tf") else OPEN)
+    third = config.get("third", REPLY)
+    return play(key, mid, opener, third, goal, tuple(bans), config.get("fourth"))

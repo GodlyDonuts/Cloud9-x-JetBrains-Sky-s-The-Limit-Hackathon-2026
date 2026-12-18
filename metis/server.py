@@ -117,6 +117,10 @@ def api(route, config):
         from .may_bans import api as may
 
         return may(config)
+    if route == "/api/relay":
+        from .relay_view import api as relay
+
+        return relay(config)
     if route == "/api/qualifier":
         from .qualifier import api as qualifier
 
