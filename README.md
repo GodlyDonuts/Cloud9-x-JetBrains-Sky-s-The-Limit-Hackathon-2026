@@ -31,6 +31,8 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 
 In Match Study, choose **[The Xin Zhao switch](http://127.0.0.1:8765/#switch)**. Liquid bans Jayce. Change its ban to Annie while leaving Wukong fourth. Cloud9 now needs the very champion it wanted to ban. Choose **Plan before their ban** to solve all 138 possibilities at once. [Challenge the switch](docs/SWITCH.md) · [Review the practice cost](docs/WHOLE_BOOK.md)
 
+**Try to invalidate it.** Choose **[Can Liquid take Gwen?](http://127.0.0.1:8765/#travel)** The same top laner has a different history in Korea. Add one champion, inspect the lost branch, then compare the smallest repairs. [Evidence, opposing arguments and reproduction](docs/TRAVEL.md)
+
 ## Why the nameplates matter
 
 ![At 13:17 the observer shows the same player label at two entrances. The markers are approximate reconstructions.](docs/figures/ocean.png)

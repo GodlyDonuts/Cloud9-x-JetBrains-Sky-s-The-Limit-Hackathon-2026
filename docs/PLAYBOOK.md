@@ -18,6 +18,10 @@ Choose **Plan before their ban**. Give the staff one new closing pair. Select Gw
 
 Remove Gwen + Xin Zhao and select any of the three broken branches. **Keep the rest** repairs the gaps without disturbing the other assignments. **Rebuild** permits reassignment. The exported sheet lists working replies and every gap. Switching cost order or changing a staff rule starts a new solve. [Ban comparison](SWITCH.md) · [Practice book](WHOLE_BOOK.md)
 
+## Scout the player across teams
+
+Choose **Can Liquid take Gwen?** in the original four-plan menu. Click either season to review Morgan's recorded starts. **Give Morgan Gwen** adds a single opposing top permission. It does not add any recorded games for Liquid. Compare the other picks and switch off Gwen. With Gwen on, **Repair the menu** compares a one-plan swap with keeping everything and adding a fifth. Check the player starts and last-pick tests before choosing **Use this menu**. The new pool is carried into editing, inspection and export. Use **Engage rules** in the player study to test an earlier top join. [Full study](TRAVEL.md)
+
 ## Test the first call
 
 In Match Study choose **Ocean Drake · 13:17 → Test a Wukong draft**. Under **Split the angles** change the entrance and watch the defenders exchange jobs. **Rehearse this call** tests the same disclosed entrance twice with different wave clears. Then choose **Run a blind test**. Pick a Destiny timing and draw a concealed attack or a decoy. Give defenders the player brief and withhold every staff view. Use their footage to decide whether the first commitment had a visible cue. [Referee procedure](CONTACT.md)

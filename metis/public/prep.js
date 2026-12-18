@@ -4,6 +4,7 @@ import { assumptions } from './switch-desk.js'
 
 const basis = () => ({
   variant: 'sequential',
+  situation: null,
   mode: 'book',
   menu: null,
   excluded: [],
@@ -48,7 +49,7 @@ const bannedRoles = (s, id) =>
 function mappedDrill(s) {
   // Stress the Wukong response against the top who appeared in the
   // recorded match. Require an assigned answer, even on edited menus.
-  if (!['sequential', 'yunara_clear'].includes(s.variant)) return null
+  if (s.situation || !['sequential', 'yunara_clear'].includes(s.variant)) return null
   const one = byName(s, 'Annie')
   const fourth = 'Wukong',
     last = 'Shen'
@@ -96,10 +97,17 @@ function headline(s) {
   return { line, body }
 }
 
+const scopeLabel = (q) =>
+  'Morgan extra tops · ' +
+  (q.allow.join(', ') || 'none') +
+  '　/　Join Wukong · ' +
+  (q.joins.join(', ') || 'none')
+const scopeBanner = (s) =>
+  s.situation ? `<a href="#travel" class="pbTransfer">${scopeLabel(s.situation)}　↗</a>` : ''
 function mast(ctx, s) {
   const { button, icon } = ctx
   return `<div class="lpMast pbMast">
-   <a href="#switch">${icon('back', 16)} Closing bans</a>
+   ${s.situation ? `<a href="#travel">${icon('back', 16)} Player history</a>` : `<a href="#switch">${icon('back', 16)} Closing bans</a>`}
    <div class="lpMeta">C9 × TL　/　Before turn 15</div>
    ${button('pbAssume', assumptions[s.variant][0] + icon('down', 14), 'plain')}
    ${button('pbProof', 'How it works', 'plain')}
@@ -193,7 +201,7 @@ function table(ctx, s) {
     </div>`
        : `<p>${d.effectCount} distinct effects. Other groups ${b.policy.find((r) => r.first === 'Other')?.count || 0} legal bans that leave the same options. Choose one to see Cloud9’s answer.</p>
     <div class="pbBottom">
-      ${target ? button('pbRemove', 'Remove ' + pairName(target) + ' ' + icon('arrow', 15), 'primary', target.id) : counter ? button('pbBan', 'Test ' + counter.firstExample, 'primary', counter.first) : ''}
+      ${!s.situation && s.variant === 'sequential' && s.mode === 'book' && !s.d.tested && !s.excluded.length ? button('pbTravel', 'Can Liquid take Gwen? ' + icon('arrow', 16), 'primary') : target ? button('pbRemove', 'Remove ' + pairName(target) + ' ' + icon('arrow', 15), 'primary', target.id) : counter ? button('pbBan', 'Test ' + counter.firstExample, 'primary', counter.first) : ''}
       ${mappedDrill(s) ? button('pbTrial', 'Test on the Rift ' + icon('arrow', 14), 'textlink') : button('pbExport', 'Staff sheet ' + icon('arrow', 14), 'textlink')}
     </div>`
    }
@@ -202,12 +210,12 @@ function table(ctx, s) {
 function view(ctx, s) {
   const { button, icon } = ctx
   return `<article class="pbDesk">
-  ${mast(ctx, s)}${stage(ctx, s)}
+  ${mast(ctx, s)}${scopeBanner(s)}${stage(ctx, s)}
   <div class="pbScreens${book(s)?.plans > 4 ? ' pbLong' : ''}">${ledger(ctx, s)}${table(ctx, s)}</div>
   <div class="ptBottom">
    ${button('pbProof', s.d.proof.baseFrontier + ' minimal menus · Inspect the search ' + icon('arrow', 15), 'plain')}
    ${button('pbExport', 'Export preparation sheet', 'plain')}
-   <a href="#wave">Test the timing ${icon('arrow', 15)}</a>
+   ${s.situation ? `<a href="#travel">Review the player pool ${icon('arrow', 15)}</a>` : button('pbTravel', 'Scout Morgan in Korea ' + icon('arrow', 15), 'plain')}
   </div>
   <footer><span>MĒTIS　/　Preparation · Model</span>${button('about', 'Sources & assumptions　↗', 'plain')}</footer>
  </article>`
@@ -298,8 +306,12 @@ function policy(ctx, s, n) {
    .join('')}
  <p>Choose a fourth above to inspect the assigned last-pick checks. This table assigns one working plan to each fourth.</p>
  ${p.secondCount > 1 ? `<h4>Working Cloud9 bans</h4><p>${p.secondChoices.join(' · ')}. Other represents all unavailable-to-both pool names that remain legal bans.</p>` : ''}
- <p>Closing bans can use any eligible plan for this branch, including those left out of your menu.</p>
- ${button('pbBranch', 'Reoptimize this ban pair ' + icon('arrow', 15), 'primary', n)}
+ ${
+   s.situation
+     ? scopeBanner(s)
+     : `<p>Closing bans can use any eligible plan for this branch, including those left out of your menu.</p>
+ ${button('pbBranch', 'Reoptimize this ban pair ' + icon('arrow', 15), 'primary', n)}`
+ }
  </div>`
 }
 
@@ -389,6 +401,7 @@ function rules(ctx, s) {
   return `<div class="lpNotes pbNotes">
   <p class="lpMeta">Fresh solve　/　Cloud9 before turn 15</p>
   <h3>Which assumption fails?</h3>
+  ${s.situation ? `${scopeBanner(s)}<p>Choosing a different rule below returns to Liquid’s own history. Use Player history to adjust Morgan’s extra picks or the engage scenario.</p>` : ''}
   <p>Changing the rule starts a new menu with all plans eligible. The evidence stays fixed. All changes except separate jobs, the lower Cloud9 threshold and Yunara’s clear inherit sequential clearance.</p>
   ${Object.entries(assumptions)
     .map(([k, [name, desc]]) =>
@@ -434,6 +447,9 @@ export function reportText(s) {
     'Scouting cutoff    ' + d.cutoff + ' UTC, excluding the series and a six-hour buffer.',
     '',
     'ASSUMPTION    ' + assumptions[s.variant][1],
+    s.situation
+      ? scopeLabel(s.situation) + '    /    Player history test · 2025 LCK top starts, ChainCC CC BY 4.0.'
+      : 'Top pool    Liquid history only.',
     'Order    TL ban 15    C9 ban 16    TL pick 17    C9 pick 18 + 19    TL pick 20',
     'Each assignment must answer a fourth pick against every supported final reply.',
     'A prior pair means a co-start by these players in these roles before the cutoff.',
@@ -504,12 +520,28 @@ export function reportText(s) {
   return lines.join('\n')
 }
 
-export function prepDesk({ api, ctx, active, render, show, close, focus, fail, save, banDesk, rehearsal }) {
+export function prepDesk({
+  api,
+  ctx,
+  active,
+  render,
+  show,
+  close,
+  focus,
+  fail,
+  save,
+  banDesk,
+  rehearsal,
+  travel,
+}) {
   let s = basis(),
     gen = 0,
     loading = false,
     error = ''
+  const queryModel = (situation, kind, query) =>
+    situation ? api('travel', { kind, query, situation }) : api(kind, query)
   const remember = () => ({
+    situation: s.situation,
     variant: s.variant,
     mode: s.mode,
     menu: s.menu,
@@ -522,10 +554,11 @@ export function prepDesk({ api, ctx, active, render, show, close, focus, fail, s
     try {
       const opts = { variant: query.variant, exclude: query.excluded }
       const menu = query.menu
-      const result = await api('whole', menu ? { ...opts, menu } : opts)
+      const result = await queryModel(query.situation, 'whole', menu ? { ...opts, menu } : opts)
       if (v !== gen) return
       let repair = null
-      if (menu && result.tested.obstructions.length) repair = await api('whole', { ...opts, pin: menu })
+      if (menu && result.tested.obstructions.length)
+        repair = await queryModel(query.situation, 'whole', { ...opts, pin: menu })
       if (v !== gen) return
       const old = keep && s.d ? remember() : null
       s = { ...query, old, d: result, repair }
@@ -552,11 +585,11 @@ export function prepDesk({ api, ctx, active, render, show, close, focus, fail, s
       if (v === gen) loading = false
     }
   }
-  function start(variant = 'sequential') {
+  function start(variant = 'sequential', situation = null, menu = null) {
     close()
     s = basis()
     error = ''
-    solve({ ...basis(), variant })
+    solve({ ...basis(), variant, situation, menu })
     if (!active()) location.hash = 'prep'
   }
   function page() {
@@ -569,10 +602,12 @@ export function prepDesk({ api, ctx, active, render, show, close, focus, fail, s
   }
   const wide = (title, h) => show(title, h, true)
   async function act(k, v) {
-    if (k === 'pbReset') return solve(basis())
+    if (k === 'pbReset') return solve({ ...basis(), situation: s.situation })
     if (!s.d || loading) return
     const b = book(s)
     switch (k) {
+      case 'pbTravel':
+        return travel()
       case 'pbTrial': {
         const token = ++gen
         const drill = mappedDrill(s)
@@ -582,7 +617,7 @@ export function prepDesk({ api, ctx, active, render, show, close, focus, fail, s
       case 'pbExport':
         return save('metis-closing-' + s.variant + '.txt', reportText(s))
       case 'pbMode':
-        return solve({ ...basis(), variant: s.variant, mode: v })
+        return solve({ ...basis(), variant: s.variant, situation: s.situation, mode: v })
       case 'pbChoose':
         return solve({ ...remember(), menu: metric(s).ties[+v], removed: null }, { keep: true })
       case 'pbTies':
@@ -628,7 +663,7 @@ export function prepDesk({ api, ctx, active, render, show, close, focus, fail, s
         const token = ++gen
         const [first, fourth] = JSON.parse(v)
         const q = byName(s, first)
-        const d = await api('hinge', {
+        const d = await queryModel(s.situation, 'hinge', {
           variant: s.variant,
           first: q.firstExample,
           second: q.secondExample,

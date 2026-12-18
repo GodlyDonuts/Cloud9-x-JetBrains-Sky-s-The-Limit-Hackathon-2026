@@ -147,6 +147,8 @@ PUBLIC = {
     "switch.css",
     "prep.js",
     "prep.css",
+    "travel.js",
+    "travel.css",
     "wave-notebook.js",
     "wave-challenge.js",
     "wave.css",

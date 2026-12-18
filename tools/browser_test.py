@@ -1069,6 +1069,144 @@ def check_preparation(page, action, close, capture):
     action("wvReset").click()
 
 
+def check_travel(page, action, close, capture):
+    """Carry the same contested role into the repair, its evidence and export."""
+    main, drawer = page.locator("main"), page.locator("dialog")
+
+    def click(key, v=None, overlay=False):
+        action("tr" + key, v, "dialog" if overlay else "main").click()
+
+    def note(which="trSave"):
+        with page.expect_download() as task:
+            action(which, None, "main").click()
+        return task.value.path().read_text(encoding="utf-8")
+
+    def fit():
+        previous = page.viewport_size
+        try:
+            for w in (
+                320,
+                345,
+                384,
+                390,
+                520,
+                561,
+                640,
+                720,
+                768,
+                840,
+                960,
+                1090,
+                1150,
+                1279,
+                1366,
+                1600,
+                1920,
+            ):
+                page.set_viewport_size(dict(width=w, height=800))
+                assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth&&
+                [...document.querySelectorAll('.trDesk,.trHero,.trTitle,.trTapeDesk,.trFlow,.trGame,.trWrite,.trPrice,.trRisk,.trNotes,dialog[open]')].every(a=>a.scrollWidth<=a.clientWidth+2)"""), (
+                    w,
+                    page.url,
+                )
+        finally:
+            page.set_viewport_size(previous)
+
+    action("pbTravel").click()
+    expect(main.locator("h1")).to_contain_text("Whose Gwen?")
+    expect(main.locator(".trYear .trTape path")).to_have_count(146)
+    expect(main.locator(".trYear .trRead").first).to_contain_text("0 / 45")
+    expect(main.locator(".trYear .trRead").last).to_contain_text("6 / 101")
+    capture("whose-gwen")
+    fit()
+    click("History")
+    expect(drawer.locator(".trLog>div")).to_have_count(6)
+    expect(drawer).to_contain_text("DN SOOPers")
+    click("Season", overlay=True)
+    expect(drawer.locator(".trLog>div")).to_have_count(101)
+    close()
+    click("Proof")
+    expect(drawer.locator(".trEvidence>div")).to_have_count(3)
+    expect(drawer).to_contain_text("Liquid can take Ambessa fourth")
+    click("Permute", "all", True)
+    expect(drawer.locator(".trEvidence>div")).to_have_count(20)
+    click("Bans", overlay=True)
+    expect(drawer).to_contain_text("137 Cloud9 bans")
+    close()
+    click("Permit", "Gwen")
+    expect(main.locator("h1")).to_contain_text("TL takes Gwen.")
+    expect(main.locator(".trTake")).to_contain_text("Gwen")
+    expect(main.locator(".trVeto")).to_contain_text("Gwen taken")
+    expect(main.locator(".trOutcome")).to_contain_text("One new pair becomes two")
+    capture("they-take-gwen")
+    saved = note()
+    assert "INCOMPLETE" in saved and "uncovered Gwen" in saved
+    assert "Add Galio + Wukong" in saved and "Add Malphite + Wukong" in saved
+    fit()
+    click("Book")
+    expect(main.locator(".pbGap")).to_have_count(1)
+    expect(main.locator(".pbTransfer")).to_contain_text("Gwen")
+    expect(main.locator(".pbTrouble")).to_contain_text("One ban")
+    assert "137 of 138" in note("pbExport")
+    main.locator(".pbMast a").click()
+    click("Repair")
+    expect(main.locator("h1")).to_contain_text("Galio in")
+    expect(main.locator(".trCandidate button")).to_have_count(2)
+    fit()
+    click("Role")
+    expect(drawer).to_contain_text("0 earlier games with these exact five")
+    close()
+    click("Line")
+    expect(drawer).to_contain_text("9 supported last picks")
+    close()
+    click("Budget", "preserve")
+    expect(main.locator(".trCandidate button")).to_have_count(4)
+    expect(main.locator("h2").first).to_contain_text("Add a fifth")
+    click("Budget", "change")
+    click("Pick", 1)
+    expect(main.locator("h1")).to_contain_text("Malphite in")
+    expect(main.locator(".trCall")).to_contain_text("Twisted Fate mid")
+    capture("one-change")
+    assert "SELECTED REPAIR" in note()
+    click("Book")
+    expect(main.locator(".pbGap")).to_have_count(0)
+    expect(main.locator(".pbDuo")).to_have_count(4)
+    expect(main.locator(".pbList")).to_contain_text("Malphite + Wukong")
+    saved = note("pbExport")
+    assert "Morgan extra tops · Gwen" in saved and "138 of 138" in saved
+    assert "Malphite + Wukong" in saved
+    action("pbBan", "Annie").click()
+    drawer.locator("[data-do=pbDetail]").filter(has_text="Gwen").click()
+    expect(drawer).to_contain_text("All 9 supported last picks")
+    close()
+    main.locator(".pbMast a").click()
+    click("Back")
+    click("Pool")
+    click("Scope", "all", True)
+    expect(drawer.locator("[data-do=trToggle][aria-pressed=true]")).to_have_count(5)
+    expect(drawer.locator(".trQuota")).to_contain_text("2 new pairs")
+    click("Toggle", "Gwen", True)
+    expect(drawer.locator(".trQuota")).to_contain_text("1 new pair")
+    click("Summary", overlay=True)
+    expect(drawer.locator(".trTable>div")).to_have_count(9, timeout=10000)
+    close()
+    click("Reset")
+    expect(main.locator(".trMast")).to_contain_text("Liquid starts only")
+    click("Rules")
+    click("Join", "Shen", True)
+    expect(drawer).to_contain_text("No full menu")
+    close()
+    expect(main.locator("h1")).to_contain_text("No safe exit")
+    capture("shen-joins")
+    click("Line")
+    expect(drawer).to_contain_text("One threat gets through")
+    expect(drawer.locator(".lpRecord")).to_have_count(3)
+    close()
+    click("Reset")
+    expect(main.locator("h1")).to_contain_text("Whose Gwen?")
+    page.locator('nav [href="#wave"]').click()
+
+
 def check_infernal(page, action, close, capture):
     """The result stays hidden until a call or an explicit skip."""
     main, drawer = page.locator("main"), page.locator("dialog")
@@ -1373,6 +1511,9 @@ def exercise(page, origin, screenshots):
     check_partners(page, action, close, capture)
     check_switch(page, action, close, capture)
     check_preparation(page, action, close, capture)
+    main.locator(".swPortal:visible,.swMobile:visible").first.click()
+    action("swPrep").click()
+    check_travel(page, action, close, capture)
     navigate("lab")
     expect(main).to_contain_text("Team Liquid")
     expect(main).to_contain_text("Malphite + Wukong")

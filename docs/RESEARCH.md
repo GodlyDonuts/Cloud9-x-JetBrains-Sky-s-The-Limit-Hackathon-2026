@@ -8,6 +8,7 @@ This register follows the decision through the studies. Results describe their o
 
 | Test | Result | Decision |
 | --- | --- | --- |
+| [Whose Gwen?](TRAVEL.md) | Six earlier starts in Korea, zero for Liquid in 45 games. Gwen alone among the five eligible imported tops doubles the minimum new pairs. Exact tie sets agree across all 96 permission and engage scenarios. | Ask about Gwen fourth before rehearsing two new pairs. Check the Wukong exit before trusting either menu. |
 | [Version audit](ROSTERS.md) | A late addition to the catalog inflated the June ban count by one. All twelve historical rosters now match Riot’s patch manifests. | Reject pre-release actions, remove them from availability counts and rerun both optimizers. |
 | [Ban him. Keep him.](SWITCH.md) | One champion reversal across 18,906 ordered ban pairs under sequential clearance. It vanishes with no practice cost. | Fix Wukong fourth and vary Liquid’s ban. Challenge the Twisted Fate role and the extra peel. |
 | [The fourth partner](PARTNERS.md) | All three previous tops paired with Naafiri were gone before Liquid took her. Two starts on Shen both came last. Trading the Jax ban for Shen reopens a top with three starts. | Preserve the price of the switch. The public case prompted the question. |
