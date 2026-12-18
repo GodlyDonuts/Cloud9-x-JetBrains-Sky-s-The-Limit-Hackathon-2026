@@ -129,3 +129,40 @@ def historical_edits(free, minimum=2):
         for c, games in sorted(before[player].items())
         if c in free and c not in current[seat][role] and len(games) >= minimum
     )
+
+
+def last_seats():
+    """Observed 17/20 role order, from the game-start assignments.
+
+    Never infer a draft role from the physical map side. Neither this list
+    nor the final assignments are inputs to the counterfactual solver.
+    """
+    import json
+    from pathlib import Path
+
+    orders = json.loads(
+        Path(__file__).with_name("open").joinpath("last-seats.json").read_bytes()
+    )
+    game_rows = []
+    for g in window()["games"]:
+        if g["ref"] not in orders:
+            continue
+        a, b = g["sides"]
+        sequence = orders[g["ref"]]
+        by_name = {n: (role, p) for role, (p, n) in zip(ROLES.values(), b["roles"])}
+        game_rows.append(
+            dict(
+                ref=g["ref"],
+                day=g["at"][:10],
+                league=g["league"],
+                game=g["game"],
+                team=b["team"],
+                vs=a["team"],
+                actions=sequence,
+                roles=[by_name[sequence[i]][0] for i in (16, 19)],
+                players=[by_name[sequence[i]][1] for i in (16, 19)],
+            )
+        )
+    if len(game_rows) != len(orders):
+        raise ValueError("Incomplete second-seat role evidence")
+    return game_rows

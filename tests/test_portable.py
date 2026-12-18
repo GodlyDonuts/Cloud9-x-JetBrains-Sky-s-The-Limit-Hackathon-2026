@@ -54,7 +54,7 @@ class PortableTests(unittest.TestCase):
         self.assertIn("connect-src 'none'", inv.meta["Content-Security-Policy"])
         self.assertTrue(all(s.startswith(("data:", "#")) for s in inv.paths))
         self.assertEqual(
-            set(inv.scripts),
+            {k for k in inv.scripts if not k.startswith("image-")},
             {"module", "importmap", "licenses", "illustrations", "study"},
         )
         modules = json.loads(inv.scripts["importmap"])["imports"]
@@ -84,10 +84,27 @@ class PortableTests(unittest.TestCase):
         )
         art = json.loads(inv.scripts["illustrations"])
         self.assertTrue(
-            {"board.webp", "riot/map11.png", "survey.webp", "astrolabe.webp"}
+            {
+                "board.webp",
+                "riot/map11.png",
+                "survey.webp",
+                "astrolabe.webp",
+                "decision.webp",
+            }
             <= art.keys()
         )
-        for name, (mime, image) in art.items():
+        gallery = json.loads(
+            portable.read_asset("riot/gallery.js")
+            .decode()
+            .split("export const gallery = ", 1)[1]
+        )
+        self.assertTrue({"riot/" + image for image in gallery.values()} <= art.keys())
+        self.assertEqual(
+            {key for key in inv.scripts if key.startswith("image-")},
+            {key for _, key in art.values()},
+        )
+        for name, (mime, key) in art.items():
+            image = inv.scripts[key]
             self.assertIn(name, PUBLIC)
             self.assertTrue(mime.startswith("image/"))
             self.assertEqual(b64decode(image, validate=True), portable.read_asset(name))

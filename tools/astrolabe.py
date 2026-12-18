@@ -333,11 +333,11 @@ def area(name, position, energy, radius, color, target):
     bpy.context.collection.objects.link(lamp)
 
 
-def render(path, scale, samples):
+def render(path, scale, samples, inlay=bezels):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     palette()
     rim()
-    bezels()
+    inlay()
     camera = bpy.data.cameras.new("Orthographic wheel registration")
     camera.type = "ORTHO"
     camera.ortho_scale = 6.52

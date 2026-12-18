@@ -236,7 +236,7 @@ export function wheel(ctx, s) {
   <div class="rlHorizon">
     <div class="rlCopy">
      ${narrative(ctx, s)}
-     <div class="rlTuning"><button class="plain" data-do="${late ? 'rlCost' : 'rlRoles'}">${plan} <b>${scenes[key]} ${chevron}</b></button>${small}</div>
+     <div class="rlTuning"><button class="plain" data-do="${late ? 'rlCost' : 'rlRoles'}">${plan} <b>${scenes[key]} ${chevron}</b></button>${small}${plain(ctx, 'rlOpenClock', 'Decision clock ' + next)}</div>
     </div>
     <div class="rlInstrument">${orbit(ctx, s)}</div>
   </div>

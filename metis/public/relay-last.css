@@ -184,21 +184,21 @@
 .rlSubject .rlCanvasArt img {
   object-fit: cover;
   object-position: var(--focal);
-  height: 133%;
-  top: -9%;
+  height: var(--image-height, 133%);
+  top: var(--image-shift, -9%);
   transition:
     filter 0.4s ease,
     transform 0.5s ease;
 }
 .rlDiptych .rlSubject img {
-  height: 152%;
-  top: -5%;
+  height: var(--image-height, 152%);
+  top: var(--image-shift, -5%);
   filter: saturate(0.83);
 }
 .rlSubject:nth-child(2) .rlCanvasArt img {
   scale: -1 1;
-  height: 180%;
-  top: -16%;
+  height: var(--image-height, 180%);
+  top: var(--image-shift, -16%);
 }
 button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   transform: scale(1.03);
@@ -290,7 +290,7 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   background: none;
   color: var(--rlAsh);
   padding: 6px 1px;
-  width: 13%;
+  width: min(19%, calc(99% / var(--per-line) - 1%));
   min-height: calc(3.1em + clamp(42px, 3.7vw, 72px) + 14px);
 }
 .rlRespond .portrait,
@@ -476,7 +476,7 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   }
   .rlLastSet .rlRespond {
     min-width: 67px;
-    flex-basis: 20%;
+    flex-basis: min(22%, calc(99% / var(--per-line) - 1%));
   }
   .rlLockRail .rlLock {
     flex-direction: column;
@@ -554,7 +554,7 @@ button.rlSubject:is(:focus-visible, :hover) .rlCanvasArt img {
   }
   .rlLastSet .rlRespond {
     min-width: 0;
-    flex-basis: 13%;
+    flex-basis: min(22%, calc(99% / var(--per-line) - 1%));
     font-size: 12px;
   }
   .rlLastSet .rlRespond .portrait {

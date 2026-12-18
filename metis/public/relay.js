@@ -1,3 +1,13 @@
+import { clockCase, exampleClock, decisionClock } from './relay-clock.js'
+import {
+  previewOrders,
+  timepiece,
+  namedBans,
+  scriptProof,
+  clockRules,
+  rationale,
+  pattern,
+} from './relay-time.js'
 import { rehearsal, drillSettings, drillHand, drillScore, drillText, drillPaper } from './relay-drills.js'
 import { feature, isStudy, resolve, select } from './relay-response.js'
 import { lastPick, proof, clockDialog, observedLast } from './relay-last.js'
@@ -26,6 +36,8 @@ const newDesk = () => ({
   scene: 'flex',
   moves: [],
   page: 0,
+  phase: 'early',
+  reverse: false,
   spin: null,
   line: null,
   gallery,
@@ -55,6 +67,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     fetching = ''
   const records = []
   previewOrbit(active)
+  previewOrders(active)
   const query = (q) => api('relay', q)
   const paint = (move = false, write = true) => {
     if (!active()) return
@@ -146,7 +159,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
     document
       .querySelectorAll('.rlChapters button')
       .forEach((n) =>
-        +n.dataset.val === s.page
+        +n.dataset.val === (s.page === 5 ? 0 : s.page)
           ? n.setAttribute('aria-current', 'page')
           : n.removeAttribute('aria-current'),
       )
@@ -161,7 +174,9 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
               : prep(ctx, s, records)
             : s.page === 4
               ? lastPick(ctx, s)
-              : wheel(ctx, onWheel(s))
+              : s.page === 5
+                ? timepiece(ctx, s)
+                : wheel(ctx, onWheel(s))
     return `<div class="rlShell">${mast(ctx, s)}${body()}</div>${s.page === 3 ? (isStudy(s.line) ? drillPaper(s) : paper(s)) : ''}`
   }
   function local(edits, move = true) {
@@ -214,7 +229,22 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       Object.assign(s, select(s, call, last, match))
     })
   }
+  function openOrder(value) {
+    const [fourth, last] = value.split('|')
+    const recipe = decisionClock(s.line).proof?.rows.find((t) => t.f === fourth)
+    return go({ ...params(), fourth }, { page: 4, plan: blank() }, () => {
+      const pool = resolve(s)
+      const chosen = pool.lineups.find((f) => f.key === recipe?.key) || pool.five
+      if (chosen) Object.assign(s, select(s, 'open', null, chosen))
+      if (last) Object.assign(s, select(s, recipe ? 'rule' : 'react', last))
+    })
+  }
   function enter(page) {
+    if (page === 0 && clockCase(s.line)) {
+      const phase =
+        s.page === 5 ? (s.phase === 'program' ? 'late' : s.phase) : s.page === 1 ? s.phase : 'program'
+      return local({ page: 5, phase })
+    }
     if (page === 4) {
       if (!isStudy(s.line)) return changeStudy(feature())
       return local({ page, ...select(s, s.call, s.last) })
@@ -284,6 +314,57 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
           return local({ page: 1 })
         }
         return go({ case: s.scene }, { page: 1 })
+      case 'rlOpenClock':
+        return go(exampleClock(), { page: 5, phase: 'early', reverse: false, plan: blank() })
+      case 'rlClockRule':
+        return go(exampleClock(value, s.line.bans[3], null), {
+          page: 5,
+          phase: s.page === 5 ? s.phase : 'program',
+          reverse: false,
+          plan: blank(),
+        })
+      case 'rlClockNames':
+        return show('Every legal ban', namedBans(ctx, s), true)
+      case 'rlPattern':
+        return show('Who picks last?', pattern(ctx, s, value), true)
+      case 'rlClockProof':
+        return show('The test', scriptProof(ctx, s), true)
+      case 'rlClockWhy':
+        return show('The decision', rationale(ctx, s), true)
+      case 'rlClockRules':
+        return show('Change the assumptions', clockRules(ctx, s), true)
+      case 'rlClockChange':
+        return show('Change ban', banDialog(ctx, s.line, +value), true)
+      case 'rlTiming': {
+        const d = s.line
+        const ks = "K'Sante"
+        const demo =
+          d.clock.early.length === 1 && d.clock.early[0] === ks && d.path[3].holds.includes('Pantheon')
+        const preferred = value === 'late' ? 'Pantheon' : ks
+        if (
+          demo &&
+          s.phase !== 'program' &&
+          s.phase !== value &&
+          [ks, 'Pantheon'].includes(d.bans[3]) &&
+          preferred !== d.bans[3]
+        )
+          return go(exampleClock(d.case, preferred), { phase: value, reverse: false })
+        return local({ phase: value }, false)
+      }
+      case 'rlReverse':
+        return local({ reverse: value === '1' }, false)
+      case 'rlRecall':
+        return local({ page: 5, phase: 'program' })
+      case 'rlInspectBan':
+      case 'rlClockBan':
+        return go(exampleClock(s.line.case, value, null), {
+          page: 5,
+          phase: key === 'rlInspectBan' ? s.phase : 'program',
+          reverse: false,
+          plan: blank(),
+        })
+      case 'rlUseOrder':
+        return openOrder(value)
       case 'rlPickSignal':
         return changeStudy(feature())
       case 'rlBring':
@@ -297,7 +378,7 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       case 'rlOppose':
         return local(select(s, s.call === 'open' ? 'react' : s.call, value), false)
       case 'rlWait':
-        return local(select(s, 'react', value), false)
+        return local(select(s, s.call === 'rule' ? 'rule' : 'react', value), false)
       case 'rlBlock':
         return changeStudy({ ...params(), case: value }, 'react', 'Poppy', resolve(s).five)
       case 'rlLineups':

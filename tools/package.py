@@ -23,6 +23,7 @@ ROOT_FILES = {
     "metis/open/relay-evaluation.json",
     "metis/open/earlier-roles.json",
     "metis/open/roster-window.json",
+    "metis/open/last-seats.json",
     "metis/open/closing-weights.json",
     "metis/open/closing-forecasts.json",
     "metis/open/closing-results.json",

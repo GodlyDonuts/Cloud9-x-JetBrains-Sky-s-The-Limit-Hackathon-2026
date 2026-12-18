@@ -47,6 +47,8 @@ def measure(case):
         openers = list(study.openers)
     elif case in ("signal", "pin"):
         openers = ["Sejuani", "Skarner", "Jax", "Taliyah", "Vi"]
+    elif case.startswith("pin-"):
+        openers = ["Taliyah", "Sejuani"]
     elif case.startswith("tf"):
         openers = ["Twisted Fate"]
     else:
@@ -109,7 +111,7 @@ def describe(cases):
         total = sum(len(v["replies"]) for v in candidate.values())
         print(
             f"{name:<15} {total:>4} branches · {len(solved)}/{len(candidate)} openers with two plans · {starter} "
-            + f'{len(study["both"])}/{len(study["replies"])}'
+            + f"{len(study['both'])}/{len(study['replies'])}"
             + (" · " + ", ".join(solved) if solved else "")
         )
 
@@ -126,7 +128,7 @@ def main():
         data = rebuild(args.jobs)
         body = pack(data)
         print(
-            f"Recomputed in {perf_counter()-start:.2f}s · SHA256 {hashlib.sha256(body).hexdigest()}"
+            f"Recomputed in {perf_counter() - start:.2f}s · SHA256 {hashlib.sha256(body).hexdigest()}"
         )
         if args.check and body != OUTPUT.read_bytes():
             raise SystemExit("The release comparison differs from the exact solver.")

@@ -60,6 +60,15 @@ export const sourceNames = {
   full: '2026 · two starts',
   signal: 'Poppy jungle · Xin initiates',
   pin: 'Poppy can pin',
+  'pin-ksante': 'K’Sante starts and peels',
+  'pin-init': 'K’Sante only starts',
+  'pin-top': 'Morgan Poppy',
+  'pin-both': 'Both objections',
+  'pin-shove': 'Shove spent',
+  'pin-zone': 'No Taliyah zone',
+  'pin-split': 'Separate jobs',
+  'pin-senior': 'Senior games only',
+  'pin-no-poppy': 'No Poppy exception',
   zyra: 'Allow Blaber Zyra',
   top: 'Poppy top only',
   jungle: 'Poppy jungle only',
@@ -111,6 +120,23 @@ export const cutoffs = {
     'https://www.leagueoflegends.com/en-ph/news/dev/tldw-season-1-2027-dev-update---lol-website-article-lollol27-s1225r001/',
 }
 export function caption(q) {
+  if (q === 'pin-no-poppy')
+    return 'Two starts per player and role. Xin Zhao can start or stop a fight. Remove the exception for Josedeodo’s Poppy.'
+  if (q.startsWith('pin-'))
+    return (
+      caption('pin') +
+      ' ' +
+      {
+        'pin-ksante': 'K’Sante can initiate as well as peel.',
+        'pin-init': 'K’Sante can initiate, with no disengage credit.',
+        'pin-top': 'Allow Morgan’s three 2024 Poppy starts in top.',
+        'pin-both': 'Allow Morgan Poppy top. Credit K’Sante with initiation as well as peel.',
+        'pin-shove': 'Remove Taliyah’s Shove as a way out.',
+        'pin-zone': 'Withhold Taliyah’s fight control.',
+        'pin-split': 'Separate players must handle the wave and rotation.',
+        'pin-senior': 'Exclude Challengers and promotion games from both pools.',
+      }[q]
+    )
   if (q === 'signal' || q === 'pin')
     return (
       'Two 2026 starts in role. Add Josedeodo’s Poppy in jungle. Give Xin Zhao both initiation and disengage. ' +

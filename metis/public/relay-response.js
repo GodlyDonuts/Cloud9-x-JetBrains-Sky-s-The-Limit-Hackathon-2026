@@ -2,7 +2,8 @@
 // seeing Liquid's fifth. The only information used later is its name.
 import { calls, compare, unit, usable } from './relay-budget.js'
 
-export const agenda = ['open', ...calls, 'react', 'wall']
+import { clockCase, decisionClock } from './relay-clock.js'
+export const agenda = ['open', ...calls, 'react', 'rule', 'wall']
 export const feature = (pin = false) => ({
   case: pin ? 'pin' : 'signal',
   opener: 'Sejuani',
@@ -27,7 +28,8 @@ const rank = (a, b) => {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i]
   return 0
 }
-const order = (name) => ['Poppy', 'Vi', 'Wukong', 'Qiyana', 'Naafiri', 'Kled', 'Gnar'].indexOf(name)
+const order = (name) =>
+  ['Poppy', 'Vi', 'Wukong', 'Qiyana', 'Naafiri', "K'Sante", 'Gnar', 'Kled'].indexOf(name)
 export const artOrder = (names) =>
   [...names].sort((a, b) => (order(a) < 0 ? 99 : order(a)) - (order(b) < 0 ? 99 : order(b)))
 export function menu(line, plan) {
@@ -109,6 +111,7 @@ export function menu(line, plan) {
 }
 
 export const at = (five, n, call) => {
+  if (call === 'rule' && five.read?.has(n)) return five[five.read.get(n)]
   const selected = calls.includes(call) ? call : five.flip.includes(n) ? five.other : five.base
   return five[selected] || five[five.base]
 }
@@ -125,17 +128,34 @@ export function resolve(s) {
   const index = actor ? pool.lineups.findIndex((x) => x.key === unit(actor.mapping)) : -1
   const five = pool.lineups[index] || pool.lineups[0]
   if (!five) return { ...pool, index: -1 }
-  const call = calls.includes(s.call) && !five[s.call] ? 'react' : s.call || 'open'
+  let call = calls.includes(s.call) && !five[s.call] ? 'react' : s.call || 'open'
+
+  // A convention across all 19 fourths can differ from a shorter
+  // instruction optimized for this single row, especially if both pass.
+  // Preserve the convention in the roster, map, drill and exported notes.
+  if (clockCase(s.line) && !s.plan.tests.length && !s.plan.veto.length) {
+    const recipe = decisionClock(s.line).proof?.rows.find((r) => r.f === s.line.fourth && r.key === five.key)
+    if (recipe && recipe.lasts.every((o) => five[o.call]?.ready && !five[o.call].lost.includes(o.last))) {
+      five.read = new Map(recipe.lasts.map((o) => [o.last, o.call]))
+      const river = recipe.lasts.filter((o) => o.call === 'river')
+      five.base = river.length * 2 >= recipe.lasts.length ? 'river' : 'side'
+      five.other = five.base === 'river' ? 'side' : 'river'
+      five.flip = recipe.lasts.filter((o) => o.call !== five.base).map((o) => o.last)
+      if (call === 'react') call = 'rule'
+    }
+  }
+  if (call === 'rule' && !five.read) call = 'react'
   const last = five.lasts.includes(s.last) ? s.last : opposing(five, call)
   const row = at(five, last, call)
   const fail = row.lost.includes(last)
   return { ...pool, index: Math.max(index, 0), five, call, last, row, fail }
 }
 export function select(s, call, n, wanted) {
-  const view = resolve(s)
+  const view = resolve({ ...s, call })
   const five = wanted ?? view.five
   if (!five) return { trial: null, seat: 0, last: null, call: 'open' }
-  const mode = calls.includes(call) && !five[call] ? 'react' : call
+  const mode =
+    call === 'rule' || call === 'react' ? view.call : calls.includes(call) && !five[call] ? 'react' : call
   const last = n && five.lasts.includes(n) ? n : opposing(five, mode)
   return { ...seats(at(five, last, mode)), last: mode === 'open' ? null : last, call: mode, step: 0 }
 }
@@ -166,7 +186,7 @@ export function exerciseSet(view, budget) {
   const options = artOrder(five.lasts).map((n) => {
     const hold = calls.filter((m) => five[m]?.ready && !five[m].lost.includes(n))
     const condition = hold.length === 2 ? 'both' : hold[0] || 'gap'
-    const mode = at(five, n, 'react').mode
+    const mode = at(five, n, five.read ? 'rule' : 'react').mode
     const ruled = rows.flatMap((r, i) => (r.lost.includes(n) ? [i] : []))
     return { n, condition, hold, mode, ruled }
   })

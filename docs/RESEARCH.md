@@ -4,6 +4,16 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 18 December UTC · Can we redirect the last ban?
+
+[Decision clock](DECISION_CLOCK.md). We checked the order Liquid actually used when selecting second. In the 49 games in the public window, none left jungle and bot as the last two roles. Nine left jungle and top, with top last eight times. We therefore tried the observed third pick Ezreal in the Sejuani study. The second bans are a deliberate stress test. This is exploratory opponent preparation, using matches after June and no holdout.
+
+With Annie, Gragas and Kennen banned, an early map commitment permits one Cloud9 ban. Waiting for the reveal permits 136. The difference is the freedom to target a different champion. It gives no estimate of the value of that target. After a Pantheon ban, the shortest one-name instruction reads K’Sante in either slot. A one-slot test always has an exception. Of 168 orders with the selected fives fixed, 49 force river, six force side and 113 permit both. One name is convenient in those last cases, never compulsory.
+
+The optimistic result falls to one late ban if K’Sante can both initiate and peel. Adding Morgan’s older Poppy role removes even that ban. The two second bans cannot hit a triangle of counters and a separate pair. Changing Liquid’s ban from Kennen to Taliyah also erases the gain under the original rules. Earlier in the tree even the base coach can choose a different first ban. No claim survives beyond its stated prefix.
+
+The [independent enumeration](../tools/verify_clock.py) rebuilds the two call checks directly from role assignments. The browser separately solves for a short spoken instruction and a minimum menu. Use `python3 -m tools.verify_clock` and `python3 -m unittest discover -s tests -p test_clock.py`. Game-level order sources and the reconstruction command are in the [data notes](../metis/open/NOTICE.md).
+
 ## 18 December UTC · What can wait until turn 20?
 
 [Let Liquid pick last](LAST_CALL.md). Our first solver locked the map instruction when Cloud9 chose its final pair. That assumption hid a possible response. We added a second policy that fixes the same players and champions and allows only the choice between two prepared calls to wait. We rechecked the earlier five guarantees against the prior comparison. No existing result changed.

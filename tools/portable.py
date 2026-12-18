@@ -12,12 +12,10 @@ import zlib
 from metis.assets import PUBLIC
 from metis.catalog import CHAMPIONS
 from metis.relay import Exercise, VARIANTS
-from metis.relay_graph import FIRST
 from metis.relay_view import (
     BAN_PREFERENCE,
     FOURTH_PREFERENCE,
     api,
-    prefer,
     samples,
 )
 from tools.package import ROOT, SENSITIVE
@@ -167,50 +165,21 @@ def modules():
     return table
 
 
-def portraits(study):
-    """Include every portrait we can render, including Liquid's automatic replies.
-
-    Arbitrary bans appear in the smaller portrait sheets. Only the turn-15
-    diversion, third picks and finishers need a full splash.
-    """
-    names = set()
-    pool = study["pool"]
-    for board, _, routes, replies in study["studies"].values():
-        names.update(routes)
-        names.update(replies)
-        for block in replies.values():
-            for first, last, *_ in pool[block]:
-                names.update((first, last))
-        names.update(pool[board]["picks"]["F"])
-        for ids in routes.values():
-            for route in pool[ids]:
-                names.update(pool[route][0])
-    names.update(BAN_PREFERENCE[2])
-    for key, graph in study["desk"]["graphs"].items():
-        for edge in graph["edges"]:
-            names.update(edge)
-        branch = Exercise(VARIANTS[key]).branch("Taliyah", "Ezreal")
-        policy = branch.policy()
-        for name in graph["bans"]:
-            holds = set(policy.options([FIRST, name]))
-            eligible = [n for n in graph["bans"] if n != name]
-            breaks = [n for n in eligible if n not in holds]
-            names.add(prefer(breaks or eligible, BAN_PREFERENCE[2]))
-    return names
-
-
-def illustrations(study):
+def illustrations():
+    # Any legal ban can occupy the dial when restoring a position.
+    # Keep the entire gallery available without network access.
     gallery = json.loads(
         read_asset("riot/gallery.js").decode().split("export const gallery = ", 1)[1]
     )
     names = {
         "mark.svg",
         "astrolabe.webp",
+        "decision.webp",
         "board.webp",
         "survey.webp",
         "riot/map11.png",
         *(f"riot/champion{i}.png" for i in range(6)),
-        *("riot/" + gallery[n] for n in portraits(study)),
+        *("riot/" + path for path in gallery.values()),
     }
     return {
         name: (MIME[Path(name).suffix], base64(read_asset(name)))
@@ -265,7 +234,18 @@ def build():
     body = body.replace('src="mark.svg"', f'src="{mark}"')
     header = header.replace("Match study", "The missing ban")
     study = freeze()
-    art = illustrations(study)
+    art = illustrations()
+
+    # Keep art in separate inert elements. A cold start reads a tiny
+    # index, avoiding copies of every illustration in the JavaScript heap.
+    index = {}
+    sheets = []
+    for i, (name, (mime, image)) in enumerate(art.items()):
+        key = f"image-{i}"
+        index[name] = (mime, key)
+        sheets.append(
+            f'<script type="application/octet-stream" id="{key}">{image}</script>'
+        )
 
     def element(key, content):
         raw = content.replace("<", r"\u003c")
@@ -288,7 +268,8 @@ def build():
 <noscript>Open this file in a current browser with JavaScript enabled.</noscript>
 {element("licenses", encode(licenses()))}
 {element("study", compressed)}
-{element("illustrations", encode(art))}
+{element("illustrations", encode(index))}
+{"".join(sheets)}
 <script type="module">import 'metis:{ENTRY}'</script>
 </body>
 </html>

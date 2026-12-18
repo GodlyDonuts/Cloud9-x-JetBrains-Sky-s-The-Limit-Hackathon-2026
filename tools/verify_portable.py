@@ -9,7 +9,7 @@ import re
 import subprocess
 import zlib
 
-from metis.relay import GOALS
+from metis.relay import GOALS, CLOCK_RULES
 from metis.relay_view import api
 from tools.portable import ROOT, encode, modules
 
@@ -81,6 +81,16 @@ def checks(all_branches=False):
         {"case": "one", "opener": "Twisted Fate", "third": "Olaf", "goal": "side"},
     ]
 
+    study = dict(opener="Sejuani", third="Ezreal", goal="react")
+    prefix = ["Annie", "Gragas", "Kennen"]
+    for variant in ("pin", "signal", *CLOCK_RULES):
+        config = dict(study, case=variant)
+        for ban in ("Pantheon", "K'Sante", "Poppy", "Taliyah"):
+            yield dict(config, bans=[*prefix, ban])
+    if all_branches:
+        for ban in api(dict(study, case="pin"))["available"]:
+            if ban not in prefix:
+                yield dict(study, case="pin", bans=[*prefix, ban])
     for case in ("signal", "pin"):
         choices = dict(case=case, opener="Sejuani", third="Gragas", goal="react")
         for attack, answer in (("Kennen", "Xin Zhao"), ("Taliyah", "Poppy")):

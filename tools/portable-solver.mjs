@@ -224,7 +224,7 @@ function branch(data, study, opener, third) {
       throw Error('Choose up to four distinct bans available after turn 12.')
     return bans.reduce((m, n) => m | code.get(n), 0n)
   }
-  return { free, names, code, pool, board: pool[meta], edges, matchups, policy, mask }
+  return { free, names, code, pool, board: pool[meta], edges, routes, matchups, policy, mask }
 }
 function canReact(rows, roles) {
   const losses = new Map()
@@ -421,6 +421,20 @@ export function createRelayApi(data) {
       trials,
       enemies,
       sheet: ledger(fourthNames, answers, b, roles),
+      ...(goal === 'react'
+        ? {
+            clock: {
+              early: b.policy('either').options(b.mask(bans.slice(0, 3)), 3),
+              routes: b.routes.filter((r) => !(r[4] & blocked)).map((r) => r.slice(0, 4)),
+              edges: fourthNames.flatMap((f) =>
+                [...b.edges.get(f)]
+                  .sort(sort)
+                  .filter(([n]) => n > f && !(b.code.get(n) & blocked))
+                  .map(([n, e]) => [f, n, e.tools]),
+              ),
+            },
+          }
+        : {}),
     }
   }
 }

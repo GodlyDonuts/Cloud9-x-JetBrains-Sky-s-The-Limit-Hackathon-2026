@@ -6,7 +6,7 @@ in no relevant finish. The play-by-play view expands all legal ban names.
 """
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import product
 from typing import NamedTuple
@@ -32,6 +32,7 @@ class Rules:
     zone: bool = True
     xin: bool = False
     poppy: bool = False
+    ksante: bool = False
     ambessa: bool = True
     jax: bool = True
     prior: bool = True
@@ -49,6 +50,18 @@ FLEX = (ZYRA, JUNGLE, TOP)
 GALIO = ("F", "Top", "Galio", True)
 TF = ("F", "Mid", "Twisted Fate", True)
 
+CLOCK = Rules(edits=(JUNGLE,), xin=True, poppy=True)
+CLOCK_RULES = {
+    "pin-ksante": dict(ksante=True),
+    "pin-init": dict(ksante=True, strip=(("K'Sante", "reset"),)),
+    "pin-top": dict(edits=(JUNGLE, TOP)),
+    "pin-both": dict(edits=(JUNGLE, TOP), ksante=True),
+    "pin-shove": dict(shove=False),
+    "pin-zone": dict(zone=False),
+    "pin-split": dict(sequential=False),
+    "pin-senior": dict(senior=True),
+    "pin-no-poppy": dict(edits=()),
+}
 VARIANTS = {
     "full": Rules(),
     "senior": Rules(senior=True),
@@ -80,7 +93,8 @@ VARIANTS = {
     "tf-zyra": Rules(edits=(TF, ZYRA)),
     "archive": Rules(archive=True),
     "signal": Rules(edits=(JUNGLE,), xin=True),
-    "pin": Rules(edits=(JUNGLE,), xin=True, poppy=True),
+    "pin": CLOCK,
+    **{k: replace(CLOCK, **v) for k, v in CLOCK_RULES.items()},
     "early": Rules(edits=FLEX, early=(4, "Maokai")),
     "early-gragas": Rules(edits=FLEX, early=(4, "Gragas")),
     "early-ksante": Rules(edits=FLEX, early=(4, "K'Sante")),
@@ -94,6 +108,7 @@ def traits(rules):
         ("Jax", rules.jax),
         ("Xin Zhao", rules.xin),
         ("Poppy", rules.poppy),
+        ("K'Sante", rules.ksante),
     ):
         if included:
             tags[name].add("start")

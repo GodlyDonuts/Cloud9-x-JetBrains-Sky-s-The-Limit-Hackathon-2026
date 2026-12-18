@@ -1,5 +1,6 @@
 // A playable commitment test. Both teams see the draft in full. Before
 // 20 only the tested Cloud9 call is hidden. No likelihood is assigned.
+import { clockCase } from './relay-clock.js'
 import { artOrder, at, certificate, isExample, resolve } from './relay-response.js'
 import { calls, compare, flags } from './relay-budget.js'
 import {
@@ -109,7 +110,22 @@ function reason(s, view) {
     )
   }
   if (
-    call === 'react' &&
+    call === 'rule' &&
+    !fail &&
+    five.side?.ready &&
+    !five.side.lost.includes(last) &&
+    five.river?.ready &&
+    !five.river.lost.includes(last)
+  ) {
+    return (
+      'Either call works. To keep one rule for all orders, ' +
+      (row.mode === 'river'
+        ? 'bring ' + title(m.Top) + ' to river. Stagger the two entries.'
+        : 'let ' + title(seat.solo) + ' push. Keep the four together.')
+    )
+  }
+  if (
+    (call === 'react' || call === 'rule') &&
     !fail &&
     five.flip.length === 1 &&
     five.hits === five.lasts.length &&
@@ -191,6 +207,8 @@ function dial(names, choice, view) {
   </svg>`
 }
 const focus = {
+  "K'Sante": [23, 21, 0, 142],
+  Gnar: [80, 34, -48, 160],
   Poppy: [75, 24],
   Vi: [76, 19],
   Wukong: [64, 25],
@@ -207,8 +225,16 @@ function art(ctx, view, names) {
   const halves = slots.length === 2
   const panels = slots
     .map((n) => {
-      const [x, y] = focus[n] || [55, 30]
-      const image = `<span class="rlCanvasArt" style="--focal:${x}% ${y}%">${face(n)}</span>`
+      const [x, y, top, height] = focus[n] || [55, 30]
+      const crop =
+        top == null
+          ? ''
+          : ';--image-shift:' +
+            (halves ? top : n === 'Gnar' ? -34 : 0) +
+            '%;--image-height:' +
+            (halves ? height : 134) +
+            '%'
+      const image = `<span class="rlCanvasArt" style="--focal:${x}% ${y}%${crop}">${face(n)}</span>`
       const label = `<span class="rlEngraving">${title(n)} ${open ? next : ''}</span>`
       return open
         ? ctx.button('rlOppose', image + label, 'plain rlSubject', n)
@@ -223,7 +249,7 @@ function art(ctx, view, names) {
  ${dial(names, choice, view)}
  </div>
  <div class="rlMedal">
- ${open ? `${caps('Liquid　 /　 Last pick')}<span>${count(limit, 'choice')}</span>` : `${caps(calls.includes(call) ? 'Fixed call' : 'Late call')}<span>${current.hits} <em>/</em> ${limit} <small>covered</small></span>`}
+ ${open ? `${caps('Liquid　 /　 Last pick')}<span>${count(limit, 'choice')}</span>` : `${caps(calls.includes(call) ? 'Fixed call' : call === 'rule' ? 'Team rule' : 'Late call')}<span>${current.hits} <em>/</em> ${limit} <small>covered</small></span>`}
  </div></div>`
 }
 function action(ctx, s, view) {
@@ -250,7 +276,7 @@ function alternatives(ctx, s, view) {
   if (!five.can.length) return ''
   if (!open)
     buttons.push(
-      `<button class="plain" data-do="rlWait" data-val="${view.last}" aria-pressed="${call === 'react'}">Wait</button>`,
+      `<button class="plain" data-do="rlWait" data-val="${view.last}" aria-pressed="${call === 'react' || call === 'rule'}">${call === 'rule' ? 'Rule' : 'Wait'}</button>`,
     )
   return `<div class="rlEither">${caps(open ? 'Call now' : 'Call')}<div>${buttons.join('')}</div>${open ? '' : plain(ctx, 'rlChooseCall', redo + '<span class="srOnly">Hide last pick</span>', 'open')}</div>`
 }
@@ -265,7 +291,7 @@ function finishers(ctx, view, names) {
       return `<button class="plain rlRespond" data-do="rlOppose" data-val="${n}" aria-pressed="${!open && last === n}">${icon(n)}<span>${title(n)}${mark ? `<small class="${bad ? 'rlBad' : ''}">${mark}</small>` : ''}</span></button>`
     })
     .join('')
-  return `<div class="rlLastSet" role="group" aria-label="Choose Liquid’s last pick">${selected}</div>`
+  return `<div class="rlLastSet" style="--per-line:${Math.min(7, names.length < 8 ? names.length : Math.ceil(names.length / 2))}" role="group" aria-label="Choose Liquid’s last pick">${selected}</div>`
 }
 export function locked(ctx, s, v) {
   const { five } = v
@@ -295,6 +321,7 @@ export function lastPick(ctx, s) {
   const defaultStudy = isExample(d)
   const sealed = d.case === 'pin'
   const model = d.case === 'signal' || sealed
+  const activeClock = clockCase(d)
   const settings = s.plan.tests.map((k) => flags[k][0])
   if (s.plan.veto.length) settings.push(count(s.plan.veto.length, 'veto'))
   const link = plain(ctx, 'rlLineups', (open ? 'All lineups' : 'See the proof') + ' ' + next)
@@ -311,8 +338,8 @@ export function lastPick(ctx, s) {
  ${locked(ctx, s, view)}
  <div class="rlLastFoot">
  ${plain(ctx, 'rlPage', ctx.icon('back', 17) + ' ' + (defaultStudy ? 'Sejuani vs Gragas' : 'Edit draft'), 1)}
- ${model ? plain(ctx, 'rlBlock', 'Poppy wall stun　' + (sealed ? 'On' : 'Off') + ' ' + ctx.icon('swap', 16), sealed ? 'signal' : 'pin') : plain(ctx, 'rlPosition', sourceNames[d.case] + ' ' + chevron)}
- ${!defaultStudy ? plain(ctx, 'rlPickSignal', 'Load Sejuani ' + next) : plain(ctx, 'rlClock', 'Why these bans? ' + chevron)}
+ ${activeClock ? plain(ctx, 'rlClockRules', sourceNames[d.case] + ' ' + chevron) : model ? plain(ctx, 'rlBlock', 'Poppy wall stun　' + (sealed ? 'On' : 'Off') + ' ' + ctx.icon('swap', 16), sealed ? 'signal' : 'pin') : plain(ctx, 'rlPosition', sourceNames[d.case] + ' ' + chevron)}
+ ${activeClock ? plain(ctx, 'rlRecall', 'All orders ' + next) : !defaultStudy ? plain(ctx, 'rlPickSignal', 'Load Sejuani ' + next) : plain(ctx, 'rlClock', 'Why these bans? ' + chevron)}
  ${plain(ctx, 'rlSettings', ctx.icon('settings', 16) + (settings.join(' · ') || 'Assumptions'))}
  ${plain(ctx, 'rlOnMap', 'The Rift ' + next)}
  </div></section>`
@@ -353,7 +380,7 @@ export function proof(ctx, s) {
   const race = artOrder(five.lasts)
     .map(
       (n) =>
-        `<button class="plain rlCompare rlByPick" data-do="rlWitnessLast" data-val="${n}">${champ(n)}${calls.map((m) => `<span>${!five[m]?.ready ? '—' : five[m].lost.includes(n) ? 'Fails' : 'Holds'}</span>`).join('')}<b>${five.lost.includes(n) ? 'Gap' : at(five, n, 'react').mode === 'river' ? 'River' : 'Side'}</b></button>`,
+        `<button class="plain rlCompare rlByPick" data-do="rlWitnessLast" data-val="${n}">${champ(n)}${calls.map((m) => `<span>${!five[m]?.ready ? '—' : five[m].lost.includes(n) ? 'Fails' : 'Holds'}</span>`).join('')}<b>${five.lost.includes(n) ? 'Gap' : at(five, n, five.read ? 'rule' : 'react').mode === 'river' ? 'River' : 'Side'}</b></button>`,
     )
     .join('')
   const eligible = test?.rows.length || 0

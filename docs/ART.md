@@ -14,6 +14,12 @@ The new field exercise uses the same three registered map views as the earlier r
 
 Rebuild the frame in the Blender environment below with `python -m tools.astrolabe /tmp/astrolabe.webp --scale 3 --samples 40`. The bundled frame has SHA-256 `022dd1b6235ab998f83f5be2270581c723a1028b004467400cb1e53b94548cd6`.
 
+## The decision clock
+
+The [second frame](../tools/clock_plate.py) has a single opening and 137 enamel channels. The opening wheel starts at turn 14 with 139 legal choices. Two more bans have removed two names by turn 16. Each illuminated inlay represents a ban that survives the chosen deadline. The outside diamond and center portrait identify the current ban. The same alphabetic ordering starts at twelve o’clock in both views. The [live dial](../metis/public/relay-time.js) shows every ban in its table.
+
+Build it in the Blender environment below with `python -m tools.clock_plate /tmp/decision.webp --scale 3 --samples 40`. The included file has SHA-256 `845d0593a493487ad5d0b0183ecdb20584b55dff380e0f08ff4eb073e8fb6874`.
+
 ## Identity
 
 The mark is a hand-coded geometric owl in [mark.svg](../metis/public/mark.svg). [Bodoni Moda](https://github.com/indestructible-type/Bodoni) sets the display type. [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) sets body, control and game text. [IBM Plex Mono](https://github.com/IBM/plex) sets instrument scales. See the bundled [font licenses](../metis/public/fonts/).

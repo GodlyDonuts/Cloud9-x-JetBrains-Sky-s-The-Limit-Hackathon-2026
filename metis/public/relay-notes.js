@@ -84,8 +84,12 @@ export function boardDialog(ctx, s, mode, finish = null) {
     ...prefix,
     d?.opener || 'Taliyah',
     d?.third || 'Ezreal',
-    ...(mode === 'wheel' ? (d?.bans || ['Ambessa']).slice(0, s.moves.length === 2 ? 4 : 3) : d.bans),
-    ...(mode === 'line' && (s.page !== 3 || finish) && d?.fourth ? [d.fourth] : []),
+    ...(s.page === 5 && s.phase !== 'program'
+      ? d.bans.slice(0, 3)
+      : mode === 'wheel'
+        ? (d?.bans || ['Ambessa']).slice(0, s.moves.length === 2 ? 4 : 3)
+        : d.bans),
+    ...(mode === 'line' && s.page !== 5 && (s.page !== 3 || finish) && d?.fourth ? [d.fourth] : []),
     ...(finish
       ? [...finish.t.pair, ...((s.page === 4 || s.page === 3) && s.call === 'open' ? [] : [finish.last])]
       : []),
@@ -137,7 +141,8 @@ export function position(ctx, s) {
  <div class="rlActions">${cta(ctx, 'rlBoard', 'See the turns')}${plain(ctx, 'rlCase', 'Start with 2026 only ' + next, 'full')}</div>
  <details open><summary>What is being tested?</summary>
  <p>Cloud9’s coach described a plan to use Twisted Fate to help Ambessa pressure Shen, avoiding Liquid’s stronger grouped fight. Keep the old opening through Yunara, then try the new players. Loki’s 2026 record has no Twisted Fate games. His three Taliyah games were losses.</p>
- <p>After Liquid’s fourth pick, Cloud9 must be able to choose a different finish for each plan. One fixed role assignment for each must pass all of Liquid’s remaining fifth picks. Every ban can use any unspent champion on the June patch. Picks require a role-complete lineup. Empty pools earn no guarantee.</p>
+ <p>${s.line?.goal === 'react' ? 'In this study Cloud9 commits to five champions and their roles after Liquid’s fourth pick. A fixed call has to pass against every possible last. A late call may change after the reveal. The five cannot change.' : 'The opening wheel tests a river fight. In the draft tree’s two-plan test Cloud9 may choose a different finish for each plan. One fixed assignment for each must pass all of Liquid’s remaining fifth picks.'} Any unspent champion on the June patch can be banned. Picks require a role-complete lineup. Empty pools earn no guarantee.</p>
+ ${s.page === 5 ? `<p>The decision clock compares the same 15 turns under both deadlines. The percentage of surviving bans measures flexibility. It assigns no value to a ban by itself.</p><div class="rlActions">${plain(ctx, 'rlClockWhy', 'What counts as a pass? ' + chevron)}${plain(ctx, 'rlPattern', 'Second picks on stage ' + chevron)}</div>` : ''}
  <p>Last pick starts a separate exercise at turn 11. Cloud9 locks all five champions and their roles, then can wait until Liquid shows its fifth to choose between two prepared calls. This allows either instruction to have counters, provided no remaining pick stops them both.</p>
  <p>An extra test asks if one identical five can carry both calls. A score measures options under assumptions, never fight results, opponent intent or deception in play.</p></details>
  <details><summary>The two map tests</summary><p><b>River fight</b> takes two initiators and area control. Initiators must outnumber enemy resets, or divers must outnumber frontliners. Count Jax and Ambessa as initiators for both teams.</p>

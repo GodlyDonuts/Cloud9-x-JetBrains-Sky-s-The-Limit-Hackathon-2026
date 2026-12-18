@@ -8,7 +8,7 @@ from dataclasses import replace
 from functools import lru_cache
 
 from .catalog import ROLES
-from .clubs import CURRENT, earlier, evidence
+from .clubs import CURRENT, earlier, evidence, last_seats
 from .draft import picks
 from .relay import GOALS, MODES, PATCH, VARIANTS, exercise
 from .relay_book import ledger, practice
@@ -67,6 +67,7 @@ def desk():
         practice=practice(),
         graphs=opening(),
         players=CURRENT,
+        lastSeats=last_seats(),
         roles=ROLES,
         counts=evidence_rows,
         duo=duo,
@@ -74,7 +75,7 @@ def desk():
         patch=PATCH,
         prefix=study.prefix,
         previous=[picks(g) for g in study.previous],
-        available=study.free
+        available=study.free,
     )
 
 
@@ -195,6 +196,29 @@ def ending(branch, blocked, fourth):
     return dict(trials=trials, enemies=enemies)
 
 
+def clock_inputs(branch, selected, mask):
+    """All inputs for comparing commitment times after the same 15 turns.
+
+    The client uses this smaller, symmetric edge list to synthesize a
+    verbal cue across all 17/20 orders. No recommended call is embedded.
+    """
+    orders = branch.fourths(mask)
+    return dict(
+        early=branch.policy("either").options(selected[:3]),
+        routes=[
+            [r.pair, r.mode, r.seats, r.tags]
+            for r in branch.routes
+            if not mask & r.denied
+        ],
+        edges=[
+            [f, n, tools]
+            for f in orders
+            for n, tools in sorted(branch.lasts[f].items())
+            if n > f and not mask & branch.codes[n]
+        ],
+    )
+
+
 @lru_cache(maxsize=12)
 def branch_for(key, mid, opener, third):
     rule = VARIANTS[key]
@@ -247,7 +271,8 @@ def play(key, mid, opener, third, goal, forced, fourth):
         fourths=outcomes,
         sheet=ledger(branch, mask),
         fourth=fourth,
-        **details
+        **(dict(clock=clock_inputs(branch, selected, mask)) if goal == "react" else {}),
+        **details,
     )
 
 
