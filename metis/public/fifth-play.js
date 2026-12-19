@@ -1,6 +1,7 @@
 // Replay the best-effort attack against the *announced* four. Keep it
 // fixed when comparing a repair. A selected TL fourth cannot see the
 // future Cloud9 reply. The same reply has to pass against every last.
+import { supplied } from './relay-budget.js'
 import { auditSet, binds, exploreFifth, faceOrder, fifthChoice, patchChoice } from './fifth-solver.js'
 
 export const pages = ['open', 'try', 'file', 'cut', 'fix', 'echo', 'limit']
@@ -175,7 +176,19 @@ function alternatives(study, choice) {
       const result = auditSet(study.s, [...four, c])
       return result && result.failures.length === 0
     })
-    replacements.set(choice, list)
+    // A repeated champion is safe only if each pick order still has
+    // three pairwise disjoint replies. Keep the film's original grid intact.
+    const used = four.reduce((mask, c) => mask | c.mask, 0)
+    const required = !study.proof.valid.some((rows) => rows.every((c) => four.some((p) => p.key === c.key)))
+    const extra =
+      list.length && required
+        ? study.s.cards.filter((c) => {
+            if (!(used & c.mask) || four.some((p) => p.key === c.key)) return false
+            const result = auditSet(study.s, [...four, c], binds, true)
+            return result && !result.failures.length
+          })
+        : []
+    replacements.set(choice, [...list, ...extra])
   }
   return replacements.get(choice)
 }
@@ -196,7 +209,11 @@ export function replay(data, f) {
   const plan =
     archive ||
     (replacement
-      ? { ...repair, selected: [...four, replacement], audit: auditSet(s, [...four, replacement]) }
+      ? {
+          ...repair,
+          selected: [...four, replacement],
+          audit: auditSet(s, [...four, replacement], binds, true),
+        }
       : standard)
   const brief = ['open', 'try', 'file', 'cut'].includes(f.page)
   const shown = f.page === 'open' ? 0 : ['try', 'file'].includes(f.page) ? 5 : 6
@@ -257,6 +274,46 @@ export function replay(data, f) {
   }
 }
 
+// A local stress test. Distinguish the extra pair's contribution from
+// a position already covered by one of the four. Keep both picks fixed.
+export function firstMove(r) {
+  const mask = r.four.reduce((m, c) => m | c.mask, 0)
+  const fresh = r.eligible.filter((c) => !(mask & c.mask))
+  const reused = r.eligible.filter((c) => mask & c.mask)
+  const check = (bans) => (c) => {
+    const start = supplied('river', c.start, ['annie'])
+    return start.length >= 2 && faceOrder({ ...c, start }, r.order, bans).ok
+  }
+  const holds = check(r.bans)
+  const old = r.four.some(holds)
+  const live = r.eligible.filter(holds)
+  let edit = null
+  if (!old && live.length && !r.customBan) {
+    // Removing a ban can reopen an ending or a prepared reply. Re-test all
+    // five pairs, with the other bans and the original final pick pool.
+    const targets = new Set(live.flatMap(top))
+    for (const i of [3, 1]) {
+      for (const name of targets) {
+        if (r.moves.includes(name) || !r.legal[i].includes(name)) continue
+        const bans = [...r.bans]
+        bans[i - 1] = name
+        if (![...r.order.lasts.keys()].some((n) => !bans.includes(n))) continue
+        if (![...r.four, ...r.eligible].some(check(bans))) {
+          edit = { i, name, from: r.moves[i] }
+          break
+        }
+      }
+      if (edit) break
+    }
+  }
+  // Rejection as a universal fifth need not rule out a pair for this one ending.
+  const outside =
+    !old && !live.length
+      ? r.study.s.cards.filter(holds).sort((a, b) => (b.record?.prior || 0) - (a.record?.prior || 0))
+      : []
+  return { fresh, reused, old, live, edit, outside }
+}
+
 export function normalize(data, f) {
   const r = replay(data, f)
   const custom = edits.map((k, i) => (f.custom[i] === r.moves[i] ? r.moves[i] : null))
@@ -289,7 +346,13 @@ export function adjustFifth(data, prev, what, value) {
       high: false,
     }
   else if (what === 'swap') f = { ...f, page: 'fix', alternate: value, guess: '', minute: 15 }
-  else if (what === 'repair') {
+  else if (what === 'probe') {
+    const r = replay(data, prev)
+    const { edit } = firstMove(r)
+    const custom = [...r.moves]
+    if (edit) custom[edit.i] = edit.name
+    f = { ...f, custom }
+  } else if (what === 'repair') {
     // Compare before the bans. Replay the default defense from scratch.
     f = {
       ...f,

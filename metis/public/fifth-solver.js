@@ -124,8 +124,8 @@ export function faceOrder(c, o, banned = []) {
     }
   return { live, lost, ok: !!live.length && !lost.length }
 }
-// All submitted positives are disjoint in champions. Two Liquid bans
-// cannot cut three such replies. Turn 20 must remain possible even if
+// Two Liquid bans cannot cut three replies with no champion in common.
+// The three can vary by pick order. Turn 20 must remain possible even if
 // Liquid deliberately uses both bans on the same remaining role.
 export const binds = ['Xin Zhao', 'Pantheon']
 export const patchBans = ['Pantheon', null]
@@ -135,9 +135,17 @@ function holds(c, o, targets) {
   // when one was already unavailable. At most two further names go.
   return r.ok && r.live.filter((n) => !targets.includes(n)).length >= 3
 }
-export function auditSet(s, book, targets = binds) {
+function triple(working) {
+  return working.some((a, i) =>
+    working.some(
+      (b, j) => j > i && !(a.mask & b.mask) && working.some((c, k) => k > j && !(c.mask & (a.mask | b.mask))),
+    ),
+  )
+}
+export function auditSet(s, book, targets = binds, allowReuse = false) {
   const uses = book.reduce((m, c) => m | c.mask, 0)
-  if (bitCount(uses) !== book.length * 2) return null
+  const reuse = bitCount(uses) !== book.length * 2
+  if (reuse && !allowReuse) return null
   if (book.some((c) => targets.some((n) => includes(c, n)))) return null
   const failures = []
   let fewest = book.length,
@@ -146,7 +154,7 @@ export function auditSet(s, book, targets = binds) {
     const working = book.filter((c) => holds(c, o, targets))
     if (working.length < fewest) fewest = working.length
     if (working.length === 3) thin++
-    if (working.length < 3) failures.push({ order: o, working })
+    if (working.length < 3 || (reuse && !triple(working))) failures.push({ order: o, working })
   }
   return { orders: s.orders.length, fewest, thin, failures }
 }

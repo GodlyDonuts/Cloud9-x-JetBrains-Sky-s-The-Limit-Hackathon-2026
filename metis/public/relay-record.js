@@ -25,7 +25,11 @@ import { route } from './relay-route.js'
 
 const describe = (p) => p.tests.map((k) => flags[k][0]).join(' · ') || 'No execution changes'
 const status = ['Unseen', 'Yes', 'No']
-const conditions = ['Baseline', 'Yunara ahead, starters behind', 'Annie Flash spent']
+const conditions = (drill) => [
+  'Baseline',
+  'Yunara ahead, starters behind',
+  title(drill.starters[0]) + ' Flash spent',
+]
 function criteria(p, s) {
   if (s.page === 8) {
     const { watch } = inspectCrossing(s.wall)
@@ -44,13 +48,15 @@ function criteria(p, s) {
     ]
   }
   const { t, a, river, name } = p
-  if (entryDrill(p)) {
-    const jungle = title(a.mapping.Jungle)
+  const drill = entryDrill(p)
+  if (drill) {
+    const [first, second] = drill.starters.map(title)
+    const job = first === 'Annie' ? 'annie' : first === 'Jax' ? 'leap' : null
     return [
       ['Were terrain, waves, vision, resources, cooldowns and opponent form matched across both trials?'],
-      ['Did Annie draw a visible defensive response before ' + jungle + ' committed?', 'annie'],
-      ['Could Yunara enter safely after Annie started?'],
-      ['Did ' + jungle + ' draw a visible defensive response before Annie committed?'],
+      ['Did ' + first + ' draw a visible defensive response before ' + second + ' committed?', job],
+      ['Could Yunara enter safely after ' + first + ' started?'],
+      ['Did ' + second + ' draw a visible defensive response before ' + first + ' committed?'],
       ['Could Yunara enter safely in the reverse order?'],
     ]
   }
@@ -93,7 +99,7 @@ export function repDialog(ctx, s, records) {
  <div class="rlChecksForm">
  ${
    matched
-     ? `<fieldset><legend>Matched trial conditions</legend><div>${conditions
+     ? `<fieldset><legend>Matched trial conditions</legend><div>${conditions(matched)
          .map(
            (text, i) =>
              `<label><input type="radio" name="rlEntryConditions" value="${i}" ${i ? '' : 'checked'}><span>${text}</span></label>`,
@@ -138,7 +144,7 @@ export function record(s) {
       pair([d.fourth, last]),
     mapping: format(s.data.roles.map((r) => a.mapping[r])),
     position: sourceNames[d.case] + ' · ' + pair([d.opener, d.third]) + ' · ' + format(d.bans),
-    changes: setting ? conditions[+setting.value] + ' · ' + changes : changes,
+    changes: setting ? conditions(entryDrill(p))[+setting.value] + ' · ' + changes : changes,
     summary,
     note: document.querySelector('#rlNote').value.trim().slice(0, 240),
     failed: summary.some((row) => row.result === 2),

@@ -11,6 +11,7 @@ from metis.fifth import archive, check_roles, inputs
 from metis.lab import DEFAULT
 from metis.relay import exercise, fifth_rules
 from metis.relay_view import api
+from tools.check_reuse import LINES, OPENINGS, follows
 from tools.first_contact import EXPECTED, TARGET, rebuild
 from tools.verify_fifth import (
     Audit,
@@ -23,6 +24,7 @@ from tools.verify_fifth import (
     X,
     check_floor,
     canonical,
+    reuse,
     swaps,
     verify_exceptions,
 )
@@ -82,13 +84,17 @@ class Five(unittest.TestCase):
                 cached = {
                     pair
                     for pair, lasts, losing in answers
-                    if banned.isdisjoint(pair) and not lasts <= banned and losing <= banned
+                    if banned.isdisjoint(pair)
+                    and not lasts <= banned
+                    and losing <= banned
                 }
                 direct = set()
                 for pair in book:
                     lasts = pool.difference(pair, banned)
-                    if banned.isdisjoint(pair) and lasts and all(
-                        audit.win(pair, third, fourth, last) for last in lasts
+                    if (
+                        banned.isdisjoint(pair)
+                        and lasts
+                        and all(audit.win(pair, third, fourth, last) for last in lasts)
                     ):
                         direct.add(pair)
                 self.assertEqual(cached, direct, (third, fourth, banned))
@@ -129,9 +135,36 @@ class Five(unittest.TestCase):
             },
         )
 
+    def test_reusing_the_top_who_lost_skarner(self):
+        a = Audit(1)
+        for opening in OPENINGS:
+            top = next(t for t, j in opening if j == "Skarner")
+            self.assertEqual(
+                reuse(a, opening),
+                {(top, j) for j in ("Naafiri", "Poppy", "Sejuani", "Vi", "Wukong")},
+            )
+        self.assertEqual(reuse(Audit(5), OPENINGS[0]), set())
+        self.assertEqual(a.literal((*OPENINGS[0], ("Kennen", "Wukong")))[0], 502320)
+
+    def test_one_ban_erases_follow_only_repair_but_not_all_lineups(self):
+        a = Audit(1)
+        opening = OPENINGS[0]
+        extra = reuse(a, opening)
+        choices = set(opening) | swaps(a, opening) | extra
+        film = follows(a, LINES["film"])
+        edit = follows(a, LINES["edit"])
+        self.assertEqual((len(film), len(edit)), (13, 13))
+        self.assertEqual(choices & film, extra)
+        self.assertFalse(choices & edit)
+        self.assertIn((K, "Wukong"), edit)
+        self.assertEqual(
+            [i for i, (x, y) in enumerate(zip(*LINES.values()), 12) if x != y], [15]
+        )
+
     def test_replay_bound_and_direct_hold(self):
         for bits, third, fourth, bans, want in [
             (1, "Gnar", "Skarner", ["Jax", X, K, "Pantheon"], ("Jayce", "Wukong")),
+            (1, "Gnar", "Skarner", ["Jax", X, K, "Pantheon"], ("Kennen", "Wukong")),
             (17, "Gnar", "Skarner", ["Jax", X, K, "Pantheon"], ("Kennen", "Lillia")),
             (15, K, X, ["Ambessa", "Pantheon", "Gnar", "Aatrox"], ("Jax", "Vi")),
             (1, K, "Maokai", ["Ambessa", X, "Gnar", "Pantheon"], ("Jax", "Vi")),

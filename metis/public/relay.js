@@ -382,6 +382,8 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
         rlFBit: 'bit',
         rlFRepair: 'repair',
         rlFPlay: 'play',
+        rlFProbe: 'probe',
+        rlFResetGrid: 'reset',
         rlFReset: 'reset',
         rlFRelax: 'relax',
         rlFRaise: 'raise',
@@ -405,7 +407,12 @@ export function relayDesk({ api, ctx, active, render, show, close, focus, save, 
       }
       if (Object.hasOwn(events, key)) {
         const fifth = adjustFifth(s.data, s.fifth, events[key], value)
-        return local({ fifth }, s.fifth.page !== fifth.page || key === 'rlFMenu')
+        local({ fifth }, s.fifth.page !== fifth.page || key === 'rlFMenu')
+        if (key === 'rlFProbe' || key === 'rlFResetGrid') {
+          const [heading, content] = inspectFifth(ctx, s, 'alternatives')
+          show(heading, content, true)
+        }
+        return
       }
       if (Object.hasOwn(inspect, key)) {
         const [heading, content, wide = true] = inspectFifth(ctx, s, inspect[key], value)

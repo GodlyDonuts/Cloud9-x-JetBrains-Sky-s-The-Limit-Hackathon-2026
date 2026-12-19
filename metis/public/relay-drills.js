@@ -212,9 +212,9 @@ export function rehearsal(ctx, s, records) {
 }
 
 function firstContact(ctx, s, records, p) {
-  const { d, t, a, last } = p
+  const { d, t, last } = p
   const drill = entryDrill(p)
-  const faces = ['Annie', a.mapping.Jungle].map(
+  const faces = drill.starters.map(
     (c, i) =>
       `<div class="rlPrint plain" data-face="${c}">${face(c)}<span>${caps(i ? 'Rep B' : 'Rep A')}<b>${title(c)} first</b></span></div>`,
   )
@@ -227,7 +227,7 @@ function firstContact(ctx, s, records, p) {
  <div class="rlPortfolio"><div class="rlBrief">
   ${rule('River drill　 /　 ' + pair(t.pair))}
   ${lead('First <em>contact.</em>')}
-  <p>Who can draw Liquid’s first defensive response while the other starter holds? Run both orders with the same setup. Give Yunara a safe entry in each.</p>
+  <p>${drill.diagnostic ? drill.brief : 'Who can draw Liquid’s first defensive response while the other starter holds? Run both orders with the same setup. Give Yunara a safe entry in each.'}</p>
   <div class="rlChecks">
    <button class="plain rlRisk" data-do="rlRisk" data-val="annie" aria-pressed="${s.plan.tests.includes('annie')}">${flags.annie[0]}</button>
    ${plain(ctx, 'rlSettings', 'Practice assumptions ' + chevron)}

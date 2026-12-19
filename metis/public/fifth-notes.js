@@ -1,4 +1,4 @@
-import { replay } from './fifth-play.js'
+import { firstMove, replay } from './fifth-play.js'
 import { turnText, fullTurn } from './fifth-art.js'
 import { title, pair, icon, caps, plain, cta, chevron, next, link, caption } from './relay-ui.js'
 
@@ -46,7 +46,7 @@ function proof(ctx, r) {
  <p>${count ? 'Each remaining set passed the full order check.' : 'No four survives. The search also constructs a five that passes every order.'} The proof includes all first picks available to Liquid here and both later bans, even if Cloud9 changes its replies.</p>
  ${sample ? plain(ctx, 'rlFifthMenu', 'See the six sets ' + next) : ''}
  <details><summary>Why can’t the jungler be shared?</summary><p>A safe four must have two rows with a top Liquid can take. Otherwise Liquid can force a double reset by starting Maokai or K’Sante. Take a shared top from one row and a shared jungler in another. Two bans remove the others. Banning a planned steal yourself still removes your own pair.</p></details>
- <details><summary>How the five are chosen</summary><p>Search ${fmt(r.repair.count)} sufficient sets of five. Each uses ten distinct champions and has three pairs with three starts safe from double disengage. Keep as many prepared pairs as possible, then prefer senior starts, reach, and more even experience. The count covers this construction. Other sets may work.</p></details>`
+ <details><summary>How the five are chosen</summary><p>The initial search finds ${fmt(r.repair.count)} sufficient sets of five. Each uses ten distinct champions and has three pairs with three starts safe from double disengage. Keep as many prepared pairs as possible, then prefer senior starts, reach, and more even experience. Swap pair then tests reusing a champion. Three disjoint replies must still survive each pick order, but the three may change with the picks.</p></details>`
   return paper(
     r,
     'Before the draft　/　Model',
@@ -182,7 +182,29 @@ function detail(ctx, r, i) {
   )
 }
 function alternatives(ctx, r) {
+  const { fresh, reused, old, live, edit, outside } = firstMove(r)
   const list = r.eligible
+  const extra = new Set(reused.map((c) => c.top))
+  const trained = [...extra].map(title).join(', ')
+  const variant = live.filter((c) => reused.includes(c)).length
+  const change = edit
+    ? plain(ctx, 'rlFProbe', 'Ban ' + title(edit.name) + ' instead of ' + title(edit.from) + next)
+    : r.moves.some((n, i) => n !== r.natural[i])
+      ? plain(ctx, 'rlFResetGrid', 'Restore the original turns ' + next)
+      : ''
+  const stress = old
+    ? 'An original pair still covers this line.'
+    : !live.length
+      ? outside.length
+        ? 'None of these additions covers this line. Outside the list, ' +
+          outside.length +
+          ' pairs do, including ' +
+          names(outside[0]) +
+          '.'
+        : 'No roster pair covers this line. Delay the fight or give the objective.'
+      : variant === live.length && extra.size === 1
+        ? 'Every remaining option needs ' + trained + ' to start independently.'
+        : 'The outlined cells still cover each legal last pick.'
   const tops = [...new Set(list.map((c) => c.top))]
   const jungles = [...new Set(list.map((c) => c.jungle))]
   const pairCount = list.filter((c) => c.record?.prior).length
@@ -191,27 +213,41 @@ function alternatives(ctx, r) {
   const selected = r.plan.selected[4].key
   const def = r.repair.selected[4].key
   const max = Math.max(1, ...list.map((c) => c.record?.prior || 0))
-  const target = (t, j) => {
-    const c = list.find((c) => c.top === t && c.jungle === j)
+  const target = (t, j, cells) => {
+    const c = cells.find((c) => c.top === t && c.jungle === j)
     if (!c) return '<td>—</td>'
     const count = c.record?.prior || 0
     const complete = c.record?.priorCore || 0
-    return `<td><button class="plain fpCell" data-do="rlFSwap" data-val="${ctx.esc(c.key)}" aria-pressed="${selected === c.key}"
+    return `<td><button class="plain fpCell${!old && live.includes(c) ? ' fpLive' : ''}" data-do="rlFSwap" data-val="${ctx.esc(c.key)}" aria-pressed="${selected === c.key}"
     style="--level:${Math.sqrt(count / max).toFixed(3)}"
     title="${names(c)} · ${count} together · ${complete} with the full five">
     <span>${count}</span>${complete ? `<i aria-hidden="true">${complete}</i>` : ''}
-    <span class="srOnly"> prior games for ${title(t)} and ${title(j)}, ${complete} with this five</span></button></td>`
+    <span class="srOnly"> prior games for ${title(t)} and ${title(j)}, ${complete} with this five. ${live.includes(c) ? 'Covers' : 'Does not cover'} this line if Annie only follows.</span></button></td>`
   }
+  const row = (t, cells) =>
+    `<tr><th scope="row">${icon(t)}<span>${title(t)}</span></th>${jungles.map((j) => target(t, j, cells)).join('')}</tr>`
+  const reuseRows = reused.length
+    ? `<tbody class="fpReuse"><tr><th colspan="${jungles.length + 1}">Reuse a champion · ${reused.length} options</th></tr>${[...extra].map((t) => row(t, reused)).join('')}</tbody>`
+    : ''
   return paper(
     r,
     'Choose another fifth　/　Model',
     head(list.length + ' ways', 'to finish.') +
-      `<p>Keep the first four. Each option passes every supported draft with the prescribed bans. ${pairCount} had played together before June 13. ${seen.length} had the same five. ${repeated.length === 1 ? 'Only ' + names(repeated[0]) + ' did it twice.' : ''}</p>
-  <table class="fpMatrix">
+      `<p>Keep all four pairs. ${fresh.length} additions use two new champions.${reused.length ? ' Another ' + reused.length + ' reuse a champion.' : ''} Each passes the full draft test under the prescribed bans with Annie able to start.</p>
+   <div class="fpStress">
+     <div><b>${old ? 'Yes' : live.length}<small>${old ? '' : ' / ' + list.length}</small></b>
+     <span><strong>If Annie only follows</strong>${stress}</span></div>
+     <small>This line only · ${r.moves.map(title).join(' → ')}</small>
+     ${change}
+   </div>
+   <table class="fpMatrix">
    <caption>Prior games together　<span>Gold number = full five</span></caption>
    <thead><tr><th scope="col">Top / JG</th>${jungles.map((j) => `<th scope="col">${icon(j)}<span>${title(j)}</span></th>`).join('')}</tr></thead>
-   <tbody>${tops.map((t) => `<tr><th scope="row">${icon(t)}<span>${title(t)}</span></th>${jungles.map((j) => target(t, j)).join('')}</tr>`).join('')}</tbody></table>
-   <p>Choose a cell to replay this draft. Counts cover any team and patch in the filtered 2026 sample. They do not enter the ranking.</p>
+   ${reuseRows}<tbody class="fpFresh">${reused.length ? '<tr class="fpNew"><th colspan="' + (jungles.length + 1) + '">Two new champions · ' + fresh.length + ' options</th></tr>' : ''}${tops
+     .filter((t) => fresh.some((c) => c.top === t))
+     .map((t) => row(t, fresh))
+     .join('')}</tbody></table>
+   <p>Select a cell to replay it. ${pairCount} pairs played together before June 13. ${seen.length} had the same five. ${repeated.length === 1 ? 'Only ' + names(repeated[0]) + ' did it twice.' : ''} All teams and patches in the 2026 sample count. These games do not enter the ranking.</p>
    ${plain(ctx, 'rlFSwap', 'Restore ' + names(r.repair.selected[4]) + next, def)}`,
   )
 }

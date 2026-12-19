@@ -81,52 +81,81 @@ export function entryDrill(p) {
   if (!p.river || !fifthCase(p.d)) return null
   const { a, d, last, tested, lost, t } = p
   const { Top: top, Jungle: jungle } = a.mapping
+  // Prefer the filmed Annie/jungle pairing, but never ask a follower
+  // to start over a credited top. If fewer than two remain, test the
+  // missing job explicitly rather than presenting it as a viable call.
+  const nominal = ['Annie', jungle, top].filter((n) => t.tools.start.includes(n))
+  if (nominal.length < 2) return null
+  const active = nominal.filter((n) => tested.start.includes(n))
+  if (!active.includes('Annie')) active.reverse()
+  const diagnostic = active.length < 2
+  const starters = (diagnostic ? nominal : active).slice(0, 2)
+  const [lead, second] = starters.map(title)
   const held = 'Fix terrain, waves, vision, resources and cooldowns within each matched pair.'
   const setup =
     held +
     (d.third === 'Gnar' || d.fourth === 'Gnar' ? ' Keep Gnar’s form fixed.' : '') +
     ' ' +
     title(top) +
-    ' joins before contact. Lulu holds protection for Yunara.'
+    ' joins before contact. Lulu holds protection for Yunara.' +
+    (diagnostic
+      ? ' With fewer than two starters, hold the fight. Use this drill to test the missing start.'
+      : !starters.includes('Annie')
+        ? ' Annie waits for the first engage.'
+        : '')
   const screen = [d.third, d.fourth].includes('Skarner')
     ? 'Skarner can turn to screen for ' + title(last) + '.'
     : 'Liquid can use its front line to screen for ' + title(last) + '.'
   const first =
-    'Annie goes first. Require a visible defensive response from ' +
+    lead +
+    ' goes first. Require a visible defensive response from ' +
     title(last) +
     ' or the screen while ' +
-    title(jungle) +
+    second +
     ' holds a separate angle. ' +
     screen +
     ' Check that Yunara can then enter safely.'
   const scout =
-    jungle === 'Lillia'
-      ? 'Require Swirlseed to land the mark and Lilting Lullaby to force a response before Annie commits.'
-      : jungle === 'Vi' && top === 'Jax'
-        ? 'Require Vi to force a response before Annie commits while Jax holds Counter Strike.'
-        : 'Require ' + title(jungle) + ' to force a response before Annie commits.'
+    second === 'Lillia'
+      ? 'Require Swirlseed to land the mark and Lilting Lullaby to force a response before ' +
+        lead +
+        ' commits.'
+      : 'Require ' + second + ' to force a response while ' + lead + ' holds the other angle.'
   const reverse = 'Reverse the order with the same setup. ' + scout + ' Check Yunara’s safe entry again.'
   const repeat =
-    'Repeat both orders with Yunara ahead and Annie and ' +
-    title(jungle) +
-    ' behind. Return to the baseline resources and repeat both orders with Annie’s Flash spent.'
+    'Repeat both orders with Yunara ahead and ' +
+    lead +
+    ' and ' +
+    second +
+    ' behind. Return to the baseline resources and repeat both orders with Flash down on ' +
+    lead +
+    '.'
   const precedent =
     top === 'Jayce' && jungle === 'Wukong'
       ? 'The same five won for LYON and lost for Nongshim. At 15 minutes in the Nongshim loss, Yunara was +2,257 gold vs her role while Annie and Wukong were −1,137 combined. The public records leave first casts unknown.'
       : ''
   const stop =
-    'If Annie only layers after ' +
-    title(jungle) +
-    ', record one entry path in this matched test. ' +
-    'Delay or give the objective if either order leaves Yunara without a safe entry.'
+    'If ' +
+    lead +
+    ' can only follow ' +
+    second +
+    ', count one entry path. Delay or give the objective if either order leaves Yunara without a safe entry.'
+  const brief = diagnostic
+    ? 'Only ' +
+      (active.length ? title(active[0]) + ' can start' : 'a follow-up remains') +
+      '. Hold the fight. Use the two trials below to test the missing start.'
+    : lead +
+      ' and ' +
+      second +
+      ' take turns starting. Require a visible answer and a safe way in for Yunara each time.'
   const coverage = t.lasts.length - lost.length + ' / ' + t.lasts.length
   const signal = !tested.eligible ? 'Assignment excluded' : 'Modeled coverage · ' + coverage
   const turns = [
     ['Setup', 'Match conditions', setup],
-    ['Annie first', 'Force a response', first],
-    [title(jungle) + ' first', 'Reverse the order', reverse],
+    [lead + ' first', 'Force a response', first],
+    [second + ' first', 'Reverse the order', reverse],
   ]
-  return { turns, repeat, precedent, stop, coverage, signal }
+  return { turns, repeat, precedent, stop, coverage, signal, starters, brief, diagnostic }
 }
 
 export function orderFor(ctx, p) {
@@ -308,9 +337,17 @@ function plot(desk, step) {
         )
         if (step > 0) paths.push(draw([entry, [117, 70], [109, 59], target], coral))
         marks.push(
-          pin([32, 127], '↑', a.mapping.Top, -168, -138, gold, step === 0),
-          pin(midAngle, step === 1 ? '1' : '·', 'Annie', -180, 76, sky, step === 1),
-          pin(jungleAngle, step === 2 ? '1' : '·', a.mapping.Jungle, -190, 173, sky, step === 2),
+          pin(
+            [32, 127],
+            '↑',
+            drill.starters.includes(a.mapping.Top) ? 'Rotate' : a.mapping.Top,
+            -168,
+            -138,
+            gold,
+            step === 0,
+          ),
+          pin(midAngle, step === 1 ? '1' : '·', drill.starters[0], -180, 76, sky, step === 1),
+          pin(jungleAngle, step === 2 ? '1' : '·', drill.starters[1], -190, 173, sky, step === 2),
           pin([98, 40], step ? '2' : '·', 'Yunara', 179, 155, gold),
           pin(entry, '!', 'Liquid', 186, -139, coral),
         )
@@ -406,9 +443,7 @@ export function rift(ctx, s) {
             : 'Four <em>hold.</em>'
   const brief = river
     ? drill
-      ? 'Annie and ' +
-        title(a.mapping.Jungle) +
-        ' take turns starting. Require a visible answer and a safe way in for Yunara each time.'
+      ? drill.brief
       : title(name(a.mapping.Top)) + ' leaves top. Force the first reset before Yeon commits to the fight.'
     : name(a.solo) +
       ' pushes top. ' +

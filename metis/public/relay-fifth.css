@@ -1465,3 +1465,51 @@
     padding: 3px 0 0;
   }
 }
+
+.fpStress {
+  padding: 16px 0 14px;
+  margin: 16px 0 19px;
+  border-block: 1px solid var(--rlGlass);
+}
+.fpStress > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--rlAsh);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fpStress b {
+  color: var(--rlIvory);
+  white-space: nowrap;
+  font: 450 35px var(--mono);
+  letter-spacing: -0.06em;
+}
+.fpStress b small {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--rlAsh);
+}
+.fpStress strong {
+  display: block;
+  font-size: 16px;
+  color: var(--rlIvory);
+}
+.fpStress > small {
+  display: block;
+  color: var(--rlAsh);
+  margin-top: 11px;
+  line-height: 1.5;
+}
+.fpStress .rlText {
+  margin-top: 8px;
+}
+.fpMatrix .fpNew th,
+.fpMatrix tbody.fpReuse th[colspan] {
+  padding: 12px 0 6px;
+  color: var(--rlIvory);
+  text-align: left;
+}
+.fpMatrix button.fpLive {
+  box-shadow: inset 0 0 0 1px #7bc8cc;
+}

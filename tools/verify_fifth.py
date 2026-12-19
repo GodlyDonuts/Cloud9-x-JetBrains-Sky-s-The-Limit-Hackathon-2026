@@ -244,7 +244,9 @@ class Audit:
                 )
                 # Only the next Liquid ban can change which target is available.
                 choices = dict.fromkeys([targets[1], *self.neutral[:4]])
-                first, backup, *_ = (n for n in choices if n in free and n not in (b, c))
+                first, backup, *_ = (
+                    n for n in choices if n in free and n not in (b, c)
+                )
                 for d in free - {b, c}:
                     e = first if d != first else backup
                     bans = frozenset((b, c, d, e))
@@ -258,7 +260,11 @@ class Audit:
                         continue
                     has_fourth = True
                     for pair, lasts, losing in answers:
-                        if bans.isdisjoint(pair) and not lasts <= bans and losing <= bans:
+                        if (
+                            bans.isdisjoint(pair)
+                            and not lasts <= bans
+                            and losing <= bans
+                        ):
                             break
                     else:
                         raise AssertionError((a, bans, f, rows))
@@ -291,6 +297,48 @@ def swaps(a, opening):
     return result
 
 
+def reuse(a, opening):
+    """A fifth may overlap the four if every pick order has a disjoint triple.
+
+    Only orders with exactly two safe original replies need the fifth.
+    It must avoid BOTH replies in those orders. The unbanned last-pick
+    pool must contain at least three names before Liquid's two bans.
+    """
+    if not all(pair in a.cards for pair in opening):
+        return set()
+    used = set().union(*opening)
+    if len(used) != 8 or not used.isdisjoint(BAN):
+        return set()
+    candidates = {
+        pair
+        for pair in a.cards
+        if not used.isdisjoint(pair)
+        and pair not in opening
+        and set(BAN).isdisjoint(pair)
+    }
+    needed = False
+    for (third, fourth), lasts in a.ends.items():
+
+        def safe(pair):
+            rest = lasts.difference(pair)
+            return len(rest.difference(BAN)) >= 3 and all(
+                a.win(pair, third, fourth, last) for last in rest
+            )
+
+        live = [pair for pair in opening if safe(pair)]
+        if len(live) >= 3:
+            continue
+        if len(live) < 2:
+            return set()
+        needed = True
+        essential = set().union(*live)
+        candidates = {p for p in candidates if essential.isdisjoint(p) and safe(p)}
+        if not candidates:
+            break
+    # If the four already pass, a repeated champion adds no coverage.
+    return candidates if needed else set()
+
+
 def count_five(a):
     """Enumerate only the stated sufficient family, without client DP."""
     grouped = defaultdict(list)
@@ -312,7 +360,9 @@ def count_five(a):
             for jungle, strong in grouped[top]:
                 if jungle in taken or remaining == must and not strong:
                     continue
-                options += count(h + 1, taken | {top, jungle}, remaining - 1, must - strong)
+                options += count(
+                    h + 1, taken | {top, jungle}, remaining - 1, must - strong
+                )
         return options
 
     return count(0, set(), 5, 3)
@@ -370,7 +420,9 @@ def deny_other_exceptions(a):
         if t != j:
             assert a.ends[t, j] == a.ends[j, t] == a.bot
     for name in shared:
-        assert sum(k == name and lasts == a.bot for (k, _), lasts in a.ends.items()) >= 5
+        assert (
+            sum(k == name and lasts == a.bot for (k, _), lasts in a.ends.items()) >= 5
+        )
 
     def viable(first, fourths):
         for f in fourths:
@@ -465,7 +517,9 @@ def verify(all_bans=False, client=False):
             assert canonical(x[0] for x in row["swaps"]) == canonical(FOUR)
             for original, replacements in row["swaps"]:
                 first = tuple(map(tuple, original))
-                assert set(map(tuple, replacements)) == swaps(a, first)
+                base = swaps(a, first)
+                extra = reuse(a, first) if base else set()
+                assert set(map(tuple, replacements)) == base | extra
             books.add(tuple(map(tuple, row["added"])))
             for patch, info, floor in zip(
                 row["patch"], (sample, sample["inclusive"]), (26, 27)

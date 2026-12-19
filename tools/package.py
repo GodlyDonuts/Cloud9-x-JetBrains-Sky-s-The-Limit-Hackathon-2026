@@ -52,6 +52,8 @@ ROOT_FILES = {
     "tools/verify_portable.mjs",
     "tools/verify_pressure.mjs",
     "tools/verify_fifth.mjs",
+    "tools/Reuse.kt",
+    "tools/ReuseTest.kt",
     "tools/verify_pin.mjs",
 }
 REQUIRED = (ROOT_FILES - {"LICENSE.md"}) | {
