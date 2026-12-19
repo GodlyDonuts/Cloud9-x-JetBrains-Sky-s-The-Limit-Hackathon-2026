@@ -211,6 +211,7 @@ def styles(document):
 
 def licenses():
     return {
+        "Original MĒTIS work · MIT License": (ROOT / "LICENSE").read_text(encoding="utf-8"),
         "Match sources and licenses": (ROOT / "metis/open/NOTICE.md").read_text(
             encoding="utf-8"
         ),

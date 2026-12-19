@@ -54,7 +54,7 @@ ROOT_FILES = {
     "tools/verify_fifth.mjs",
     "tools/verify_pin.mjs",
 }
-REQUIRED = (ROOT_FILES - {"LICENSE", "LICENSE.md"}) | {
+REQUIRED = (ROOT_FILES - {"LICENSE.md"}) | {
     "metis/assets.py",
     "metis/server.py",
     "metis/public/index.html",

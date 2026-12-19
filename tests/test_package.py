@@ -36,6 +36,8 @@ class PackageTests(unittest.TestCase):
         self.assertSetEqual(set(selected(REQUIRED | denied, base)), REQUIRED)
         with self.assertRaises(ValueError):
             selected(REQUIRED, base | {"metis/public/missing.webp"})
+        with self.assertRaisesRegex(ValueError, "LICENSE"):
+            selected(REQUIRED - {"LICENSE"}, base)
         for path in ("../bad", "ok/../../bad", "/bad", r"..\bad"):
             with self.assertRaises(ValueError):
                 public(f"PUBLIC = {{{path!r}}}")

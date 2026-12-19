@@ -133,9 +133,11 @@ python3 -m tools.verify_wave --matrix
 
 The last command runs a slower independent comparison on the featured game. The original synthetic decision regression is available with `python3 -m metis`. Tests that need optional source snapshots or codecs report skips. The [research log](docs/RESEARCH.md) links the reproduction protocols. [Browser and packaging checks](docs/SUBMISSION.md) are optional for development.
 
-## Data and rights
+## License and credits
 
-The product bundles open LCS draft facts, role and resource records, public research aggregates, manual viewing notes and a separate fictional input for testing the GRID reader. See [attribution and licenses](metis/open/NOTICE.md) and [the art process](docs/ART.md). The screenshots show these same materials. Rights in third-party data, artwork, fonts and trademarks remain with their owners.
+The [MIT License](LICENSE) covers the original MĒTIS work throughout this repository. Third-party content and adaptations that carry separate licenses retain their own terms. This includes match data, Riot artwork, maps, fonts and trademarks. See the [source notices](metis/open/NOTICE.md) and [asset credits](docs/ART.md).
+
+The product bundles open LCS draft facts, role and resource records, public research aggregates, manual viewing notes and a separate fictional input for testing the GRID reader. The screenshots show these same materials.
 
 No GRID archive, derived GRID data or credentials are bundled. Use the [local evidence guide](docs/EVIDENCE.md) only with authorized access and after reading the [starter license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md). Match data for that optional integration is provided by GRID. The included tests of this integration use synthetic inputs.
 
