@@ -39,11 +39,30 @@ To preserve all four, the search selects **Jayce/Wukong** as an extra assignment
 
 ## Give the coach a different fifth
 
-With the Skarner exception active, **Swap pair** holds all four assignments fixed. Each cell supplies ten distinct champions across five pairs, preserves three protected rows and passes the ordered draft check. The first four can be any of the six original sets. With the original ban policy, eight tops and five junglers give 40 certified alternatives. Other constructions have not been ruled out.
+With the Skarner exception active, **Swap pair** holds all four assignments fixed. Each cell in the two-new-champions section supplies ten distinct champions across five pairs, preserves three protected rows and passes the ordered draft check. The first four can be any of the six original sets. With the original ban policy, eight tops and five junglers give 40 certified alternatives. Other constructions have not been ruled out.
 
 Of those 40, 37 had a recorded co-start before June 13. Four had the entire five in role in the filtered 2026 sample. Gwen/Naafiri, Renekton/Naafiri and Vayne/Wukong each had one. Jayce/Wukong had two. If the only criterion were previous games for top and jungle, Renekton/Wukong would lead this table with 83, compared with 21 for Jayce/Wukong. There were no earlier examples of the entire five with Renekton/Wukong in this sample. These counts inform practice planning after the roster search, without measuring matchup quality.
 
-Selecting a cell replays the same denial sequence. An edit to Cloud9’s bans can still lose the assignment. Rebuilding restores the stated Cloud9 policy and keeps legal Liquid edits. The single-file and served editions carry the selected pair through reload, the map, the journal and the coach sheet. The client cross-check restores 2,112 selectable positions over 48 combinations of starting set and role assumptions. Each list is compared with an independent enumeration of the named family.
+Selecting a cell replays the same denial sequence. An edit to Cloud9’s bans can still lose the assignment. Rebuilding restores the stated Cloud9 policy and keeps legal Liquid edits. The single-file and served editions carry the selected pair through reload, the map, the journal and the coach sheet. The client cross-check restores 2,244 selectable positions over 48 combinations of starting set and role assumptions, including the reuse options below. Each list is compared with an independent enumeration.
+
+## Can the coach keep Kennen?
+
+The film imposed ten distinct champions across five practice assignments. This is a sufficient construction. A champion can appear in two different rehearsals while still appearing just once in the draft that gets played.
+
+For each Liquid third and fourth pick, look for **three** replies that do not share a champion with one another. Each reply must pass every remaining last pick and leave at least three legal endings after Cloud9’s target bans. Two Liquid bans can remove at most two of these replies. Each remaining reply leaves at least one ending. Crucially, we can pick a *different triple* for each opposing pick order. This is the extra test in [the client](../metis/public/fifth-solver.js). The Python check starts with the four and checks which rows absolutely have to be disjoint from the fifth.
+
+For the fixed Skarner case and prescribed Cloud9 bans, the [Kotlin replay](../tools/Reuse.kt) tries every eligible pair outside the fixed four. It rebuilds legal roles and enumerates 502,320 ordered histories through turn 16. Grouping by Liquid’s third pick and the set of banned names that occur in a supported role, then expanding the remaining fourth picks, gives 171,000 positions. All six starting sets share those positions. The verifier intersects the still-possible additions whenever none of the original four works. A position with no legal last pick cannot certify a reply.
+
+**Each set admits exactly 45 additions under that policy.** The 40 disjoint options remain. Reuse the top who lost Skarner and give Blaber Naafiri, Poppy, Sejuani, Vi or Wukong. In the opening on screen that means Kennen. The other starting sets can call for Jax or Gnar. This extends the original construction. It does not change the minimum of five or rerank the choice in the film.
+
+| Annie can only follow on the shown line | Original four still usable | From the 40 | From the five reusing Kennen | Pairs outside the 45 that cover this line |
+| --- | ---: | ---: | ---: | ---: |
+| Take Gnar, ban Jax and K’Sante, take Skarner | 0 | 0 | 5 | 8 |
+| Ban Kennen in place of K’Sante | 0 | 0 | 0 | 13 |
+
+Cloud9 bans Xin Zhao and Pantheon. Both positions leave Corki, Ezreal and Senna. **The second line is a one-edit counterexample.** K’Sante and Nidalee are free, but only K’Sante has initiation credit. K’Sante and Wukong can answer the position in isolation. That pair cannot serve as the only addition to these four across all the normal draft branches. In practice, try Kennen first and Wukong first on the first line with Annie held back. If Kennen is denied, call off that drill or explicitly prepare a different response. The draft model alone cannot say whether Kennen can actually force the first reaction. All four of Frog’s Kennen starts in this sample were in Challengers.
+
+[Reproduce the independent replay](WORKFLOW.md#reproduce-the-kotlin-replay).
 
 ## The same five appeared twice
 

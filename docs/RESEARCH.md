@@ -4,6 +4,14 @@
 
 This register follows the decision through the studies. Results describe their own populations. Legal coverage, satisfying an invented tactical check, a later pick, and actually winning are different outcomes. All reported historical runs used [public sources](../metis/open/NOTICE.md). No licensed GRID sample or team scrim was used. Historical archives were obtained after the games and may contain corrections. The local commits record development order, without independent timestamping.
 
+## 19 December UTC · Was the fifth pair too constrained?
+
+The film reports 40 ways to keep four prepared pairs with ten distinct champions across the five rehearsals. A repeat in practice does not duplicate a pick in an actual game. Relaxing that assumption yielded **five further answers per starting set**. Each reuses the top paired with Skarner. The [order-by-order certificate and independent Kotlin enumeration](FIFTH.md#can-the-coach-keep-kennen) agree on all 45 under the featured ban policy.
+
+I tried to generalize the finding to “reusing Kennen fixes the loss of Annie’s engage.” That claim fails. On the recorded demo line all five new options survive this change. Switch a single Liquid ban from K’Sante to Kennen and none does. Thirteen pairs can still answer the edited draft in isolation. The new comparison lets a coach play that counterexample before deciding what to rehearse. The [JetBrains workflow](WORKFLOW.md) records how it was checked.
+
+A live test also caught a mismatch between the starter credits and the practice instructions. The rehearsal now draws names from the active starters and marks a missing start as a diagnostic trial. The map, coach sheet and observation form follow the same choice.
+
 ## 18 December UTC · How special is the proposed fifth?
 
 We tried to replace the recommended pair without changing any of the first four assignments. With Liquid’s Skarner allowed, the sufficient construction admits **40** alternatives per original set. A coach favoring broad precedent would see 83 earlier Renekton/Wukong sides and only 21 Jayce/Wukong sides. Require the whole team to have appeared together and the former drops to zero. Four options had earlier examples of the exact five. Only Jayce/Wukong had two. This descriptive screen is retrospective and covers many teams and patches. It does not estimate adoption, transferability or an effect on winning.

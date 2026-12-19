@@ -4,7 +4,7 @@
 
 Cloud9 has time to prepare four top–jungle pairs. Six plans survive every modeled reply. One recorded Skarner start changes the answer. The film puts the viewer in Liquid’s seat, tests the fifth assignment and ends with a drill that can fail.
 
-[Watch the film](https://www.youtube.com/watch?v=V49lAx-C-4w) · [PyCharm verification](WORKFLOW.md) · [Method and limits](FIFTH.md) · [Prediction test](CHALLENGE.md)
+[Watch the film](https://www.youtube.com/watch?v=V49lAx-C-4w) · [JetBrains verification](WORKFLOW.md) · [Method and limits](FIFTH.md) · [Prediction test](CHALLENGE.md)
 
 The 2:57 film uses my recorded voice over the running application. The graphics summarize measurements from the draft search, historical records and independent checker. Loading time is edited out.
 
@@ -21,13 +21,17 @@ If you have the standalone edition, open `METIS.html` for the case. For all stud
 | 1:07 | **Allow Skarner**, then **Ban Skarner** | Either choice removes Blaber’s last assignment. All six plans share this exposure. The other 20 one-start permissions together leave all six intact. |
 | 1:26 | **Show the search** | Changing the role filter reruns the search. Liquid chooses its final pick after Cloud9 locks the same pair for every ending. |
 | 1:34 | [Inspect the second checker](WORKFLOW.md) | The comparison counts calls to `Audit.win` across the same 502,320 ordered histories. |
-| 1:41 | Close the search. **Restore attack** if you banned Skarner, then **Add a fifth** and **Swap pair** | With all four preserved, 40 additions work. Jayce and Wukong cover Corki, Ezreal and Senna on this line. |
+| 1:41 | Close the search. **Restore attack** if you banned Skarner, then **Add a fifth** and **Swap pair** | The filmed search keeps ten distinct champions across five pairs. It finds 40 additions. Jayce and Wukong cover Corki, Ezreal and Senna on this line. |
 | 1:52 | **Compare both games**, then **Reveal games** | Only that addition has two exact-five precedents in the prior sample. The team with the larger Yunara lead lost. Two games cannot explain why. |
 | 2:09 | **On the Rift**, then alternate the first engager | Keep the same river setup. Can Yunara enter safely after either initiation? These are proposed trials. |
 | 2:21 | Turn on **Annie follows only** and **Plan practice** | Modeled coverage falls from 3/3 to 0/3. Check the stop rule. Print the coach sheet and test the losing game’s resource split separately. |
 | 2:34 | Open [the retrospective](http://127.0.0.1:8765/#read/retest) in the full lab | At turn 17, predict the final pick in two guesses. The evaluation on 745 LCK Challengers and NACL drafts is separate from the draft guarantee. |
 
 For a live challenge, change one Liquid ban before admitting Skarner. If the coach has room for only four assignments, **Try Lillia**. Decide whether she can force an independent response and then remove that tactical credit. No part of the exercise estimates match win probability.
+
+## After the film
+
+Try the constraint the video leaves in place. Open **Swap pair**. The 40 filmed additions use two new champions each. The current build can also reuse a champion if three independent replies survive each pick order. That adds five options in this scene. All five use Kennen. Choose **Ban Kennen instead of K’Sante** and inspect what remains if Annie can only follow. Restore the turns and take Kennen and Wukong to the Rift. The [independent replay](WORKFLOW.md) explains why the count changed.
 
 ## Rebuild the earlier development cut
 

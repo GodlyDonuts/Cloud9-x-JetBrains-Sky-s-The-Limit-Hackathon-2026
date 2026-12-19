@@ -205,7 +205,7 @@ def render(R):
     para(
         left,
         544,
-        "Of 40 modeled ways to add a fifth pair, four had a prior game with the full lineup. Only Jayce and Wukong had two. Both faced Viktor. Both led at 15. The team with the richer Yunara lost.",
+        "Of 40 additions using two new champions, four had a prior game with the full lineup. Only Jayce and Wukong had two. Both faced Viktor. Both led at 15. The team with the richer Yunara lost.",
         r - left,
     )
     for x, s in [

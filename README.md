@@ -4,7 +4,7 @@
 
 **One game changes what Cloud9 should practice.** The new bot lane once sat on the other side of this draft. A game they played alongside Liquid’s jungler is enough to change a four-pair practice plan under the model. Play the counter, try to disprove it, then take the surviving lineup onto Summoner’s Rift.
 
-A League of Legends draft laboratory for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics). [Watch the 2:57 demo](https://www.youtube.com/watch?v=V49lAx-C-4w) · [Play along](docs/DEMO.md) · [Research](docs/FIFTH.md) · [PyCharm case study](docs/WORKFLOW.md) · [Sources](metis/open/NOTICE.md)
+A League of Legends draft laboratory for Category 2 of [Cloud9 × JetBrains, Sky’s The Limit 2026](https://cloud9.devpost.com/details/submission-specifics). [Watch the 2:57 demo](https://www.youtube.com/watch?v=V49lAx-C-4w) · [Play along](docs/DEMO.md) · [Research](docs/FIFTH.md) · [JetBrains case study](docs/WORKFLOW.md) · [Sources](metis/open/NOTICE.md)
 
 ![Four paired portraits show the eight champions in Cloud9’s prepared sets. The opposing coach takes the first pick.](docs/figures/pairs.png)
 
@@ -29,9 +29,11 @@ For a predictable address use `python3 run.py --port 8765 --no-browser` and open
 Keep the first ten turns of June 13 game three. At turn 11 give Loki Annie in place of Twisted Fate. Use the announced 2027 rosters with 2026 evidence. This is a rehearsal. Later starts are available to the coach, so this exercise cannot evaluate a June prediction.
 
 1. **Take Gnar → Check the archive → Allow Skarner.** A two-start cutoff hid a game Josedeodo played with Yeon and CoreJJ. Add that one jungler and Liquid can remove the last pair. Try **Ban Skarner** for Cloud9, then **Restore attack**. Open **Show the search** to check why even changing all four pairs fails.
-2. **Add a fifth → Swap pair.** Inspect 40 ways to keep the four assignments. The model chose Jayce and Wukong without seeing a map result. Only this choice appeared twice with the other three champions before the cutoff. Choose another cell to test your own fifth. If time only permits four, try **Lillia** and inspect the risk of treating her as an independent starter.
+2. **Add a fifth → Swap pair.** Keep all four assignments. The film shows 40 options using two new champions. The live search finds five more by reusing Kennen. The model chose Jayce and Wukong without seeing a map result. Only this choice appeared twice with the other three champions before the cutoff. Choose another cell to test your own fifth. If time only permits four, try **Lillia** and inspect the risk of treating her as an independent starter.
 3. **Compare both games → Reveal games.** Two teams played these same five into Viktor. Both led at 15. The team with the richer Yunara lost. Check the gap on mid and jungle before inferring a cause.
 4. **On the Rift → Reverse the order → Plan practice.** Match conditions across both trials. Withhold Annie’s independent start. Can Yunara still enter safely? Print **Coach sheet**. Journal entries stay in the tab until reload. Only record outcomes from actual trials.
+
+**Challenge the film.** Open [Swap pair on the repaired draft](http://127.0.0.1:8765/#relay/fifth?scene=fix) and click **Swap pair**. If Annie only follows, five of 45 additions still work on this line. Choose **Ban Kennen instead of K’Sante**. None of the 45 still works. Thirteen pairs outside that list can handle this one draft. Restore the turns, choose Kennen and Wukong, then toggle **Annie follows only** on the Rift. Compare their drill with Jayce and Wukong.
 
 **Rebuild from scratch.** Back in the five-pair view, try **Require precedent**. Change how many previous games every pair must have and inspect the one youth-league appearance on patch 26.11. Relax the club-ID requirement to see where the bound changes.
 

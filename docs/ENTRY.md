@@ -16,7 +16,7 @@ Allow that one start and every set of four fails. Liquid can take Skarner. Banni
 
 ## What a coach can do
 
-Start with **Take Gnar**, follow the evidence and try to rescue the original four. In **Swap pair**, choose among 40 ways to add a fifth while preserving the prepared assignments under the stated policy. Reorder the draft and inspect which specific pick or ban removes each row.
+Start with **Take Gnar**, follow the evidence and try to rescue the original four. In **Swap pair**, the 40 additions from the film use two new champions each. The current build finds five more by reusing Kennen. Try banning him instead of K’Sante while Annie can only follow. All 45 additions fail on that line, even though 13 pairs outside the list could cover it in isolation. Reorder the draft and inspect which specific pick or ban removes each row.
 
 The search selected Jayce and Wukong without using game results. Two teams had already played the exact five into Viktor. Both led at fifteen minutes. The team with the richer Yunara lost. Its Annie and Wukong were a combined 1,137 gold behind their opposing roles. Two different games cannot establish why one was lost. They suggest a test a coach can run.
 
@@ -30,7 +30,7 @@ The comparison of prior games uses 9,501 validated maps from the 2026 public sam
 
 ## Independent checks
 
-[Watch the 2:57 demonstration](https://www.youtube.com/watch?v=V49lAx-C-4w) or follow the [interactive route](DEMO.md). The [PyCharm case study](WORKFLOW.md) records the independent verifier, the profiler comparison and the regression for a depleted opponent pool. The revised checker made 11,340 matchup evaluations in place of 455,648 across the same 502,320 histories.
+[Watch the 2:57 demonstration](https://www.youtube.com/watch?v=V49lAx-C-4w) or follow the [interactive route](DEMO.md). The [JetBrains case study](WORKFLOW.md) records the independent Kotlin replay, the PyCharm profiler comparison and the regression for a depleted opponent pool. The revised checker made 11,340 matchup evaluations in place of 455,648 across the same 502,320 histories.
 
 In a [separate retrospective](CHALLENGE.md), the model had up to two guesses at turn 17 to name the last pick. It hit 253 times in 745 LCK Challengers and NACL drafts. The best of four registered baselines hit 183. All 492 misses count, including 20 drafts with no call.
 
