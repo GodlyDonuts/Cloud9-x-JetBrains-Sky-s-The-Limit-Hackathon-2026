@@ -62,6 +62,37 @@ class Five(unittest.TestCase):
                     [10009125, 123410, 252],
                 )
 
+    def test_last_pick_cache_still_requires_one_pair_for_every_last(self):
+        audit = Audit(1)
+        book = (
+            ("Gnar", "Malphite"),
+            ("Jax", "Ambessa"),
+            (K, "Nidalee"),
+            ("Kennen", "Skarner"),
+            ("Jayce", "Wukong"),
+        )
+        self.assertEqual(audit.literal(book), (502320, 5965))
+        with self.assertRaises(AssertionError):
+            audit.literal(book[:-1])
+        for (third, fourth), pool in audit.ends.items():
+            answers = audit.responses(book, third, fourth)
+            # Test one removal, a fully depleted pool and a denied pair. A last
+            # picked by Cloud9 is unavailable, as is a pair hit by a ban.
+            for banned in [set(), *({x} for x in pool), pool, {"Jayce", "Wukong"}]:
+                cached = {
+                    pair
+                    for pair, lasts, losing in answers
+                    if banned.isdisjoint(pair) and not lasts <= banned and losing <= banned
+                }
+                direct = set()
+                for pair in book:
+                    lasts = pool.difference(pair, banned)
+                    if banned.isdisjoint(pair) and lasts and all(
+                        audit.win(pair, third, fourth, last) for last in lasts
+                    ):
+                        direct.add(pair)
+                self.assertEqual(cached, direct, (third, fourth, banned))
+
     def test_scan_all_singletons_and_unavailable_starter(self):
         verify_exceptions()
         source = inputs()

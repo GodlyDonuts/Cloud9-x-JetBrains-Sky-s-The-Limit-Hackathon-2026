@@ -207,44 +207,58 @@ class Audit:
             minimum = min(minimum, available)
         return minimum
 
+    def responses(self, rows, third, fourth):
+        """The pair is locked before the last pick, not chosen separately for each last.
+
+        A ban can erase a counterexample, but cannot improve a matchup. Cache
+        the remaining legal last picks and the subset that beat each pair.
+        """
+        pool = self.ends[third, fourth]
+        answers = []
+        for pair in rows:
+            if third in pair or fourth in pair:
+                continue
+            lasts = pool.difference(pair)
+            losing = {n for n in lasts if not self.win(pair, third, fourth, n)}
+            answers.append((pair, lasts, losing))
+        return answers
+
     def literal(self, rows, targets=BAN):
         """Walk the actual ban order. Decode only distinct (12, banned) sets."""
         assert all(r in self.cards for r in rows)
-        assert set().union(*rows).isdisjoint(targets)
+        attack = set().union(*rows)
+        assert attack.isdisjoint(targets)
         count = groups = 0
         for a in sorted(self.thirds):
             free = self.free - {a}
-            attack = set().union(*rows)
-            relevant = attack | set().union(
-                *(lasts for (t, _), lasts in self.ends.items() if t == a)
-            )
-            relevant.update(f for t, f in self.ends if t == a)
+            fourths = {
+                f: (pool, self.responses(rows, a, f))
+                for (third, f), pool in self.ends.items()
+                if third == a
+            }
+            relevant = attack.union(fourths, *(pool for pool, _ in fourths.values()))
             trials = {}
             for b in free:
                 c = next(
                     n for n in [targets[0], *self.neutral[:4]] if n in free and n != b
                 )
+                # Only the next Liquid ban can change which target is available.
+                choices = dict.fromkeys([targets[1], *self.neutral[:4]])
+                first, backup, *_ = (n for n in choices if n in free and n not in (b, c))
                 for d in free - {b, c}:
-                    e = next(
-                        n
-                        for n in [targets[1], *self.neutral[:4]]
-                        if n in free and n not in (b, c, d)
-                    )
+                    e = first if d != first else backup
                     bans = frozenset((b, c, d, e))
                     assert len(bans) == 4
                     trials.setdefault(bans & relevant, bans)
                     count += 1
             for bans in trials.values():
                 has_fourth = False
-                for (third, f), pool in self.ends.items():
-                    if third != a or f in bans or not pool - bans:
+                for f, (pool, answers) in fourths.items():
+                    if f in bans or pool <= bans:
                         continue
                     has_fourth = True
-                    for r in rows:
-                        if not bans.isdisjoint(r):
-                            continue
-                        lasts = pool - bans - set(r)
-                        if lasts and all(self.win(r, a, f, n) for n in lasts):
+                    for pair, lasts, losing in answers:
+                        if bans.isdisjoint(pair) and not lasts <= bans and losing <= bans:
                             break
                     else:
                         raise AssertionError((a, bans, f, rows))
@@ -292,13 +306,13 @@ def count_five(a):
             return 1
         options = 0
         for h in range(i, len(teams) - remaining + 1):
-            t = teams[h]
-            if t in taken:
+            top = teams[h]
+            if top in taken:
                 continue
-            for j, hard in grouped[t]:
-                if j in taken or remaining == must and not hard:
+            for jungle, strong in grouped[top]:
+                if jungle in taken or remaining == must and not strong:
                     continue
-                options += count(h + 1, taken | {t, j}, remaining - 1, must - hard)
+                options += count(h + 1, taken | {top, jungle}, remaining - 1, must - strong)
         return options
 
     return count(0, set(), 5, 3)
@@ -355,16 +369,16 @@ def deny_other_exceptions(a):
     for t, j in product(a.opposing, a.jg):
         if t != j:
             assert a.ends[t, j] == a.ends[j, t] == a.bot
-    for n in shared:
-        assert sum(k == n and lasts == a.bot for (k, _), lasts in a.ends.items()) >= 5
+    for name in shared:
+        assert sum(k == name and lasts == a.bot for (k, _), lasts in a.ends.items()) >= 5
 
-    def viable(first, forks):
-        for f in forks:
+    def viable(first, fourths):
+        for f in fourths:
             assert a.ends[first, f] == a.bot
         return {
             r
             for r in a.cards
-            if any(a.win(r, first, f, n) for f in forks for n in a.bot)
+            if any(a.win(r, first, f, n) for f in fourths for n in a.bot)
         }
 
     forks = {"Gragas", K, "Poppy"}
@@ -460,11 +474,13 @@ def verify(all_bans=False, client=False):
                 check_floor(a, info, floor, tuple(map(tuple, patch["book"])))
         for rows in books:
             assert a.protected(rows) >= 3
+        history = ""
         if all_bans:
             # Independently walk each public third and both literal Liquid bans.
             target = tuple(map(tuple, answers[bits]["added"])) if answers else FIVE
             n, groups = a.literal(target)
             literal += n
+            history = f" · {n:,} histories / {groups:,} groups"
             if bits in (0, 1, 15, 17, 31):
                 literal += a.literal(PATCH, REBUILD)[0]
                 if valid:
@@ -474,7 +490,7 @@ def verify(all_bans=False, client=False):
             f"{bits:02} · {len(a.thirds)} TL thirds · {len(a.ends)} orders · "
             f"{report['total']:,} → {report['remaining']:,} → {report['live']} → {len(valid)}"
             f" · {families[situation]:,} sufficient fives"
-            + (f" · {n:,} histories / {groups:,} groups" if all_bans else "")
+            + history
             + (f" · client {answers[bits]['ms']:.1f} ms" if answers else ""),
             flush=True,
         )
