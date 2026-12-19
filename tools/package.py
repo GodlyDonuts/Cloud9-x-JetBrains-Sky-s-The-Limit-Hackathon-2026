@@ -42,6 +42,7 @@ ROOT_FILES = {
     "metis/open/NOTICE.md",
     "docs/figures/pairs.png",
     "docs/figures/pycharm.png",
+    "docs/figures/reuse.png",
     "docs/figures/decision.png",
     "docs/figures/ocean.png",
     "tools/demo.json",

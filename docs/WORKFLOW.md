@@ -50,15 +50,24 @@ I used **IntelliJ IDEA Community Edition 2025.2.6.6** from the command line. Its
 
 **Five additional pairs survived for each of the six openings.** In every case the top laner was the one originally paired with Skarner. The browser now checks whether three replies with no shared champion survive *each* opposing pick order. Those three can change from one order to the next. The Kotlin and Python results agreed on every pair for the featured policy. They share the underlying role labels, which still need testing in scrims.
 
+![Each of the 45 marks represents one extra top and jungle pair for the featured opening. When Annie follows, just five Kennen pairs work in the filmed position. Banning Kennen instead of K’Sante removes all five.](figures/reuse.png)
+
+<details>
+<summary>Read the counts for the featured four pairs</summary>
+
 | Try this in **Swap pair** | Two new champions | Reuse Kennen |
 | --- | ---: | ---: |
 | Normal initiation rules, every supported draft | 40 | 5 |
 | On the filmed line, Annie can only follow | 0 | 5 |
 | Same constraint, ban Kennen instead of K’Sante | 0 | 0 |
 
-The last two rows are individual positions. The last row still has 13 answers **outside** the 45. K’Sante and Wukong can handle that position but cannot be the sole addition to the four across the normal draft. [Replay the counterexample](FIFTH.md#can-the-coach-keep-kennen).
+</details>
+
+In **Swap pair**, set Annie to follow. Then change Liquid’s ban from K’Sante to Kennen. These two tests concern individual positions. The second still has 13 answers **outside** the 45. K’Sante and Wukong can handle that position but cannot be the sole addition to the four across the normal draft. [Replay the counterexample](FIFTH.md#can-the-coach-keep-kennen).
 
 This also exposed a bug in the drill. The map counted two starters but still asked Annie to go first after removing that job. Kennen and Wukong now take turns in the drill, the journal and the printable sheet. With Jayce instead of Kennen, the same change leaves only Wukong. The instruction becomes “Hold the fight.”
+
+I unpacked the updated judging ZIP and ran it with PyCharm’s unittest runner and the same pinned public inputs. **All 562 tests passed with no skips.** The default suite without optional inputs passed 545 and skipped 17.
 
 ## Reproduce the Python check
 
@@ -106,6 +115,8 @@ python3 -m tools.check_reuse "$work/replay.tsv"
 ```
 
 The first row reports 126 eligible pairs, 422 pick orders, 502,320 ordered histories through turn 16 and 171,000 positions after grouping equivalent bans and expanding turn 17. The next six rows are the surviving pairs. The final two are all passing pairs in the follow-only stress tests. The [comparison](../tools/check_reuse.py) fails on any disagreement.
+
+To redraw the [comparison](figures/reuse.png) with [Pillow](https://pypi.org/project/pillow/) installed, run `python3 -m tools.reuse_figure "$work/replay.tsv" "$work/reuse.png"`. The plotter checks the replay against Python before drawing any mark. Pillow is optional for the app and solver.
 
 <details>
 <summary>Repeat the IntelliJ IDEA tests on macOS</summary>
