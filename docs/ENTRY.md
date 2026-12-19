@@ -28,10 +28,12 @@ We join public drafts, champion roles and player starts. We screen candidate set
 
 The comparison of prior games uses 9,501 validated maps from the 2026 public sample, with the co-start counts restricted to 5,528 maps before June 13 UTC. The roster rehearsal uses information available later. This is a retrospective preparation exercise. [Method and limitations](FIFTH.md) · [Data and art credits](../metis/open/NOTICE.md)
 
+## Independent checks
+
+[Watch the 2:57 demonstration](https://www.youtube.com/watch?v=V49lAx-C-4w) or follow the [interactive route](DEMO.md). The [PyCharm case study](WORKFLOW.md) records the independent verifier, the profiler comparison and the regression for a depleted opponent pool. The revised checker made 11,340 matchup evaluations in place of 455,648 across the same 502,320 histories.
+
+In a [separate retrospective](CHALLENGE.md), the model had up to two guesses at turn 17 to name the last pick. It hit 253 times in 745 LCK Challengers and NACL drafts. The best of four registered baselines hit 183. All 492 misses count, including 20 drafts with no call.
+
 ## Testing
 
 Open the single-file **METIS.html** in a current desktop browser, or extract the source and run `python3 run.py`. Both run locally without a login or a key. The source edition adds the series room, earlier scouting studies and independent checks.
-
----
-
-**Private release note for the team.** Add the actual eligible JetBrains work, supporting evidence, approved repository, build link and public video link before submission. The current candidacy and rights checks are tracked in [SUBMISSION.md](SUBMISSION.md).

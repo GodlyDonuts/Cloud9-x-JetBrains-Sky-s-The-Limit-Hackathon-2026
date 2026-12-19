@@ -1,6 +1,6 @@
 # Category 2 release checklist
 
-This is a private development build. Nothing has been submitted or published. The owner deferred JetBrains work. No JetBrains usage or bonus eligibility is claimed.
+[The 2:57 demonstration](https://www.youtube.com/watch?v=V49lAx-C-4w) uses the creator’s recorded narration. The [JetBrains workflow story](WORKFLOW.md) documents the independent check, inspection findings and PyCharm profiler comparison. This checklist covers the separate access and release steps.
 
 ## Calendar and eligibility
 
@@ -14,16 +14,16 @@ Start with the [project description and methodology](ENTRY.md). The [operator gu
 
 - [x] Implement a complete case and let the coach invalidate the proposed repair. Include the observed result, a narrower alternative, a falsifiable rehearsal and a record of negative studies.
 - [x] Provide a credential-free offline launcher, reproducible judge ZIP, per-file SHA-256 hashes, test suite, open-data attributions and a separate GRID evaluation path.
-- [x] Prepare [the demonstration](DEMO.md) in English with captions, real app interactions and a narration script. Keep the raw export private pending review.
+- [x] Publish the [English demonstration](https://www.youtube.com/watch?v=V49lAx-C-4w) with the working application, chapter timestamps, scope and credits. Keep the original recording and private production files local.
 - [ ] Before a release, rerun the checks below from the exact intended commit, inspect the unpacked manifest, play the final video through and verify the judge's access while signed out.
 
 ## Before submission
 
-1. Use an [eligible tool](https://cloud9.devpost.com/resources) on substantive development during the competition window. A useful outstanding task would be to profile and improve the slowest draft audit or use debugger and test tools to investigate a genuine edge case. Keep the issue, version, diff, before and after results and screenshots free of local paths, secrets and private data. Describe the work accurately in the submission. Only enter the optional workflow story with a direct link to a truthful write-up or video. No retrospective attribution for work done in other tools.
+1. Check that the [PyCharm case study](WORKFLOW.md), [regression test](../tests/test_fifth.py) and [profiling comparison](../tools/profile_fifth.py) are accessible from the submitted source. The film shows the measured counts at [1:33](https://www.youtube.com/watch?v=V49lAx-C-4w&t=93s). Keep raw IDE logs, personal paths and local data private.
 2. Confirm participant eligibility and rights. Check [Riot product registration and audit](https://developer.riotgames.com/policies/general), [League-specific policy](https://developer.riotgames.com/docs/lol), all [data and asset notices](../metis/open/NOTICE.md), [font licenses](ART.md), and permission for video inclusions. Preserve third-party licenses and credit lines on all distributions. Confirm the planned competition and any later commercial use fit the applicable terms.
 3. Rotate the previously tracked developer credential. Keep private configuration, GRID material and local exports out of all branches and packages. Removing a file from tracking does not remove old commits. Start any approved public release from a reviewed clean snapshot, without this private history. Do not publish the working repository as-is.
 4. Obtain owner approval for an open-source license on the original code. Add a detectable root license and explicitly preserve the separate rights in data, assets and fonts. With release approval, provide all source, assets and instructions in a public GitHub, GitLab or Bitbucket repository. Test a fresh checkout.
-5. With owner approval, make the video public on YouTube. Provide the public repository, a working demo link for a website or a freely accessible test build with launch instructions for this local application, a feature description including actual tool use, the methodology and the video URL. Supply the optional story URL if entering. Verify access and obtain authorization before submission.
+5. Verify the [public video](https://www.youtube.com/watch?v=V49lAx-C-4w), source, [launch instructions](../README.md#run-it) and [workflow URL](WORKFLOW.md) while signed out. Include the category, methodology, tool usage and operating steps. Confirm owner approval before submitting.
 
 ## Rebuild and check
 
@@ -73,7 +73,7 @@ python3 tools/coach_pdf.py tmp/pdfs/examples --scenario all
 
 ## Assemble a private judging kit
 
-Rebuild the demo and captions as described in [DEMO.md](DEMO.md). From the original checkout, after reviewing the committed snapshot, use the same Python and zlib versions for both ZIP steps. Copy the verified standalone page back into `artifacts/METIS.html` if it was generated from the extracted source. The stills and sheet use Playwright Chromium. The kit check uses `ffprobe` from FFmpeg. The app itself needs none of these tools.
+These optional kit commands use the earlier development walkthrough and its matching captions, as described in [DEMO.md](DEMO.md). Keep its output separate from the 2:57 film linked above. From the original checkout, after reviewing the committed snapshot, use the same Python and zlib versions for both ZIP steps. Copy the verified standalone page back into `artifacts/METIS.html` if it was generated from the extracted source. The stills and sheet use Playwright Chromium. The kit check uses `ffprobe` from FFmpeg. The app itself needs none of these tools.
 
 ```sh
 python3 -m pip install reportlab==5.1.3 pypdf==7.4.1 fonttools==4.69.1 brotli==1.2.1
@@ -87,4 +87,4 @@ The [kit builder](../tools/judging_kit.py) includes a short start guide, the app
 
 ## Methodology for the entry
 
-The [entry draft](ENTRY.md) summarizes the method. The [public data join](FIFTH.md), [live policy](../metis/public/fifth-solver.js) and [independent verifier](../tools/verify_fifth.py) support the featured claim. The [research log](RESEARCH.md) preserves unsuccessful tests and earlier approaches.
+The [project brief](ENTRY.md) summarizes the method. The [public data join](FIFTH.md), [live policy](../metis/public/fifth-solver.js) and [independent verifier](../tools/verify_fifth.py) support the featured claim. The [research log](RESEARCH.md) preserves unsuccessful tests and earlier approaches.
